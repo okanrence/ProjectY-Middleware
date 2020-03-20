@@ -11,10 +11,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Core.DAO;
-using ProjectY.Middleware.Core.DAO.BVN;
 using Services_BVN;
 using static Services_BVN.ServiceClient;
 using System.ServiceModel;
+using ProjectY.Core.BVNService;
+using ProjectY.Middleware.Core.BVNService;
 
 namespace ProjectY.Client
 {
@@ -32,6 +33,7 @@ namespace ProjectY.Client
         {
             services.AddControllers();
             services.AddScoped<IBVNIntegration, BVNIntegration>();
+            services.AddScoped<IBVNService, BVNService>();
             // services.AddScoped<ICustomerDAO, CustomerDAO>();
         }
 
@@ -54,10 +56,10 @@ namespace ProjectY.Client
                 endpoints.MapControllers();
             });
 
-            app.Run(async (context) => {
-                var client = new ServiceClient();
-                var response = await client.BVNEnquiryAsync("2345566777");
-            });
+            //app.Run(async (context) => {
+            //    var client = new ServiceClient();
+            //    var response = await client.BVNEnquiryAsync("2345566777");
+            //});
         }
     }
 }

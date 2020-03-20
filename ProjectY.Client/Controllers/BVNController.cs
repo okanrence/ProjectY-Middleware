@@ -1,6 +1,8 @@
+using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using ProjectY.Middleware.Core.DAO.BVN;
+using ProjectY.Middleware.Core.BVNService;
+using ProjectY.Middleware.Core.DAO;
 
 namespace ProjectY.Middleware.Client.Controllers
 {
@@ -13,10 +15,12 @@ namespace ProjectY.Middleware.Client.Controllers
         {
             _bvnIntegration = bvnIntegration;
         }
+
         [HttpGet("{bvn}")]
-        public async Task<IActionResult> ValidateBVN(string bvn)
+        public async Task<IActionResult> BVNOnboarding(string bvn)
         {
-            return Ok( await _bvnIntegration.GetBVN(bvn));
+            var ans = await _bvnIntegration.GetCustomerCredentials(bvn);
+            return Ok(ans);
         }
     }
 }
