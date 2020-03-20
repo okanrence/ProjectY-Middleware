@@ -8,6 +8,12 @@ namespace ProjectY.Middleware.Core.DAO
 {
     public interface ICustomerDAO
     {
-        Task Add(Customer customer);
+        Task<long> Add(Customer customer);
+        Task<IList<Customer>> GetAllCustomers();
+        Task<Customer> GetCustomerById(long customerId);
+        Task<Customer> GetCustomerByEmail(string customerEmail);
+        Task<Customer> GetCustomerByPhoneNumber(string phoneNumber);
+        Task<Customer> GetCustomerByOnboardingStatus(OnboardingStatus onBoardingStatus);
+        Task UpdateCustomer(Customer customer);
     }
 }
