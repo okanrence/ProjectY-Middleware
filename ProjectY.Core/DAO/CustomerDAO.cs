@@ -51,6 +51,7 @@ namespace ProjectY.Middleware.Core.DAO
             return customerCreated;
         }
 
+       
         public async Task<IList<Customer>> GetAllCustomers()
         {
             var customers = await _dbConnection.QueryAsync<Customer>("SELECT * FROM Customers");
