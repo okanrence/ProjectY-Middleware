@@ -1,0 +1,19 @@
+{
+  "providerId": "Microsoft.Tools.ServiceModel.Svcutil",
+  "version": "2.0.1",
+  "options": {
+    "inputs": [
+      "http://172.16.249.195/NIBSSBVNValidatorV2/service.svc"
+    ],
+    "namespaceMappings": [
+      "*, Services_BVN"
+    ],
+    "outputFile": "Reference.cs",
+    "references": [
+      "Dapper, {Dapper, 2.0.30}",
+      "NLog, {NLog, 4.6.8}"
+    ],
+    "targetFramework": "netcoreapp3.1",
+    "typeReuseMode": "All"
+  }
+}
