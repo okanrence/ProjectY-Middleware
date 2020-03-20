@@ -12,6 +12,11 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Core.Fakes;
 using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.DAO;
+using ProjectY.Middleware.Core.DAO.BVN;
+using Services_BVN;
+using static Services_BVN.ServiceClient;
+using System.ServiceModel;
 
 namespace ProjectY.Client
 {
@@ -30,6 +35,8 @@ namespace ProjectY.Client
             services.AddControllers();
 
             services.AddSingleton<IOmniChannelProvider, FakeOmniChannelProvider>();
+            services.AddScoped<IBVNIntegration, BVNIntegration>();
+            // services.AddScoped<ICustomerDAO, CustomerDAO>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -40,7 +47,7 @@ namespace ProjectY.Client
                 app.UseDeveloperExceptionPage();
             }
 
-            app.UseHttpsRedirection();
+            // app.UseHttpsRedirection();
 
             app.UseRouting();
 
@@ -49,6 +56,11 @@ namespace ProjectY.Client
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
+            });
+
+            app.Run(async (context) => {
+                var client = new ServiceClient();
+                var response = await client.BVNEnquiryAsync("2345566777");
             });
         }
     }
