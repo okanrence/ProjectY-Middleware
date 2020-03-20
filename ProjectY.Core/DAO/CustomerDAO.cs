@@ -51,33 +51,25 @@ namespace ProjectY.Middleware.Core.DAO
             return customerCreated;
         }
 
-       
-        public async Task<IList<Customer>> GetAllCustomers()
-        {
-            var customers = await _dbConnection.QueryAsync<Customer>("SELECT * FROM Customers");
-
-            return customers.ToList();
-        }
-
-        public async Task<Customer> GetCustomerByEmail(string customerEmail)
+        public async Task<Customer> GetByEmail(string email)
         {
             return await _dbConnection.
                         QueryFirstOrDefaultAsync<Customer>
                         ("SELECT * FROM Customers c WHERE c.EmailAddress = @EmailAddress",
-                          new Customer { EmailAddress = customerEmail }
+                          new Customer { EmailAddress = email }
                         );
         }
 
-        public async Task<Customer> GetCustomerById(long customerId)
+        public async Task<Customer> GetById(long Id)
         {
             return await _dbConnection.
                          QueryFirstOrDefaultAsync<Customer>
                          ("SELECT * FROM Customers c WHERE c.Id = @Id",
-                           new Customer { Id = customerId }
+                           new Customer { Id = Id }
                          );
         }
 
-        public async Task<Customer> GetCustomerByOnboardingStatus(OnboardingStatus onboardingStatus)
+        public async Task<Customer> GetByOnboardingStatus(OnboardingStatus onboardingStatus)
         {
             return await _dbConnection.
                 QueryFirstOrDefaultAsync<Customer>
@@ -86,7 +78,7 @@ namespace ProjectY.Middleware.Core.DAO
                 );
         }
 
-        public async Task<Customer> GetCustomerByPhoneNumber(string phoneNumber)
+        public async Task<Customer> GetByPhoneNumber(string phoneNumber)
         {
             return await _dbConnection.
                 QueryFirstOrDefaultAsync<Customer>
@@ -95,7 +87,7 @@ namespace ProjectY.Middleware.Core.DAO
     );
         }
 
-        public async Task UpdateCustomer(Customer customer)
+        public async Task Update(Customer customer)
         {
             string sql = @"UPDATE Customers 
                           SET   BVN = @BVN, 

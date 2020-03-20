@@ -10,11 +10,10 @@ namespace ProjectY.Middleware.Core.DAO
     { 
         //Method names do not need to contain "Customer". eg GetByPhoneNumber(string phoneNumber)
         Task<long> Add(Customer customer);
-        Task<IList<Customer>> GetAllCustomers();  //NOT REQUIRED!. No one is gonna be selecting all customers in the table
-        Task<Customer> GetCustomerById(long customerId); //This method signature should be Find(long id); 
-        Task<Customer> GetCustomerByEmail(string customerEmail); 
-        Task<Customer> GetCustomerByPhoneNumber(string phoneNumber);
-        Task<Customer> GetCustomerByOnboardingStatus(OnboardingStatus onboardingStatus);
-        Task UpdateCustomer(Customer customer);
+        Task<Customer> GetById(long Id); 
+        Task<Customer> GetByEmail(string email); 
+        Task<Customer> GetByPhoneNumber(string phoneNumber);
+        Task<Customer> GetByOnboardingStatus(OnboardingStatus onboardingStatus);
+        Task Update(Customer customer);
     }
 }
