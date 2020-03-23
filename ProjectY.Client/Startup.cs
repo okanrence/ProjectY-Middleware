@@ -10,6 +10,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using ProjectY.Middleware.Core.Fakes;
+using ProjectY.Middleware.Core.Providers;
 
 namespace ProjectY.Client
 {
@@ -26,6 +28,8 @@ namespace ProjectY.Client
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddControllers();
+
+            services.AddSingleton<IOmniChannelProvider, FakeOmniChannelProvider>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
