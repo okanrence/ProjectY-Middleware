@@ -12,7 +12,7 @@ namespace ProjectY.Middleware.Core.Models
         public string LastName { get; set; }
         public string MiddleName { get; set; }
         public string EmailAddress { get; set; }
-        public DateTime DateOfBirth { get; set; }
+        public DateTime? DateOfBirth { get; set; }
         public string Gender { get; set; }
         public string Title { get; set; }
         public string PhoneNumber { get; set; }

@@ -5,6 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Folder Include="Fakes\" />
     <Folder Include="Implementations\" />
     <Folder Include="Utilities\" />
   </ItemGroup>
