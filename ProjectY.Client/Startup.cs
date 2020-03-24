@@ -10,7 +10,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using ProjectY.Core.BVNService;
 using ProjectY.Middleware.Core.BVNService;
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.Fakes;
@@ -31,9 +30,8 @@ namespace ProjectY.Client
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddControllers();
-            services.AddScoped<IBVNIntegration, BVNIntegration>();
-            services.AddScoped<IBVNService, BVNService>();
-            // services.AddScoped<ICustomerDAO, CustomerDAO>();
+            services.AddScoped<IBVNServiceProvider, BvnServiceProvider>();
+            services.AddScoped<ICustomerDAO, CustomerDAO>();
 
             services.AddSingleton<IOmniChannelProvider, FakeOmniChannelProvider>();
         }

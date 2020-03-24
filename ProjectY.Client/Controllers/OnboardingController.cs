@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Core.BVNService;
 using ProjectY.Middleware.Core.DAO;
 
@@ -8,18 +9,18 @@ namespace ProjectY.Middleware.Client.Controllers
 {
     [ApiController]
     [Route("[controller]")]
-    public class BVNController : ControllerBase
+    public class OnboardingController : ControllerBase
     {
-        private readonly IBVNIntegration _bvnIntegration;
-        public BVNController(IBVNIntegration bvnIntegration)
+        private readonly IOnboardingService _service;
+        public OnboardingController(IOnboardingService service)
         {
-            _bvnIntegration = bvnIntegration;
+            _service = service;
         }
 
         [HttpGet("{bvn}")]
         public async Task<IActionResult> BVNOnboarding(string bvn)
         {
-            var ans = await _bvnIntegration.GetCustomerCredentials(bvn);
+            var ans = await _service.ValidateBvn(bvn);
             return Ok(ans);
         }
     }
