@@ -28,6 +28,9 @@ namespace ProjectY.Client
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddControllers();
+            services.AddScoped<IBVNIntegration, BVNIntegration>();
+            services.AddScoped<IBVNService, BVNService>();
+            // services.AddScoped<ICustomerDAO, CustomerDAO>();
 
             services.AddSingleton<IOmniChannelProvider, FakeOmniChannelProvider>();
         }
@@ -40,7 +43,7 @@ namespace ProjectY.Client
                 app.UseDeveloperExceptionPage();
             }
 
-            app.UseHttpsRedirection();
+            // app.UseHttpsRedirection();
 
             app.UseRouting();
 
@@ -50,6 +53,11 @@ namespace ProjectY.Client
             {
                 endpoints.MapControllers();
             });
+
+            //app.Run(async (context) => {
+            //    var client = new ServiceClient();
+            //    var response = await client.BVNEnquiryAsync("2345566777");
+            //});
         }
     }
 }
