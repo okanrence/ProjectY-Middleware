@@ -4,6 +4,9 @@
 // using System.Text;
 // using System.Threading.Tasks;
 
+using ProjectY.Middleware.Core.Models;
+using System.Threading.Tasks;
+
 namespace ProjectY.Middleware.Core.DAO
 {
     public interface ICustomerDAO
