@@ -1,0 +1,90 @@
+﻿using Microsoft.Extensions.Options;
+using ProjectY.Middleware.Core.DAO;
+using ProjectY.Middleware.Core.DTOs;
+using ProjectY.Middleware.Core.Models;
+using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Utilities;
+using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace ProjectY.Middleware.Core.OtpProvider
+{
+    public class OtpService : IOtpService
+    {
+        private readonly IOtpDAO _otpDAO;
+        private readonly ICodeGenerator _codeGenerator;
+        private readonly ICryptoProvider _cryptoProvider;
+        private readonly AppSettings _settings;
+        private readonly IMessageProvider _messageProvider;
+
+        public OtpService(IOtpDAO otpDAO, ICodeGenerator codeGenerator, ICryptoProvider cryptoService,
+            IOptions<AppSettings> settingsProvider, IMessageProvider messageProvider)
+        {
+            _otpDAO = otpDAO;
+            _codeGenerator = codeGenerator;
+            _cryptoProvider = cryptoService;
+            _settings = settingsProvider.Value;
+            _messageProvider = messageProvider;
+        }
+        public async Task<string> CreateOtpMessage(string username, OtpPurpose otpPurpose)
+        {
+            var otp = await _otpDAO.Find(username, otpPurpose);
+            var code = _codeGenerator.Generate(_settings.CodeLength);
+            var salt = _cryptoProvider.GenerateSalt();
+            var message = GenerateMessage(code, otpPurpose);
+            if (otp == null)
+            {
+                otp = new Otp
+                {
+                    Code = _cryptoProvider.GenerateHash(code, salt),
+                    Salt = salt,
+                    Purpose = otpPurpose,
+                    UserId = username,
+                    DateCreated = DateTime.UtcNow
+                };
+                await _otpDAO.Add(otp);
+            }
+            else
+            {
+                otp.Salt = salt;
+                otp.DateCreated = DateTime.UtcNow;
+                otp.Code = _cryptoProvider.GenerateHash(code, salt);
+                await _otpDAO.Update(otp);
+            }
+
+            return message;
+        }
+
+        private string GenerateMessage(string code, OtpPurpose otpPurpose)
+        {
+            var template = _messageProvider.GetOtpMessage(otpPurpose);
+            return string.Format(template, code);
+        }
+
+        public async Task<BasicResponse> ValidateOtp(string username, string otpValue, OtpPurpose otpPurpose)
+        {
+            var otp = await _otpDAO.Find(username, OtpPurpose.ONBOARDING);
+            if (otp == null)
+            {
+                return ErrorResponse.Create<BasicResponse>(FaultMode.UNAUTHORIZED, ResponseCodes.INVALID_OTP,
+                                                           _messageProvider.GetMessage(ResponseCodes.INVALID_OTP));
+            }
+
+            if (DateTime.UtcNow > otp.DateCreated.AddMinutes(_settings.OtpDuration))
+            {
+                return ErrorResponse.Create<BasicResponse>(FaultMode.UNAUTHORIZED, ResponseCodes.EXPIRED_OTP,
+                                                           _messageProvider.GetMessage(ResponseCodes.EXPIRED_OTP));
+            }
+
+            if (!_cryptoProvider.AreEqual(otpValue, otp.Code, otp.Salt))
+            {
+                return ErrorResponse.Create<BasicResponse>(FaultMode.UNAUTHORIZED, ResponseCodes.INVALID_OTP,
+                    _messageProvider.GetMessage(ResponseCodes.INVALID_OTP));
+            }
+
+            return new BasicResponse(true);
+        }
+    }
+}

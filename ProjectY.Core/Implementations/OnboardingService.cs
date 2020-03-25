@@ -20,7 +20,7 @@ namespace ProjectY.Middleware.Core.Implementations
              //check if phone already exists in RegistrationDAO
              //Call reserve profile
              //Send OTP
-             //Insert into registation table
+             //Insert into registration table
              //return response
 
 

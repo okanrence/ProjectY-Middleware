@@ -25,5 +25,10 @@ namespace ProjectY.Middleware.Core.DAO
 
             return UnitOfWorkSession;
         }
+
+        public void Join(IUnitOfWorkSession token)
+        {
+            this.UnitOfWorkSession = (UnitOfWorkSession)token;
+        }
     }
 }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ProjectY.Middleware.Core.Utilities;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -28,7 +29,6 @@ namespace ProjectY.Middleware.Core.DTOs
         public string ResponseCode { get; set; }
         public string ResponseDescription { get; set; }
 
-
         public static T Create<T>(FaultMode fault, string errorCode, string errorMessage) where T : BasicResponse, new()
         {
             var response = new T
@@ -45,6 +45,8 @@ namespace ProjectY.Middleware.Core.DTOs
         }
 
     }
+
+  
 
     public enum FaultMode
     {
