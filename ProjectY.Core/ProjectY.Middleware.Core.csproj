@@ -4,6 +4,9 @@
     <TargetFramework>netcoreapp3.1</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <None Remove="NewFile1.txt" />
+  </ItemGroup>
+  <ItemGroup>
     <Folder Include="Fakes\" />
     <Folder Include="Utilities\" />
   </ItemGroup>
