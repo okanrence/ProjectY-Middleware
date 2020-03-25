@@ -68,19 +68,19 @@ namespace ProjectY.Middleware.Core.OtpProvider
             var otp = await _otpDAO.Find(username, OtpPurpose.ONBOARDING);
             if (otp == null)
             {
-                return ErrorResponse.Create<BasicResponse>(FaultMode.UNAUTHORIZED, ResponseCodes.INVALID_OTP,
+                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.INVALID_OTP,
                                                            _messageProvider.GetMessage(ResponseCodes.INVALID_OTP));
             }
 
             if (DateTime.UtcNow > otp.DateCreated.AddMinutes(_settings.OtpDuration))
             {
-                return ErrorResponse.Create<BasicResponse>(FaultMode.UNAUTHORIZED, ResponseCodes.EXPIRED_OTP,
+                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.EXPIRED_OTP,
                                                            _messageProvider.GetMessage(ResponseCodes.EXPIRED_OTP));
             }
 
             if (!_cryptoProvider.AreEqual(otpValue, otp.Code, otp.Salt))
             {
-                return ErrorResponse.Create<BasicResponse>(FaultMode.UNAUTHORIZED, ResponseCodes.INVALID_OTP,
+                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.INVALID_OTP,
                     _messageProvider.GetMessage(ResponseCodes.INVALID_OTP));
             }
 
