@@ -23,12 +23,10 @@ namespace ProjectY.Middleware.Core.DTOs
         {
             return _payload;
         }
+        
         public void SetPayload(T payload)
         {
             _payload = payload;
         }
-
-
     }
-
 }

@@ -1,5 +1,6 @@
-﻿using ProjectY.Middleware.Core.DTOs;
-using ProjectY.Middleware.Core.Models;
+﻿using ProjectY.Core.DAO;
+using ProjectY.Core.Models;
+using ProjectY.Middleware.Core.DTOs;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -9,9 +10,10 @@ namespace ProjectY.Middleware.Core
 {
     public interface IOnboardingService
     {
-        Task InitiateOnboarding(InitiatieOnboardingDTO request);
+        Task<PayloadResponse<long>> InitiateOnboarding(
+            Onboarding request);
         Task CompleteOnboarding(CompleteOnboardingDTO request);
-        Task<PayloadResponse<BvnDetailsDTO>> ValidateBvn(string bvn, DateTime dateOfBirth);
+        Task<PayloadResponse<BvnDetailsDTO>> ValidateBvn(string bvn, string dateOfBirth);
 
     }
 }

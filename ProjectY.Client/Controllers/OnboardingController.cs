@@ -1,15 +1,17 @@
 using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using ProjectY.Core.Models;
 using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Core.BVNService;
 using ProjectY.Middleware.Core.DAO;
+using ProjectY.Middleware.Core.DTOs;
 
 namespace ProjectY.Middleware.Client.Controllers
 {
     [ApiController]
     [Route("[controller]")]
-    public class OnboardingController : ControllerBase
+    public class OnboardingController : RootController
     {
         private readonly IOnboardingService _service;
         public OnboardingController(IOnboardingService service)
@@ -17,11 +19,15 @@ namespace ProjectY.Middleware.Client.Controllers
             _service = service;
         }
 
-        [HttpGet("{bvn}")]
-        public async Task<IActionResult> BVNOnboarding(string bvn, DateTime dateofBirth)
+        [HttpPost("initiate-onboarding")]
+        public async Task<IActionResult> InitiateOnboarding([FromBody] Onboarding request)
         {
-            var ans = await _service.ValidateBvn(bvn, dateofBirth);
-            return Ok(ans);
+            var result = await _service.InitiateOnboarding(request);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result);
         }
     }
 }

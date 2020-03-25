@@ -10,7 +10,7 @@ namespace ProjectY.Middleware.Core.DTOs
 
         public const string INVALID_OTP = "001";
         public const string EXPIRED_OTP = "002";
-
-
+        public const string INPUT_VALIDATION_FAILURE = "003";
+        public const string CONFLICT = "004";
     }
 }
