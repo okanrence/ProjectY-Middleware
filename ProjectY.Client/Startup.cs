@@ -14,6 +14,13 @@ using ProjectY.Middleware.Core.BVNService;
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.Fakes;
 using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.DAO;
+using Services_BVN;
+using static Services_BVN.ServiceClient;
+using System.ServiceModel;
+using ProjectY.Core.BVNService;
+using ProjectY.Middleware.Core.BVNService;
+using ProjectY.Core.Fakes;
 
 namespace ProjectY.Client
 {
@@ -34,6 +41,10 @@ namespace ProjectY.Client
             services.AddScoped<ICustomerDAO, CustomerDAO>();
 
             services.AddSingleton<IOmniChannelProvider, FakeOmniChannelProvider>();
+            services.AddSingleton<IBVNIntegration, FakeBVNIntegration>();
+            // services.AddScoped<IBVNIntegration, BVNIntegration>();
+            services.AddScoped<IBVNService, BVNService>();
+            // services.AddScoped<ICustomerDAO, CustomerDAO>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
