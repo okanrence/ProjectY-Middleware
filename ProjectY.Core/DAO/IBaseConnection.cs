@@ -7,5 +7,7 @@ namespace ProjectY.Middleware.Core.DAO
     public interface IBaseConnection
     {
         IUnitOfWorkSession Begin();
+        void Join(IUnitOfWorkSession token);
+
     }
 }
