@@ -19,10 +19,21 @@ namespace ProjectY.Middleware.Client.Controllers
             _service = service;
         }
 
-        [HttpPost("initiate-onboarding")]
-        public async Task<IActionResult> InitiateOnboarding([FromBody] Onboarding request)
+        [HttpPost]
+        public async Task<IActionResult> InitiateOnboarding([FromBody] InitiateOnboardingDTO request)
         {
             var result = await _service.InitiateOnboarding(request);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result);
+        }
+
+        [HttpGet("bvn/validate")]
+        public async Task<IActionResult> ValidateBvn([FromQuery] string bvn, [FromQuery] string dateOfBirth)
+        {
+            var result = await _service.ValidateBvn(bvn, dateOfBirth);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);

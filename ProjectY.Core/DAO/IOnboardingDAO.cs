@@ -8,5 +8,6 @@ namespace ProjectY.Core.DAO
     {
         Task<Onboarding> FindByPhoneNumber(string PhoneNumber);
         Task<long> Add(Onboarding request);
+        Task<bool> Update(Onboarding request);
     }
 }

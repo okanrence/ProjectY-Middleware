@@ -49,5 +49,11 @@ namespace ProjectY.Core.DAO
             var customerId = await _connection.QueryFirstOrDefaultAsync(sql, request, UnitOfWorkSession?.GetDbTransaction());
             return customerId;
         }
+
+        public Task<bool> Update(Onboarding request)
+        {
+            //TODO: IMPLEMENT THIS
+            throw new System.NotImplementedException();
+        }
     }
 }
