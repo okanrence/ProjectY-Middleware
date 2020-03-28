@@ -15,7 +15,7 @@ namespace ProjectY.Middleware.Core.DAO
         Task<long> Add(Customer customer);
         Task<Customer> GetById(long Id); 
         Task<Customer> GetByEmail(string email); 
-        Task<Customer> GetByPhoneNumber(string phoneNumber);
+        Task<Customer> FindByPhoneNumber(string phoneNumber);
         Task<Customer> GetByOnboardingStatus(OnboardingStatus onboardingStatus);
         Task Update(Customer customer);
     }

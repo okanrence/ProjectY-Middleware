@@ -12,7 +12,7 @@ namespace ProjectY.Middleware.Core.DAO
     public class CustomerDAO : BaseConnection, ICustomerDAO
     {
 
-        public CustomerDAO(IDbConnection connection)  : base(connection)
+        public CustomerDAO(IDbConnection connection) : base(connection)
         {
         }
         public async Task<long> Add(Customer customer)
@@ -29,7 +29,6 @@ namespace ProjectY.Middleware.Core.DAO
                                 Title, 
                                 PhoneNumber, 
                                 DateCreated, 
-                                OnboardingStatus 
                              )
                              VALUES 
                              (
@@ -42,10 +41,9 @@ namespace ProjectY.Middleware.Core.DAO
                                 @Gender, 
                                 @Title, 
                                 @PhoneNumber, 
-                                @DateCreated, 
-                                @OnboardingStatus
+                                @DateCreated,
                             );
-                             SELECT SCOPE_IDENTITY()";
+                             SELECT CAST(SCOPE_IDENTITY() as long)";
 
             var customerCreated = await _dbConnection.QueryFirstOrDefaultAsync<long>(sql, customer, UnitOfWorkSession?.GetDbTransaction());
             return customerCreated;
@@ -78,7 +76,7 @@ namespace ProjectY.Middleware.Core.DAO
                 );
         }
 
-        public async Task<Customer> GetByPhoneNumber(string phoneNumber)
+        public async Task<Customer> FindByPhoneNumber(string phoneNumber)
         {
             return await _dbConnection.
                 QueryFirstOrDefaultAsync<Customer>
@@ -106,5 +104,5 @@ namespace ProjectY.Middleware.Core.DAO
             await _dbConnection.ExecuteAsync(sql, customer, UnitOfWorkSession?.GetDbTransaction());
         }
 
-     }
+    }
 }

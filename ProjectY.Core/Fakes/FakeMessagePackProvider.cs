@@ -30,6 +30,8 @@ namespace ProjectY.Middleware.Core.Fakes
                 {
                     ["001"] = "Invalid OTP",
                     ["002"] = "Expired OTP",
+                    ["003"] = "Invalid Request",
+                    ["004"] = "Could not find customer profile",
                 }
             };
             return pack;

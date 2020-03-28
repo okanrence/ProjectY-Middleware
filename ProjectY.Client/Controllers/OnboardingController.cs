@@ -20,8 +20,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [HttpGet("{bvn}")]
         public async Task<IActionResult> BVNOnboarding(string bvn, DateTime dateofBirth)
         {
-            var ans = await _service.ValidateBvn(bvn, dateofBirth);
-            return Ok(ans);
+            return Ok();
         }
     }
 }
