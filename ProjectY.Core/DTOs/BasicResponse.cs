@@ -57,7 +57,8 @@ namespace ProjectY.Middleware.Core.DTOs
         INVALID_OBJECT_STATE,
         UNAUTHORIZED,
         GATEWAY_ERROR,
-        LIMIT_EXCEEDED
+        LIMIT_EXCEEDED,
+        CONFLICT
     }
 
 }

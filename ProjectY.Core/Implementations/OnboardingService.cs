@@ -1,35 +1,87 @@
-﻿using ProjectY.Middleware.Core.DTOs;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
+using ProjectY.Core.DAO;
+using ProjectY.Core.Models;
+using ProjectY.Middleware.Core.DAO;
+using ProjectY.Middleware.Core.DTOs;
+using ProjectY.Middleware.Core.Models;
+using ProjectY.Middleware.Core.Providers;
+using Services_BVN;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
     public class OnboardingService : IOnboardingService
     {
+        private readonly IBVNServiceProvider _bvnServiceProvider;
+        private readonly IOnboardingDAO _onboardingDAO;
+        private readonly IOmniChannelProvider _omniChannelProvider;
+        private readonly IOtpService _otpService;
+        public OnboardingService(
+            IBVNServiceProvider bvnServiceProvider, IOnboardingDAO onboardingDAO,
+            IOmniChannelProvider omniChannelProvider, IOtpService otpService)
+        {
+            _otpService = otpService;
+            _omniChannelProvider = omniChannelProvider;
+            _onboardingDAO = onboardingDAO;
+            _bvnServiceProvider = bvnServiceProvider;
+        }
         public Task CompleteOnboarding(CompleteOnboardingDTO request)
         {
-
             throw new NotImplementedException();
         }
 
-        public Task InitiateOnboarding(InitiatieOnboardingDTO request)
+        public async Task<PayloadResponse<long>> InitiateOnboarding(Onboarding request)
         {
-             //TODO : Validations
-             //check if phone already exists in RegistrationDAO
-             //Call reserve profile
-             //Send OTP
-             //Insert into registration table
-             //return response
-
-
-            throw new NotImplementedException();
+            Onboarding onboardee = await _onboardingDAO.FindByPhoneNumber(request.PhoneNumber);
+            var response = new PayloadResponse<long>(false);
+            if (onboardee.Equals(null))
+            {
+                return ErrorResponse.Create<PayloadResponse<long>>(
+                    FaultMode.CONFLICT, ResponseCodes.CONFLICT, "Phone number is in use");
+            }
+            await _omniChannelProvider.ReserveProfile(
+                request.PhoneNumber, request.FirstName, request.LastName, request.MiddleName
+            );
+            await _otpService.CreateOtpMessage(request.PhoneNumber, OtpPurpose.ONBOARDING);
+            long customerId = await _onboardingDAO.Add(request);
+            response.IsSuccessful = true;
+            response.SetPayload(customerId);
+            return response;
         }
 
-        public Task<PayloadResponse<BvnDetailsDTO>> ValidateBvn(string bvn, DateTime dateOfBirth)
+        public async Task<PayloadResponse<BvnDetailsDTO>> ValidateBvn(string bvn, string dateOfBirth)
         {
-            throw new NotImplementedException();
+            var result = await _bvnServiceProvider.ValidateBVN(bvn);
+            var response = new PayloadResponse<BvnDetailsDTO>(false);
+            if (result.Result.Equals(null))
+            {
+                return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(
+                    FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INPUT_VALIDATION_FAILURE, "BVN validation failure"
+                );
+            }
+            DateTime dob = Convert.ToDateTime(dateOfBirth);
+            DateTime bvnDob = Convert.ToDateTime(result.Result.DateOfBirth);
+            if (!dob.Equals(bvnDob))
+            {
+                return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(
+                    FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INPUT_VALIDATION_FAILURE, "DateOfBirth does not match");
+            }
+            BvnDetailsDTO bvnDetails = new BvnDetailsDTO
+            {
+                FirstName = result.Result.FirstName,
+                LastName = result.Result.LastName,
+                MiddleName = result.Result.MiddleName,
+                PhoneNumber = result.Result.PhoneNumber1,
+                Email = result.Result.Email,
+                DateOfBirth = Convert.ToDateTime(result.Result.DateOfBirth),
+                Gender = result.Result.Gender,
+                Title = result.Result.Title
+            };
+            response.IsSuccessful = true;
+            response.SetPayload(bvnDetails);
+            return response;
         }
     }
 }
