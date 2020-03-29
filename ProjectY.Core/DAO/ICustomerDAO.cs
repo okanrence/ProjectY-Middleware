@@ -11,12 +11,11 @@ namespace ProjectY.Middleware.Core.DAO
 {
     public interface ICustomerDAO
     { 
-        //Method names do not need to contain "Customer". eg GetByPhoneNumber(string phoneNumber)
+        //Method names do not need to contain "Customer". eg GetByPhoneNumber(string phoneNumber
         Task<long> Add(Customer customer);
         Task<Customer> GetById(long Id); 
         Task<Customer> GetByEmail(string email); 
-        Task<Customer> FindByPhoneNumber(string phoneNumber);
-        Task<Customer> GetByOnboardingStatus(OnboardingStatus onboardingStatus);
+        Task<Customer> GetByPhoneNumber(string phoneNumber);
         Task Update(Customer customer);
     }
 }

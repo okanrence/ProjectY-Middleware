@@ -18,13 +18,8 @@ namespace ProjectY.Middleware.Core.Models
         public string PhoneNumber { get; set; }
         public DateTime DateCreated { get; set; }
         public DateTime? LastLogin { get; set; }
-        public OnboardingStatus OnboardingStatus { get; set; }
 
     }
 
-    public enum OnboardingStatus
-    {
-        Ongoing,
-        Completed
-    }
+    
 }

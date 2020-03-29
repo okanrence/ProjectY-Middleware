@@ -5,7 +5,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
-   public class InitiateOnboardingDTO
+    public class InitiateOnboardingDTO
     {
         [Required]
         [MinLength(2)]
@@ -20,6 +20,8 @@ namespace ProjectY.Middleware.Core.DTOs
         [MinLength(2)]
         [MaxLength(50)]
         public string MiddleName { get; set; }
+
+        [Required]
         public string PhoneNumber { get; set; }
     }
 }

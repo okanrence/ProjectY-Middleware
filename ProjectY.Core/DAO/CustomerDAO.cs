@@ -67,14 +67,6 @@ namespace ProjectY.Middleware.Core.DAO
                          );
         }
 
-        public async Task<Customer> GetByOnboardingStatus(OnboardingStatus onboardingStatus)
-        {
-            return await _dbConnection.
-                QueryFirstOrDefaultAsync<Customer>
-                ("SELECT * FROM Customers c WHERE c.OnboardingStatus = @OnboardingStatus",
-                  new Customer { OnboardingStatus = onboardingStatus }
-                );
-        }
 
         public async Task<Customer> FindByPhoneNumber(string phoneNumber)
         {

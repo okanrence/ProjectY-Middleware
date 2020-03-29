@@ -35,6 +35,32 @@ namespace ProjectY.Middleware.Core.DAO
                 );
         }
 
+        public async Task<long> Add(Onboarding request)
+        {
+            var sql = @"INSERT INTO Onboarding
+                            ( 
+                                FirstName, 
+                                LastName, 
+                                MiddleName,
+                                PhoneNumber, 
+                                DateCreated, 
+                                OnboardingStatus 
+                             )
+                             VALUES 
+                             (
+                                @FirstName, 
+                                @LastName, 
+                                @MiddleName, 
+                                @PhoneNumber, 
+                                @DateCreated, 
+                                @OnboardingStatus
+                            );
+                             SELECT SCOPE_IDENTITY()";
+
+            var customerId = await _connection.QueryFirstOrDefaultAsync(sql, request, UnitOfWorkSession?.GetDbTransaction());
+            return customerId;
+        }
+
         public async Task UpdateOnboardingStatus(InitiateOnboardingDTO initiateOnboardingDTO)
         {
             string sql = @"UPDATE Customers 
