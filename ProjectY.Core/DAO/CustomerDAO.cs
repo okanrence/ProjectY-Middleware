@@ -49,7 +49,7 @@ namespace ProjectY.Middleware.Core.DAO
             return customerCreated;
         }
 
-        public async Task<Customer> GetByEmail(string email)
+        public async Task<Customer> FindByEmail(string email)
         {
             return await _dbConnection.
                         QueryFirstOrDefaultAsync<Customer>
@@ -58,7 +58,7 @@ namespace ProjectY.Middleware.Core.DAO
                         );
         }
 
-        public async Task<Customer> GetById(long Id)
+        public async Task<Customer> FindById(long Id)
         {
             return await _dbConnection.
                          QueryFirstOrDefaultAsync<Customer>

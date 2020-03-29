@@ -14,16 +14,12 @@ using ProjectY.Middleware.Core.BVNService;
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.Fakes;
 using ProjectY.Middleware.Core.Providers;
-using Services_BVN;
-using static Services_BVN.ServiceClient;
-using System.ServiceModel;
-using ProjectY.Core.BVNService;
 using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Core.Implementations;
 using ProjectY.Middleware.Core.OtpProvider;
 using System.Data;
-using System.Data.SqlClient;
 using ProjectY.Middleware.Core.Utilities;
+using System.Data.SqlClient;
 
 namespace ProjectY.Client
 {
@@ -53,7 +49,7 @@ namespace ProjectY.Client
             services.AddScoped<IMessageProvider, MessageProvider>();
             services.AddScoped<IMessagePackProvider, MessagePackProvider>();
 
-            var connection = Configuration.GetConnectionString("");
+            var connection = Configuration.GetConnectionString("jn");
             services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));
         }
 

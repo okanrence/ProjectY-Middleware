@@ -55,7 +55,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.CUSTOMER_ALREADY_EXIST)}");
             };
 
-            var pendingCustomer = await _onboardingDAO.GetFromOnboardingTable(request.PhoneNumber);
+            var pendingCustomer = await _onboardingDAO.FindByPhoneNumber(request.PhoneNumber);
             if (pendingCustomer == null)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -113,9 +113,9 @@ namespace ProjectY.Middleware.Core.Implementations
         }
 
 
-        public async Task<PayloadResponse<long>> InitiateOnboarding(InitiateOnboardingDTO request)
+        public async Task<PayloadResponse<string>> InitiateOnboarding(InitiateOnboardingDTO request)
         {
-            var response = new PayloadResponse<long>(false);
+            var response = new PayloadResponse<string>(false);
 
             Onboarding existingOnboarding = await _onboardingDAO.FindByPhoneNumber(request.PhoneNumber);
             if (existingOnboarding == null)
@@ -132,26 +132,27 @@ namespace ProjectY.Middleware.Core.Implementations
                     LastName = request.LastName,
                     MiddleName = request.MiddleName,
                     PhoneNumber = request.PhoneNumber,
+                    Reference = Guid.NewGuid().ToString()
                 };
 
-                long onboardingId = await _onboardingDAO.Add(onboarding);
+                 await _onboardingDAO.Add(onboarding);
                 response.IsSuccessful = true;
-                response.SetPayload(onboardingId); //this should actually be a guid. it's bad practice to return a db id to an external party. to be dealt with later
+                response.SetPayload(onboarding.Reference); //this should actually be a guid. it's bad practice to return a db id to an external party. to be dealt with later
                 return response;
             }
             else
             {
                 if (existingOnboarding.OnboardingStatus == OnboardingStatus.Started)
                 {
-                    var customerExists = await _customerDAO.GetByPhoneNumber(request.PhoneNumber) != null;
+                    var customerExists = await _customerDAO.FindByPhoneNumber(request.PhoneNumber) != null;
 
                     if (customerExists)
                     {
                         existingOnboarding.OnboardingStatus = OnboardingStatus.Completed;
                         await _onboardingDAO.Update(existingOnboarding);
 
-                        return ErrorResponse.Create<PayloadResponse<long>>(
-                      FaultMode.INVALID_OBJECT_STATE, ResponseCodes.CUSTOMER_ALREADY_ONBOARDED, _messageProvider.GetMessage(ResponseCodes.CUSTOMER_ALREADY_ONBOARDED));
+                        return ErrorResponse.Create<PayloadResponse<string>>(
+                      FaultMode.INVALID_OBJECT_STATE, ResponseCodes.CUSTOMER_ALREADY_EXIST, _messageProvider.GetMessage(ResponseCodes.CUSTOMER_ALREADY_EXIST));
                     }
                     else
                     {
@@ -159,14 +160,14 @@ namespace ProjectY.Middleware.Core.Implementations
                         //Send SMS message here. Interface not ready yet
 
                         response.IsSuccessful = true;
-                        response.SetPayload(existingOnboarding.Id);
+                        response.SetPayload(existingOnboarding.Reference);
                         return response;
                     }
                 }
                 else
                 {
-                    return ErrorResponse.Create<PayloadResponse<long>>(
-                      FaultMode.INVALID_OBJECT_STATE, ResponseCodes.CUSTOMER_ALREADY_ONBOARDED, _messageProvider.GetMessage(ResponseCodes.CUSTOMER_ALREADY_ONBOARDED));
+                    return ErrorResponse.Create<PayloadResponse<string>>(
+                      FaultMode.INVALID_OBJECT_STATE, ResponseCodes.CUSTOMER_ALREADY_EXIST, _messageProvider.GetMessage(ResponseCodes.CUSTOMER_ALREADY_EXIST));
                 }
             }
         }
@@ -177,16 +178,13 @@ namespace ProjectY.Middleware.Core.Implementations
             var response = new PayloadResponse<BvnDetailsDTO>(false);
             if (result?.Result == null)
             {
-                return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(
-                    FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INPUT_VALIDATION_FAILURE, "BVN validation failure"
-                );
+                return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_BVN, _messageProvider.GetMessage(ResponseCodes.INVALID_BVN) );
             }
             DateTime dob = Convert.ToDateTime(dateOfBirth);
             DateTime bvnDob = Convert.ToDateTime(result.Result.DateOfBirth);
             if (!dob.Equals(bvnDob))
             {
-                return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(
-                    FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INPUT_VALIDATION_FAILURE, "DateOfBirth does not match");
+                return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_BVN, _messageProvider.GetMessage(ResponseCodes.INVALID_BVN));
             }
             BvnDetailsDTO bvnDetails = new BvnDetailsDTO
             {

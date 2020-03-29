@@ -6,8 +6,8 @@ namespace ProjectY.Core.DAO
 {
     public interface IOnboardingDAO
     {
-        Task<Onboarding> FindByPhoneNumber(string PhoneNumber);
-        Task<long> Add(Onboarding request);
-        Task<bool> Update(Onboarding request);
+        Task<Onboarding> FindByPhoneNumber(string phoneNumber);
+        Task<long> Add(Onboarding onboarding);
+        Task Update(Onboarding onboarding);
     }
 }

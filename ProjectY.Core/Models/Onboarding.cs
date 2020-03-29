@@ -5,6 +5,7 @@ namespace ProjectY.Core.Models
     public class Onboarding
     {
         public long Id { get; set; }
+        public string Reference { get; set; }
         public string BVN { get; set; }
         public string FirstName { get; set; }
         public string LastName { get; set; }
