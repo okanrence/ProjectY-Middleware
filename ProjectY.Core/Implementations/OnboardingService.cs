@@ -109,6 +109,15 @@ namespace ProjectY.Middleware.Core.Implementations
                         ResponseCodes.CUSTOMER_CREATION_FAILED,
                         $"{ResponseCodes.CUSTOMER_CREATION_FAILED}");
             };
+
+            // This will be used to update the customer onboarding status to be completed in the onboarding table...
+            pendingCustomer = new Onboarding {
+                PhoneNumber = request.PhoneNumber,
+                OnboardingStatus = OnboardingStatus.Completed
+            };
+
+            await _onboardingDAO.Update(pendingCustomer);
+            response.IsSuccessful = true;
             return response;
         }
 

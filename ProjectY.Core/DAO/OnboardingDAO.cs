@@ -53,18 +53,9 @@ namespace ProjectY.Middleware.Core.DAO
         public async Task Update(Onboarding onboarding)
         {
             string sql = @"UPDATE Customers 
-                          SET   BVN = @BVN, 
-                                FirstName = @FirstName, 
-                                LastName = @LastName, 
-                                MiddleName = @MiddleName, 
-                                EmailAddress = @EmailAddress, 
-                                DateOfBirth = @DateOfBirth, 
-                                Gender = @Gender, 
-                                Title = @Title, 
-                                PhoneNumber = @PhoneNumber, 
-                                DateCreated = @DateCreated, 
+                          SET   PhoneNumber = @PhoneNumber, 
                                 OnboardingStatus = @OnboardingStatus
-                          WHERE Id = @Id";
+                          WHERE PhoneNumber = @PhoneNumber";
 
             await _dbConnection.ExecuteAsync(sql, onboarding, UnitOfWorkSession?.GetDbTransaction());
         }

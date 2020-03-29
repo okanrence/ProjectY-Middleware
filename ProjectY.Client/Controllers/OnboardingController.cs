@@ -30,6 +30,18 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok(result);
         }
 
+        [HttpPost]
+        [Route("completeonboarding")]
+        public async Task<IActionResult> CompleteOnboarding([FromBody] CompleteOnboardingRequestDTO request)
+        {
+            var result = await _service.CompleteOnboarding(request);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return CreatedAtAction("CompleteOnboarding", result);
+        }
+
         [HttpGet("bvn/validate")]
         public async Task<IActionResult> ValidateBvn([FromQuery] string bvn, [FromQuery] string dateOfBirth)
         {

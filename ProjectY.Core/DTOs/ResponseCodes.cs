@@ -15,7 +15,5 @@ namespace ProjectY.Middleware.Core.DTOs
         public const string SERVER_ERROR = "006";
         public const string CUSTOMER_CREATION_FAILED = "007";
         public const string INVALID_BVN = "008";
-
-
     }
 }
