@@ -35,14 +35,87 @@ namespace ProjectY.Middleware.Core.Implementations
             _customerDAO = customerDAO;
 
         }
-        public Task CompleteOnboarding(CompleteOnboardingDTO request)
+        public async Task<BasicResponse> CompleteOnboarding(CompleteOnboardingRequestDTO request)
         {
-            throw new NotImplementedException();
+            var response = new BasicResponse();
+            if (request.RequestBodyIsValid(out var sourceModel) == false)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+            };
+
+            var customerExist = await _customerDAO.FindByPhoneNumber(request.PhoneNumber);
+            if (customerExist != null)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.CUSTOMER_ALREADY_EXIST,
+                        $"{_messageProvider.GetMessage(ResponseCodes.CUSTOMER_ALREADY_EXIST)}");
+            };
+
+            var onboarding = await _onboardingDAO.FindByPhoneNumber(request.PhoneNumber);
+            if (onboarding == null)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.REQUESTED_ENTITY_NOT_FOUND,
+                        ResponseCodes.CUSTOMER_NOT_FOUND,
+                        $"{_messageProvider.GetMessage(ResponseCodes.CUSTOMER_NOT_FOUND)}");
+            };
+
+            var validOTP = await _otpService.ValidateOtp(request.PhoneNumber, request.OTP, OtpPurpose.ONBOARDING);
+
+            if (validOTP.IsSuccessful == false)
+            {
+                FaultMode otpFault = validOTP.FaultType;
+                string errorCode = validOTP.Error.ResponseCode;
+
+                return ErrorResponse.Create<BasicResponse>(
+                        otpFault,
+                        errorCode,
+                        $"{_messageProvider.GetMessage(validOTP.Error.ResponseDescription)}");
+            };
+
+            var activateCustomer = await _omniChannelProvider.ActivateProfile(request.PhoneNumber,
+                                            request.Pin, request.Password, request.SecretQuestions);
+            if (activateCustomer.IsSuccessful == false)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.SERVER,
+                        ResponseCodes.SERVER_ERROR,
+                        $"{ResponseCodes.SERVER_ERROR}");
+            };
+
+            var customer = new Customer
+            {
+                PhoneNumber = request.PhoneNumber,
+                BVN = request.BVN,
+                FirstName = onboarding.FirstName,
+                LastName = onboarding.LastName,
+                MiddleName = onboarding.MiddleName,
+                EmailAddress = request.EmailAddress,
+                DateOfBirth = request.DateOfBirth,
+                Gender = request.Gender,
+                Title = request.Title,
+                DateCreated = DateTime.Now
+            };
+
+            //Adds the new customer to the database..
+            await _customerDAO.Add(customer);
+
+            // This will be used to update the customer onboarding status to be completed in the onboarding table...
+            onboarding.OnboardingStatus = OnboardingStatus.Completed.ToString();
+            await _onboardingDAO.Update(onboarding);
+ 
+            response.IsSuccessful = true;
+            return response;
         }
 
-        public async Task<PayloadResponse<long>> InitiateOnboarding(InitiateOnboardingDTO request)
+
+        public async Task<PayloadResponse<string>> InitiateOnboarding(InitiateOnboardingDTO request)
         {
-            var response = new PayloadResponse<long>(false);
+            var response = new PayloadResponse<string>(false);
 
             Onboarding existingOnboarding = await _onboardingDAO.FindByPhoneNumber(request.PhoneNumber);
             if (existingOnboarding == null)
@@ -59,26 +132,28 @@ namespace ProjectY.Middleware.Core.Implementations
                     LastName = request.LastName,
                     MiddleName = request.MiddleName,
                     PhoneNumber = request.PhoneNumber,
+                    OnboardingStatus = OnboardingStatus.Started.ToString(),
+                    Reference = Guid.NewGuid().ToString()
                 };
 
-                long onboardingId = await _onboardingDAO.Add(onboarding);
+                 await _onboardingDAO.Add(onboarding);
                 response.IsSuccessful = true;
-                response.SetPayload(onboardingId); //this should actually be a guid. it's bad practice to return a db id to an external party. to be dealt with later
+                response.SetPayload(onboarding.Reference); //this should actually be a guid. it's bad practice to return a db id to an external party. to be dealt with later
                 return response;
             }
             else
             {
-                if (existingOnboarding.OnboardingStatus == OnboardingStatus.Started)
+                if (existingOnboarding.OnboardingStatus == OnboardingStatus.Started.ToString())
                 {
-                    var customerExists = await _customerDAO.GetByPhoneNumber(request.PhoneNumber) != null;
+                    var customerExists = await _customerDAO.FindByPhoneNumber(request.PhoneNumber) != null;
 
                     if (customerExists)
                     {
-                        existingOnboarding.OnboardingStatus = OnboardingStatus.Completed;
+                        existingOnboarding.OnboardingStatus = OnboardingStatus.Completed.ToString();
                         await _onboardingDAO.Update(existingOnboarding);
 
-                        return ErrorResponse.Create<PayloadResponse<long>>(
-                      FaultMode.INVALID_OBJECT_STATE, ResponseCodes.CUSTOMER_ALREADY_ONBOARDED, _messageProvider.GetMessage(ResponseCodes.CUSTOMER_ALREADY_ONBOARDED));
+                        return ErrorResponse.Create<PayloadResponse<string>>(
+                      FaultMode.INVALID_OBJECT_STATE, ResponseCodes.CUSTOMER_ALREADY_EXIST, _messageProvider.GetMessage(ResponseCodes.CUSTOMER_ALREADY_EXIST));
                     }
                     else
                     {
@@ -86,14 +161,14 @@ namespace ProjectY.Middleware.Core.Implementations
                         //Send SMS message here. Interface not ready yet
 
                         response.IsSuccessful = true;
-                        response.SetPayload(existingOnboarding.Id);
+                        response.SetPayload(existingOnboarding.Reference);
                         return response;
                     }
                 }
                 else
                 {
-                    return ErrorResponse.Create<PayloadResponse<long>>(
-                      FaultMode.INVALID_OBJECT_STATE, ResponseCodes.CUSTOMER_ALREADY_ONBOARDED, _messageProvider.GetMessage(ResponseCodes.CUSTOMER_ALREADY_ONBOARDED));
+                    return ErrorResponse.Create<PayloadResponse<string>>(
+                      FaultMode.INVALID_OBJECT_STATE, ResponseCodes.CUSTOMER_ALREADY_EXIST, _messageProvider.GetMessage(ResponseCodes.CUSTOMER_ALREADY_EXIST));
                 }
             }
         }
@@ -104,16 +179,13 @@ namespace ProjectY.Middleware.Core.Implementations
             var response = new PayloadResponse<BvnDetailsDTO>(false);
             if (result?.Result == null)
             {
-                return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(
-                    FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INPUT_VALIDATION_FAILURE, "BVN validation failure"
-                );
+                return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_BVN, _messageProvider.GetMessage(ResponseCodes.INVALID_BVN) );
             }
             DateTime dob = Convert.ToDateTime(dateOfBirth);
             DateTime bvnDob = Convert.ToDateTime(result.Result.DateOfBirth);
             if (!dob.Equals(bvnDob))
             {
-                return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(
-                    FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INPUT_VALIDATION_FAILURE, "DateOfBirth does not match");
+                return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_BVN, _messageProvider.GetMessage(ResponseCodes.INVALID_BVN));
             }
             BvnDetailsDTO bvnDetails = new BvnDetailsDTO
             {

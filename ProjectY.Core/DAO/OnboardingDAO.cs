@@ -1,27 +1,22 @@
+﻿using System;
+using System.Collections.Generic;
 using System.Data;
+using System.Text;
 using System.Threading.Tasks;
 using Dapper;
+using ProjectY.Core.DAO;
 using ProjectY.Core.Models;
-using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.DTOs;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Models;
 
-namespace ProjectY.Core.DAO
+namespace ProjectY.Middleware.Core.DAO
 {
     public class OnboardingDAO : BaseConnection, IOnboardingDAO
     {
-        private readonly IDbConnection _connection;
-        private readonly IOmniChannelProvider _omniChannelProvider;
-        public OnboardingDAO(IDbConnection connection, IOmniChannelProvider omniChannelProvider) : base(connection)
+        public ICustomerDAO _customerDAO;
+        public OnboardingDAO(IDbConnection connection) : base(connection)
         {
-            _omniChannelProvider = omniChannelProvider;
-            _connection = connection;
-        }
-        public async Task<Onboarding> FindByPhoneNumber(string PhoneNumber)
-        {
-            var sql = @"SELECT * FROM Onboarding WHERE PhoneNumber = @PhoneNumber";
-            return await _connection.QueryFirstOrDefaultAsync<Onboarding>(sql, new { PhoneNumber },
-                UnitOfWorkSession?.GetDbTransaction());
+                                                                         
         }
 
         public async Task<long> Add(Onboarding request)
@@ -43,17 +38,25 @@ namespace ProjectY.Core.DAO
                                 @PhoneNumber, 
                                 @DateCreated, 
                                 @OnboardingStatus
-                            );
-                             SELECT SCOPE_IDENTITY()";
+                            );";
 
-            var customerId = await _connection.QueryFirstOrDefaultAsync(sql, request, UnitOfWorkSession?.GetDbTransaction());
+            var customerId = await _dbConnection.ExecuteAsync(sql, request, UnitOfWorkSession?.GetDbTransaction());
             return customerId;
         }
 
-        public Task<bool> Update(Onboarding request)
+        public async Task<Onboarding> FindByPhoneNumber(string phoneNumber)
         {
-            //TODO: IMPLEMENT THIS
-            throw new System.NotImplementedException();
+            return await _dbConnection.QueryFirstOrDefaultAsync<Onboarding>("SELECT * FROM Onboarding c WHERE c.PhoneNumber = @PhoneNumber",
+                   new Onboarding { PhoneNumber = phoneNumber });
+        }
+
+        public async Task Update(Onboarding onboarding)
+        {
+            string sql = @"UPDATE Customers 
+                          SET   OnboardingStatus = @OnboardingStatus
+                          WHERE PhoneNumber = @PhoneNumber";
+
+            await _dbConnection.ExecuteAsync(sql, onboarding, UnitOfWorkSession?.GetDbTransaction());
         }
     }
 }
