@@ -21,10 +21,10 @@ namespace ProjectY.Middleware.Tests
                 .AddJsonFile("appsettings.json")
                 .Build();
             IServiceCollection services = new ServiceCollection();
-            services.AddLogging(config =>
+            services.AddLogging(logging =>
             {
-                config.AddDebug();
-                config.AddConsole();
+                logging.AddDebug();
+                logging.AddConsole();
             });
 
             services.AddScoped<ICustomerDAO, CustomerDAO>();
