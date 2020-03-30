@@ -30,6 +30,12 @@ namespace ProjectY.Middleware.Core.Fakes
                 {
                     ["001"] = "Invalid OTP",
                     ["002"] = "Expired OTP",
+                    ["003"] = "Invalid Request",
+                    ["004"] = "Could not find customer profile",
+                    ["005"] = "Sorry the customer already exist in the database.",
+                    ["006"] = "Sorry an error occured in the server while processing your request.",
+                    ["007"] = "Sorry the operation to create this customer failed.",
+                    ["008"] = "The BVN entered is not valid or correct."
                 }
             };
             return pack;
