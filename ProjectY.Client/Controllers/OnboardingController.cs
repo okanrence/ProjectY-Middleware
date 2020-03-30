@@ -30,7 +30,7 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok(result);
         }
 
-        [HttpPost]
+        [HttpPut]
         [Route("completeonboarding")]
         public async Task<IActionResult> CompleteOnboarding([FromBody] CompleteOnboardingRequestDTO request)
         {
@@ -39,7 +39,7 @@ namespace ProjectY.Middleware.Client.Controllers
             {
                 return CreateResponse(result.Error, result.FaultType);
             }
-            return CreatedAtAction("CompleteOnboarding", result);
+            return Ok();
         }
 
         [HttpGet("bvn/validate")]

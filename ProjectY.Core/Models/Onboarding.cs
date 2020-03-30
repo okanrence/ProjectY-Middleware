@@ -17,7 +17,7 @@ namespace ProjectY.Core.Models
         public string PhoneNumber { get; set; }
         public DateTime DateCreated { get; set; }
         public DateTime? LastLogin { get; set; }
-        public OnboardingStatus OnboardingStatus { get; set; }
+        public string OnboardingStatus { get; set; }
 
     }
 

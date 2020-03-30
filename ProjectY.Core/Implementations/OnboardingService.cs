@@ -55,8 +55,8 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.CUSTOMER_ALREADY_EXIST)}");
             };
 
-            var pendingCustomer = await _onboardingDAO.FindByPhoneNumber(request.PhoneNumber);
-            if (pendingCustomer == null)
+            var onboarding = await _onboardingDAO.FindByPhoneNumber(request.PhoneNumber);
+            if (onboarding == null)
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.REQUESTED_ENTITY_NOT_FOUND,
@@ -91,9 +91,9 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 PhoneNumber = request.PhoneNumber,
                 BVN = request.BVN,
-                FirstName = pendingCustomer.FirstName,
-                LastName = pendingCustomer.LastName,
-                MiddleName = pendingCustomer.MiddleName,
+                FirstName = onboarding.FirstName,
+                LastName = onboarding.LastName,
+                MiddleName = onboarding.MiddleName,
                 EmailAddress = request.EmailAddress,
                 DateOfBirth = request.DateOfBirth,
                 Gender = request.Gender,
@@ -101,22 +101,13 @@ namespace ProjectY.Middleware.Core.Implementations
                 DateCreated = DateTime.Now
             };
 
-            var createdCustomerId = await _customerDAO.Add(customer);
-            if (createdCustomerId <= 0)
-            {
-                return ErrorResponse.Create<BasicResponse>(
-                        FaultMode.SERVER,
-                        ResponseCodes.CUSTOMER_CREATION_FAILED,
-                        $"{ResponseCodes.CUSTOMER_CREATION_FAILED}");
-            };
+            //Adds the new customer to the database..
+            await _customerDAO.Add(customer);
 
             // This will be used to update the customer onboarding status to be completed in the onboarding table...
-            pendingCustomer = new Onboarding {
-                PhoneNumber = request.PhoneNumber,
-                OnboardingStatus = OnboardingStatus.Completed
-            };
-
-            await _onboardingDAO.Update(pendingCustomer);
+            onboarding.OnboardingStatus = OnboardingStatus.Completed.ToString();
+            await _onboardingDAO.Update(onboarding);
+ 
             response.IsSuccessful = true;
             return response;
         }
@@ -141,6 +132,7 @@ namespace ProjectY.Middleware.Core.Implementations
                     LastName = request.LastName,
                     MiddleName = request.MiddleName,
                     PhoneNumber = request.PhoneNumber,
+                    OnboardingStatus = OnboardingStatus.Started.ToString(),
                     Reference = Guid.NewGuid().ToString()
                 };
 
@@ -151,13 +143,13 @@ namespace ProjectY.Middleware.Core.Implementations
             }
             else
             {
-                if (existingOnboarding.OnboardingStatus == OnboardingStatus.Started)
+                if (existingOnboarding.OnboardingStatus == OnboardingStatus.Started.ToString())
                 {
                     var customerExists = await _customerDAO.FindByPhoneNumber(request.PhoneNumber) != null;
 
                     if (customerExists)
                     {
-                        existingOnboarding.OnboardingStatus = OnboardingStatus.Completed;
+                        existingOnboarding.OnboardingStatus = OnboardingStatus.Completed.ToString();
                         await _onboardingDAO.Update(existingOnboarding);
 
                         return ErrorResponse.Create<PayloadResponse<string>>(
