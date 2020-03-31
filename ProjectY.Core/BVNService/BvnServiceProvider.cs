@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.BVNService
 {
-    public class BvnServiceProvider : IBVNServiceProvider
+    public class BvnServiceProvider : IBnvServiceProvider
     {
 
         private readonly ChannelFactory<IService> _factory;

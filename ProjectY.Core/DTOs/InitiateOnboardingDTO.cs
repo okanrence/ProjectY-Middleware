@@ -23,5 +23,6 @@ namespace ProjectY.Middleware.Core.DTOs
 
         [Required]
         public string PhoneNumber { get; set; }
+        public bool SourceIsBvn { get; set; }
     }
 }

@@ -36,21 +36,37 @@ namespace ProjectY.Client
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddControllers();
-            services.AddScoped<IBVNServiceProvider, BvnServiceProvider>();
-            // services.AddScoped<ICustomerDAO, CustomerDAO>();
             services.AddScoped<IOnboardingService, OnboardingService>();
-            services.AddSingleton<IOmniChannelProvider, FakeOmniChannelProvider>();
+          
+
+            // DAOs
+            services.AddScoped<IOnboardingDAO, OnboardingDAO>();
+            services.AddScoped<ICustomerDAO, CustomerDAO>();
             services.AddScoped<IOtpDAO, OtpDAO>();
-            services.AddScoped<IOtpService, OtpService>();
 
             // Utilities
             services.AddScoped<ICodeGenerator, CodeGenerator>();
             services.AddScoped<ICryptoProvider, CryptoProvider>();
             services.AddScoped<IMessageProvider, MessageProvider>();
-            services.AddScoped<IMessagePackProvider, MessagePackProvider>();
 
-            var connection = Configuration.GetConnectionString("jn");
+            //Fakes
+            services.AddScoped<IMessagePackProvider, MessagePackProvider>();
+            services.AddScoped<IBnvServiceProvider, FakeBvnServiceProvider>();
+            services.AddScoped<INotifier, FakeNotifier>();
+
+
+            //concrete
+            services.AddSingleton<IOmniChannelProvider, FakeOmniChannelProvider>();
+            services.AddScoped<IOtpService, OtpService>();
+
+            var connection = Configuration.GetConnectionString("ApplicationConnection");
             services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));
+            services.Configure<SystemSettings>(opt => Configuration.GetSection("SystemSettings").Bind(opt));
+
+            services.AddSwaggerGen(c =>
+            {
+                c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo { Title = "Project Y APIs", Version = "v1" });
+            });
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -72,10 +88,13 @@ namespace ProjectY.Client
                 endpoints.MapControllers();
             });
 
-            //app.Run(async (context) => {
-            //    var client = new ServiceClient();
-            //    var response = await client.BVNEnquiryAsync("2345566777");
-            //});
+            app.UseSwagger();
+            app.UseSwaggerUI(c =>
+            {
+                string swaggerJsonBasePath = string.IsNullOrWhiteSpace(c.RoutePrefix) ? "." : "..";
+                c.SwaggerEndpoint($"{swaggerJsonBasePath}/swagger/v1/swagger.json", "FBNMobile API");
+            });
+            
         }
     }
 }

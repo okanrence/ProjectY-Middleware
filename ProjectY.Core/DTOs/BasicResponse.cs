@@ -26,8 +26,8 @@ namespace ProjectY.Middleware.Core.DTOs
     public class ErrorResponse
     {
 
-        public string ResponseCode { get; set; }
-        public string ResponseDescription { get; set; }
+        public string ErrorCode { get; set; }
+        public string Description { get; set; }
 
         public static T Create<T>(FaultMode fault, string errorCode, string errorMessage) where T : BasicResponse, new()
         {
@@ -37,8 +37,8 @@ namespace ProjectY.Middleware.Core.DTOs
                 FaultType = fault,
                 Error = new ErrorResponse
                 {
-                    ResponseCode = errorCode,
-                    ResponseDescription = errorMessage
+                    ErrorCode = errorCode,
+                    Description = errorMessage
                 }
             };
             return response;

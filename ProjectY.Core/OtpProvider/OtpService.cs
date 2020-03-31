@@ -16,29 +16,32 @@ namespace ProjectY.Middleware.Core.OtpProvider
         private readonly IOtpDAO _otpDAO;
         private readonly ICodeGenerator _codeGenerator;
         private readonly ICryptoProvider _cryptoProvider;
-        private readonly AppSettings _settings;
+        private readonly SystemSettings _settings;
         private readonly IMessageProvider _messageProvider;
+        private readonly INotifier _notifier;
 
         public OtpService(IOtpDAO otpDAO, ICodeGenerator codeGenerator, ICryptoProvider cryptoService,
-            IOptions<AppSettings> settingsProvider, IMessageProvider messageProvider)
+            IOptions<SystemSettings> settingsProvider, IMessageProvider messageProvider, INotifier notifier)
         {
             _otpDAO = otpDAO;
             _codeGenerator = codeGenerator;
             _cryptoProvider = cryptoService;
             _settings = settingsProvider.Value;
             _messageProvider = messageProvider;
+            _notifier = notifier;
         }
-        public async Task<string> CreateOtpMessage(string username, OtpPurpose otpPurpose)
+        public async Task<BasicResponse> SendOtp(string username, OtpPurpose otpPurpose)
         {
+            var result = new BasicResponse(false);
             var otp = await _otpDAO.Find(username, otpPurpose);
-            var code = _codeGenerator.Generate(_settings.CodeLength);
-            var salt = _cryptoProvider.GenerateSalt();
+            var code = await _codeGenerator.Generate(_settings.CodeLength);
+            var salt = await _cryptoProvider.GenerateSalt();
             var message = GenerateMessage(code, otpPurpose);
             if (otp == null)
             {
                 otp = new Otp
                 {
-                    Code = _cryptoProvider.GenerateHash(code, salt),
+                    Code = await _cryptoProvider.GenerateHash(code, salt),
                     Salt = salt,
                     Purpose = otpPurpose,
                     UserId = username,
@@ -50,11 +53,13 @@ namespace ProjectY.Middleware.Core.OtpProvider
             {
                 otp.Salt = salt;
                 otp.DateCreated = DateTime.UtcNow;
-                otp.Code = _cryptoProvider.GenerateHash(code, salt);
+                otp.Code = await _cryptoProvider.GenerateHash(code, salt);
                 await _otpDAO.Update(otp);
             }
 
-            return message;
+            _ = _notifier.SendSMS(username, message);
+            result.IsSuccessful = true;
+            return result;
         }
 
         private string GenerateMessage(string code, OtpPurpose otpPurpose)
@@ -78,7 +83,7 @@ namespace ProjectY.Middleware.Core.OtpProvider
                                                            _messageProvider.GetMessage(ResponseCodes.EXPIRED_OTP));
             }
 
-            if (!_cryptoProvider.AreEqual(otpValue, otp.Code, otp.Salt))
+            if (!(await _cryptoProvider.AreEqual(otpValue, otp.Code, otp.Salt)))
             {
                 return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.INVALID_OTP,
                     _messageProvider.GetMessage(ResponseCodes.INVALID_OTP));

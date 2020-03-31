@@ -4,9 +4,6 @@ using System.Data;
 using System.Text;
 using System.Threading.Tasks;
 using Dapper;
-using ProjectY.Core.DAO;
-using ProjectY.Core.Models;
-using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Models;
 
 namespace ProjectY.Middleware.Core.DAO

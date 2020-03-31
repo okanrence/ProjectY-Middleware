@@ -2,12 +2,13 @@
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.Utilities
 {
     public class CodeGenerator : ICodeGenerator
     {
-        public string Generate(int length)
+        public async Task<string> Generate(int length)
         {
             var provider = new RNGCryptoServiceProvider();
 

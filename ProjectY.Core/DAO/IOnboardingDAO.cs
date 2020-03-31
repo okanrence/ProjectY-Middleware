@@ -1,8 +1,7 @@
 using System.Threading.Tasks;
-using ProjectY.Core.Models;
-using ProjectY.Middleware.Core.DTOs;
+using ProjectY.Middleware.Core.Models;
 
-namespace ProjectY.Core.DAO
+namespace ProjectY.Middleware.Core.DAO
 {
     public interface IOnboardingDAO
     {

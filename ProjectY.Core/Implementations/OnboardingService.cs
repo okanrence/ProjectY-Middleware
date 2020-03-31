@@ -2,8 +2,6 @@
 using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
-using ProjectY.Core.DAO;
-using ProjectY.Core.Models;
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Models;
@@ -15,7 +13,7 @@ namespace ProjectY.Middleware.Core.Implementations
 {
     public class OnboardingService : IOnboardingService
     {
-        private readonly IBVNServiceProvider _bvnServiceProvider;
+        private readonly IBnvServiceProvider _bvnServiceProvider;
         private readonly IOnboardingDAO _onboardingDAO;
         private readonly ICustomerDAO _customerDAO;
         private readonly IOmniChannelProvider _omniChannelProvider;
@@ -23,7 +21,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IMessageProvider _messageProvider;
 
         public OnboardingService(
-            IBVNServiceProvider bvnServiceProvider, IOnboardingDAO onboardingDAO,
+            IBnvServiceProvider bvnServiceProvider, IOnboardingDAO onboardingDAO,
             IOmniChannelProvider omniChannelProvider, IOtpService otpService,
             IMessageProvider messageProvider, ICustomerDAO customerDAO)
         {
@@ -69,23 +67,16 @@ namespace ProjectY.Middleware.Core.Implementations
             if (validOTP.IsSuccessful == false)
             {
                 FaultMode otpFault = validOTP.FaultType;
-                string errorCode = validOTP.Error.ResponseCode;
+                string errorCode = validOTP.Error.ErrorCode;
 
                 return ErrorResponse.Create<BasicResponse>(
                         otpFault,
                         errorCode,
-                        $"{_messageProvider.GetMessage(validOTP.Error.ResponseDescription)}");
+                        $"{_messageProvider.GetMessage(validOTP.Error.Description)}");
             };
 
-            var activateCustomer = await _omniChannelProvider.ActivateProfile(request.PhoneNumber,
-                                            request.Pin, request.Password, request.SecretQuestions);
-            if (activateCustomer.IsSuccessful == false)
-            {
-                return ErrorResponse.Create<BasicResponse>(
-                        FaultMode.SERVER,
-                        ResponseCodes.SERVER_ERROR,
-                        $"{ResponseCodes.SERVER_ERROR}");
-            };
+            await _omniChannelProvider.ActivateProfile(request.PhoneNumber,
+                                           request.Pin, request.Password, request.SecretQuestions);
 
             var customer = new Customer
             {
@@ -107,7 +98,7 @@ namespace ProjectY.Middleware.Core.Implementations
             // This will be used to update the customer onboarding status to be completed in the onboarding table...
             onboarding.OnboardingStatus = OnboardingStatus.Completed.ToString();
             await _onboardingDAO.Update(onboarding);
- 
+
             response.IsSuccessful = true;
             return response;
         }
@@ -122,9 +113,11 @@ namespace ProjectY.Middleware.Core.Implementations
             {
 
                 await _omniChannelProvider.ReserveProfile(request.PhoneNumber, request.FirstName, request.LastName, request.MiddleName); //OmniChannel might be removed
+                if (!request.SourceIsBvn)
+                {
+                    await _otpService.SendOtp(request.PhoneNumber, OtpPurpose.ONBOARDING);
 
-                var message = await _otpService.CreateOtpMessage(request.PhoneNumber, OtpPurpose.ONBOARDING);
-                //Send SMS message here
+                }
 
                 var onboarding = new Onboarding
                 {
@@ -136,9 +129,9 @@ namespace ProjectY.Middleware.Core.Implementations
                     Reference = Guid.NewGuid().ToString()
                 };
 
-                 await _onboardingDAO.Add(onboarding);
+                await _onboardingDAO.Add(onboarding);
                 response.IsSuccessful = true;
-                response.SetPayload(onboarding.Reference); //this should actually be a guid. it's bad practice to return a db id to an external party. to be dealt with later
+                response.SetPayload(onboarding.Reference);
                 return response;
             }
             else
@@ -152,13 +145,14 @@ namespace ProjectY.Middleware.Core.Implementations
                         existingOnboarding.OnboardingStatus = OnboardingStatus.Completed.ToString();
                         await _onboardingDAO.Update(existingOnboarding);
 
-                        return ErrorResponse.Create<PayloadResponse<string>>(
-                      FaultMode.INVALID_OBJECT_STATE, ResponseCodes.CUSTOMER_ALREADY_EXIST, _messageProvider.GetMessage(ResponseCodes.CUSTOMER_ALREADY_EXIST));
+                        return ErrorResponse.Create<PayloadResponse<string>>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.CUSTOMER_ALREADY_EXIST, _messageProvider.GetMessage(ResponseCodes.CUSTOMER_ALREADY_EXIST));
                     }
                     else
                     {
-                        var message = await _otpService.CreateOtpMessage(request.PhoneNumber, OtpPurpose.ONBOARDING);
-                        //Send SMS message here. Interface not ready yet
+                        if (!request.SourceIsBvn)
+                        {
+                            await _otpService.SendOtp(request.PhoneNumber, OtpPurpose.ONBOARDING);
+                        }
 
                         response.IsSuccessful = true;
                         response.SetPayload(existingOnboarding.Reference);
@@ -176,17 +170,31 @@ namespace ProjectY.Middleware.Core.Implementations
         public async Task<PayloadResponse<BvnDetailsDTO>> ValidateBvn(string bvn, string dateOfBirth)
         {
             var result = await _bvnServiceProvider.ValidateBVN(bvn);
+
             var response = new PayloadResponse<BvnDetailsDTO>(false);
+
             if (result?.Result == null)
             {
-                return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_BVN, _messageProvider.GetMessage(ResponseCodes.INVALID_BVN) );
+                return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_BVN, _messageProvider.GetMessage(ResponseCodes.INVALID_BVN));
             }
+
+
             DateTime dob = Convert.ToDateTime(dateOfBirth);
             DateTime bvnDob = Convert.ToDateTime(result.Result.DateOfBirth);
             if (!dob.Equals(bvnDob))
             {
                 return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_BVN, _messageProvider.GetMessage(ResponseCodes.INVALID_BVN));
             }
+
+            var phoneNumber = result?.Result?.PhoneNumber1 ?? result?.Result?.PhoneNumber2;
+
+            if (string.IsNullOrEmpty(phoneNumber))
+            {
+                return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_PHONE_NUMBER, _messageProvider.GetMessage(ResponseCodes.INVALID_PHONE_NUMBER));
+            }
+
+            _ = _otpService.SendOtp(result.Result.PhoneNumber1, OtpPurpose.ONBOARDING);
+
             BvnDetailsDTO bvnDetails = new BvnDetailsDTO
             {
                 FirstName = result.Result.FirstName,
@@ -198,6 +206,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 Gender = result.Result.Gender,
                 Title = result.Result.Title
             };
+
             response.IsSuccessful = true;
             response.SetPayload(bvnDetails);
             return response;

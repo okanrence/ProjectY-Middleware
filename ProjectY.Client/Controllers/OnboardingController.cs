@@ -1,7 +1,6 @@
 using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using ProjectY.Core.Models;
 using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Core.BVNService;
 using ProjectY.Middleware.Core.DAO;
@@ -10,7 +9,7 @@ using ProjectY.Middleware.Core.DTOs;
 namespace ProjectY.Middleware.Client.Controllers
 {
     [ApiController]
-    [Route("[controller]")]
+    [Route("api/v1/onboarding")]
     public class OnboardingController : RootController
     {
         private readonly IOnboardingService _service;
@@ -19,8 +18,8 @@ namespace ProjectY.Middleware.Client.Controllers
             _service = service;
         }
 
-        [HttpPost]
-        public async Task<IActionResult> InitiateOnboarding([FromBody] InitiateOnboardingDTO request)
+        [HttpPost("initiate")]
+        public async Task<IActionResult> OnboardCustomer([FromBody] InitiateOnboardingDTO request)
         {
             var result = await _service.InitiateOnboarding(request);
             if (!result.IsSuccessful)
@@ -30,9 +29,8 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok(result);
         }
 
-        [HttpPut]
-        [Route("completeonboarding")]
-        public async Task<IActionResult> CompleteOnboarding([FromBody] CompleteOnboardingRequestDTO request)
+        [HttpPut("complete")]
+        public async Task<IActionResult> OnboardCustomer([FromBody] CompleteOnboardingRequestDTO request)
         {
             var result = await _service.CompleteOnboarding(request);
             if (!result.IsSuccessful)
@@ -42,7 +40,7 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok();
         }
 
-        [HttpGet("bvn/validate")]
+        [HttpPost("bvn/verify")]
         public async Task<IActionResult> ValidateBvn([FromQuery] string bvn, [FromQuery] string dateOfBirth)
         {
             var result = await _service.ValidateBvn(bvn, dateOfBirth);
@@ -52,5 +50,7 @@ namespace ProjectY.Middleware.Client.Controllers
             }
             return Ok(result);
         }
+
+        
     }
 }

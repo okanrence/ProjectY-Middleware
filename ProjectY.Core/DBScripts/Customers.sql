@@ -1,5 +1,5 @@
 CREATE TABLE [dbo].[Customers](
-	[Id] [bigint] NOT NULL,
+	[Id] [bigint] IDENTITY(1,1) NOT NULL,
 	[BVN] [varchar](12) NULL,
 	[FirstName] [varchar](50) NOT NULL,
 	[LastName] [varchar](50) NOT NULL,

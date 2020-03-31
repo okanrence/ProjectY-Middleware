@@ -1,12 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.Utilities
 {
     public interface ICodeGenerator
     {
-        string Generate(int length);
+        Task<string> Generate(int length);
 
     }
 }

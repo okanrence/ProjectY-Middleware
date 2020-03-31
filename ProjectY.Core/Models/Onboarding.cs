@@ -1,6 +1,6 @@
 using System;
 
-namespace ProjectY.Core.Models
+namespace ProjectY.Middleware.Core.Models
 {
     public class Onboarding
     {
@@ -19,6 +19,10 @@ namespace ProjectY.Core.Models
         public DateTime? LastLogin { get; set; }
         public string OnboardingStatus { get; set; }
 
+        public Onboarding()
+        {
+            DateCreated = DateTime.Now;
+        }
     }
 
     public enum OnboardingStatus

@@ -4,7 +4,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core
 {
-    public class AppSettings
+    public class SystemSettings
     {
         public int CodeLength { get; set; }
         public int OtpDuration { get; set; }

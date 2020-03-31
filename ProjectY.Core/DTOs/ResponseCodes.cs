@@ -12,7 +12,7 @@ namespace ProjectY.Middleware.Core.DTOs
         public const string INVALID_INPUT_PARAMETER = "003";
         public const string CUSTOMER_NOT_FOUND = "004";
         public const string CUSTOMER_ALREADY_EXIST = "005";
-        public const string SERVER_ERROR = "006";
-        public const string INVALID_BVN = "007";
+        public const string INVALID_BVN = "006";
+        public const string INVALID_PHONE_NUMBER = "007";
     }
 }
