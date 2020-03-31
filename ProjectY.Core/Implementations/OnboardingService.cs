@@ -193,14 +193,14 @@ namespace ProjectY.Middleware.Core.Implementations
                 return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_PHONE_NUMBER, _messageProvider.GetMessage(ResponseCodes.INVALID_PHONE_NUMBER));
             }
 
-            _ = _otpService.SendOtp(result.Result.PhoneNumber1, OtpPurpose.ONBOARDING);
+            _ = _otpService.SendOtp(phoneNumber, OtpPurpose.ONBOARDING);
 
             BvnDetailsDTO bvnDetails = new BvnDetailsDTO
             {
                 FirstName = result.Result.FirstName,
                 LastName = result.Result.LastName,
                 MiddleName = result.Result.MiddleName,
-                PhoneNumber = result.Result.PhoneNumber1,
+                PhoneNumber = phoneNumber,
                 Email = result.Result.Email,
                 DateOfBirth = Convert.ToDateTime(result.Result.DateOfBirth),
                 Gender = result.Result.Gender,
