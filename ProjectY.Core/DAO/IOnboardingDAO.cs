@@ -3,7 +3,7 @@ using ProjectY.Middleware.Core.Models;
 
 namespace ProjectY.Middleware.Core.DAO
 {
-    public interface IOnboardingDAO
+    public interface IOnboardingDAO : IBaseConnection
     {
         Task<Onboarding> FindByPhoneNumber(string phoneNumber);
         Task<long> Add(Onboarding onboarding);

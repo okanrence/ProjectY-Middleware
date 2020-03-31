@@ -16,33 +16,52 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IBnvServiceProvider _bvnServiceProvider;
         private readonly IOnboardingDAO _onboardingDAO;
         private readonly ICustomerDAO _customerDAO;
-        private readonly IOmniChannelProvider _omniChannelProvider;
         private readonly IOtpService _otpService;
+        private readonly ISecretQuestionDAO _secretQuestionDAO;
         private readonly IMessageProvider _messageProvider;
+        private readonly IValidators _validators;
+        private readonly ICryptoProvider _cryptoProvider;
 
         public OnboardingService(
-            IBnvServiceProvider bvnServiceProvider, IOnboardingDAO onboardingDAO,
-            IOmniChannelProvider omniChannelProvider, IOtpService otpService,
-            IMessageProvider messageProvider, ICustomerDAO customerDAO)
+            IBnvServiceProvider bvnServiceProvider, IOnboardingDAO onboardingDAO, IOtpService otpService, ISecretQuestionDAO secretQuestionDAO,
+            IMessageProvider messageProvider, ICustomerDAO customerDAO, IValidators validators, ICryptoProvider cryptoProvider)
         {
             _otpService = otpService;
+            _secretQuestionDAO = secretQuestionDAO;
             _messageProvider = messageProvider;
-            _omniChannelProvider = omniChannelProvider;
             _onboardingDAO = onboardingDAO;
             _bvnServiceProvider = bvnServiceProvider;
             _customerDAO = customerDAO;
-
+            _validators = validators;
+            _cryptoProvider = cryptoProvider;
         }
-        public async Task<BasicResponse> CompleteOnboarding(CompleteOnboardingRequestDTO request)
+        public async Task<BasicResponse> CompleteOnboarding(CompleteOnboardingDTO request)
         {
             var response = new BasicResponse();
-            if (request.RequestBodyIsValid(out var sourceModel) == false)
+
+            if (request.IsValid(out var sourceModel) == false)
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER,
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
+
+            var IsValidPassword = await _validators.IsValidPasword(request.Password);
+            if (!IsValidPassword)
+            {
+                return ErrorResponse.Create<BasicResponse>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_INPUT_PARAMETER,
+                       _messageProvider.GetMessage(ResponseCodes.INVALID_PASSWORD_FORMAT));
+            }
+
+            var isValidPin = await _validators.IsValidPin(request.Pin);
+            if (!isValidPin)
+            {
+                return ErrorResponse.Create<BasicResponse>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_PIN_FORMAT,
+                       _messageProvider.GetMessage(ResponseCodes.INVALID_PIN_FORMAT));
+
+            }
+
 
             var customerExist = await _customerDAO.FindByPhoneNumber(request.PhoneNumber);
             if (customerExist != null)
@@ -56,27 +75,22 @@ namespace ProjectY.Middleware.Core.Implementations
             var onboarding = await _onboardingDAO.FindByPhoneNumber(request.PhoneNumber);
             if (onboarding == null)
             {
-                return ErrorResponse.Create<BasicResponse>(
-                        FaultMode.REQUESTED_ENTITY_NOT_FOUND,
-                        ResponseCodes.CUSTOMER_NOT_FOUND,
+                return ErrorResponse.Create<BasicResponse>(FaultMode.REQUESTED_ENTITY_NOT_FOUND, ResponseCodes.CUSTOMER_NOT_FOUND,
                         $"{_messageProvider.GetMessage(ResponseCodes.CUSTOMER_NOT_FOUND)}");
             };
 
-            var validOTP = await _otpService.ValidateOtp(request.PhoneNumber, request.OTP, OtpPurpose.ONBOARDING);
+            var validationResponse = await _otpService.ValidateOtp(request.PhoneNumber, request.OTP, OtpPurpose.ONBOARDING);
 
-            if (validOTP.IsSuccessful == false)
+            if (!validationResponse.IsSuccessful)
             {
-                FaultMode otpFault = validOTP.FaultType;
-                string errorCode = validOTP.Error.ErrorCode;
-
-                return ErrorResponse.Create<BasicResponse>(
-                        otpFault,
-                        errorCode,
-                        $"{_messageProvider.GetMessage(validOTP.Error.Description)}");
+                return validationResponse;
             };
 
-            await _omniChannelProvider.ActivateProfile(request.PhoneNumber,
-                                           request.Pin, request.Password, request.SecretQuestions);
+            var passwordSalt = await _cryptoProvider.GenerateSalt();
+            var password = await _cryptoProvider.GenerateHash(request.Password, passwordSalt);
+
+            var pinSalt = await _cryptoProvider.GenerateSalt();
+            var pin = await _cryptoProvider.GenerateHash(request.Pin, pinSalt);
 
             var customer = new Customer
             {
@@ -89,16 +103,41 @@ namespace ProjectY.Middleware.Core.Implementations
                 DateOfBirth = request.DateOfBirth,
                 Gender = request.Gender,
                 Title = request.Title,
-                DateCreated = DateTime.Now
+                DateCreated = DateTime.Now,
+                Password = password,
+                PasswordSalt = passwordSalt,
+                Pin = pin,
+                PinSalt = pinSalt
             };
 
-            //Adds the new customer to the database..
-            await _customerDAO.Add(customer);
 
-            // This will be used to update the customer onboarding status to be completed in the onboarding table...
+            var ticket = _customerDAO.Begin();
+            _secretQuestionDAO.Join(ticket);
+
+            var customerId = await _customerDAO.Add(customer);
+
+            var securityQuestions = new List<SecretQuestion>();
+
+            foreach (var securityQuestion in request.SecretQuestions)
+            {
+                var salt = await _cryptoProvider.GenerateSalt();
+                var hashedAnswer = await _cryptoProvider.GenerateHash(securityQuestion.Answer, salt);
+                Models.SecretQuestion newSecurityQuestion = new Models.SecretQuestion
+                {
+                    Question = securityQuestion.Question,
+                    Answer = hashedAnswer,
+                    AnswerSalt = salt,
+                    CustomerId = customerId,
+                    DateCreated = DateTime.Now
+                };
+                securityQuestions.Add(newSecurityQuestion);
+            }
+
+            await _secretQuestionDAO.AddMany(securityQuestions);
+
             onboarding.OnboardingStatus = OnboardingStatus.Completed.ToString();
             await _onboardingDAO.Update(onboarding);
-
+            ticket.Commit();
             response.IsSuccessful = true;
             return response;
         }
@@ -108,15 +147,21 @@ namespace ProjectY.Middleware.Core.Implementations
         {
             var response = new PayloadResponse<string>(false);
 
+            if (request.IsValid(out var sourceModel) == false)
+            {
+                return ErrorResponse.Create<PayloadResponse<string>>(FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER, $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+            };
+
+
+
             Onboarding existingOnboarding = await _onboardingDAO.FindByPhoneNumber(request.PhoneNumber);
+
             if (existingOnboarding == null)
             {
-
-                await _omniChannelProvider.ReserveProfile(request.PhoneNumber, request.FirstName, request.LastName, request.MiddleName); //OmniChannel might be removed
                 if (!request.SourceIsBvn)
                 {
                     await _otpService.SendOtp(request.PhoneNumber, OtpPurpose.ONBOARDING);
-
                 }
 
                 var onboarding = new Onboarding

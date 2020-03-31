@@ -8,5 +8,7 @@ namespace ProjectY.Middleware.Core
     {
         public int CodeLength { get; set; }
         public int OtpDuration { get; set; }
+        public int MinPasswordLength { get; set; }
+        
     }
 }

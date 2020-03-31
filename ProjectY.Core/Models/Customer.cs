@@ -18,6 +18,10 @@ namespace ProjectY.Middleware.Core.Models
         public string PhoneNumber { get; set; }
         public DateTime DateCreated { get; set; }
         public DateTime? LastLogin { get; set; }
+        public string Password { get; set; }
+        public string PasswordSalt { get; set; }
+        public string Pin { get; set; }
+        public string PinSalt { get; set; }
 
     }
 

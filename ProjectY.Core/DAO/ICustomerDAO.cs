@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.DAO
 {
-    public interface ICustomerDAO
+    public interface ICustomerDAO : IBaseConnection
     { 
         Task<long> Add(Customer customer);
         Task<Customer> FindById(long Id); 

@@ -7,22 +7,31 @@ namespace ProjectY.Middleware.Core.DTOs
 {
     public class InitiateOnboardingDTO
     {
-        [Required]
-        [MinLength(2)]
-        [MaxLength(50)]
         public string FirstName { get; set; }
-
-        [Required]
-        [MinLength(2)]
-        [MaxLength(50)]
         public string LastName { get; set; }
-
-        [MinLength(2)]
-        [MaxLength(50)]
         public string MiddleName { get; set; }
-
-        [Required]
         public string PhoneNumber { get; set; }
         public bool SourceIsBvn { get; set; }
+        public bool IsValid(out string sourceModel)
+        {
+            sourceModel = string.Empty;
+
+            if (string.IsNullOrEmpty(PhoneNumber))
+            {
+                sourceModel = "Phone number";
+                return false;
+            }
+            if (LastName?.Length > 50 || LastName?.Length < 2)
+            {
+                sourceModel = "LastName";
+                return false;
+            }
+            if (FirstName?.Length > 50 || FirstName?.Length < 2)
+            {
+                sourceModel = "FirstName";
+                return false;
+            }
+            return true;
+        }
     }
 }

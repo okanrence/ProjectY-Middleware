@@ -90,7 +90,11 @@ namespace ProjectY.Middleware.Core.DAO
                                 Title = @Title, 
                                 PhoneNumber = @PhoneNumber, 
                                 DateCreated = @DateCreated, 
-                                OnboardingStatus = @OnboardingStatus
+                                OnboardingStatus = @OnboardingStatus,
+                                Pin = @Pin,
+                                PinSalt = @PinSalt,
+                                Password = @Password,
+                                PasswordSalt = @PasswordSalt
                           WHERE Id = @Id";
 
             await _dbConnection.ExecuteAsync(sql, customer, UnitOfWorkSession?.GetDbTransaction());

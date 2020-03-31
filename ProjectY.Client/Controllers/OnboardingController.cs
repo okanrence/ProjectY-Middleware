@@ -30,7 +30,7 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         [HttpPut("complete")]
-        public async Task<IActionResult> OnboardCustomer([FromBody] CompleteOnboardingRequestDTO request)
+        public async Task<IActionResult> OnboardCustomer([FromBody] CompleteOnboardingDTO request)
         {
             var result = await _service.CompleteOnboarding(request);
             if (!result.IsSuccessful)

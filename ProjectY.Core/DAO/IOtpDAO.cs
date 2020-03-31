@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.DAO
 {
-    public interface IOtpDAO
+    public interface IOtpDAO : IBaseConnection
     {
         Task Add(Otp otp);
         Task Delete(long id);

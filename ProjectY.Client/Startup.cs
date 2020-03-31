@@ -43,6 +43,7 @@ namespace ProjectY.Client
             services.AddScoped<IOnboardingDAO, OnboardingDAO>();
             services.AddScoped<ICustomerDAO, CustomerDAO>();
             services.AddScoped<IOtpDAO, OtpDAO>();
+            services.AddScoped<ISecretQuestionDAO, SecretQuestionDAO>();
 
             // Utilities
             services.AddScoped<ICodeGenerator, CodeGenerator>();
@@ -56,7 +57,6 @@ namespace ProjectY.Client
 
 
             //concrete
-            services.AddSingleton<IOmniChannelProvider, FakeOmniChannelProvider>();
             services.AddScoped<IOtpService, OtpService>();
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");

@@ -20,7 +20,6 @@ namespace ProjectY.Middleware.Core.DAO
             try
             {
 
-
                 string query = @"INSERT INTO OTPs
                              (userid,
                               salt,

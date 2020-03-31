@@ -4,7 +4,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
-    public class SecretQuestion
+    public class SecretQuestionDTO
     {
         public string Question { get; set; }
         public string Answer { get; set; }

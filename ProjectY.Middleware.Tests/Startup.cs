@@ -56,6 +56,7 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<IOnboardingDAO, OnboardingDAO>();
             services.AddScoped<ICustomerDAO, CustomerDAO>();
             services.AddScoped<IOtpDAO, OtpDAO>();
+            services.AddScoped<ISecretQuestionDAO, SecretQuestionDAO>();
 
             // Utilities
             services.AddScoped<ICodeGenerator, CodeGenerator>();
@@ -68,7 +69,6 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<INotifier, FakeNotifier>();
 
             //concrete
-            services.AddSingleton<IOmniChannelProvider, FakeOmniChannelProvider>();
             services.AddScoped<IOtpService, OtpService>();
 
             var connection = config.GetConnectionString("ApplicationConnection");
