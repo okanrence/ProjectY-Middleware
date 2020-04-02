@@ -11,6 +11,7 @@ namespace ProjectY.Middleware.Core.DAO
     {
         Task<long> Add(Session session);
         Task<Session> FindByPhoneNumber(string PhoneNumber);
-        Task Delete(LogoutRequestDTO logoutRequestDTO);
+        Task<Session> FindByAuthToken(string AuthToken);
+        Task Delete(string AuthToken);
     }
 }

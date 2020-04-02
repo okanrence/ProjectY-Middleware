@@ -9,15 +9,15 @@ using ProjectY.Middleware.Core.Utilities;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
-    class CustomerAuthentication : ICustomerAuthentication
+    public class CustomerAuthentication : ICustomerAuthentication
     {
         private readonly ICustomerDAO _customerDAO;
         private readonly IMessageProvider _messageProvider;
         private readonly ICryptoProvider _cryptoProvider;
         private readonly IUserSessionDAO _userSessionDAO;
 
-        public CustomerAuthentication(ICustomerDAO customerDAO, 
-                                      ICryptoProvider cryptoProvider, 
+        public CustomerAuthentication(ICustomerDAO customerDAO,
+                                      ICryptoProvider cryptoProvider,
                                       IMessageProvider messageProvider,
                                       IUserSessionDAO userSessionDAO)
         {
@@ -26,14 +26,22 @@ namespace ProjectY.Middleware.Core.Implementations
             _messageProvider = messageProvider;
             _userSessionDAO = userSessionDAO;
         }
-        public async Task<BasicResponse> Login(LoginRequestDTO request)
+        public async Task<PayloadResponse<string>> Login(LoginRequestDTO request)
         {
             var response = new PayloadResponse<string>();
+
+            if (request.IsValid(out var sourceModel) == false)
+            {
+                return ErrorResponse.Create<PayloadResponse<string>>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+            };
 
             var customer = await _customerDAO.FindByPhoneNumber(request.PhoneNumber);
             if (customer == null)
             {
-                return ErrorResponse.Create<BasicResponse>(
+                return ErrorResponse.Create<PayloadResponse<string>>(
                         FaultMode.REQUESTED_ENTITY_NOT_FOUND,
                         ResponseCodes.INVALID_LOGIN_DETAILS,
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_LOGIN_DETAILS)}");
@@ -42,46 +50,52 @@ namespace ProjectY.Middleware.Core.Implementations
             var verifyPassword = await _cryptoProvider.AreEqual(request.Password, customer.Password, customer.PasswordSalt);
             if (!verifyPassword)
             {
-                return ErrorResponse.Create<BasicResponse>(
+                return ErrorResponse.Create<PayloadResponse<string>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.INVALID_PASSWORD,
-                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_PASSWORD)}");
+                        ResponseCodes.INVALID_LOGIN_DETAILS,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_LOGIN_DETAILS)}");
             }
 
             //Verify if the user has a current session existin...
             var ongoingSession = await _userSessionDAO.FindByPhoneNumber(request.PhoneNumber);
             if (ongoingSession != null)
             {
-                response.IsSuccessful = true;
-                response.SetPayload(ongoingSession.SessionToken);
-                return response;
+                await _userSessionDAO.Delete(ongoingSession.AuthToken);
             }
 
             var CustomerSession = new Session
             {
                 PhoneNumber = request.PhoneNumber,
-                SessionToken = Guid.NewGuid().ToString(),
+                AuthToken = Guid.NewGuid().ToString(),
                 DateCreated = DateTime.Now
             };
 
             await _userSessionDAO.Add(CustomerSession);
             response.IsSuccessful = true;
-            response.SetPayload(CustomerSession.SessionToken);
+            response.SetPayload(CustomerSession.AuthToken);
 
             return response;
         }
 
-        public async Task<BasicResponse> Logout(LogoutRequestDTO request)
+        public async Task Logout(string AuthToken)
         {
-            var response = new BasicResponse();
-            //Verify if the user has a current session existin...
-            var ongoingSession = await _userSessionDAO.FindByPhoneNumber(request.PhoneNumber);
-            if (ongoingSession != null)
+            await _userSessionDAO.Delete(AuthToken);
+        }
+
+        public async Task<PayloadResponse<Session>> ValidateSession(string AuthToken)
+        {
+            var response = new PayloadResponse<Session>();
+            var session = await _userSessionDAO.FindByAuthToken(AuthToken);
+            if (session == null)
             {
-                await _userSessionDAO.Delete(request);
-                response.IsSuccessful = true;
-                return response;
-            }
+                return ErrorResponse.Create<PayloadResponse<Session>>(
+                         FaultMode.CLIENT_INVALID_ARGUMENT,
+                         ResponseCodes.INVALID_SESSION_TOKEN,
+                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_SESSION_TOKEN)}");
+            };
+
+            response.IsSuccessful = true;
+            response.SetPayload(session);
             return response;
         }
     }

@@ -1,4 +1,5 @@
 ﻿using ProjectY.Middleware.Core.DTOs;
+using ProjectY.Middleware.Core.Models;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -8,7 +9,8 @@ namespace ProjectY.Middleware.Core
 {
     public interface ICustomerAuthentication
     {
-        Task<BasicResponse> Login(LoginRequestDTO loginRequestDto);
-        Task<BasicResponse> Logout(LogoutRequestDTO logoutRequestDTO);
+        Task<PayloadResponse<string>> Login(LoginRequestDTO loginRequestDto);
+        Task Logout(string AuthToken);
+        Task<PayloadResponse<Session>> ValidateSession(string AuthToken);
     }
 }

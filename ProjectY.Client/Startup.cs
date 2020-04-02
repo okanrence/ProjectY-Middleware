@@ -37,6 +37,7 @@ namespace ProjectY.Client
         {
             services.AddControllers();
             services.AddScoped<IOnboardingService, OnboardingService>();
+            services.AddScoped<ICustomerAuthentication, CustomerAuthentication>();
           
 
             // DAOs
@@ -44,11 +45,13 @@ namespace ProjectY.Client
             services.AddScoped<ICustomerDAO, CustomerDAO>();
             services.AddScoped<IOtpDAO, OtpDAO>();
             services.AddScoped<ISecretQuestionDAO, SecretQuestionDAO>();
+            services.AddScoped<IUserSessionDAO, UserSessionDAO>();
 
             // Utilities
             services.AddScoped<ICodeGenerator, CodeGenerator>();
             services.AddScoped<ICryptoProvider, CryptoProvider>();
             services.AddScoped<IMessageProvider, MessageProvider>();
+            services.AddScoped<IValidators, Validators>();
 
             //Fakes
             services.AddScoped<IMessagePackProvider, MessagePackProvider>();

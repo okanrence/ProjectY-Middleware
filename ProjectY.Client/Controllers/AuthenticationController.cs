@@ -34,14 +34,10 @@ namespace ProjectY.Middleware.Client.Controllers
 
         [HttpPost]
         [Route("logout")]
-        public async Task<IActionResult> Logout([FromBody] LogoutRequestDTO request)
+        public async Task<IActionResult> Logout([FromHeader] string AuthToken)
         {
-            var response = await _customerAuthentication.Logout(request);
-            if (!response.IsSuccessful)
-            {
-                return CreateResponse(response.Error, response.FaultType);
-            }
-            return Ok(response);
+            await _customerAuthentication.Logout(AuthToken);
+            return Ok();
         }
     }
 }

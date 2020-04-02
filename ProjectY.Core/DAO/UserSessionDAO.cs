@@ -41,10 +41,16 @@ namespace ProjectY.Middleware.Core.DAO
                    new Session { PhoneNumber = phoneNumber });
         }
 
-        public async Task Delete(LogoutRequestDTO logoutRequestDTO)
+        public async Task<Session> FindByAuthToken(string AuthToken)
         {
-            string query = @"DELETE FROM Session WHERE PhoneNumber = @PhoneNumber AND SessionToken = @SessionToken";
-            await _dbConnection.ExecuteAsync(query, logoutRequestDTO, UnitOfWorkSession?.GetDbTransaction());
+            return await _dbConnection.QueryFirstOrDefaultAsync<Session>("SELECT * FROM Session s WHERE s.AuthToken = @AuthToken",
+                   new Session { AuthToken = AuthToken });
+        }
+
+        public async Task Delete(string AuthToken)
+        {
+            string query = @"DELETE FROM Session WHERE AuthToken = @AuthToken";
+            await _dbConnection.ExecuteAsync(query, new { AuthToken }, UnitOfWorkSession?.GetDbTransaction());
         }
 
     }
