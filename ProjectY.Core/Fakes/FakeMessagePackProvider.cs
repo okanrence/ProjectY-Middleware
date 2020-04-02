@@ -34,9 +34,12 @@ namespace ProjectY.Middleware.Core.Fakes
                     ["003"] = "Invalid Request",
                     ["004"] = "Could not find customer profile",
                     ["005"] = "Sorry the customer already exist in the database.",
-                    ["006"] = "Sorry an error occured in the server while processing your request.",
-                    ["007"] = "Sorry the operation to create this customer failed.",
-                    ["008"] = "The BVN entered is not valid or correct."
+                    ["006"] = "Invalid BVN supplied.",
+                    ["007"] = "Sorry PHONENUMBER is not valid.",
+                    ["008"] = "Sorry the PASSWORD entered does not match the required format.",
+                    ["009"] = "Sorry the PIN entered does not match the required format.",
+                    ["010"] = "Ensure that the username and password supplied is correct.",
+                    ["011"] = "Session token is invalid."
                 },
 
             };
