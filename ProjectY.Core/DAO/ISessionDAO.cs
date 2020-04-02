@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.DAO
 {
-    public interface IUserSessionDAO
+    public interface ISessionDAO
     {
         Task<long> Add(Session session);
         Task<Session> FindByPhoneNumber(string PhoneNumber);

@@ -13,9 +13,9 @@ namespace ProjectY.Middleware.Client.Controllers
     [Route("api/v1/authentication")]
     public class AuthenticationController : RootController
     {
-        private readonly ICustomerAuthentication _customerAuthentication;
+        private readonly IAuthenticationService _customerAuthentication;
 
-        public AuthenticationController(ICustomerAuthentication customerAuthentication)
+        public AuthenticationController(IAuthenticationService customerAuthentication)
         {
             _customerAuthentication = customerAuthentication;
         }

@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core
 {
-    public interface ICustomerAuthentication
+    public interface IAuthenticationService
     {
         Task<PayloadResponse<string>> Login(LoginRequestDTO loginRequestDto);
         Task Logout(string AuthToken);

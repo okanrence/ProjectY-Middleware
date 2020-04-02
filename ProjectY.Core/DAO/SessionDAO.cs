@@ -9,9 +9,9 @@ using ProjectY.Middleware.Core.Models;
 
 namespace ProjectY.Middleware.Core.DAO
 {
-    public class UserSessionDAO : BaseConnection, IUserSessionDAO
+    public class SessionDAO : BaseConnection, ISessionDAO
     {
-        public UserSessionDAO(IDbConnection connection) : base(connection)
+        public SessionDAO(IDbConnection connection) : base(connection)
         {
         }
 

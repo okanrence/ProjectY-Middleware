@@ -9,17 +9,17 @@ using ProjectY.Middleware.Core.Utilities;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
-    public class CustomerAuthentication : ICustomerAuthentication
+    public class AuthenticationService : IAuthenticationService
     {
         private readonly ICustomerDAO _customerDAO;
         private readonly IMessageProvider _messageProvider;
         private readonly ICryptoProvider _cryptoProvider;
-        private readonly IUserSessionDAO _userSessionDAO;
+        private readonly ISessionDAO _userSessionDAO;
 
-        public CustomerAuthentication(ICustomerDAO customerDAO,
+        public AuthenticationService(ICustomerDAO customerDAO,
                                       ICryptoProvider cryptoProvider,
                                       IMessageProvider messageProvider,
-                                      IUserSessionDAO userSessionDAO)
+                                      ISessionDAO userSessionDAO)
         {
             _customerDAO = customerDAO;
             _cryptoProvider = cryptoProvider;
