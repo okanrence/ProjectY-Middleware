@@ -54,7 +54,6 @@ namespace ProjectY.Client
             services.AddScoped<IValidators, Validators>();
 
             //Fakes
-            //services.AddScoped<IMessagePackProvider, MessagePackProvider>();
             services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
             services.AddScoped<IBnvServiceProvider, FakeBvnServiceProvider>();
             services.AddScoped<INotifier, FakeNotifier>();
@@ -62,6 +61,7 @@ namespace ProjectY.Client
 
             //concrete
             services.AddScoped<IOtpService, OtpService>();
+            //services.AddScoped<IMessagePackProvider, MessagePackProvider>();
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");
             services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));
