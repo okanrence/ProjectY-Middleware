@@ -1,6 +1,3 @@
-USE [FBNYouthAppDB]
-GO
-
 /****** Object:  Table [dbo].[Session]    Script Date: 4/2/2020 12:19:12 PM ******/
 SET ANSI_NULLS ON
 GO

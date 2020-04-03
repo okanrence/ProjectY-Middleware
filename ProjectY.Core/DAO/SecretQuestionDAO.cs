@@ -50,7 +50,7 @@ namespace ProjectY.Middleware.Core.DAO
         public async Task<IEnumerable<SecretQuestion>> FindByCustomerId(long customerId)
         {
             return await _dbConnection.QueryAsync<SecretQuestion>("SELECT * FROM SecretQuestions c WHERE c.CustomerId = @CustomerId",
-                                                                   new SecretQuestion { CustomerId = customerId });
+                                                                   new SecretQuestion { UserId = customerId });
         }
 
 
@@ -60,7 +60,7 @@ namespace ProjectY.Middleware.Core.DAO
             var parameters = SecretQuestions.Select(u =>
             {
                 var tempParams = new DynamicParameters();
-                tempParams.Add("@CustomerId", u.CustomerId, DbType.String, ParameterDirection.Input);
+                tempParams.Add("@CustomerId", u.UserId, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@Question", u.Question, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@Answer", u.Answer, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@AnswerSalt", u.AnswerSalt, DbType.String, ParameterDirection.Input);
@@ -89,7 +89,7 @@ namespace ProjectY.Middleware.Core.DAO
         {
             var token = base.UnitOfWorkSession?.GetDbTransaction();
             await _dbConnection.ExecuteAsync("DELETE FROM SecretQuestions WHERE CustomerId = @CustomerId",
-                                                                   new SecretQuestion { CustomerId = customerId }, token);
+                                                                   new SecretQuestion { UserId = customerId }, token);
         }
     }
 }

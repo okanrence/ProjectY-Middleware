@@ -127,7 +127,7 @@ namespace ProjectY.Middleware.Core.Implementations
                     Question = securityQuestion.Question,
                     Answer = hashedAnswer,
                     AnswerSalt = salt,
-                    CustomerId = customerId,
+                    UserId = customerId,
                     DateCreated = DateTime.Now
                 };
                 securityQuestions.Add(newSecurityQuestion);
