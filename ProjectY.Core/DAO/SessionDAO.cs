@@ -53,5 +53,11 @@ namespace ProjectY.Middleware.Core.DAO
             await _dbConnection.ExecuteAsync(query, new { AuthToken }, UnitOfWorkSession?.GetDbTransaction());
         }
 
+        public async Task DeleteByPhoneNumber(string PhoneNumber)
+        {
+            string query = @"DELETE FROM Session WHERE PhoneNumber = @PhoneNumber";
+            await _dbConnection.ExecuteAsync(query, new { PhoneNumber }, UnitOfWorkSession?.GetDbTransaction());
+        }
+
     }
 }

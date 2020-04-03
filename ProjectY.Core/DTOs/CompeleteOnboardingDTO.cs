@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ProjectY.Middleware.Core.Utilities;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -7,10 +8,17 @@ namespace ProjectY.Middleware.Core.DTOs
 {
     public class CompleteOnboardingDTO
     {
+        private readonly IValidators _validators;
+
+        public CompleteOnboardingDTO(IValidators validators)
+        {
+            _validators = validators;
+        }
+
         public string BVN { get; set; }
         public string PhoneNumber { get; set; }
         public string EmailAddress { get; set; }
-        public DateTime? DateOfBirth { get; set; }
+        public DateTime DateOfBirth { get; set; }
         public string Gender { get; set; }
         public string Title { get; set; }
         public string OTP { get; set; }
@@ -23,6 +31,7 @@ namespace ProjectY.Middleware.Core.DTOs
         {
             sourceModel = string.Empty;
 
+            var validDOB = _validators.IsValidDOB(DateOfBirth);
 
             if (string.IsNullOrEmpty(PhoneNumber))
             {
@@ -43,6 +52,12 @@ namespace ProjectY.Middleware.Core.DTOs
             if (string.IsNullOrEmpty(Pin) || !(Pin.Equals(ConfirmPin)))
             {
                 sourceModel = "Pin";
+                return false;
+            }
+
+            if (!string.IsNullOrEmpty(validDOB))
+            {
+                sourceModel = validDOB;
                 return false;
             }
             

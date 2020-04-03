@@ -76,6 +76,30 @@ namespace ProjectY.Middleware.Core.Utilities
 
             return false;
         }
+
+        public string IsValidDOB(DateTime DOB)
+        {
+            var response = String.Empty;
+            var todayDate = DateTime.Now.Date;
+            var DateOfBirth = DOB.Date;
+
+            var Compare = DateTime.Compare(todayDate, DateOfBirth);
+            if (Compare <= 0)
+            {
+                return "Date of Birth cannot be a future or today's date.";
+            }
+
+            var currentYear = todayDate.Year;
+            var DOBYear = DateOfBirth.Year;
+
+            var minYear = currentYear - _settings.MinimumAgeLimit;
+            if (!(minYear >= DOBYear))
+            {
+                return "Minimum age requirement not met.";
+            }
+
+            return response;
+        }
     }
 }
 

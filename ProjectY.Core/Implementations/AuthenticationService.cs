@@ -56,12 +56,8 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_LOGIN_DETAILS)}");
             }
 
-            //Verify if the user has a current session existin...
-            var ongoingSession = await _userSessionDAO.FindByPhoneNumber(request.PhoneNumber);
-            if (ongoingSession != null)
-            {
-                await _userSessionDAO.Delete(ongoingSession.AuthToken);
-            }
+            //Delete current user session from database...
+            await _userSessionDAO.DeleteByPhoneNumber(request.PhoneNumber);
 
             var CustomerSession = new Session
             {
@@ -70,7 +66,18 @@ namespace ProjectY.Middleware.Core.Implementations
                 DateCreated = DateTime.Now
             };
 
+            var customerUpdate = new Customer
+            {
+                PhoneNumber = request.PhoneNumber,
+                LastLogin = CustomerSession.DateCreated
+            };
+
+            //Create a new user session for login....
             await _userSessionDAO.Add(CustomerSession);
+
+            //Update the last  login for the user to the present login time..
+            await _customerDAO.UpdateLastLogin(customerUpdate);
+
             response.IsSuccessful = true;
             response.SetPayload(CustomerSession.AuthToken);
 
