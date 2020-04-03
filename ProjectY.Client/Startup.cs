@@ -49,6 +49,7 @@ namespace ProjectY.Client
             services.AddScoped<ICodeGenerator, CodeGenerator>();
             services.AddScoped<ICryptoProvider, CryptoProvider>();
             services.AddScoped<IMessageProvider, MessageProvider>();
+           
 
             //Fakes
             services.AddScoped<IMessagePackProvider, MessagePackProvider>();

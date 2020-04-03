@@ -122,7 +122,7 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 var salt = await _cryptoProvider.GenerateSalt();
                 var hashedAnswer = await _cryptoProvider.GenerateHash(securityQuestion.Answer, salt);
-                Models.SecretQuestion newSecurityQuestion = new Models.SecretQuestion
+                SecretQuestion newSecurityQuestion = new SecretQuestion
                 {
                     Question = securityQuestion.Question,
                     Answer = hashedAnswer,
@@ -135,7 +135,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             await _secretQuestionDAO.AddMany(securityQuestions);
 
-            onboarding.OnboardingStatus = OnboardingStatus.Completed.ToString();
+            onboarding.OnboardingStatus = OnboardingStatus.Completed;
             await _onboardingDAO.Update(onboarding);
             ticket.Commit();
             response.IsSuccessful = true;
@@ -170,7 +170,7 @@ namespace ProjectY.Middleware.Core.Implementations
                     LastName = request.LastName,
                     MiddleName = request.MiddleName,
                     PhoneNumber = request.PhoneNumber,
-                    OnboardingStatus = OnboardingStatus.Started.ToString(),
+                    OnboardingStatus = OnboardingStatus.Started,
                     Reference = Guid.NewGuid().ToString()
                 };
 
@@ -181,13 +181,13 @@ namespace ProjectY.Middleware.Core.Implementations
             }
             else
             {
-                if (existingOnboarding.OnboardingStatus == OnboardingStatus.Started.ToString())
+                if (existingOnboarding.OnboardingStatus == OnboardingStatus.Started)
                 {
                     var customerExists = await _customerDAO.FindByPhoneNumber(request.PhoneNumber) != null;
 
                     if (customerExists)
                     {
-                        existingOnboarding.OnboardingStatus = OnboardingStatus.Completed.ToString();
+                        existingOnboarding.OnboardingStatus = OnboardingStatus.Completed;
                         await _onboardingDAO.Update(existingOnboarding);
 
                         return ErrorResponse.Create<PayloadResponse<string>>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.CUSTOMER_ALREADY_EXIST, _messageProvider.GetMessage(ResponseCodes.CUSTOMER_ALREADY_EXIST));
