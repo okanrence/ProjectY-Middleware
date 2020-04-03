@@ -16,6 +16,7 @@ namespace ProjectY.Middleware.Core.DTOs
         public const string INVALID_PHONE_NUMBER = "007";
         public const string INVALID_PASSWORD_FORMAT = "008";
         public const string INVALID_PIN_FORMAT = "009";
-
+        public const string INVALID_LOGIN_DETAILS = "010";
+        public const string INVALID_SESSION_TOKEN = "011";
     }
 }
