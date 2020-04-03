@@ -19,7 +19,7 @@ namespace ProjectY.Middleware.Core.DAO
         public async Task<long> Add(SecretQuestion SecretQuestion)
         {
             string sql = @"INSERT INTO SecretQuestions 
-                            (CustomerId,
+                            (UserId,
                             Question,
                             Answer,
                             AnswerSalt,
@@ -60,7 +60,7 @@ namespace ProjectY.Middleware.Core.DAO
             var parameters = SecretQuestions.Select(u =>
             {
                 var tempParams = new DynamicParameters();
-                tempParams.Add("@CustomerId", u.UserId, DbType.String, ParameterDirection.Input);
+                tempParams.Add("@UserId", u.UserId, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@Question", u.Question, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@Answer", u.Answer, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@AnswerSalt", u.AnswerSalt, DbType.String, ParameterDirection.Input);
@@ -70,13 +70,13 @@ namespace ProjectY.Middleware.Core.DAO
             var token = base.UnitOfWorkSession?.GetDbTransaction();
             await _dbConnection.ExecuteAsync(
                    @"INSERT INTO SecretQuestions 
-                            (CustomerId,
+                            (UserId,
                             Question,
                             Answer,
                             AnswerSalt,
                             DateCreated)
                         VALUES
-                            (@CustomerId,
+                            (@UserId,
                             @Question,
                             @Answer,
                             @AnswerSalt,

@@ -113,7 +113,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var ticket = _customerDAO.Begin();
             _secretQuestionDAO.Join(ticket);
-
+            _onboardingDAO.Join(ticket);
             var customerId = await _customerDAO.Add(customer);
 
             var securityQuestions = new List<SecretQuestion>();
@@ -214,9 +214,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<BvnDetailsDTO>> ValidateBvn(string bvn, string dateOfBirth)
         {
-            var result = await _bvnServiceProvider.ValidateBVN(bvn);
-
             var response = new PayloadResponse<BvnDetailsDTO>(false);
+            var result = await _bvnServiceProvider.ValidateBVN(bvn);
 
             if (result?.Result == null)
             {

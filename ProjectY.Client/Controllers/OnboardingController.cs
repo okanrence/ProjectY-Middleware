@@ -47,14 +47,14 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         [HttpPost("bvn/verify")]
-        public async Task<IActionResult> ValidateBvn([FromQuery] string bvn, [FromQuery] string dateOfBirth)
+        public async Task<IActionResult> ValidateBvn([FromBody] ValidateBvnDTO request)
         {
-            var result = await _service.ValidateBvn(bvn, dateOfBirth);
+            var result = await _service.ValidateBvn(request.Bvn, request.DateOfBirth);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
             }
-            return Ok(result);
+            return Ok(result.GetPayload());
         }
 
         

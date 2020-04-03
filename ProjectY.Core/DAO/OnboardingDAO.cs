@@ -49,7 +49,7 @@ namespace ProjectY.Middleware.Core.DAO
 
         public async Task Update(Onboarding onboarding)
         {
-            string sql = @"UPDATE Customers 
+            string sql = @"UPDATE Onboarding 
                           SET   OnboardingStatus = @OnboardingStatus
                           WHERE PhoneNumber = @PhoneNumber";
 

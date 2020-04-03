@@ -16,9 +16,9 @@ namespace ProjectY.Middleware.Core.BVNService
         private readonly ChannelFactory<IService> _factory;
         private readonly IService _serviceProxy;
         private readonly Binding _binding;
-        private readonly BVNSettings _bnvSettings;
+        private readonly BVNProviderSettings _bnvSettings;
 
-        public BvnServiceProvider(IOptions<BVNSettings> bnvSettings)
+        public BvnServiceProvider(IOptions<BVNProviderSettings> bnvSettings)
         {
             _bnvSettings = bnvSettings.Value;
             _binding = new BasicHttpBinding(BasicHttpSecurityMode.None);

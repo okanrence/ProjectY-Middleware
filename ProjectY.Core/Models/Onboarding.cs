@@ -27,7 +27,7 @@ namespace ProjectY.Middleware.Core.Models
 
     public enum OnboardingStatus
     {
-        Started,
+        Started = 1,
         Completed
     }
 }

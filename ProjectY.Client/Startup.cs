@@ -56,16 +56,19 @@ namespace ProjectY.Client
             //Fakes
             services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
             services.AddScoped<IBnvServiceProvider, FakeBvnServiceProvider>();
+            services.AddScoped<IOtpService, FakeOtpService>();
             services.AddScoped<INotifier, FakeNotifier>();
 
 
             //concrete
-            services.AddScoped<IOtpService, OtpService>();
+            // services.AddScoped<IOtpService, OtpService>();
             //services.AddScoped<IMessagePackProvider, MessagePackProvider>();
+          //  services.AddScoped<IBnvServiceProvider, BvnServiceProvider>();
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");
             services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));
             services.Configure<SystemSettings>(opt => Configuration.GetSection("SystemSettings").Bind(opt));
+            services.Configure<BVNProviderSettings>(opt => Configuration.GetSection("BVNProviderSettings").Bind(opt));
 
             services.AddSwaggerGen(c =>
             {

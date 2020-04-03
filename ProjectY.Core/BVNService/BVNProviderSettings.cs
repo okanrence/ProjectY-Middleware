@@ -4,7 +4,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.BVNService
 {
-  public  class BVNSettings
+  public  class BVNProviderSettings
     {
         public string BaseUrl { get; set; }
     }

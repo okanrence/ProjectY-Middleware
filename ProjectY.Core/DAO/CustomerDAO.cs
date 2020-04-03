@@ -28,7 +28,11 @@ namespace ProjectY.Middleware.Core.DAO
                                 Gender, 
                                 Title, 
                                 PhoneNumber, 
-                                DateCreated, 
+                                DateCreated,
+                                Password,
+                                PasswordSalt,
+                                Pin,
+                                PinSalt
                              )
                              VALUES 
                              (
@@ -42,8 +46,12 @@ namespace ProjectY.Middleware.Core.DAO
                                 @Title, 
                                 @PhoneNumber, 
                                 @DateCreated,
+                                @Password,
+                                @PasswordSalt,
+                                @Pin,
+                                @PinSalt
                             );
-                             SELECT CAST(SCOPE_IDENTITY() as long)";
+                             SELECT SCOPE_IDENTITY()";
 
             var customerCreated = await _dbConnection.QueryFirstOrDefaultAsync<long>(sql, customer, UnitOfWorkSession?.GetDbTransaction());
             return customerCreated;
@@ -81,20 +89,11 @@ namespace ProjectY.Middleware.Core.DAO
         {
             string sql = @"UPDATE Customers 
                           SET   BVN = @BVN, 
-                                FirstName = @FirstName, 
-                                LastName = @LastName, 
-                                MiddleName = @MiddleName, 
-                                EmailAddress = @EmailAddress, 
-                                DateOfBirth = @DateOfBirth, 
-                                Gender = @Gender, 
-                                Title = @Title, 
-                                PhoneNumber = @PhoneNumber, 
-                                DateCreated = @DateCreated, 
-                                OnboardingStatus = @OnboardingStatus,
                                 Pin = @Pin,
                                 PinSalt = @PinSalt,
                                 Password = @Password,
-                                PasswordSalt = @PasswordSalt
+                                PasswordSalt = @PasswordSalt,
+                                LastLogin = @LastLogin
                           WHERE Id = @Id";
 
             await _dbConnection.ExecuteAsync(sql, customer, UnitOfWorkSession?.GetDbTransaction());
