@@ -99,24 +99,5 @@ namespace ProjectY.Middleware.Core.DAO
 
             await _dbConnection.ExecuteAsync(sql, customer, UnitOfWorkSession?.GetDbTransaction());
         }
-
-        public async Task UpdateLastLogin(Customer customer)
-        {
-            string sql = @"UPDATE Customers
-                          SET   LastLogin = @LastLogin
-                          WHERE PhoneNumber = @PhoneNumber";
-
-            await _dbConnection.ExecuteAsync(sql, customer, UnitOfWorkSession?.GetDbTransaction());
-        }
-
-        public async Task UpdatePin(Customer customer)
-        {
-            string sql = @"UPDATE Customers
-                          SET   Pin = @Pin,
-                                PinSalt = @PinSalt,
-                          WHERE PhoneNumber = @PhoneNumber";
-
-            await _dbConnection.ExecuteAsync(sql, customer, UnitOfWorkSession?.GetDbTransaction());
-        }
     }
 }

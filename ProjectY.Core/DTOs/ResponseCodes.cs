@@ -19,6 +19,6 @@ namespace ProjectY.Middleware.Core.DTOs
         public const string INVALID_LOGIN_DETAILS = "010";
         public const string INVALID_SESSION_TOKEN = "011";
         public const string INVALID_DOB_RANGE = "012";
-        public const string INVALID_DOB_AGE_LIMIT = "013";
+        public const string NO_PIN = "013";
     }
 }

@@ -10,7 +10,5 @@ namespace ProjectY.Middleware.Core.DAO
         Task<Customer> FindByEmail(string email); 
         Task<Customer> FindByPhoneNumber(string phoneNumber);
         Task Update(Customer customer);
-        Task UpdateLastLogin(Customer customer);
-        Task UpdatePin(Customer customer);
     }
 }

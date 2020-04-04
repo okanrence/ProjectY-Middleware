@@ -4,7 +4,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
-    public class PinDTO
+    public class CreatePinDTO
     {
         public string PhoneNumber { get; set; }
         public string Pin { get; set; }

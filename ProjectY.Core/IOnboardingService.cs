@@ -12,7 +12,5 @@ namespace ProjectY.Middleware.Core
         Task<PayloadResponse<string>> InitiateOnboarding(InitiateOnboardingDTO request);
         Task<PayloadResponse<BvnDetailsDTO>> ValidateBvn(string bvn, string dateOfBirth);
         Task<BasicResponse> CompleteOnboarding(CompleteOnboardingDTO request);
-        Task<BasicResponse> AddPin(PinDTO request);
-        Task<PayloadResponse<bool>> PinStatus(string PhoneNumber);
     }
 }
