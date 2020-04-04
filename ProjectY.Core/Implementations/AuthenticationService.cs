@@ -14,17 +14,17 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ICustomerDAO _customerDAO;
         private readonly IMessageProvider _messageProvider;
         private readonly ICryptoProvider _cryptoProvider;
-        private readonly ISessionDAO _userSessionDAO;
+        private readonly ISessionDAO _sessionDAO;
 
         public AuthenticationService(ICustomerDAO customerDAO,
                                       ICryptoProvider cryptoProvider,
                                       IMessageProvider messageProvider,
-                                      ISessionDAO userSessionDAO)
+                                      ISessionDAO sessionDAO)
         {
             _customerDAO = customerDAO;
             _cryptoProvider = cryptoProvider;
             _messageProvider = messageProvider;
-            _userSessionDAO = userSessionDAO;
+            _sessionDAO = sessionDAO;
         }
         public async Task<PayloadResponse<string>> Login(LoginRequestDTO request)
         {
@@ -56,12 +56,8 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_LOGIN_DETAILS)}");
             }
 
-            //Verify if the user has a current session existin...
-            var ongoingSession = await _userSessionDAO.FindByPhoneNumber(request.PhoneNumber);
-            if (ongoingSession != null)
-            {
-                await _userSessionDAO.Delete(ongoingSession.AuthToken);
-            }
+            //Delete current user session from database...
+            await _sessionDAO.DeleteByPhoneNumber(request.PhoneNumber);
 
             var CustomerSession = new Session
             {
@@ -70,7 +66,19 @@ namespace ProjectY.Middleware.Core.Implementations
                 DateCreated = DateTime.Now
             };
 
-            await _userSessionDAO.Add(CustomerSession);
+            customer.LastLogin = CustomerSession.DateCreated;
+
+            var ticket = _sessionDAO.Begin();
+            _customerDAO.Join(ticket);
+
+            //Create a new user session for login....
+            await _sessionDAO.Add(CustomerSession);
+
+            //Update the last  login for the user to the present login time..
+            await _customerDAO.Update(customer);
+
+            ticket.Commit();
+
             response.IsSuccessful = true;
             response.SetPayload(CustomerSession.AuthToken);
 
@@ -79,13 +87,13 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task Logout(string AuthToken)
         {
-            await _userSessionDAO.Delete(AuthToken);
+            await _sessionDAO.Delete(AuthToken);
         }
 
         public async Task<PayloadResponse<Session>> ValidateSession(string AuthToken)
         {
             var response = new PayloadResponse<Session>();
-            var session = await _userSessionDAO.FindByAuthToken(AuthToken);
+            var session = await _sessionDAO.FindByAuthToken(AuthToken);
             if (session == null)
             {
                 return ErrorResponse.Create<PayloadResponse<Session>>(

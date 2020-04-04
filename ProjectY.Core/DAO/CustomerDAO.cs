@@ -98,6 +98,5 @@ namespace ProjectY.Middleware.Core.DAO
 
             await _dbConnection.ExecuteAsync(sql, customer, UnitOfWorkSession?.GetDbTransaction());
         }
-
     }
 }

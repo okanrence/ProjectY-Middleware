@@ -76,6 +76,20 @@ namespace ProjectY.Middleware.Core.Utilities
 
             return false;
         }
+
+        public async Task<bool> IsValidDOB(DateTime? DOB)
+        {
+            var currentYear = DateTime.Now.Year;
+            var DOBYear = DOB.Value.Year;
+            
+            var minYear = currentYear - _settings.MinimumAgeLimit;
+            if (!(minYear >= DOBYear))
+            {
+                return false;
+            }
+
+            return true;
+        }
     }
 }
 

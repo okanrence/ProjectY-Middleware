@@ -39,7 +39,9 @@ namespace ProjectY.Middleware.Core.Fakes
                     ["008"] = "Sorry the PASSWORD entered does not match the required format.",
                     ["009"] = "Sorry the PIN entered does not match the required format.",
                     ["010"] = "Ensure that the username and password supplied is correct.",
-                    ["011"] = "Session token is invalid."
+                    ["011"] = "Session token is invalid.",
+                    ["012"] = "Date of Birth must be less than or equal to the minimum age range.",
+                    ["013"] = "No pin set for this user yet."
                 },
 
             };

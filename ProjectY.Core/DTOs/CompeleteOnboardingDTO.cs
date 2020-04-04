@@ -16,17 +16,19 @@ namespace ProjectY.Middleware.Core.DTOs
         public string OTP { get; set; }
         public string Password { get; set; }
         public string ConfirmPassword { get; set; }
-        public string Pin { get; set; }
-        public string ConfirmPin { get; set; }
         public SecretQuestionDTO[] SecretQuestions { get; set; }
         public bool IsValid(out string sourceModel)
         {
             sourceModel = string.Empty;
 
-
             if (string.IsNullOrEmpty(PhoneNumber))
             {
                 sourceModel = "Phone number";
+                return false;
+            }
+            if (DateOfBirth == null)
+            {
+                sourceModel = "Date of Birth.";
                 return false;
             }
             if (string.IsNullOrEmpty(OTP))
@@ -39,14 +41,7 @@ namespace ProjectY.Middleware.Core.DTOs
                 sourceModel = "Password";
                 return false;
             }
-            
-            if (string.IsNullOrEmpty(Pin) || !(Pin.Equals(ConfirmPin)))
-            {
-                sourceModel = "Pin";
-                return false;
-            }
-            
-            
+                            
             if (SecretQuestions == null || SecretQuestions.Length != 2)
             {
                 sourceModel = "Secret Question";

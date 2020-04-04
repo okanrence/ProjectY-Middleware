@@ -29,7 +29,7 @@ namespace ProjectY.Middleware.Core.DAO
                               @SessionToken,
                               @DateCreated
                              );
-                            SCOPE_IDENTITY()";
+                             SELECT SCOPE_IDENTITY()";
 
             var sessionId = await _dbConnection.QueryFirstOrDefaultAsync<long>(query, session, UnitOfWorkSession?.GetDbTransaction());
             return sessionId;
@@ -51,6 +51,12 @@ namespace ProjectY.Middleware.Core.DAO
         {
             string query = @"DELETE FROM Session WHERE AuthToken = @AuthToken";
             await _dbConnection.ExecuteAsync(query, new { AuthToken }, UnitOfWorkSession?.GetDbTransaction());
+        }
+
+        public async Task DeleteByPhoneNumber(string PhoneNumber)
+        {
+            string query = @"DELETE FROM Session WHERE PhoneNumber = @PhoneNumber";
+            await _dbConnection.ExecuteAsync(query, new { PhoneNumber }, UnitOfWorkSession?.GetDbTransaction());
         }
 
     }

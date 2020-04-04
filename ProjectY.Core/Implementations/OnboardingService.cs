@@ -35,9 +35,11 @@ namespace ProjectY.Middleware.Core.Implementations
             _validators = validators;
             _cryptoProvider = cryptoProvider;
         }
+
         public async Task<BasicResponse> CompleteOnboarding(CompleteOnboardingDTO request)
         {
             var response = new BasicResponse();
+
 
             if (request.IsValid(out var sourceModel) == false)
             {
@@ -47,21 +49,23 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
+            
+            var isValidDOB = await _validators.IsValidDOB(request.DateOfBirth);
+            if (!isValidDOB)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        _messageProvider.GetMessage(ResponseCodes.INVALID_DOB_RANGE));
+            }
+            
+
             var IsValidPassword = await _validators.IsValidPasword(request.Password);
             if (!IsValidPassword)
             {
                 return ErrorResponse.Create<BasicResponse>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_INPUT_PARAMETER,
                        _messageProvider.GetMessage(ResponseCodes.INVALID_PASSWORD_FORMAT));
             }
-
-            var isValidPin = await _validators.IsValidPin(request.Pin);
-            if (!isValidPin)
-            {
-                return ErrorResponse.Create<BasicResponse>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_PIN_FORMAT,
-                       _messageProvider.GetMessage(ResponseCodes.INVALID_PIN_FORMAT));
-
-            }
-
 
             var customerExist = await _customerDAO.FindByPhoneNumber(request.PhoneNumber);
             if (customerExist != null)
@@ -89,9 +93,6 @@ namespace ProjectY.Middleware.Core.Implementations
             var passwordSalt = await _cryptoProvider.GenerateSalt();
             var password = await _cryptoProvider.GenerateHash(request.Password, passwordSalt);
 
-            var pinSalt = await _cryptoProvider.GenerateSalt();
-            var pin = await _cryptoProvider.GenerateHash(request.Pin, pinSalt);
-
             var customer = new Customer
             {
                 PhoneNumber = request.PhoneNumber,
@@ -105,9 +106,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 Title = request.Title,
                 DateCreated = DateTime.Now,
                 Password = password,
-                PasswordSalt = passwordSalt,
-                Pin = pin,
-                PinSalt = pinSalt
+                PasswordSalt = passwordSalt
             };
 
 

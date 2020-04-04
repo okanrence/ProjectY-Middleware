@@ -1,4 +1,5 @@
 ﻿using ProjectY.Middleware.Core.DTOs;
+using ProjectY.Middleware.Core.Models;
 using System;
 using System.Collections.Generic;
 using System.Text;

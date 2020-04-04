@@ -19,5 +19,7 @@ namespace ProjectY.Middleware.Core.DTOs
         public const string INVALID_LOGIN_DETAILS = "010";
         public const string INVALID_SESSION_TOKEN = "011";
         public const string GENERAL_ERROR = "012";
+        public const string INVALID_DOB_RANGE = "013";
+        public const string NO_PIN = "014";
     }
 }
