@@ -28,12 +28,6 @@ namespace ProjectY.Middleware.Client.Controllers
             _service = customerService;
         }
 
-        //[HttpGet]
-        //public IActionResult Register(Customer customer)
-        //{
-        //    return Ok(_customerDAO.Add(customer));
-        //}
-
         [HttpPut("pin/create")]
         public async Task<IActionResult> AddPin([FromBody] CreatePinDTO request)
         {
@@ -54,7 +48,7 @@ namespace ProjectY.Middleware.Client.Controllers
             {
                 return CreateResponse(result.Error, result.FaultType);
             }
-            return Ok(result);
+            return Ok();
         }
     }
 }

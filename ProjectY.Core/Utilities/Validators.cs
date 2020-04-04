@@ -77,22 +77,18 @@ namespace ProjectY.Middleware.Core.Utilities
             return false;
         }
 
-        public async Task<bool> IsValidDOB(string DOB)
+        public async Task<bool> IsValidDOB(DateTime? DOB)
         {
-            var response = true;
-            var todayDate = DateTime.Now.Date;
-            var DateOfBirth = Convert.ToDateTime(DOB);
-
-            var currentYear = todayDate.Year;
-            var DOBYear = DateOfBirth.Year;
-
+            var currentYear = DateTime.Now.Year;
+            var DOBYear = DOB.Value.Year;
+            
             var minYear = currentYear - _settings.MinimumAgeLimit;
             if (!(minYear >= DOBYear))
             {
                 return false;
             }
 
-            return response;
+            return true;
         }
     }
 }

@@ -49,17 +49,16 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            if (request.DateOfBirth != null)
+            
+            var isValidDOB = await _validators.IsValidDOB(request.DateOfBirth);
+            if (!isValidDOB)
             {
-                var isValidDOB = await _validators.IsValidDOB(request.DateOfBirth.ToString());
-                if (!isValidDOB)
-                {
-                    return ErrorResponse.Create<BasicResponse>(
-                            FaultMode.CLIENT_INVALID_ARGUMENT,
-                            ResponseCodes.INVALID_INPUT_PARAMETER,
-                           _messageProvider.GetMessage(ResponseCodes.INVALID_DOB_RANGE));
-                }
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        _messageProvider.GetMessage(ResponseCodes.INVALID_DOB_RANGE));
             }
+            
 
             var IsValidPassword = await _validators.IsValidPasword(request.Password);
             if (!IsValidPassword)

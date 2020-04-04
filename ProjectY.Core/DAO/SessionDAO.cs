@@ -29,7 +29,7 @@ namespace ProjectY.Middleware.Core.DAO
                               @SessionToken,
                               @DateCreated
                              );
-                             SELECT CAST(SCOPE_IDENTITY() as long)";
+                             SELECT SCOPE_IDENTITY()";
 
             var sessionId = await _dbConnection.QueryFirstOrDefaultAsync<long>(query, session, UnitOfWorkSession?.GetDbTransaction());
             return sessionId;
