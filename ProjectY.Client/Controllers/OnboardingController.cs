@@ -46,6 +46,29 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok();
         }
 
+        [HttpPut("pin/create")]
+        public async Task<IActionResult> AddPin([FromBody] PinDTO request)
+        {
+            var result = await _service.AddPin(request);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok();
+        }
+
+        [HttpGet]
+        [Route("pin/status")]
+        public async Task<IActionResult> PinStatus([FromHeader] string PhoneNumber)
+        {
+            var result = await _service.PinStatus(PhoneNumber);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result);
+        }
+
         [HttpPost("bvn/verify")]
         public async Task<IActionResult> ValidateBvn([FromQuery] string bvn, [FromQuery] string dateOfBirth)
         {

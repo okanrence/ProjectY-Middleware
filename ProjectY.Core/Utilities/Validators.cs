@@ -77,16 +77,16 @@ namespace ProjectY.Middleware.Core.Utilities
             return false;
         }
 
-        public string IsValidDOB(DateTime DOB)
+        public async Task<string> IsValidDOB(string DOB)
         {
             var response = String.Empty;
             var todayDate = DateTime.Now.Date;
-            var DateOfBirth = DOB.Date;
+            var DateOfBirth = Convert.ToDateTime(DOB);
 
             var Compare = DateTime.Compare(todayDate, DateOfBirth);
             if (Compare <= 0)
             {
-                return "Date of Birth cannot be a future or today's date.";
+                return ResponseCodes.INVALID_DOB_RANGE;
             }
 
             var currentYear = todayDate.Year;
@@ -95,7 +95,7 @@ namespace ProjectY.Middleware.Core.Utilities
             var minYear = currentYear - _settings.MinimumAgeLimit;
             if (!(minYear >= DOBYear))
             {
-                return "Minimum age requirement not met.";
+                return ResponseCodes.INVALID_DOB_AGE_LIMIT;
             }
 
             return response;

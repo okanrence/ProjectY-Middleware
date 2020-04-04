@@ -10,6 +10,6 @@ namespace ProjectY.Middleware.Core.Utilities
     {
         Task<bool> IsValidPasword(string password);
         Task<bool> IsValidPin(string pin);
-        string IsValidDOB(DateTime DOB);
+        Task<string> IsValidDOB(string DOB);
     }
 }

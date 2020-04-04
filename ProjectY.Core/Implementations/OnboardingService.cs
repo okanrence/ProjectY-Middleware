@@ -21,6 +21,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IMessageProvider _messageProvider;
         private readonly IValidators _validators;
         private readonly ICryptoProvider _cryptoProvider;
+        private bool IsPinSet;
 
         public OnboardingService(
             IBnvServiceProvider bvnServiceProvider, IOnboardingDAO onboardingDAO, IOtpService otpService, ISecretQuestionDAO secretQuestionDAO,
@@ -34,8 +35,10 @@ namespace ProjectY.Middleware.Core.Implementations
             _customerDAO = customerDAO;
             _validators = validators;
             _cryptoProvider = cryptoProvider;
+            IsPinSet = true;
         }
-        public async Task<BasicResponse> CompleteOnboarding(CompleteOnboardingDTO request)
+
+        public async Task<BasicResponse> AddPin(PinDTO request)
         {
             var response = new BasicResponse();
 
@@ -47,21 +50,103 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
+            var isValidPin = await _validators.IsValidPin(request.Pin);
+            if (!isValidPin)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT, 
+                        ResponseCodes.INVALID_PIN_FORMAT,
+                       _messageProvider.GetMessage(ResponseCodes.INVALID_PIN_FORMAT));
+
+            }
+
+            var customerExist = await _customerDAO.FindByPhoneNumber(request.PhoneNumber);
+            if (customerExist != null)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.CUSTOMER_ALREADY_EXIST,
+                        $"{_messageProvider.GetMessage(ResponseCodes.CUSTOMER_ALREADY_EXIST)}");
+            };
+
+            var pinSalt = await _cryptoProvider.GenerateSalt();
+            var pin = await _cryptoProvider.GenerateHash(request.Pin, pinSalt);
+
+            var customer = new Customer
+            {
+                PhoneNumber = request.PhoneNumber,
+                Pin = pin,
+                PinSalt = pinSalt
+            };
+
+            await _customerDAO.UpdatePin(customer);
+            response.IsSuccessful = true;
+
+            return response;
+        }
+
+        public async Task<PayloadResponse<bool>> PinStatus(string PhoneNumber)
+        {
+            var response = new PayloadResponse<bool>();
+            
+
+            if (String.IsNullOrEmpty(PhoneNumber))
+            {
+                return ErrorResponse.Create<PayloadResponse<bool>>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        "Phone Number is required.");
+            };
+
+            var customer = await _customerDAO.FindByPhoneNumber(PhoneNumber);
+            if (customer == null)
+            {
+                return ErrorResponse.Create<PayloadResponse<bool>>(
+                        FaultMode.REQUESTED_ENTITY_NOT_FOUND, 
+                        ResponseCodes.CUSTOMER_NOT_FOUND,
+                        $"{_messageProvider.GetMessage(ResponseCodes.CUSTOMER_NOT_FOUND)}");
+            };
+            if (customer.Pin == null || customer.PinSalt == null)
+            {
+                this.IsPinSet = false;
+            }
+
+            response.SetPayload(this.IsPinSet);
+            response.IsSuccessful = true;
+            return response;
+        }
+
+        public async Task<BasicResponse> CompleteOnboarding(CompleteOnboardingDTO request)
+        {
+            var response = new BasicResponse();
+
+
+            if (request.IsValid(out var sourceModel) == false)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+            };
+
+            if (request.DateOfBirth != null)
+            {
+                var isValidDOB = await _validators.IsValidDOB(request.DateOfBirth.ToString());
+                if (!String.IsNullOrEmpty(isValidDOB))
+                {
+                    return ErrorResponse.Create<BasicResponse>(
+                            FaultMode.CLIENT_INVALID_ARGUMENT,
+                            ResponseCodes.INVALID_INPUT_PARAMETER,
+                           _messageProvider.GetMessage(isValidDOB));
+                }
+            }
+
             var IsValidPassword = await _validators.IsValidPasword(request.Password);
             if (!IsValidPassword)
             {
                 return ErrorResponse.Create<BasicResponse>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_INPUT_PARAMETER,
                        _messageProvider.GetMessage(ResponseCodes.INVALID_PASSWORD_FORMAT));
             }
-
-            var isValidPin = await _validators.IsValidPin(request.Pin);
-            if (!isValidPin)
-            {
-                return ErrorResponse.Create<BasicResponse>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_PIN_FORMAT,
-                       _messageProvider.GetMessage(ResponseCodes.INVALID_PIN_FORMAT));
-
-            }
-
 
             var customerExist = await _customerDAO.FindByPhoneNumber(request.PhoneNumber);
             if (customerExist != null)
@@ -89,9 +174,6 @@ namespace ProjectY.Middleware.Core.Implementations
             var passwordSalt = await _cryptoProvider.GenerateSalt();
             var password = await _cryptoProvider.GenerateHash(request.Password, passwordSalt);
 
-            var pinSalt = await _cryptoProvider.GenerateSalt();
-            var pin = await _cryptoProvider.GenerateHash(request.Pin, pinSalt);
-
             var customer = new Customer
             {
                 PhoneNumber = request.PhoneNumber,
@@ -105,9 +187,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 Title = request.Title,
                 DateCreated = DateTime.Now,
                 Password = password,
-                PasswordSalt = passwordSalt,
-                Pin = pin,
-                PinSalt = pinSalt
+                PasswordSalt = passwordSalt
             };
 
 
