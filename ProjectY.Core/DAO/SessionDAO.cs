@@ -20,13 +20,13 @@ namespace ProjectY.Middleware.Core.DAO
             string query = @"INSERT INTO Session
                             (
                              PhoneNumber,
-                             SessionToken,
+                             AuthToken,
                              DateCreated
                             )
                             VALUES
                              (
                               @PhoneNumber,
-                              @SessionToken,
+                              @AuthToken,
                               @DateCreated
                              );
                              SELECT SCOPE_IDENTITY()";

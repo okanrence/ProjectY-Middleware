@@ -26,13 +26,13 @@ namespace ProjectY.Middleware.Core.Implementations
             _messageProvider = messageProvider;
             _sessionDAO = sessionDAO;
         }
-        public async Task<PayloadResponse<string>> Login(LoginRequestDTO request)
+        public async Task<PayloadResponse<LoginResponseDTO>> Login(LoginRequestDTO request)
         {
-            var response = new PayloadResponse<string>();
+            var response = new PayloadResponse<LoginResponseDTO>();
 
             if (request.IsValid(out var sourceModel) == false)
             {
-                return ErrorResponse.Create<PayloadResponse<string>>(
+                return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER,
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
@@ -41,7 +41,7 @@ namespace ProjectY.Middleware.Core.Implementations
             var customer = await _customerDAO.FindByPhoneNumber(request.PhoneNumber);
             if (customer == null)
             {
-                return ErrorResponse.Create<PayloadResponse<string>>(
+                return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(
                         FaultMode.REQUESTED_ENTITY_NOT_FOUND,
                         ResponseCodes.INVALID_LOGIN_DETAILS,
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_LOGIN_DETAILS)}");
@@ -50,7 +50,7 @@ namespace ProjectY.Middleware.Core.Implementations
             var verifyPassword = await _cryptoProvider.AreEqual(request.Password, customer.Password, customer.PasswordSalt);
             if (!verifyPassword)
             {
-                return ErrorResponse.Create<PayloadResponse<string>>(
+                return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_LOGIN_DETAILS,
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_LOGIN_DETAILS)}");
@@ -80,7 +80,11 @@ namespace ProjectY.Middleware.Core.Implementations
             ticket.Commit();
 
             response.IsSuccessful = true;
-            response.SetPayload(CustomerSession.AuthToken);
+            var loginResponseDTO = new LoginResponseDTO()
+            {
+                AuthToken = CustomerSession.AuthToken
+            };
+            response.SetPayload(loginResponseDTO);
 
             return response;
         }
