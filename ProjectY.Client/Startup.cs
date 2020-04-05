@@ -38,6 +38,7 @@ namespace ProjectY.Client
             services.AddControllers();
             services.AddScoped<IOnboardingService, OnboardingService>();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
+            services.AddScoped<ICustomerService, CustomerService>();
           
 
             // DAOs
