@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using ProjectY.Middleware.Client.Filters;
 using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.DTOs;
@@ -16,22 +17,19 @@ namespace ProjectY.Middleware.Client.Controllers
     public class CustomerController : RootController
     {
         private readonly ILogger<CustomerController> _logger;
-        private readonly ICustomerDAO _customerDAO;
         private readonly ICustomerService _service;
 
-        public CustomerController(
-                    ILogger<CustomerController> logger, ICustomerDAO customerDAO, 
-                    ICustomerService customerService)
+        public CustomerController(ILogger<CustomerController> logger, ICustomerService customerService)
         {
             _logger = logger;
-            _customerDAO = customerDAO;
             _service = customerService;
         }
 
         [HttpPut("pin/create")]
-        public async Task<IActionResult> AddPin([FromBody] CreatePinDTO request)
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> AddPin([FromBody] CreatePinDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.AddPin(request);
+            var result = await _service.AddPin(user.PhoneNumber, request);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -41,9 +39,10 @@ namespace ProjectY.Middleware.Client.Controllers
 
         [HttpGet]
         [Route("pin/status")]
-        public async Task<IActionResult> GetPinStatus([FromHeader] string PhoneNumber)
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> GetPinStatus([FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.GetPinStatus(PhoneNumber);
+            var result = await _service.GetPinStatus(user.PhoneNumber);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);

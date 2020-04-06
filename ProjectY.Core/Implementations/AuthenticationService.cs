@@ -90,20 +90,21 @@ namespace ProjectY.Middleware.Core.Implementations
             await _sessionDAO.Delete(AuthToken);
         }
 
-        public async Task<PayloadResponse<Session>> ValidateSession(string AuthToken)
+        public async Task<PayloadResponse<AuthenticatedUserDTO>> ValidateSession(string AuthToken)
         {
-            var response = new PayloadResponse<Session>();
+            var response = new PayloadResponse<AuthenticatedUserDTO>();
             var session = await _sessionDAO.FindByAuthToken(AuthToken);
             if (session == null)
             {
-                return ErrorResponse.Create<PayloadResponse<Session>>(
+                return ErrorResponse.Create<PayloadResponse<AuthenticatedUserDTO>>(
                          FaultMode.CLIENT_INVALID_ARGUMENT,
                          ResponseCodes.INVALID_SESSION_TOKEN,
                          $"{_messageProvider.GetMessage(ResponseCodes.INVALID_SESSION_TOKEN)}");
             };
 
             response.IsSuccessful = true;
-            response.SetPayload(session);
+
+            response.SetPayload(new AuthenticatedUserDTO() { PhoneNumber = session.PhoneNumber });
             return response;
         }
     }

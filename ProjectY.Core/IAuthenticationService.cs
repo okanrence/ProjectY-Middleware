@@ -11,6 +11,6 @@ namespace ProjectY.Middleware.Core
     {
         Task<PayloadResponse<string>> Login(LoginRequestDTO loginRequestDto);
         Task Logout(string AuthToken);
-        Task<PayloadResponse<Session>> ValidateSession(string AuthToken);
+        Task<PayloadResponse<AuthenticatedUserDTO>> ValidateSession(string AuthToken);
     }
 }

@@ -26,7 +26,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _validators = validators;
         }
 
-        public async Task<BasicResponse> AddPin(CreatePinDTO request)
+        public async Task<BasicResponse> AddPin(string phoneNumber, CreatePinDTO request)
         {
             var response = new BasicResponse();
 
@@ -48,7 +48,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            var customer = await _customerDAO.FindByPhoneNumber(request.PhoneNumber);
+            var customer = await _customerDAO.FindByPhoneNumber(phoneNumber);
             if (customer != null)
             {
                 return ErrorResponse.Create<BasicResponse>(

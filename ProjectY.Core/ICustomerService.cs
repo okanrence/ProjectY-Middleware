@@ -8,7 +8,7 @@ namespace ProjectY.Middleware.Core
 {
     public interface ICustomerService
     {
-        Task<BasicResponse> AddPin(CreatePinDTO request);
+        Task<BasicResponse> AddPin(string PhoneNumber, CreatePinDTO request);
         Task<BasicResponse> GetPinStatus(string PhoneNumber);
     }
 }
