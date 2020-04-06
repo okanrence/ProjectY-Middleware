@@ -48,13 +48,13 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            var customer = await _customerDAO.FindByPhoneNumber(phoneNumber);
-            if (customer != null)
+            var customer = await _customerDAO.FindByPhoneNumber(request.PhoneNumber);
+            if (customer == null)
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.CUSTOMER_ALREADY_EXIST,
-                        $"{_messageProvider.GetMessage(ResponseCodes.CUSTOMER_ALREADY_EXIST)}");
+                        ResponseCodes.CUSTOMER_NOT_FOUND,
+                        $"{_messageProvider.GetMessage(ResponseCodes.CUSTOMER_NOT_FOUND)}");
             };
 
             var pinSalt = await _cryptoProvider.GenerateSalt();

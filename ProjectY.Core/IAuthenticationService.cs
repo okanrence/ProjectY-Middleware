@@ -9,7 +9,7 @@ namespace ProjectY.Middleware.Core
 {
     public interface IAuthenticationService
     {
-        Task<PayloadResponse<string>> Login(LoginRequestDTO loginRequestDto);
+        Task<PayloadResponse<LoginResponseDTO>> Login(LoginRequestDTO loginRequestDto);
         Task Logout(string AuthToken);
         Task<PayloadResponse<AuthenticatedUserDTO>> ValidateSession(string AuthToken);
     }

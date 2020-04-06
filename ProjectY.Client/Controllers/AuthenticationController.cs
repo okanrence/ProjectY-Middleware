@@ -29,7 +29,7 @@ namespace ProjectY.Middleware.Client.Controllers
             {
                 return CreateResponse(response.Error, response.FaultType);
             }
-            return Ok(response);
+            return Ok(response.GetPayload());
         }
 
         [HttpPost]
