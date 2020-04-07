@@ -82,7 +82,7 @@ namespace ProjectY.Middleware.Core.DAO
                 QueryFirstOrDefaultAsync<Customer>
                 ("SELECT * FROM Customers c WHERE c.PhoneNumber = @PhoneNumber",
                    new Customer { PhoneNumber = phoneNumber }
-    );
+                );
         }
 
         public async Task Update(Customer customer)

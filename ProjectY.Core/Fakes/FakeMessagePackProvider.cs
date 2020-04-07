@@ -42,7 +42,10 @@ namespace ProjectY.Middleware.Core.Fakes
                     ["011"] = "Session token is invalid.",
                     ["012"] = "A General error occuredin the system.",
                     ["013"] = "Date of Birth must be less than or equal to the minimum age range.",
-                    ["014"] = "No pin set for this user yet."
+                    ["014"] = "No pin set for this user yet.",
+                    ["015"] = "The New Pin must be different from the old Pin.",
+                    ["016"] = "Old Pin supplied is not correct",
+                    ["017"] = "Password is incorrect."
                 },
 
             };

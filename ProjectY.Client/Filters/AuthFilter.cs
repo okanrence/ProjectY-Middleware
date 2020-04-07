@@ -20,7 +20,7 @@ namespace ProjectY.Middleware.Client.Filters
         private readonly ILogger _logger;
         private readonly IMessageProvider _messageProvider;
 
-        public AuthFilter(AuthenticationService Service, ILogger<AuthFilter> logger, IMessageProvider messageProvider)
+        public AuthFilter(IAuthenticationService Service, ILogger<AuthFilter> logger, IMessageProvider messageProvider)
         {
             _service = Service;
             _logger = logger;

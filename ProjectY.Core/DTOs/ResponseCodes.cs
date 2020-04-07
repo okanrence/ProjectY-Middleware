@@ -21,5 +21,8 @@ namespace ProjectY.Middleware.Core.DTOs
         public const string GENERAL_ERROR = "012";
         public const string INVALID_DOB_RANGE = "013";
         public const string NO_PIN = "014";
+        public const string OLD_PIN_MATCH = "015";
+        public const string INVALID_OLD_PIN = "016";
+        public const string INVALID_PASSWORD = "017";
     }
 }
