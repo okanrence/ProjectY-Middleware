@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Options;
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Models;
@@ -15,16 +16,18 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IMessageProvider _messageProvider;
         private readonly ICryptoProvider _cryptoProvider;
         private readonly ISessionDAO _sessionDAO;
+        private readonly SystemSettings _settings;
 
         public AuthenticationService(ICustomerDAO customerDAO,
                                       ICryptoProvider cryptoProvider,
                                       IMessageProvider messageProvider,
-                                      ISessionDAO sessionDAO)
+                                      ISessionDAO sessionDAO, IOptions<SystemSettings> settingsProvider)
         {
             _customerDAO = customerDAO;
             _cryptoProvider = cryptoProvider;
             _messageProvider = messageProvider;
             _sessionDAO = sessionDAO;
+            _settings = settingsProvider.Value;
         }
         public async Task<PayloadResponse<LoginResponseDTO>> Login(LoginRequestDTO request)
         {
@@ -47,13 +50,44 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_LOGIN_DETAILS)}");
             };
 
+            if (customer.ProfileStatus == ProfileStatus.Locked.ToString() || 
+                customer.ProfileStatus == ProfileStatus.Disabled.ToString())
+            {
+                return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(
+                        FaultMode.UNAUTHORIZED,
+                        ResponseCodes.ACCOUNT_LOCKED_DISABLED,
+                        _messageProvider.GetMessage(ResponseCodes.ACCOUNT_LOCKED_DISABLED));
+            }
+
             var verifyPassword = await _cryptoProvider.AreEqual(request.Password, customer.Password, customer.PasswordSalt);
             if (!verifyPassword)
             {
-                return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(
+                if (customer.FailedLoginCounts < _settings.MaximumLoginAttempt)
+                {
+                    customer.FailedLoginCounts += 1;
+                    await _customerDAO.Update(customer);
+                }
+
+                if (customer.FailedLoginCounts == _settings.MaximumLoginAttempt)
+                {
+                    customer.ProfileStatus = ProfileStatus.Locked.ToString();
+                    await _customerDAO.Update(customer);
+                }
+
+                    return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_LOGIN_DETAILS,
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_LOGIN_DETAILS)}");
+            }
+
+            if (customer.FailedLoginCounts == _settings.MaximumLoginAttempt)
+            {
+                customer.ProfileStatus = ProfileStatus.Locked.ToString();
+                await _customerDAO.Update(customer);
+                return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(
+                        FaultMode.UNAUTHORIZED,
+                        ResponseCodes.ACCOUNT_LOCKED_DISABLED,
+                        _messageProvider.GetMessage(ResponseCodes.ACCOUNT_LOCKED_DISABLED));
             }
 
             //Delete current user session from database...

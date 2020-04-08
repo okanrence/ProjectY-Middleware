@@ -106,7 +106,9 @@ namespace ProjectY.Middleware.Core.Implementations
                 Title = request.Title,
                 DateCreated = DateTime.Now,
                 Password = password,
-                PasswordSalt = passwordSalt
+                PasswordSalt = passwordSalt,
+                FailedLoginCounts = 0,
+                ProfileStatus = ProfileStatus.Active.ToString()
             };
 
 

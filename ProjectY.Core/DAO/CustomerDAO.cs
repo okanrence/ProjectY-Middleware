@@ -32,7 +32,9 @@ namespace ProjectY.Middleware.Core.DAO
                                 Password,
                                 PasswordSalt,
                                 Pin,
-                                PinSalt
+                                PinSalt,
+                                FailedLoginCounts,
+                                ProfileStatus
                              )
                              VALUES 
                              (
@@ -49,7 +51,9 @@ namespace ProjectY.Middleware.Core.DAO
                                 @Password,
                                 @PasswordSalt,
                                 @Pin,
-                                @PinSalt
+                                @PinSalt,
+                                @FailedLoginCounts,
+                                @ProfileStatus
                             );
                              SELECT SCOPE_IDENTITY()";
 
@@ -93,7 +97,9 @@ namespace ProjectY.Middleware.Core.DAO
                                 PinSalt = @PinSalt,
                                 Password = @Password,
                                 PasswordSalt = @PasswordSalt,
-                                LastLogin = @LastLogin
+                                LastLogin = @LastLogin,
+                                FailedLoginCounts = @FailedLoginCounts,
+                                ProfileStatus = @ProfileStatus
                           WHERE Id = @Id";
 
             await _dbConnection.ExecuteAsync(sql, customer, UnitOfWorkSession?.GetDbTransaction());

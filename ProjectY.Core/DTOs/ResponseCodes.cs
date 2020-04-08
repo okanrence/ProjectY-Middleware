@@ -7,6 +7,8 @@ namespace ProjectY.Middleware.Core.DTOs
 {
     public class ResponseCodes
     {
+        public const string ACCOUNT_LOCKED_DISABLED = "023";
+
         public const string INVALID_OTP = "001";
         public const string EXPIRED_OTP = "002";
         public const string INVALID_INPUT_PARAMETER = "003";

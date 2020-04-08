@@ -29,6 +29,8 @@ namespace ProjectY.Middleware.Core.Fakes
             {
                 Mappings = new Dictionary<string, string>
                 {
+                    ["023"] = "Account is locked or disabled, contact the admin.",
+
                     ["001"] = "Invalid OTP",
                     ["002"] = "Expired OTP",
                     ["003"] = "Invalid Request",
