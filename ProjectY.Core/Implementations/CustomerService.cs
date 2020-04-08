@@ -141,7 +141,7 @@ namespace ProjectY.Middleware.Core.Implementations
             }
 
             var customer = await _customerDAO.FindByPhoneNumber(PhoneNumber);
-            if (customer.Pin == null)
+            if (string.IsNullOrEmpty(customer.Pin))
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.REQUESTED_ENTITY_NOT_FOUND,
@@ -185,7 +185,7 @@ namespace ProjectY.Middleware.Core.Implementations
             var response = new BasicResponse();
 
             var customer = await _customerDAO.FindByPhoneNumber(PhoneNumber);
-            if (customer.Pin == null)
+            if (string.IsNullOrEmpty(customer.Pin))
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.REQUESTED_ENTITY_NOT_FOUND,
