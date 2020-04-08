@@ -33,7 +33,7 @@ namespace ProjectY.Middleware.Core.DAO
                                 PasswordSalt,
                                 Pin,
                                 PinSalt,
-                                FailedLoginCounts,
+                                FailedLoginCount,
                                 ProfileStatus
                              )
                              VALUES 
@@ -52,7 +52,7 @@ namespace ProjectY.Middleware.Core.DAO
                                 @PasswordSalt,
                                 @Pin,
                                 @PinSalt,
-                                @FailedLoginCounts,
+                                @FailedLoginCount,
                                 @ProfileStatus
                             );
                              SELECT SCOPE_IDENTITY()";
@@ -98,7 +98,7 @@ namespace ProjectY.Middleware.Core.DAO
                                 Password = @Password,
                                 PasswordSalt = @PasswordSalt,
                                 LastLogin = @LastLogin,
-                                FailedLoginCounts = @FailedLoginCounts,
+                                FailedLoginCount = @FailedLoginCount,
                                 ProfileStatus = @ProfileStatus
                           WHERE Id = @Id";
 

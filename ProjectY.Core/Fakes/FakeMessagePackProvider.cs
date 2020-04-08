@@ -29,8 +29,6 @@ namespace ProjectY.Middleware.Core.Fakes
             {
                 Mappings = new Dictionary<string, string>
                 {
-                    ["023"] = "Account is locked or disabled, contact the admin.",
-
                     ["001"] = "Invalid OTP",
                     ["002"] = "Expired OTP",
                     ["003"] = "Invalid Request",
@@ -47,7 +45,10 @@ namespace ProjectY.Middleware.Core.Fakes
                     ["014"] = "No pin set for this user yet.",
                     ["015"] = "The New Pin must be different from the old Pin.",
                     ["016"] = "Old Pin supplied is not correct",
-                    ["017"] = "Password is incorrect."
+                    ["017"] = "Old Password supplied is not correct.",
+                    ["018"] = "The New Password must be different from the old password.",
+                    ["019"] = "Account is locked contact the admin.",
+                    ["020"] = "Account is disabled, contact the admin.",
                 },
 
             };

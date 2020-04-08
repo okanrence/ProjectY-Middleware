@@ -7,8 +7,6 @@ namespace ProjectY.Middleware.Core.DTOs
 {
     public class ResponseCodes
     {
-        public const string ACCOUNT_LOCKED_DISABLED = "023";
-
         public const string INVALID_OTP = "001";
         public const string EXPIRED_OTP = "002";
         public const string INVALID_INPUT_PARAMETER = "003";
@@ -25,6 +23,9 @@ namespace ProjectY.Middleware.Core.DTOs
         public const string NO_PIN = "014";
         public const string OLD_PIN_MATCH = "015";
         public const string INVALID_OLD_PIN = "016";
-        public const string INVALID_PASSWORD = "017";
+        public const string INVALID_OLD_PASSWORD = "017";
+        public const string OLD_PASSWORD_MATCH = "018";
+        public const string ACCOUNT_LOCKED = "019";
+        public const string ACCOUNT_DISABLED = "020";
     }
 }

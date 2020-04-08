@@ -76,8 +76,7 @@ namespace ProjectY.Middleware.Core.Implementations
             };
 
             var isNewPasswordValid = await _validators.IsValidPasword(request.NewPassword);
-            var isOldPasswordValid = await _validators.IsValidPasword(request.OldPassword);
-            if (!isNewPasswordValid || !isOldPasswordValid )
+            if (!isNewPasswordValid)
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
@@ -93,8 +92,18 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.INVALID_PASSWORD,
-                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_PASSWORD)}");
+                        ResponseCodes.INVALID_OLD_PASSWORD,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_OLD_PASSWORD)}");
+            }
+
+            var verifyNewPassword = await _cryptoProvider.AreEqual(request.NewPassword, customer.Password, customer.PasswordSalt);
+            if (verifyNewPassword)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.OLD_PASSWORD_MATCH,
+                        _messageProvider.GetMessage(ResponseCodes.OLD_PASSWORD_MATCH));
+
             }
 
             var newPasswordSalt = await _cryptoProvider.GenerateSalt();
@@ -122,8 +131,7 @@ namespace ProjectY.Middleware.Core.Implementations
             };
 
             var isValidPin = await _validators.IsValidPin(request.NewPin);
-            var isOldPinValid = await _validators.IsValidPin(request.OldPin);
-            if (!isValidPin || isOldPinValid)
+            if (!isValidPin)
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
@@ -150,8 +158,8 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_OLD_PIN)}");
             }
 
-            var verifyPin = await _cryptoProvider.AreEqual(request.NewPin, customer.Pin, customer.PinSalt);
-            if (verifyPin)
+            var verifyNewPin = await _cryptoProvider.AreEqual(request.NewPin, customer.Pin, customer.PinSalt);
+            if (verifyNewPin)
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
@@ -175,14 +183,6 @@ namespace ProjectY.Middleware.Core.Implementations
         public async Task<BasicResponse> GetPinStatus(string PhoneNumber)
         {
             var response = new BasicResponse();
-
-            if (String.IsNullOrEmpty(PhoneNumber))
-            {
-                return ErrorResponse.Create<BasicResponse>(
-                        FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.INVALID_INPUT_PARAMETER,
-                        "Phone Number is required.");
-            };
 
             var customer = await _customerDAO.FindByPhoneNumber(PhoneNumber);
             if (customer.Pin == null)

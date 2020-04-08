@@ -50,46 +50,40 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_LOGIN_DETAILS)}");
             };
 
-            if (customer.ProfileStatus == ProfileStatus.Locked.ToString() || 
-                customer.ProfileStatus == ProfileStatus.Disabled.ToString())
+            if (customer.ProfileStatus == ProfileStatus.Locked.ToString())
             {
                 return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(
                         FaultMode.UNAUTHORIZED,
-                        ResponseCodes.ACCOUNT_LOCKED_DISABLED,
-                        _messageProvider.GetMessage(ResponseCodes.ACCOUNT_LOCKED_DISABLED));
+                        ResponseCodes.ACCOUNT_LOCKED,
+                        _messageProvider.GetMessage(ResponseCodes.ACCOUNT_LOCKED));
+            }
+
+            if (customer.ProfileStatus == ProfileStatus.Disabled.ToString())
+            {
+                return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(
+                        FaultMode.UNAUTHORIZED,
+                        ResponseCodes.ACCOUNT_DISABLED,
+                        _messageProvider.GetMessage(ResponseCodes.ACCOUNT_DISABLED));
             }
 
             var verifyPassword = await _cryptoProvider.AreEqual(request.Password, customer.Password, customer.PasswordSalt);
             if (!verifyPassword)
             {
-                if (customer.FailedLoginCounts < _settings.MaximumLoginAttempt)
-                {
-                    customer.FailedLoginCounts += 1;
-                    await _customerDAO.Update(customer);
-                }
+                customer.FailedLoginCount += 1;
 
-                if (customer.FailedLoginCounts == _settings.MaximumLoginAttempt)
+                if (customer.FailedLoginCount >= _settings.MaximumLoginAttempt)
                 {
                     customer.ProfileStatus = ProfileStatus.Locked.ToString();
-                    await _customerDAO.Update(customer);
                 }
 
-                    return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(
-                        FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.INVALID_LOGIN_DETAILS,
-                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_LOGIN_DETAILS)}");
-            }
-
-            if (customer.FailedLoginCounts == _settings.MaximumLoginAttempt)
-            {
-                customer.ProfileStatus = ProfileStatus.Locked.ToString();
                 await _customerDAO.Update(customer);
+                
                 return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(
-                        FaultMode.UNAUTHORIZED,
-                        ResponseCodes.ACCOUNT_LOCKED_DISABLED,
-                        _messageProvider.GetMessage(ResponseCodes.ACCOUNT_LOCKED_DISABLED));
+                    FaultMode.CLIENT_INVALID_ARGUMENT,
+                    ResponseCodes.INVALID_LOGIN_DETAILS,
+                    $"{_messageProvider.GetMessage(ResponseCodes.INVALID_LOGIN_DETAILS)}");
             }
-
+            
             //Delete current user session from database...
             await _sessionDAO.DeleteByPhoneNumber(request.PhoneNumber);
 
