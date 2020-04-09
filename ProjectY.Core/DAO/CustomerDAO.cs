@@ -32,7 +32,9 @@ namespace ProjectY.Middleware.Core.DAO
                                 Password,
                                 PasswordSalt,
                                 Pin,
-                                PinSalt
+                                PinSalt,
+                                FailedLoginCount,
+                                ProfileStatus
                              )
                              VALUES 
                              (
@@ -49,7 +51,9 @@ namespace ProjectY.Middleware.Core.DAO
                                 @Password,
                                 @PasswordSalt,
                                 @Pin,
-                                @PinSalt
+                                @PinSalt,
+                                @FailedLoginCount,
+                                @ProfileStatus
                             );
                              SELECT SCOPE_IDENTITY()";
 
@@ -82,7 +86,7 @@ namespace ProjectY.Middleware.Core.DAO
                 QueryFirstOrDefaultAsync<Customer>
                 ("SELECT * FROM Customers c WHERE c.PhoneNumber = @PhoneNumber",
                    new Customer { PhoneNumber = phoneNumber }
-    );
+                );
         }
 
         public async Task Update(Customer customer)
@@ -93,7 +97,9 @@ namespace ProjectY.Middleware.Core.DAO
                                 PinSalt = @PinSalt,
                                 Password = @Password,
                                 PasswordSalt = @PasswordSalt,
-                                LastLogin = @LastLogin
+                                LastLogin = @LastLogin,
+                                FailedLoginCount = @FailedLoginCount,
+                                ProfileStatus = @ProfileStatus
                           WHERE Id = @Id";
 
             await _dbConnection.ExecuteAsync(sql, customer, UnitOfWorkSession?.GetDbTransaction());

@@ -20,6 +20,8 @@ using ProjectY.Middleware.Core.OtpProvider;
 using System.Data;
 using ProjectY.Middleware.Core.Utilities;
 using System.Data.SqlClient;
+using ProjectY.Middleware.Client.Filters;
+using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace ProjectY.Client
 {
@@ -39,6 +41,7 @@ namespace ProjectY.Client
             services.AddScoped<IOnboardingService, OnboardingService>();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<ICustomerService, CustomerService>();
+
           
 
             // DAOs
@@ -60,6 +63,8 @@ namespace ProjectY.Client
             services.AddScoped<IOtpService, FakeOtpService>();
             services.AddScoped<INotifier, FakeNotifier>();
 
+            //Filter
+            services.AddScoped<AuthFilter>();
 
             //concrete
             // services.AddScoped<IOtpService, OtpService>();
