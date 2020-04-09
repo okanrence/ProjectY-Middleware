@@ -23,7 +23,7 @@ namespace ProjectY.Middleware.Core.Models
         public string Pin { get; set; }
         public string PinSalt { get; set; }
         public int FailedLoginCount { get; set; }
-        public string ProfileStatus { get; set; }
+        public ProfileStatus ProfileStatus { get; set; }
 
     }
 

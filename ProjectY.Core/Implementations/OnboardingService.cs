@@ -108,7 +108,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 Password = password,
                 PasswordSalt = passwordSalt,
                 FailedLoginCount = 0,
-                ProfileStatus = ProfileStatus.Active.ToString()
+                ProfileStatus = ProfileStatus.Active
             };
 
 
