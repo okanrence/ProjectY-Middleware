@@ -48,7 +48,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            var customer = await _customerDAO.FindByPhoneNumber(request.PhoneNumber);
+            var customer = await _customerDAO.FindByPhoneNumber(phoneNumber);
             if (customer == null)
             {
                 return ErrorResponse.Create<BasicResponse>(
