@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using ProjectY.Core.DTOs;
 using ProjectY.Middleware.Client.Filters;
 using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Core.DAO;
@@ -47,6 +48,13 @@ namespace ProjectY.Middleware.Client.Controllers
             {
                 return CreateResponse(result.Error, result.FaultType);
             }
+            return Ok();
+        }
+
+        [HttpPost]
+        [Route("reset-password/initiate")]
+        public async Task<IActionResult> InitiatePasswordReset(InitiatePasswordResetRequestDTO request)
+        {
             return Ok();
         }
     }
