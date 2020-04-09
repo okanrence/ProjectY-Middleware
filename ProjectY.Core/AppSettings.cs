@@ -10,6 +10,7 @@ namespace ProjectY.Middleware.Core
         public int OtpDuration { get; set; }
         public int MinPasswordLength { get; set; }
         public int MinimumAgeLimit { get; set; }
+        public int MaximumLoginAttempt { get; set; }
 
     }
 }
