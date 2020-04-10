@@ -107,7 +107,8 @@ namespace ProjectY.Client
                 string swaggerJsonBasePath = string.IsNullOrWhiteSpace(c.RoutePrefix) ? "." : "..";
                 c.SwaggerEndpoint($"{swaggerJsonBasePath}/swagger/v1/swagger.json", "FBNMobile API");
             });
-            
+
+            app.UseExceptionHandler("/error/500");
         }
     }
 }
