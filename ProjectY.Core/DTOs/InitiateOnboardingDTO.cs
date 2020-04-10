@@ -12,10 +12,22 @@ namespace ProjectY.Middleware.Core.DTOs
         public string MiddleName { get; set; }
         public string PhoneNumber { get; set; }
         public bool SourceIsBvn { get; set; }
+        public string DeviceId { get; set; }
+        public string DeviceModel { get; set; }
+
         public bool IsValid(out string sourceModel)
         {
             sourceModel = string.Empty;
-
+            if (string.IsNullOrEmpty(DeviceId))
+            {
+                sourceModel = "Device Id";
+                return false;
+            }
+            if (string.IsNullOrEmpty(DeviceModel))
+            {
+                sourceModel = "Device Model";
+                return false;
+            }
             if (string.IsNullOrEmpty(PhoneNumber))
             {
                 sourceModel = "Phone number";

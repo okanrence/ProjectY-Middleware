@@ -11,6 +11,7 @@ namespace ProjectY.Middleware.Core
     {
         Task<BasicResponse> AddPin(string PhoneNumber, CreatePinDTO request);
         Task<BasicResponse> GetPinStatus(string PhoneNumber);
+
         Task<PayloadResponse<InitiatePasswordResetResponseDTO>> InitiatePasswordReset(
             InitiatePasswordResetRequestDTO request);
     }

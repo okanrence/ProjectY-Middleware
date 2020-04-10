@@ -17,6 +17,9 @@ namespace ProjectY.Middleware.Core.DTOs
         public string Password { get; set; }
         public string ConfirmPassword { get; set; }
         public SecretQuestionDTO[] SecretQuestions { get; set; }
+        public string DeviceId { get; set; }
+        public string DeviceModel { get; set; }
+
         public bool IsValid(out string sourceModel)
         {
             sourceModel = string.Empty;
@@ -24,6 +27,16 @@ namespace ProjectY.Middleware.Core.DTOs
             if (string.IsNullOrEmpty(PhoneNumber))
             {
                 sourceModel = "Phone number";
+                return false;
+            }
+            if (string.IsNullOrEmpty(DeviceId))
+            {
+                sourceModel = "DeviceId";
+                return false;
+            }
+            if (string.IsNullOrEmpty(DeviceModel))
+            {
+                sourceModel = "Device Model";
                 return false;
             }
             if (DateOfBirth == null)

@@ -22,8 +22,15 @@ namespace ProjectY.Middleware.Core.Models
         public string PasswordSalt { get; set; }
         public string Pin { get; set; }
         public string PinSalt { get; set; }
+        public int FailedLoginCount { get; set; }
+        public ProfileStatus ProfileStatus { get; set; }
 
     }
 
-    
+    public enum ProfileStatus
+    {
+        Active,
+        Locked,
+        Disabled
+    }  
 }

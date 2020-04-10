@@ -51,6 +51,32 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok();
         }
 
+        [HttpPut]
+        [Route("change/pin")]
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> ChangePin([FromBody] ChangePinDTO request, [FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.ChangePin(user.PhoneNumber, request);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok();
+        }
+
+        [HttpPut]
+        [Route("change/password")]
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDTO request, [FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.ChangePassword(user.PhoneNumber, request);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok();
+        }
+
         [HttpPost]
         [Route("reset-password/initiate")]
         public async Task<IActionResult> InitiatePasswordReset(InitiatePasswordResetRequestDTO request)
