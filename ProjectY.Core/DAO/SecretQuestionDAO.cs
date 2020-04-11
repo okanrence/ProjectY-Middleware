@@ -23,13 +23,15 @@ namespace ProjectY.Middleware.Core.DAO
                             Question,
                             Answer,
                             AnswerSalt,
-                            DateCreated) 
+                            DateCreated,
+                            QuestionReference) 
                         VALUES 
                             (@CustomerId,
                             @Question,
                             @Answer,
                             @AnswerSalt,
-                            @DateCreated);
+                            @DateCreated,
+                            @QuestionReference);
                             SELECT SCOPE_IDENTITY()";
 
             if (_dbConnection.State != ConnectionState.Open)
@@ -49,8 +51,14 @@ namespace ProjectY.Middleware.Core.DAO
 
         public async Task<IEnumerable<SecretQuestion>> FindByCustomerId(long customerId)
         {
-            return await _dbConnection.QueryAsync<SecretQuestion>("SELECT * FROM SecretQuestions c WHERE c.CustomerId = @CustomerId",
+            return await _dbConnection.QueryAsync<SecretQuestion>("SELECT * FROM SecretQuestions c WHERE c.UserId = @UserId",
                                                                    new SecretQuestion { UserId = customerId });
+        }
+
+        public async Task<SecretQuestion> FindByQuestionRef(string QuestionReference)
+        {
+            return await _dbConnection.QueryFirstOrDefaultAsync<SecretQuestion>("SELECT * FROM SecretQuestions WHERE QuestionReference = @QuestionReference",
+                                                                   new { QuestionReference });
         }
 
 
@@ -65,6 +73,7 @@ namespace ProjectY.Middleware.Core.DAO
                 tempParams.Add("@Answer", u.Answer, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@AnswerSalt", u.AnswerSalt, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@DateCreated", u.DateCreated, DbType.DateTime2, ParameterDirection.Input);
+                tempParams.Add("@QuestionReference", u.QuestionReference, DbType.String, ParameterDirection.Input);
                 return tempParams;
             });
             var token = base.UnitOfWorkSession?.GetDbTransaction();
@@ -74,13 +83,15 @@ namespace ProjectY.Middleware.Core.DAO
                             Question,
                             Answer,
                             AnswerSalt,
-                            DateCreated)
+                            DateCreated,
+                            QuestionReference)
                         VALUES
                             (@UserId,
                             @Question,
                             @Answer,
                             @AnswerSalt,
-                            @DateCreated);",
+                            @DateCreated,
+                            @QuestionReference);",
                     parameters, token).ConfigureAwait(false);
 
         }

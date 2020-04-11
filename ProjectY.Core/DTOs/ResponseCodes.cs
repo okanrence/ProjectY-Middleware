@@ -27,5 +27,6 @@ namespace ProjectY.Middleware.Core.DTOs
         public const string OLD_PASSWORD_MATCH = "018";
         public const string ACCOUNT_LOCKED = "019";
         public const string ACCOUNT_DISABLED = "020";
+        public const string INCORRECT_ANSWER = "021";
     }
 }

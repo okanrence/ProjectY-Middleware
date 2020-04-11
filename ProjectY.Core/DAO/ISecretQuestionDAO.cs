@@ -10,6 +10,7 @@ namespace ProjectY.Middleware.Core.DAO
     {
         Task<SecretQuestion> Find(long Id);
         Task<IEnumerable<SecretQuestion>> FindByCustomerId(long customerId);
+        Task<SecretQuestion> FindByQuestionRef(string QuestionReference);
         Task<long> Add(SecretQuestion securityQuestion);
         Task AddMany(IEnumerable<SecretQuestion> securityQuestions);
         Task Delete(long customerId);

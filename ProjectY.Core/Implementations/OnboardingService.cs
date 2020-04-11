@@ -125,11 +125,12 @@ namespace ProjectY.Middleware.Core.Implementations
                 var hashedAnswer = await _cryptoProvider.GenerateHash(securityQuestion.Answer, salt);
                 SecretQuestion newSecurityQuestion = new SecretQuestion
                 {
-                    Question = securityQuestion.Question,
+                    Question = securityQuestion.Question.ToLower(),
                     Answer = hashedAnswer,
                     AnswerSalt = salt,
                     UserId = customerId,
-                    DateCreated = DateTime.Now
+                    DateCreated = DateTime.Now,
+                    QuestionReference = Guid.NewGuid().ToString()
                 };
                 securityQuestions.Add(newSecurityQuestion);
             }

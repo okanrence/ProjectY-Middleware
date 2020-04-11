@@ -79,7 +79,6 @@ namespace ProjectY.Middleware.Core.DAO
                          );
         }
 
-
         public async Task<Customer> FindByPhoneNumber(string phoneNumber)
         {
             return await _dbConnection.
