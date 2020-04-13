@@ -16,7 +16,7 @@ namespace ProjectY.Middleware.Core
         Task<PayloadResponse<InitiatePasswordResetResponseDTO>> InitiatePasswordReset(
             InitiatePasswordResetRequestDTO request);
         Task<BasicResponse> CompletePasswordReset(CompletePasswordResetDTO request); 
-        Task<PayloadResponse<InitiatePinResetDTO>> InitiatePinReset(string PhoneNumber);
+        Task<PayloadResponse<InitiatePinResetResponseDTO>> InitiatePinReset(string PhoneNumber);
         Task<BasicResponse> CompletePinReset(string PhoneNumber, CompletePinResetDTO request);
     }
 }

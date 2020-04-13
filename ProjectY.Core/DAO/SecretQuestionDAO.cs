@@ -55,7 +55,7 @@ namespace ProjectY.Middleware.Core.DAO
                                                                    new SecretQuestion { UserId = customerId });
         }
 
-        public async Task<SecretQuestion> FindByQuestionRef(string QuestionReference)
+        public async Task<SecretQuestion> FindByQuestionReference(string QuestionReference)
         {
             return await _dbConnection.QueryFirstOrDefaultAsync<SecretQuestion>("SELECT * FROM SecretQuestions WHERE QuestionReference = @QuestionReference",
                                                                    new { QuestionReference });

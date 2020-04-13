@@ -4,9 +4,10 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
-    public class InitiatePinResetDTO
+    public class QuestionDTO
     {
         public string QuestionReference { get; set; }
         public string Question { get; set; }
+        public string Answer { get; set; }
     }
 }

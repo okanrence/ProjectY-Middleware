@@ -1,8 +1,9 @@
+using ProjectY.Middleware.Core.DTOs;
+
 namespace ProjectY.Core.DTOs
 {
     public class InitiatePasswordResetResponseDTO
     {
-        public string QuestionReference { get; set; }
-        public string Question { get; set; }
+        public QuestionDTO Question { get; set; }
     }
 }

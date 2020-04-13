@@ -7,8 +7,7 @@ namespace ProjectY.Middleware.Core.DTOs
     public class ChangePinDTO
     {
         public string OldPin { get; set; }
-        public string NewPin { get; set; }
-        public string ConfirmNewPin { get; set; }
+        public PinDTO ChangePin { get; set; }
         public bool IsValid(out string sourceModel)
         {
             sourceModel = string.Empty;
@@ -18,12 +17,12 @@ namespace ProjectY.Middleware.Core.DTOs
                 sourceModel = "Old Pin";
                 return false;
             }
-            if (OldPin.Equals(NewPin))
+            if (OldPin.Equals(ChangePin.Pin))
             {
                 sourceModel = "New Pin is same as old pin";
                 return false;
             }
-            if (string.IsNullOrEmpty(NewPin) || !(NewPin.Equals(ConfirmNewPin)))
+            if (string.IsNullOrEmpty(ChangePin.Pin) || !(ChangePin.Pin.Equals(ChangePin.ConfirmPin)))
             {
                 sourceModel = "New Pin";
                 return false;
