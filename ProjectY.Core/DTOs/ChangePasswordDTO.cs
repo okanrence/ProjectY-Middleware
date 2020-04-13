@@ -7,7 +7,7 @@ namespace ProjectY.Middleware.Core.DTOs
     public class ChangePasswordDTO
     {
         public string OldPassword { get; set; }
-        public PasswordDTO ChangePassword { get; set; }
+        public NewPasswordDTO NewPassword { get; set; }
         public bool IsValid(out string sourceModel)
         {
             sourceModel = string.Empty;
@@ -17,9 +17,8 @@ namespace ProjectY.Middleware.Core.DTOs
                 sourceModel = "Old Password";
                 return false;
             }
-            if (string.IsNullOrEmpty(ChangePassword.Password) || !(ChangePassword.Password.Equals(ChangePassword.ConfirmPassword)))
+            if (!NewPassword.IsValid(out sourceModel))
             {
-                sourceModel = "New Password";
                 return false;
             }
             return true;

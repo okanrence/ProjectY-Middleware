@@ -6,8 +6,8 @@ namespace ProjectY.Middleware.Core.DTOs
 {
     public class CompletePasswordResetDTO
     {
-        public QuestionDTO Question { get; set; }
-        public PasswordDTO ResetPassword { get; set; }
+        public AnswerDTO Answer { get; set; }
+        public NewPasswordDTO NewPassword { get; set; }
         public string PhoneNumber { get; set; }
         public string DeviceId { get; set; }
         public string OTP { get; set; }
@@ -31,23 +31,17 @@ namespace ProjectY.Middleware.Core.DTOs
                 sourceModel = "OTP";
                 return false;
             }
-            if (string.IsNullOrEmpty(ResetPassword.Password) || !(ResetPassword.Password.Equals(ResetPassword.ConfirmPassword)))
+
+            if (!NewPassword.IsValid(out sourceModel))
             {
-                sourceModel = "Password";
                 return false;
             }
 
-            if (string.IsNullOrEmpty(Question.QuestionReference))
+            if (!Answer.IsValid(out sourceModel))
             {
-                sourceModel = "Secret Question Reference";
                 return false;
             }
-            if (string.IsNullOrEmpty(Question.Question))
-            {
-                sourceModel = "Secret Question Answer";
-                return false;
-            }
-            
+
             return true;
         }
     }

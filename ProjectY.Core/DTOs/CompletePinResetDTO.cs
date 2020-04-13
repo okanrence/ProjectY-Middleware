@@ -6,27 +6,20 @@ namespace ProjectY.Middleware.Core.DTOs
 {
     public class CompletePinResetDTO
     {
-        public QuestionDTO Question { get; set; }
-        public PinDTO ResetPin { get; set; }
+        public AnswerDTO Answer { get; set; }
+        public NewPinDTO NewPin { get; set; }
 
         public bool IsValid(out string sourceModel)
         {
             sourceModel = string.Empty;
 
-            if (string.IsNullOrEmpty(ResetPin.Pin) || !(ResetPin.Pin.Equals(ResetPin.ConfirmPin)))
+            if (!Answer.IsValid(out sourceModel))
             {
-                sourceModel = "Pin";
                 return false;
             }
 
-            if (string.IsNullOrEmpty(Question.QuestionReference))
+            if (!NewPin.IsValid(out sourceModel))
             {
-                sourceModel = "Secret Question Reference";
-                return false;
-            }
-            if (string.IsNullOrEmpty(Question.Question))
-            {
-                sourceModel = "Secret Question Answer";
                 return false;
             }
 

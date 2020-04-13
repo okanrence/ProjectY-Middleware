@@ -38,15 +38,15 @@ namespace ProjectY.Middleware.Core.Implementations
         {
             var response = new BasicResponse();
 
-            if (request.IsValid(out var sourceModel) == false)
+            if (!request.IsValid(out var source))
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER,
-                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{source}");
             };
 
-            var isValidPin = await _validators.IsValidPin(request.CreatePin.Pin);
+            var isValidPin = await _validators.IsValidPin(request.NewPin.Pin);
             if (!isValidPin)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -60,7 +60,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
 
             var pinSalt = await _cryptoProvider.GenerateSalt();
-            var pin = await _cryptoProvider.GenerateHash(request.CreatePin.Pin, pinSalt);
+            var pin = await _cryptoProvider.GenerateHash(request.NewPin.Pin, pinSalt);
 
             customer.Pin = pin;
             customer.PinSalt = pinSalt;
@@ -75,15 +75,15 @@ namespace ProjectY.Middleware.Core.Implementations
         {
             var response = new BasicResponse();
 
-            if (request.IsValid(out var sourceModel) == false)
+            if (!request.IsValid(out var source))
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER,
-                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{source}");
             };
 
-            var isNewPasswordValid = await _validators.IsValidPasword(request.ChangePassword.Password);
+            var isNewPasswordValid = await _validators.IsValidPasword(request.NewPassword.Password);
             if (!isNewPasswordValid)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -104,7 +104,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_OLD_PASSWORD)}");
             }
 
-            var verifyNewPassword = await _cryptoProvider.AreEqual(request.ChangePassword.Password, customer.Password, customer.PasswordSalt);
+            var verifyNewPassword = await _cryptoProvider.AreEqual(request.NewPassword.Password, customer.Password, customer.PasswordSalt);
             if (verifyNewPassword)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -115,7 +115,7 @@ namespace ProjectY.Middleware.Core.Implementations
             }
 
             var newPasswordSalt = await _cryptoProvider.GenerateSalt();
-            var newPasswordHash = await _cryptoProvider.GenerateHash(request.ChangePassword.Password, newPasswordSalt);
+            var newPasswordHash = await _cryptoProvider.GenerateHash(request.NewPassword.Password, newPasswordSalt);
 
             customer.Password = newPasswordHash;
             customer.PasswordSalt = newPasswordSalt;
@@ -130,15 +130,15 @@ namespace ProjectY.Middleware.Core.Implementations
         {
             var response = new BasicResponse();
 
-            if (request.IsValid(out var sourceModel) == false)
+            if (!request.IsValid(out var source))
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER,
-                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{source}");
             };
 
-            var isValidPin = await _validators.IsValidPin(request.ChangePin.Pin);
+            var isValidPin = await _validators.IsValidPin(request.NewPin.Pin);
             if (!isValidPin)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -166,7 +166,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_OLD_PIN)}");
             }
 
-            var verifyNewPin = await _cryptoProvider.AreEqual(request.ChangePin.Pin, customer.Pin, customer.PinSalt);
+            var verifyNewPin = await _cryptoProvider.AreEqual(request.NewPin.Pin, customer.Pin, customer.PinSalt);
             if (verifyNewPin)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -177,7 +177,7 @@ namespace ProjectY.Middleware.Core.Implementations
             }
 
             var newPinSalt = await _cryptoProvider.GenerateSalt();
-            var newPinHash = await _cryptoProvider.GenerateHash(request.ChangePin.Pin, newPinSalt);
+            var newPinHash = await _cryptoProvider.GenerateHash(request.NewPin.Pin, newPinSalt);
 
             customer.Pin = newPinHash;
             customer.PinSalt = newPinSalt;
@@ -210,12 +210,12 @@ namespace ProjectY.Middleware.Core.Implementations
         {
             var response = new PayloadResponse<InitiatePasswordResetResponseDTO>(false);
 
-            if (request.IsValid(out var sourceModel) == false)
+            if (!request.IsValid(out var source))
             {
                 return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER,
-                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{source}");
             };
 
             var customer = await _customerDAO.FindByPhoneNumber(request.PhoneNumber);
@@ -227,7 +227,7 @@ namespace ProjectY.Middleware.Core.Implementations
                     $"{_messageProvider.GetMessage(ResponseCodes.CUSTOMER_NOT_FOUND)}");
             };
 
-            _ = await _otpService.SendOtp(request.PhoneNumber, OtpPurpose.PASSWORD_RESET);
+            _otpService.SendOtp(request.PhoneNumber, OtpPurpose.PASSWORD_RESET);
 
             var questions = await _secretQuestionDAO.FindByCustomerId(customer.Id);
             var questionsList = questions.ToList();
@@ -235,17 +235,15 @@ namespace ProjectY.Middleware.Core.Implementations
             Random random = new Random();
             var questionNumber = (random.Next(1, questionsList.Count)) - 1;
 
-            var SecurityQuestion = new QuestionDTO()
-            {
-                QuestionReference = questionsList[questionNumber].QuestionReference,
-                Question = questionsList[questionNumber].Question,
-                Answer = null
-            };
 
             var initiatePasswordResetResponseDTO = new InitiatePasswordResetResponseDTO
             {
-                Question = SecurityQuestion
-            };
+                Question = new QuestionDTO()
+                {
+                    QuestionReference = questionsList[questionNumber].QuestionReference,
+                    Question = questionsList[questionNumber].Question,
+                }
+        };
 
             response.SetPayload(initiatePasswordResetResponseDTO);
             response.IsSuccessful = true;
@@ -256,15 +254,15 @@ namespace ProjectY.Middleware.Core.Implementations
         {
             var response = new BasicResponse();
 
-            if (request.IsValid(out var sourceModel) == false)
+            if (!request.IsValid(out var source))
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER,
-                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{source}");
             };
 
-            var isNewPasswordValid = await _validators.IsValidPasword(request.ResetPassword.Password);
+            var isNewPasswordValid = await _validators.IsValidPasword(request.NewPassword.Password);
             if (!isNewPasswordValid)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -281,12 +279,12 @@ namespace ProjectY.Middleware.Core.Implementations
                 return validationResponse;
             };
 
-            var securityQuestion = await 
-                _secretQuestionDAO.FindByQuestionReference(request.Question.QuestionReference);
+            var secretQuestion = await 
+                _secretQuestionDAO.FindByQuestionReference(request.Answer.QuestionReference);
 
-            var verifySercurityAnswer = await _cryptoProvider.AreEqual(request.Question.Answer, 
-                securityQuestion.Answer, securityQuestion.AnswerSalt);
-            if (!verifySercurityAnswer)
+            var verifySecretQuestion = await _cryptoProvider.AreEqual(request.Answer.Answer,
+                secretQuestion.Answer, secretQuestion.AnswerSalt);
+            if (!verifySecretQuestion)
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
@@ -295,7 +293,7 @@ namespace ProjectY.Middleware.Core.Implementations
             }
 
             var newPasswordSalt = await _cryptoProvider.GenerateSalt();
-            var newPasswordHash = await _cryptoProvider.GenerateHash(request.ResetPassword.Password, newPasswordSalt);
+            var newPasswordHash = await _cryptoProvider.GenerateHash(request.NewPassword.Password, newPasswordSalt);
 
             var customer = await _customerDAO.FindByPhoneNumber(request.PhoneNumber);
 
@@ -327,17 +325,14 @@ namespace ProjectY.Middleware.Core.Implementations
 
             Random random = new Random();
             var questionNumber = (random.Next(1, questionsList.Count)) - 1;
-
-            var SecurityQuestion = new QuestionDTO()
-            {
-                QuestionReference = questionsList[questionNumber].QuestionReference,
-                Question = questionsList[questionNumber].Question,
-                Answer = null
-            };
-
+            
             var initiatePinResetResponseDTO = new InitiatePinResetResponseDTO
             {
-                Question = SecurityQuestion
+                Question = new QuestionDTO()
+                {
+                    QuestionReference = questionsList[questionNumber].QuestionReference,
+                    Question = questionsList[questionNumber].Question
+                }
             };
 
             response.SetPayload(initiatePinResetResponseDTO);
@@ -358,7 +353,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            var isValidPin = await _validators.IsValidPin(request.ResetPin.Pin);
+            var isValidPin = await _validators.IsValidPin(request.NewPin.Pin);
             if (!isValidPin)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -377,11 +372,11 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.NO_PIN)}");
             };
 
-            var securityQuestion = await _secretQuestionDAO.FindByQuestionReference(request.Question.QuestionReference);
+            var secretQuestion = await _secretQuestionDAO.FindByQuestionReference(request.Answer.QuestionReference);
 
-            var verifySercurityAnswer = await _cryptoProvider.AreEqual(request.Question.Answer,
-                securityQuestion.Answer, securityQuestion.AnswerSalt);
-            if (!verifySercurityAnswer)
+            var verifySecretQuestion = await _cryptoProvider.AreEqual(request.Answer.Answer,
+                secretQuestion.Answer, secretQuestion.AnswerSalt);
+            if (!verifySecretQuestion)
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
@@ -390,7 +385,7 @@ namespace ProjectY.Middleware.Core.Implementations
             }
 
             var newPinSalt = await _cryptoProvider.GenerateSalt();
-            var newPinHash = await _cryptoProvider.GenerateHash(request.ResetPin.Pin, newPinSalt);
+            var newPinHash = await _cryptoProvider.GenerateHash(request.NewPin.Pin, newPinSalt);
 
             customer.Pin = newPinHash;
             customer.PinSalt = newPinSalt;

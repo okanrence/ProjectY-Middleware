@@ -8,6 +8,22 @@ namespace ProjectY.Middleware.Core.DTOs
     {
         public string QuestionReference { get; set; }
         public string Question { get; set; }
-        public string Answer { get; set; }
+
+        public bool IsValid(out string problemSource)
+        {
+            problemSource = string.Empty;
+
+            if (string.IsNullOrEmpty(QuestionReference))
+            {
+                problemSource = "Question Reference";
+                return false;
+            }
+            if (string.IsNullOrEmpty(Question))
+            {
+                problemSource = "Question";
+                return false;
+            }
+            return true;
+        }
     }
 }

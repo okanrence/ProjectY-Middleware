@@ -14,7 +14,7 @@ namespace ProjectY.Middleware.Core.DTOs
         public string Gender { get; set; }
         public string Title { get; set; }
         public string OTP { get; set; }
-        public PasswordDTO CreatePassword { get; set; }
+        public NewPasswordDTO NewPassword { get; set; }
         public SecretQuestionDTO[] SecretQuestions { get; set; }
         public string DeviceId { get; set; }
         public string DeviceModel { get; set; }
@@ -48,9 +48,8 @@ namespace ProjectY.Middleware.Core.DTOs
                 sourceModel = "OTP";
                 return false;
             }
-            if (string.IsNullOrEmpty(CreatePassword.Password) || !(CreatePassword.Password.Equals(CreatePassword.ConfirmPassword)))
+            if (!NewPassword.IsValid(out sourceModel))
             {
-                sourceModel = "Password";
                 return false;
             }
                             
