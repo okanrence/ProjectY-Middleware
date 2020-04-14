@@ -55,16 +55,16 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            var customer = await _userDAO.FindById(userId);
+            var user = await _userDAO.FindById(userId);
 
 
             var pinSalt = await _cryptoProvider.GenerateSalt();
             var pin = await _cryptoProvider.GenerateHash(request.NewPin.Pin, pinSalt);
 
-            customer.Pin = pin;
-            customer.PinSalt = pinSalt;
+            user.Pin = pin;
+            user.PinSalt = pinSalt;
 
-            await _userDAO.Update(customer);
+            await _userDAO.Update(user);
             response.IsSuccessful = true;
 
             return response;
@@ -92,9 +92,9 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            var customer = await _userDAO.FindById(userId);
+            var user = await _userDAO.FindById(userId);
 
-            var verifyOldPassword = await _cryptoProvider.AreEqual(request.OldPassword, customer.Password, customer.PasswordSalt);
+            var verifyOldPassword = await _cryptoProvider.AreEqual(request.OldPassword, user.Password, user.PasswordSalt);
             if (!verifyOldPassword)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -103,7 +103,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_OLD_PASSWORD)}");
             }
 
-            var verifyNewPassword = await _cryptoProvider.AreEqual(request.NewPassword.Password, customer.Password, customer.PasswordSalt);
+            var verifyNewPassword = await _cryptoProvider.AreEqual(request.NewPassword.Password, user.Password, user.PasswordSalt);
             if (verifyNewPassword)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -116,10 +116,10 @@ namespace ProjectY.Middleware.Core.Implementations
             var newPasswordSalt = await _cryptoProvider.GenerateSalt();
             var newPasswordHash = await _cryptoProvider.GenerateHash(request.NewPassword.Password, newPasswordSalt);
 
-            customer.Password = newPasswordHash;
-            customer.PasswordSalt = newPasswordSalt;
+            user.Password = newPasswordHash;
+            user.PasswordSalt = newPasswordSalt;
 
-            await _userDAO.Update(customer);
+            await _userDAO.Update(user);
 
             response.IsSuccessful = true;
             return response;
@@ -147,8 +147,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            var customer = await _userDAO.FindById(userId);
-            if (string.IsNullOrEmpty(customer.Pin))
+            var user = await _userDAO.FindById(userId);
+            if (string.IsNullOrEmpty(user.Pin))
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.REQUESTED_ENTITY_NOT_FOUND,
@@ -156,7 +156,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.NO_PIN)}");
             };
 
-            var verifyOldPin = await _cryptoProvider.AreEqual(request.OldPin, customer.Pin, customer.PinSalt);
+            var verifyOldPin = await _cryptoProvider.AreEqual(request.OldPin, user.Pin, user.PinSalt);
             if (!verifyOldPin)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -165,7 +165,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_OLD_PIN)}");
             }
 
-            var verifyNewPin = await _cryptoProvider.AreEqual(request.NewPin.Pin, customer.Pin, customer.PinSalt);
+            var verifyNewPin = await _cryptoProvider.AreEqual(request.NewPin.Pin, user.Pin, user.PinSalt);
             if (verifyNewPin)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -178,10 +178,10 @@ namespace ProjectY.Middleware.Core.Implementations
             var newPinSalt = await _cryptoProvider.GenerateSalt();
             var newPinHash = await _cryptoProvider.GenerateHash(request.NewPin.Pin, newPinSalt);
 
-            customer.Pin = newPinHash;
-            customer.PinSalt = newPinSalt;
+            user.Pin = newPinHash;
+            user.PinSalt = newPinSalt;
 
-            await _userDAO.Update(customer);
+            await _userDAO.Update(user);
 
             response.IsSuccessful = true;
             return response;
@@ -191,8 +191,8 @@ namespace ProjectY.Middleware.Core.Implementations
         {
             var response = new BasicResponse();
 
-            var customer = await _userDAO.FindById(userId);
-            if (string.IsNullOrEmpty(customer.Pin))
+            var user = await _userDAO.FindById(userId);
+            if (string.IsNullOrEmpty(user.Pin))
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.REQUESTED_ENTITY_NOT_FOUND,
@@ -216,8 +216,8 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{source}");
             };
 
-            var customer = await _userDAO.FindByPhoneNumber(request.PhoneNumber);
-            if (customer == null)
+            var user = await _userDAO.FindByPhoneNumber(request.PhoneNumber);
+            if (user == null)
             {
                 return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(
                     FaultMode.REQUESTED_ENTITY_NOT_FOUND,
@@ -227,7 +227,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
           _ = _otpService.SendOtp(request.PhoneNumber, OtpPurpose.PASSWORD_RESET);
 
-            var questions = await _secretQuestionDAO.FindByCustomerId(customer.Id);
+            var questions = await _secretQuestionDAO.FindByCustomerId(user.Id);
             var questionsList = questions.ToList();
 
             Random random = new Random();
@@ -293,12 +293,12 @@ namespace ProjectY.Middleware.Core.Implementations
             var newPasswordSalt = await _cryptoProvider.GenerateSalt();
             var newPasswordHash = await _cryptoProvider.GenerateHash(request.NewPassword.Password, newPasswordSalt);
 
-            var customer = await _userDAO.FindByPhoneNumber(request.PhoneNumber);
+            var user = await _userDAO.FindByPhoneNumber(request.PhoneNumber);
 
-            customer.Password = newPasswordHash;
-            customer.PasswordSalt = newPasswordSalt;
+            user.Password = newPasswordHash;
+            user.PasswordSalt = newPasswordSalt;
 
-            await _userDAO.Update(customer);
+            await _userDAO.Update(user);
 
             response.IsSuccessful = true;
 
@@ -309,8 +309,8 @@ namespace ProjectY.Middleware.Core.Implementations
         {
             var response = new PayloadResponse<InitiatePinResetResponseDTO>();
 
-            var customer = await _userDAO.FindById(userId);
-            if (string.IsNullOrEmpty(customer.Pin))
+            var user = await _userDAO.FindById(userId);
+            if (string.IsNullOrEmpty(user.Pin))
             {
                 return ErrorResponse.Create<PayloadResponse<InitiatePinResetResponseDTO>>(
                         FaultMode.REQUESTED_ENTITY_NOT_FOUND,
@@ -318,18 +318,18 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.NO_PIN)}");
             };
 
-            var questions = await _secretQuestionDAO.FindByCustomerId(customer.Id);
+            var questions = await _secretQuestionDAO.FindByCustomerId(user.Id);
             var questionsList = questions.ToList();
 
             Random random = new Random();
-            var questionNumber = (random.Next(1, questionsList.Count)) - 1;
+            var questionIndex = (random.Next(1, questionsList.Count)) - 1;
             
             var initiatePinResetResponseDTO = new InitiatePinResetResponseDTO
             {
                 Question = new QuestionDTO()
                 {
-                    QuestionReference = questionsList[questionNumber].QuestionReference,
-                    Question = questionsList[questionNumber].Question
+                    QuestionReference = questionsList[questionIndex].QuestionReference,
+                    Question = questionsList[questionIndex].Question
                 }
             };
 
@@ -361,8 +361,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            var customer = await  _userDAO.FindById(userId); ;
-            if (string.IsNullOrEmpty(customer.Pin))
+            var user = await  _userDAO.FindById(userId); ;
+            if (string.IsNullOrEmpty(user.Pin))
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.REQUESTED_ENTITY_NOT_FOUND,
@@ -385,10 +385,10 @@ namespace ProjectY.Middleware.Core.Implementations
             var newPinSalt = await _cryptoProvider.GenerateSalt();
             var newPinHash = await _cryptoProvider.GenerateHash(request.NewPin.Pin, newPinSalt);
 
-            customer.Pin = newPinHash;
-            customer.PinSalt = newPinSalt;
+            user.Pin = newPinHash;
+            user.PinSalt = newPinSalt;
 
-            await _userDAO.Update(customer);
+            await _userDAO.Update(user);
 
             response.IsSuccessful = true;
 

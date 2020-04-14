@@ -99,7 +99,7 @@ namespace ProjectY.Middleware.Core.Implementations
             var passwordSalt = await _cryptoProvider.GenerateSalt();
             var password = await _cryptoProvider.GenerateHash(request.NewPassword.Password, passwordSalt);
 
-            var customer = new User
+            var user = new User
             {
                 PhoneNumber = request.PhoneNumber,
                 BVN = request.BVN,
@@ -124,7 +124,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _deviceDAO.Join(ticket);
             try
             {
-                var userId = await _userDAO.Add(customer);
+                var userId = await _userDAO.Add(user);
 
                 var device = new Device
                 {

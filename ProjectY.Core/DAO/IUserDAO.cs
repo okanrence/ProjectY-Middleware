@@ -5,10 +5,10 @@ namespace ProjectY.Middleware.Core.DAO
 {
     public interface IUserDAO : IBaseConnection
     { 
-        Task<long> Add(User customer);
+        Task<long> Add(User user);
         Task<User> FindById(long Id); 
         Task<User> FindByEmail(string email); 
         Task<User> FindByPhoneNumber(string phoneNumber);
-        Task Update(User customer);
+        Task Update(User user);
     }
 }

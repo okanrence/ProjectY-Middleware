@@ -44,8 +44,8 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            var customer = await _customerDAO.FindByPhoneNumber(request.PhoneNumber);
-            if (customer == null)
+            var user = await _customerDAO.FindByPhoneNumber(request.PhoneNumber);
+            if (user == null)
             {
                 return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(
                         FaultMode.REQUESTED_ENTITY_NOT_FOUND,
@@ -53,7 +53,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_LOGIN_DETAILS)}");
             };
 
-            if (customer.ProfileStatus == ProfileStatus.Locked)
+            if (user.ProfileStatus == ProfileStatus.Locked)
             {
                 return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(
                         FaultMode.UNAUTHORIZED,
@@ -61,7 +61,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         _messageProvider.GetMessage(ResponseCodes.ACCOUNT_LOCKED));
             }
 
-            if (customer.ProfileStatus == ProfileStatus.Disabled)
+            if (user.ProfileStatus == ProfileStatus.Disabled)
             {
                 return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(
                         FaultMode.UNAUTHORIZED,
@@ -69,17 +69,17 @@ namespace ProjectY.Middleware.Core.Implementations
                         _messageProvider.GetMessage(ResponseCodes.ACCOUNT_DISABLED));
             }
 
-            var verifyPassword = await _cryptoProvider.AreEqual(request.Password, customer.Password, customer.PasswordSalt);
+            var verifyPassword = await _cryptoProvider.AreEqual(request.Password, user.Password, user.PasswordSalt);
             if (!verifyPassword)
             {
-                customer.FailedLoginCount += 1;
+                user.FailedLoginCount += 1;
 
-                if (customer.FailedLoginCount >= _settings.MaximumLoginAttempt)
+                if (user.FailedLoginCount >= _settings.MaximumLoginAttempt)
                 {
-                    customer.ProfileStatus = ProfileStatus.Locked;
+                    user.ProfileStatus = ProfileStatus.Locked;
                 }
 
-                await _customerDAO.Update(customer);
+                await _customerDAO.Update(user);
                 
                 return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(
                     FaultMode.CLIENT_INVALID_ARGUMENT,
@@ -92,9 +92,9 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 if (device.User == null)
                 {
-                    return await AddDeviceIfAllowed(customer.Id);
+                    return await AddDeviceIfAllowed(user.Id);
                 }
-                if (device.UserId != customer.Id)
+                if (device.UserId != user.Id)
                 {
                     return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(FaultMode.UNAUTHORIZED,
                        ResponseCodes.DEVICE_MISMATCH, _messageProvider.GetMessage(ResponseCodes.DEVICE_MISMATCH));
@@ -107,21 +107,21 @@ namespace ProjectY.Middleware.Core.Implementations
             }
             else
             {
-                return await AddDeviceIfAllowed(customer.Id);
+                return await AddDeviceIfAllowed(user.Id);
             }
 
 
             //Delete current user session from database...
-            await _sessionDAO.DeleteByUserId(customer.Id);
+            await _sessionDAO.DeleteByUserId(user.Id);
 
             var CustomerSession = new Session
             {
-                UserId = customer.Id,
+                UserId = user.Id,
                 AuthToken = Guid.NewGuid().ToString(),
                 DateCreated = DateTime.Now
             };
 
-            customer.LastLogin = CustomerSession.DateCreated;
+            user.LastLogin = CustomerSession.DateCreated;
 
             var ticket = _sessionDAO.Begin();
             _customerDAO.Join(ticket);
@@ -130,7 +130,7 @@ namespace ProjectY.Middleware.Core.Implementations
             await _sessionDAO.Add(CustomerSession);
 
             //Update the last  login for the user to the present login time..
-            await _customerDAO.Update(customer);
+            await _customerDAO.Update(user);
 
             ticket.Commit();
 
