@@ -51,7 +51,7 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         [HttpPut]
-        [Route("change/pin")]
+        [Route("pin")]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> ChangePin([FromBody] ChangePinDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
@@ -64,7 +64,7 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         [HttpPut]
-        [Route("change/password")]
+        [Route("password")]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
@@ -77,7 +77,7 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         [HttpPost]
-        [Route("reset/password/initiate")]
+        [Route("password/reset")]
         public async Task<IActionResult> InitiatePasswordReset(InitiatePasswordResetRequestDTO request)
         {
             var result = await _service.InitiatePasswordReset(request);
@@ -89,7 +89,7 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         [HttpPut]
-        [Route("reset/password/complete")]
+        [Route("password/reset")]
         public async Task<IActionResult> CompletePasswordReset(CompletePasswordResetDTO request)
         {
             var result = await _service.CompletePasswordReset(request);
@@ -100,8 +100,8 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok();
         }
 
-        [HttpGet]
-        [Route("reset/pin/initiate")]
+        [HttpPost]
+        [Route("pin/reset")]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> InitiatePinReset([FromQuery] AuthenticatedUserDTO user)
         {
@@ -114,7 +114,7 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         [HttpPut]
-        [Route("reset/pin/complete")]
+        [Route("pin/reset")]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> CompletePinReset([FromBody] CompletePinResetDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
