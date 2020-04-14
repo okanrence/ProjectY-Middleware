@@ -21,8 +21,6 @@ namespace ProjectY.Middleware.Core.DTOs
 
         public bool IsValid(out string sourceModel)
         {
-            sourceModel = string.Empty;
-
             if (string.IsNullOrEmpty(PhoneNumber))
             {
                 sourceModel = "Phone number";

@@ -4,7 +4,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using ProjectY.Core.DTOs;
 using ProjectY.Middleware.Client.Filters;
 using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Core.DAO;
@@ -106,7 +105,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> InitiatePinReset([FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.InitiatePinReset(user.PhoneNumber);
+            var result = await _service.InitiatePinReset(user.UserId);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -119,7 +118,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> CompletePinReset([FromBody] CompletePinResetDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.CompletePinReset(user.PhoneNumber, request);
+            var result = await _service.CompletePinReset(user.UserId, request);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);

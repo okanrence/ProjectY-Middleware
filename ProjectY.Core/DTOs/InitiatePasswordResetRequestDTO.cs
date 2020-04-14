@@ -1,4 +1,4 @@
-namespace ProjectY.Core.DTOs
+namespace ProjectY.Middleware.Core.DTOs
 {
     public class InitiatePasswordResetRequestDTO
     {

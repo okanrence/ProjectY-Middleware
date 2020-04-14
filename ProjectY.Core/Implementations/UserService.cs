@@ -1,5 +1,4 @@
-﻿using ProjectY.Core.DTOs;
-using ProjectY.Middleware.Core.DAO;
+﻿using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Models;
 using ProjectY.Middleware.Core.Providers;
@@ -192,7 +191,7 @@ namespace ProjectY.Middleware.Core.Implementations
         {
             var response = new BasicResponse();
 
-            var customer = await _customerDAO.FindByPhoneNumber(PhoneNumber);
+            var customer = await _userDAO.FindById(userId);
             if (string.IsNullOrEmpty(customer.Pin))
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -205,8 +204,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<InitiatePasswordResetResponseDTO>> InitiatePasswordReset(
-            InitiatePasswordResetRequestDTO request)
+        public async Task<PayloadResponse<InitiatePasswordResetResponseDTO>> InitiatePasswordReset(InitiatePasswordResetRequestDTO request)
         {
             var response = new PayloadResponse<InitiatePasswordResetResponseDTO>(false);
 
@@ -218,7 +216,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{source}");
             };
 
-            var customer = await _customerDAO.FindByPhoneNumber(request.PhoneNumber);
+            var customer = await _userDAO.FindByPhoneNumber(request.PhoneNumber);
             if (customer == null)
             {
                 return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(
@@ -227,7 +225,7 @@ namespace ProjectY.Middleware.Core.Implementations
                     $"{_messageProvider.GetMessage(ResponseCodes.CUSTOMER_NOT_FOUND)}");
             };
 
-            _otpService.SendOtp(request.PhoneNumber, OtpPurpose.PASSWORD_RESET);
+          _ = _otpService.SendOtp(request.PhoneNumber, OtpPurpose.PASSWORD_RESET);
 
             var questions = await _secretQuestionDAO.FindByCustomerId(customer.Id);
             var questionsList = questions.ToList();
@@ -236,7 +234,7 @@ namespace ProjectY.Middleware.Core.Implementations
             var questionNumber = (random.Next(1, questionsList.Count)) - 1;
 
 
-            var initiatePasswordResetResponseDTO = new InitiatePasswordResetResponseDTO
+            var result = new InitiatePasswordResetResponseDTO
             {
                 Question = new QuestionDTO()
                 {
@@ -245,7 +243,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 }
         };
 
-            response.SetPayload(initiatePasswordResetResponseDTO);
+            response.SetPayload(result);
             response.IsSuccessful = true;
             return response;
         }
@@ -295,23 +293,23 @@ namespace ProjectY.Middleware.Core.Implementations
             var newPasswordSalt = await _cryptoProvider.GenerateSalt();
             var newPasswordHash = await _cryptoProvider.GenerateHash(request.NewPassword.Password, newPasswordSalt);
 
-            var customer = await _customerDAO.FindByPhoneNumber(request.PhoneNumber);
+            var customer = await _userDAO.FindByPhoneNumber(request.PhoneNumber);
 
             customer.Password = newPasswordHash;
             customer.PasswordSalt = newPasswordSalt;
 
-            await _customerDAO.Update(customer);
+            await _userDAO.Update(customer);
 
             response.IsSuccessful = true;
 
             return response;
         }
 
-        public async Task<PayloadResponse<InitiatePinResetResponseDTO>> InitiatePinReset(string PhoneNumber)
+        public async Task<PayloadResponse<InitiatePinResetResponseDTO>> InitiatePinReset(long userId)
         {
             var response = new PayloadResponse<InitiatePinResetResponseDTO>();
 
-            var customer = await _customerDAO.FindByPhoneNumber(PhoneNumber);
+            var customer = await _userDAO.FindById(userId);
             if (string.IsNullOrEmpty(customer.Pin))
             {
                 return ErrorResponse.Create<PayloadResponse<InitiatePinResetResponseDTO>>(
@@ -341,7 +339,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<BasicResponse> CompletePinReset(string PhoneNumber, CompletePinResetDTO request)
+        public async Task<BasicResponse> CompletePinReset(long userId, CompletePinResetDTO request)
         {
             var response = new BasicResponse();
 
@@ -390,7 +388,7 @@ namespace ProjectY.Middleware.Core.Implementations
             customer.Pin = newPinHash;
             customer.PinSalt = newPinSalt;
 
-            await _customerDAO.Update(customer);
+            await _userDAO.Update(customer);
 
             response.IsSuccessful = true;
 
