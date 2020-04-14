@@ -27,5 +27,10 @@ namespace ProjectY.Middleware.Core.DTOs
         public const string OLD_PASSWORD_MATCH = "018";
         public const string ACCOUNT_LOCKED = "019";
         public const string ACCOUNT_DISABLED = "020";
+        public const string NEW_DEVICE_DETECTED = "021";
+        public const string DEVICE_LIMIT_REACHED = "022";
+        public const string DEVICE_MISMATCH = "023";
+        public const string DEVICE_DISABLED = "024";
+        public const string DEVICE_NOT_AVAILABLE = "025";
     }
 }

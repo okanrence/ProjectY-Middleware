@@ -40,13 +40,13 @@ namespace ProjectY.Client
             services.AddControllers();
             services.AddScoped<IOnboardingService, OnboardingService>();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
-            services.AddScoped<ICustomerService, CustomerService>();
+            services.AddScoped<IUserService, UserService>();
 
           
 
             // DAOs
             services.AddScoped<IOnboardingDAO, OnboardingDAO>();
-            services.AddScoped<ICustomerDAO, CustomerDAO>();
+            services.AddScoped<IUserDAO, UserDAO>();
             services.AddScoped<IOtpDAO, OtpDAO>();
             services.AddScoped<ISecretQuestionDAO, SecretQuestionDAO>();
             services.AddScoped<ISessionDAO, SessionDAO>();

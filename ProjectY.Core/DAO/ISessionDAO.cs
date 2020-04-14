@@ -10,9 +10,9 @@ namespace ProjectY.Middleware.Core.DAO
     public interface ISessionDAO : IBaseConnection
     {
         Task<long> Add(Session session);
-        Task<Session> FindByPhoneNumber(string PhoneNumber);
+        Task<Session> FindByUserId(long userId);
         Task<Session> FindByAuthToken(string AuthToken);
         Task Delete(string AuthToken);
-        Task DeleteByPhoneNumber(string PhoneNumber);
+        Task DeleteByUserId(long userId);
     }
 }

@@ -7,7 +7,7 @@ namespace ProjectY.Middleware.Core.Models
     public class Session
     {
         public long Id { get; set; }
-        public string PhoneNumber { get; set; }
+        public long UserId { get; set; }
         public string AuthToken { get; set; }
         public DateTime DateCreated { get; set; }
     }
