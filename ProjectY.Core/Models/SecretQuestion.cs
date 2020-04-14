@@ -13,5 +13,6 @@ namespace ProjectY.Middleware.Core.Models
         public string Answer { get; set; }
         public string AnswerSalt { get; set; }
         public DateTime DateCreated { get; set; }
+        public string QuestionReference { get; set; }
     }
 }

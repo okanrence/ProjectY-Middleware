@@ -70,7 +70,7 @@ namespace ProjectY.Middleware.Core.OtpProvider
 
         public async Task<BasicResponse> ValidateOtp(string username, string otpValue, OtpPurpose otpPurpose)
         {
-            var otp = await _otpDAO.Find(username, OtpPurpose.ONBOARDING);
+            var otp = await _otpDAO.Find(username, otpPurpose);
             if (otp == null)
             {
                 return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.INVALID_OTP,

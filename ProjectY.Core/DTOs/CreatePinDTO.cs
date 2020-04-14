@@ -6,15 +6,13 @@ namespace ProjectY.Middleware.Core.DTOs
 {
     public class CreatePinDTO
     {
-        public string Pin { get; set; }
-        public string ConfirmPin { get; set; }
+        public NewPinDTO NewPin { get; set; }
         public bool IsValid(out string sourceModel)
         {
             sourceModel = string.Empty;
 
-            if (string.IsNullOrEmpty(Pin) || !(Pin.Equals(ConfirmPin)))
+            if (!NewPin.IsValid(out sourceModel))
             {
-                sourceModel = "Pin";
                 return false;
             }
 

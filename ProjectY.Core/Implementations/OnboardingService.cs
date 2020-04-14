@@ -60,7 +60,7 @@ namespace ProjectY.Middleware.Core.Implementations
             }
             
 
-            var IsValidPassword = await _validators.IsValidPasword(request.Password);
+            var IsValidPassword = await _validators.IsValidPasword(request.NewPassword.Password);
             if (!IsValidPassword)
             {
                 return ErrorResponse.Create<BasicResponse>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_INPUT_PARAMETER,
@@ -91,7 +91,7 @@ namespace ProjectY.Middleware.Core.Implementations
             };
 
             var passwordSalt = await _cryptoProvider.GenerateSalt();
-            var password = await _cryptoProvider.GenerateHash(request.Password, passwordSalt);
+            var password = await _cryptoProvider.GenerateHash(request.NewPassword.Password, passwordSalt);
 
             var customer = new Customer
             {
@@ -125,11 +125,12 @@ namespace ProjectY.Middleware.Core.Implementations
                 var hashedAnswer = await _cryptoProvider.GenerateHash(securityQuestion.Answer, salt);
                 SecretQuestion newSecurityQuestion = new SecretQuestion
                 {
-                    Question = securityQuestion.Question,
+                    Question = securityQuestion.Question.ToLower(),
                     Answer = hashedAnswer,
                     AnswerSalt = salt,
                     UserId = customerId,
-                    DateCreated = DateTime.Now
+                    DateCreated = DateTime.Now,
+                    QuestionReference = Guid.NewGuid().ToString()
                 };
                 securityQuestions.Add(newSecurityQuestion);
             }
