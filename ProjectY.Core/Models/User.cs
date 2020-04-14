@@ -4,7 +4,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.Models
 {
-    public class Customer
+    public class User
     {
         public long Id { get; set; }
         public string BVN { get; set; }

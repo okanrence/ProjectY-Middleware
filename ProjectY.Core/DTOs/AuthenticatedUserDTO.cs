@@ -6,6 +6,6 @@ namespace ProjectY.Middleware.Core.DTOs
 {
     public class AuthenticatedUserDTO
     {
-        public string PhoneNumber { get; set; }
+        public long UserId { get; set; }
     }
 }

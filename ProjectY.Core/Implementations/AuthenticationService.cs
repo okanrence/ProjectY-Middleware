@@ -12,20 +12,23 @@ namespace ProjectY.Middleware.Core.Implementations
 {
     public class AuthenticationService : IAuthenticationService
     {
-        private readonly ICustomerDAO _customerDAO;
+        private readonly IUserDAO _customerDAO;
         private readonly IMessageProvider _messageProvider;
+        private readonly IDeviceDAO _deviceDAO;
         private readonly ICryptoProvider _cryptoProvider;
         private readonly ISessionDAO _sessionDAO;
         private readonly SystemSettings _settings;
+        private const int DEVICE_COUNT = 2;//TODO: Move to external source
 
-        public AuthenticationService(ICustomerDAO customerDAO,
+        public AuthenticationService(IUserDAO customerDAO,
                                       ICryptoProvider cryptoProvider,
-                                      IMessageProvider messageProvider,
+                                      IMessageProvider messageProvider, IDeviceDAO deviceDAO,
                                       ISessionDAO sessionDAO, IOptions<SystemSettings> settingsProvider)
         {
             _customerDAO = customerDAO;
             _cryptoProvider = cryptoProvider;
             _messageProvider = messageProvider;
+            _deviceDAO = deviceDAO;
             _sessionDAO = sessionDAO;
             _settings = settingsProvider.Value;
         }
@@ -83,13 +86,37 @@ namespace ProjectY.Middleware.Core.Implementations
                     ResponseCodes.INVALID_LOGIN_DETAILS,
                     $"{_messageProvider.GetMessage(ResponseCodes.INVALID_LOGIN_DETAILS)}");
             }
-            
+
+            var device = await _deviceDAO.Find(request.DeviceId);
+            if (device != null)
+            {
+                if (device.User == null)
+                {
+                    return await AddDeviceIfAllowed(customer.Id);
+                }
+                if (device.UserId != customer.Id)
+                {
+                    return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(FaultMode.UNAUTHORIZED,
+                       ResponseCodes.DEVICE_MISMATCH, _messageProvider.GetMessage(ResponseCodes.DEVICE_MISMATCH));
+                }
+                if (!device.IsActive)
+                {
+                    return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(FaultMode.UNAUTHORIZED,
+                        ResponseCodes.DEVICE_DISABLED, _messageProvider.GetMessage(ResponseCodes.DEVICE_DISABLED));
+                }
+            }
+            else
+            {
+                return await AddDeviceIfAllowed(customer.Id);
+            }
+
+
             //Delete current user session from database...
-            await _sessionDAO.DeleteByPhoneNumber(request.PhoneNumber);
+            await _sessionDAO.DeleteByUserId(customer.Id);
 
             var CustomerSession = new Session
             {
-                PhoneNumber = request.PhoneNumber,
+                UserId = customer.Id,
                 AuthToken = Guid.NewGuid().ToString(),
                 DateCreated = DateTime.Now
             };
@@ -117,6 +144,21 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
+        private async Task<PayloadResponse<LoginResponseDTO>> AddDeviceIfAllowed(long userId)
+        {
+            var deviceCount = await _deviceDAO.CountAssignedDevices(userId);
+            if (deviceCount < DEVICE_COUNT)
+            {
+                return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(FaultMode.INVALID_OBJECT_STATE,
+                    ResponseCodes.NEW_DEVICE_DETECTED, _messageProvider.GetMessage(ResponseCodes.NEW_DEVICE_DETECTED));
+            }
+            else
+            {
+                return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(FaultMode.LIMIT_EXCEEDED,
+                    ResponseCodes.DEVICE_LIMIT_REACHED, _messageProvider.GetMessage(ResponseCodes.DEVICE_LIMIT_REACHED));
+            }
+        }
+
         public async Task Logout(string AuthToken)
         {
             await _sessionDAO.Delete(AuthToken);
@@ -136,7 +178,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             response.IsSuccessful = true;
 
-            response.SetPayload(new AuthenticatedUserDTO() { PhoneNumber = session.PhoneNumber });
+            response.SetPayload(new AuthenticatedUserDTO() { UserId = session.UserId });
             return response;
         }
     }

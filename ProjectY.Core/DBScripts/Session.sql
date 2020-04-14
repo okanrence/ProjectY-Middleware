@@ -6,8 +6,8 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE TABLE [dbo].[Session](
-	[Id] [bigint] NOT NULL,
-	[PhoneNumber] [nvarchar](20) NOT NULL,
+	[Id] [bigint] IDENTITY(1,1) NOT NULL,
+	[UserId] [bigint] NOT NULL,
 	[AuthToken] [nvarchar](500) NOT NULL,
 	[DateCreated] [datetime] NOT NULL,
  CONSTRAINT [PK_Session] PRIMARY KEY CLUSTERED 

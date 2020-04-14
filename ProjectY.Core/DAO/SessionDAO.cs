@@ -19,13 +19,13 @@ namespace ProjectY.Middleware.Core.DAO
         {
             string query = @"INSERT INTO Session
                             (
-                             PhoneNumber,
+                             UserId,
                              AuthToken,
                              DateCreated
                             )
                             VALUES
                              (
-                              @PhoneNumber,
+                              @UserId,
                               @AuthToken,
                               @DateCreated
                              );
@@ -35,10 +35,10 @@ namespace ProjectY.Middleware.Core.DAO
             return sessionId;
         }
 
-        public async Task<Session> FindByPhoneNumber(string phoneNumber)
+        public async Task<Session> FindByUserId(long userId)
         {
-            return await _dbConnection.QueryFirstOrDefaultAsync<Session>("SELECT * FROM Session s WHERE s.PhoneNumber = @PhoneNumber",
-                   new Session { PhoneNumber = phoneNumber });
+            return await _dbConnection.QueryFirstOrDefaultAsync<Session>("SELECT * FROM Session s WHERE s.UserId = @UserId",
+                   new Session { UserId = userId });
         }
 
         public async Task<Session> FindByAuthToken(string AuthToken)
@@ -53,10 +53,10 @@ namespace ProjectY.Middleware.Core.DAO
             await _dbConnection.ExecuteAsync(query, new { AuthToken }, UnitOfWorkSession?.GetDbTransaction());
         }
 
-        public async Task DeleteByPhoneNumber(string PhoneNumber)
+        public async Task DeleteByUserId(long userId)
         {
-            string query = @"DELETE FROM Session WHERE PhoneNumber = @PhoneNumber";
-            await _dbConnection.ExecuteAsync(query, new { PhoneNumber }, UnitOfWorkSession?.GetDbTransaction());
+            string query = @"DELETE FROM Session WHERE UserId = @UserId";
+            await _dbConnection.ExecuteAsync(query, new { userId }, UnitOfWorkSession?.GetDbTransaction());
         }
 
     }

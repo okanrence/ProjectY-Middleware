@@ -10,7 +10,7 @@ namespace ProjectY.Middleware.Core.DAO
 {
     public class OnboardingDAO : BaseConnection, IOnboardingDAO
     {
-        public ICustomerDAO _customerDAO;
+        public IUserDAO _customerDAO;
         public OnboardingDAO(IDbConnection connection) : base(connection)
         {
                                                                          

@@ -18,9 +18,9 @@ namespace ProjectY.Middleware.Client.Controllers
     public class CustomerController : RootController
     {
         private readonly ILogger<CustomerController> _logger;
-        private readonly ICustomerService _service;
+        private readonly IUserService _service;
 
-        public CustomerController(ILogger<CustomerController> logger, ICustomerService customerService)
+        public CustomerController(ILogger<CustomerController> logger, IUserService customerService)
         {
             _logger = logger;
             _service = customerService;
@@ -30,7 +30,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> AddPin([FromBody] CreatePinDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.AddPin(user.PhoneNumber, request);
+            var result = await _service.AddPin(user.UserId, request);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -43,7 +43,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> GetPinStatus([FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.GetPinStatus(user.PhoneNumber);
+            var result = await _service.GetPinStatus(user.UserId);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -56,7 +56,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> ChangePin([FromBody] ChangePinDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.ChangePin(user.PhoneNumber, request);
+            var result = await _service.ChangePin(user.UserId, request);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -69,7 +69,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.ChangePassword(user.PhoneNumber, request);
+            var result = await _service.ChangePassword(user.UserId, request);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);

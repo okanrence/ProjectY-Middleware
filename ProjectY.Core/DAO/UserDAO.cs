@@ -9,15 +9,15 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.DAO
 {
-    public class CustomerDAO : BaseConnection, ICustomerDAO
+    public class UserDAO : BaseConnection, IUserDAO
     {
 
-        public CustomerDAO(IDbConnection connection) : base(connection)
+        public UserDAO(IDbConnection connection) : base(connection)
         {
         }
-        public async Task<long> Add(Customer customer)
+        public async Task<long> Add(User user)
         {
-            var sql = @"INSERT INTO Customers
+            var sql = @"INSERT INTO Users
                             (
                                 BVN, 
                                 FirstName, 
@@ -57,40 +57,41 @@ namespace ProjectY.Middleware.Core.DAO
                             );
                              SELECT SCOPE_IDENTITY()";
 
-            var customerCreated = await _dbConnection.QueryFirstOrDefaultAsync<long>(sql, customer, UnitOfWorkSession?.GetDbTransaction());
+            var customerCreated = await _dbConnection.QueryFirstOrDefaultAsync<long>(sql, user, UnitOfWorkSession?.GetDbTransaction());
             return customerCreated;
         }
 
-        public async Task<Customer> FindByEmail(string email)
+        public async Task<User> FindByEmail(string email)
         {
             return await _dbConnection.
-                        QueryFirstOrDefaultAsync<Customer>
-                        ("SELECT * FROM Customers c WHERE c.EmailAddress = @EmailAddress",
-                          new Customer { EmailAddress = email }
+                        QueryFirstOrDefaultAsync<User>
+                        ("SELECT * FROM Users c WHERE c.EmailAddress = @EmailAddress",
+                          new User { EmailAddress = email }
                         );
         }
 
-        public async Task<Customer> FindById(long Id)
+        public async Task<User> FindById(long Id)
         {
             return await _dbConnection.
-                         QueryFirstOrDefaultAsync<Customer>
-                         ("SELECT * FROM Customers c WHERE c.Id = @Id",
-                           new Customer { Id = Id }
+                         QueryFirstOrDefaultAsync<User>
+                         ("SELECT * FROM Users c WHERE c.Id = @Id",
+                           new User { Id = Id }
                          );
         }
 
-        public async Task<Customer> FindByPhoneNumber(string phoneNumber)
+
+        public async Task<User> FindByPhoneNumber(string phoneNumber)
         {
             return await _dbConnection.
-                QueryFirstOrDefaultAsync<Customer>
-                ("SELECT * FROM Customers c WHERE c.PhoneNumber = @PhoneNumber",
-                   new Customer { PhoneNumber = phoneNumber }
+                QueryFirstOrDefaultAsync<User>
+                ("SELECT * FROM Users c WHERE c.PhoneNumber = @PhoneNumber",
+                   new User { PhoneNumber = phoneNumber }
                 );
         }
 
-        public async Task Update(Customer customer)
+        public async Task Update(User user)
         {
-            string sql = @"UPDATE Customers 
+            string sql = @"UPDATE Users 
                           SET   BVN = @BVN, 
                                 Pin = @Pin,
                                 PinSalt = @PinSalt,
@@ -101,7 +102,7 @@ namespace ProjectY.Middleware.Core.DAO
                                 ProfileStatus = @ProfileStatus
                           WHERE Id = @Id";
 
-            await _dbConnection.ExecuteAsync(sql, customer, UnitOfWorkSession?.GetDbTransaction());
+            await _dbConnection.ExecuteAsync(sql, user, UnitOfWorkSession?.GetDbTransaction());
         }
     }
 }

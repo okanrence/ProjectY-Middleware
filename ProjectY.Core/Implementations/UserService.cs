@@ -12,21 +12,21 @@ using System.Linq;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
-    public class CustomerService : ICustomerService
+    public class UserService : IUserService
     {
-        private readonly ICustomerDAO _customerDAO;
+        private readonly IUserDAO _userDAO;
         private readonly ICryptoProvider _cryptoProvider;
         private readonly IMessageProvider _messageProvider;
         private readonly IValidators _validators;
         private readonly IOtpService _otpService;
         private readonly ISecretQuestionDAO _secretQuestionDAO;
 
-        public CustomerService(
-                    IMessageProvider messageProvider, IValidators validators, 
-                    ICustomerDAO customerDAO, ICryptoProvider cryptoProvider,
+        public UserService(
+                    IMessageProvider messageProvider, IValidators validators,
+                   IUserDAO userDAO, ICryptoProvider cryptoProvider,
                     IOtpService otpService, ISecretQuestionDAO secretQuestionDAO)
         {
-            _customerDAO = customerDAO;
+            _userDAO = userDAO;
             _cryptoProvider = cryptoProvider;
             _messageProvider = messageProvider;
             _validators = validators;
@@ -34,7 +34,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _secretQuestionDAO = secretQuestionDAO;
         }
 
-        public async Task<BasicResponse> AddPin(string phoneNumber, CreatePinDTO request)
+        public async Task<BasicResponse> AddPin(long userId, CreatePinDTO request)
         {
             var response = new BasicResponse();
 
@@ -56,7 +56,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            var customer = await _customerDAO.FindByPhoneNumber(phoneNumber);
+            var customer = await _userDAO.FindById(userId);
 
 
             var pinSalt = await _cryptoProvider.GenerateSalt();
@@ -65,13 +65,13 @@ namespace ProjectY.Middleware.Core.Implementations
             customer.Pin = pin;
             customer.PinSalt = pinSalt;
 
-            await _customerDAO.Update(customer);
+            await _userDAO.Update(customer);
             response.IsSuccessful = true;
 
             return response;
         }
 
-        public async Task<BasicResponse> ChangePassword(string PhoneNumber, ChangePasswordDTO request)
+        public async Task<BasicResponse> ChangePassword(long userId, ChangePasswordDTO request)
         {
             var response = new BasicResponse();
 
@@ -93,7 +93,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            var customer = await _customerDAO.FindByPhoneNumber(PhoneNumber);
+            var customer = await _userDAO.FindById(userId);
 
             var verifyOldPassword = await _cryptoProvider.AreEqual(request.OldPassword, customer.Password, customer.PasswordSalt);
             if (!verifyOldPassword)
@@ -120,13 +120,13 @@ namespace ProjectY.Middleware.Core.Implementations
             customer.Password = newPasswordHash;
             customer.PasswordSalt = newPasswordSalt;
 
-            await _customerDAO.Update(customer);
+            await _userDAO.Update(customer);
 
             response.IsSuccessful = true;
             return response;
         }
 
-        public async Task<BasicResponse> ChangePin(string PhoneNumber, ChangePinDTO request)
+        public async Task<BasicResponse> ChangePin(long userId, ChangePinDTO request)
         {
             var response = new BasicResponse();
 
@@ -148,7 +148,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            var customer = await _customerDAO.FindByPhoneNumber(PhoneNumber);
+            var customer = await _userDAO.FindById(userId);
             if (string.IsNullOrEmpty(customer.Pin))
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -182,13 +182,13 @@ namespace ProjectY.Middleware.Core.Implementations
             customer.Pin = newPinHash;
             customer.PinSalt = newPinSalt;
 
-            await _customerDAO.Update(customer);
+            await _userDAO.Update(customer);
 
             response.IsSuccessful = true;
             return response;
         }
 
-        public async Task<BasicResponse> GetPinStatus(string PhoneNumber)
+        public async Task<BasicResponse> GetPinStatus(long userId)
         {
             var response = new BasicResponse();
 
@@ -363,7 +363,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            var customer = await _customerDAO.FindByPhoneNumber(PhoneNumber);
+            var customer = await  _userDAO.FindById(userId); ;
             if (string.IsNullOrEmpty(customer.Pin))
             {
                 return ErrorResponse.Create<BasicResponse>(

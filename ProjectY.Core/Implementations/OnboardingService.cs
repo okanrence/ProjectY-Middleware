@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Models;
@@ -15,23 +16,28 @@ namespace ProjectY.Middleware.Core.Implementations
     {
         private readonly IBnvServiceProvider _bvnServiceProvider;
         private readonly IOnboardingDAO _onboardingDAO;
-        private readonly ICustomerDAO _customerDAO;
+        private readonly ILogger<OnboardingService> _logger;
+        private readonly IUserDAO _userDAO;
         private readonly IOtpService _otpService;
         private readonly ISecretQuestionDAO _secretQuestionDAO;
+        private readonly IDeviceDAO _deviceDAO;
         private readonly IMessageProvider _messageProvider;
         private readonly IValidators _validators;
         private readonly ICryptoProvider _cryptoProvider;
 
         public OnboardingService(
-            IBnvServiceProvider bvnServiceProvider, IOnboardingDAO onboardingDAO, IOtpService otpService, ISecretQuestionDAO secretQuestionDAO,
-            IMessageProvider messageProvider, ICustomerDAO customerDAO, IValidators validators, ICryptoProvider cryptoProvider)
+            IBnvServiceProvider bvnServiceProvider, IOnboardingDAO onboardingDAO, ILogger<OnboardingService> logger,
+            IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO,
+            IMessageProvider messageProvider, IUserDAO userDAO, IValidators validators, ICryptoProvider cryptoProvider)
         {
             _otpService = otpService;
             _secretQuestionDAO = secretQuestionDAO;
+            _deviceDAO = deviceDAO;
             _messageProvider = messageProvider;
             _onboardingDAO = onboardingDAO;
+            _logger = logger;
             _bvnServiceProvider = bvnServiceProvider;
-            _customerDAO = customerDAO;
+            _userDAO = userDAO;
             _validators = validators;
             _cryptoProvider = cryptoProvider;
         }
@@ -49,7 +55,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            
+
             var isValidDOB = await _validators.IsValidDOB(request.DateOfBirth);
             if (!isValidDOB)
             {
@@ -58,7 +64,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         ResponseCodes.INVALID_INPUT_PARAMETER,
                         _messageProvider.GetMessage(ResponseCodes.INVALID_DOB_RANGE));
             }
-            
+
 
             var IsValidPassword = await _validators.IsValidPasword(request.NewPassword.Password);
             if (!IsValidPassword)
@@ -67,7 +73,7 @@ namespace ProjectY.Middleware.Core.Implementations
                        _messageProvider.GetMessage(ResponseCodes.INVALID_PASSWORD_FORMAT));
             }
 
-            var customerExist = await _customerDAO.FindByPhoneNumber(request.PhoneNumber);
+            var customerExist = await _userDAO.FindByPhoneNumber(request.PhoneNumber);
             if (customerExist != null)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -93,7 +99,7 @@ namespace ProjectY.Middleware.Core.Implementations
             var passwordSalt = await _cryptoProvider.GenerateSalt();
             var password = await _cryptoProvider.GenerateHash(request.NewPassword.Password, passwordSalt);
 
-            var customer = new Customer
+            var customer = new User
             {
                 PhoneNumber = request.PhoneNumber,
                 BVN = request.BVN,
@@ -112,12 +118,25 @@ namespace ProjectY.Middleware.Core.Implementations
             };
 
 
-            var ticket = _customerDAO.Begin();
+            var ticket = _userDAO.Begin();
             _secretQuestionDAO.Join(ticket);
             _onboardingDAO.Join(ticket);
-            var customerId = await _customerDAO.Add(customer);
+            _deviceDAO.Join(ticket);
+            try
+            {
+                var userId = await _userDAO.Add(customer);
 
-            var securityQuestions = new List<SecretQuestion>();
+                var device = new Device
+                {
+                    DateCreated = DateTime.UtcNow,
+                    DeviceId = request.DeviceId,
+                    IsActive = true,
+                    UserId = userId,
+                    Model = request.DeviceModel
+                };
+                await _deviceDAO.Add(device);
+
+                var securityQuestions = new List<SecretQuestion>();
 
             foreach (var securityQuestion in request.SecretQuestions)
             {
@@ -128,18 +147,26 @@ namespace ProjectY.Middleware.Core.Implementations
                     Question = securityQuestion.Question.ToLower(),
                     Answer = hashedAnswer,
                     AnswerSalt = salt,
-                    UserId = customerId,
+                    UserId = userId,
                     DateCreated = DateTime.Now,
                     QuestionReference = Guid.NewGuid().ToString()
                 };
                 securityQuestions.Add(newSecurityQuestion);
             }
 
-            await _secretQuestionDAO.AddMany(securityQuestions);
+                await _secretQuestionDAO.AddMany(securityQuestions);
 
-            onboarding.OnboardingStatus = OnboardingStatus.Completed;
-            await _onboardingDAO.Update(onboarding);
-            ticket.Commit();
+                onboarding.OnboardingStatus = OnboardingStatus.Completed;
+                await _onboardingDAO.Update(onboarding);
+                ticket.Commit();
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e, "Error completing onboarding for {0}", new[] { request.PhoneNumber });
+                ticket.Rollback();
+                return ErrorResponse.Create<BasicResponse>(FaultMode.SERVER,
+                        ResponseCodes.GENERAL_ERROR, _messageProvider.GetMessage(ResponseCodes.GENERAL_ERROR));
+            }
             response.IsSuccessful = true;
             return response;
         }
@@ -149,13 +176,17 @@ namespace ProjectY.Middleware.Core.Implementations
         {
             var response = new PayloadResponse<string>(false);
 
-            if (request.IsValid(out var sourceModel) == false)
+            if (!request.IsValid(out var sourceModel))
             {
                 return ErrorResponse.Create<PayloadResponse<string>>(FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER, $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-
+            if (!(await _deviceDAO.IsAvailable(request.DeviceId)))
+            {
+                return ErrorResponse.Create<PayloadResponse<string>>(FaultMode.INVALID_OBJECT_STATE,
+                    ResponseCodes.DEVICE_NOT_AVAILABLE, _messageProvider.GetMessage(ResponseCodes.DEVICE_NOT_AVAILABLE));
+            }
 
             Onboarding existingOnboarding = await _onboardingDAO.FindByPhoneNumber(request.PhoneNumber);
 
@@ -185,7 +216,7 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 if (existingOnboarding.OnboardingStatus == OnboardingStatus.Started)
                 {
-                    var customerExists = await _customerDAO.FindByPhoneNumber(request.PhoneNumber) != null;
+                    var customerExists = await _userDAO.FindByPhoneNumber(request.PhoneNumber) != null;
 
                     if (customerExists)
                     {
