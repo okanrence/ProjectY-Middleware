@@ -1,17 +1,27 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Core.DAO;
+using ProjectY.Middleware.Core.Fakes;
+using ProjectY.Middleware.Core.Implementations;
+using ProjectY.Middleware.Core.OtpProvider;
+using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Utilities;
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
 using System.IO;
 using System.Text;
 
 namespace ProjectY.Middleware.Tests
 {
-   public class Startup
+    public class Startup
     {
-        public ICustomerDAO CustomerDAO { get; }
+        public IUserDAO CustomerDAO { get; }
+        public IOnboardingDAO OnboardingDAO { get; }
+        public IOnboardingService OnboardingService { get; }
 
         public Startup()
         {
@@ -20,18 +30,53 @@ namespace ProjectY.Middleware.Tests
                 .SetBasePath(Directory.GetCurrentDirectory())
                 .AddJsonFile("appsettings.json")
                 .Build();
-            IServiceCollection services = new ServiceCollection();
-            services.AddLogging(config =>
-            {
-                config.AddDebug();
-                config.AddConsole();
-            });
 
-            services.AddScoped<ICustomerDAO, CustomerDAO>();
+            IServiceCollection services = ConfigureServices(config);
 
             var provider = services.BuildServiceProvider();
-            CustomerDAO = provider.GetRequiredService<ICustomerDAO>();
 
+            CustomerDAO = provider.GetRequiredService<IUserDAO>();
+            OnboardingDAO = provider.GetRequiredService<IOnboardingDAO>();
+            OnboardingService = provider.GetRequiredService<IOnboardingService>();
+        }
+
+        private static IServiceCollection ConfigureServices(IConfigurationRoot config)
+        {
+            IServiceCollection services = new ServiceCollection();
+            services.AddLogging(logging =>
+            {
+                logging.AddDebug();
+                logging.AddConsole();
+            });
+
+            services.AddScoped<IOnboardingService, OnboardingService>();
+
+
+            // DAOs
+            services.AddScoped<IOnboardingDAO, OnboardingDAO>();
+            services.AddScoped<IUserDAO, UserDAO>();
+            services.AddScoped<IOtpDAO, OtpDAO>();
+            services.AddScoped<ISecretQuestionDAO, SecretQuestionDAO>();
+
+            // Utilities
+            services.AddScoped<ICodeGenerator, CodeGenerator>();
+            services.AddScoped<ICryptoProvider, CryptoProvider>();
+            services.AddScoped<IMessageProvider, MessageProvider>();
+
+            //Fakes
+            services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
+            services.AddScoped<IBnvServiceProvider, FakeBvnServiceProvider>();
+            services.AddScoped<INotifier, FakeNotifier>();
+
+            //concrete
+            services.AddScoped<IOtpService, OtpService>();
+
+            var connection = config.GetConnectionString("ApplicationConnection");
+            services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));
+
+            services.Configure<SystemSettings>(opt => config.GetSection("SystemSettings").Bind(opt));
+
+            return services;
         }
 
         public static Startup Create()

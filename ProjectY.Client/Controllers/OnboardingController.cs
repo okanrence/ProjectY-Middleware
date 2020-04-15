@@ -1,27 +1,83 @@
 using System;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Core.BVNService;
 using ProjectY.Middleware.Core.DAO;
+using ProjectY.Middleware.Core.DTOs;
 
 namespace ProjectY.Middleware.Client.Controllers
 {
     [ApiController]
-    [Route("[controller]")]
-    public class OnboardingController : ControllerBase
+    [Route("api/v1/onboarding")]
+    public class OnboardingController : RootController
     {
         private readonly IOnboardingService _service;
-        public OnboardingController(IOnboardingService service)
+        private readonly ILogger<OnboardingController> logger;
+
+        public OnboardingController(IOnboardingService service, ILogger<OnboardingController> logger)
         {
             _service = service;
+            this.logger = logger;
         }
 
-        [HttpGet("{bvn}")]
-        public async Task<IActionResult> BVNOnboarding(string bvn, DateTime dateofBirth)
+        /// <summary>
+        /// Initiate Onboarding
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPost("initiate")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public async Task<IActionResult> OnboardCustomer([FromBody] InitiateOnboardingDTO request)
         {
-            var ans = await _service.ValidateBvn(bvn, dateofBirth);
-            return Ok(ans);
+            logger.LogInformation("Test Information");
+            logger.LogError("Test Information");
+            var result = await _service.InitiateOnboarding(request);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok();
         }
+
+        /// <summary>
+        /// Complete Onboarding
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPut("complete")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+
+        public async Task<IActionResult> OnboardCustomer([FromBody] CompleteOnboardingDTO request)
+        {
+            var result = await _service.CompleteOnboarding(request);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok();
+        }
+
+        /// <summary>
+        /// Validate BVN
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPost("bvn/verify")]
+        [ProducesResponseType(typeof(BvnDetailsDTO), StatusCodes.Status200OK)]
+
+        public async Task<IActionResult> ValidateBvn([FromBody] ValidateBvnDTO request)
+        {
+            var result = await _service.ValidateBvn(request.Bvn, request.DateOfBirth);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+        }
+
+        
     }
 }

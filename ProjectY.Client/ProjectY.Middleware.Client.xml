@@ -1,0 +1,104 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>ProjectY.Middleware.Client</name>
+    </assembly>
+    <members>
+        <member name="M:ProjectY.Middleware.Client.Controllers.AuthenticationController.Login(ProjectY.Middleware.Core.DTOs.LoginRequestDTO)">
+            <summary>
+            Login
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.AuthenticationController.Logout(System.String)">
+            <summary>
+            Logout
+            </summary>
+            <param name="AuthToken"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.CustomerController.AddPin(ProjectY.Middleware.Core.DTOs.CreatePinDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Create New Pin
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.CustomerController.GetPinStatus(ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Check if customer has set up pin
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.CustomerController.ChangePassword(ProjectY.Middleware.Core.DTOs.ChangePasswordDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Change Pin
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.CustomerController.InitiatePasswordReset(ProjectY.Middleware.Core.DTOs.InitiatePasswordResetRequestDTO)">
+            <summary>
+            Initiate Pin Reset
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.CustomerController.CompletePasswordReset(ProjectY.Middleware.Core.DTOs.CompletePasswordResetDTO)">
+            <summary>
+            Complete Password Reset
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.CustomerController.InitiatePinReset(ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Initiate Pin Reset
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.CustomerController.CompletePinReset(ProjectY.Middleware.Core.DTOs.CompletePinResetDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Complete Pin Reset
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.OnboardCustomer(ProjectY.Middleware.Core.DTOs.InitiateOnboardingDTO)">
+            <summary>
+            Initiate Onboarding
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.OnboardCustomer(ProjectY.Middleware.Core.DTOs.CompleteOnboardingDTO)">
+            <summary>
+            Complete Onboarding
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.ValidateBvn(ProjectY.Middleware.Core.DTOs.ValidateBvnDTO)">
+            <summary>
+            Validate BVN
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.OtpController.SendOtp(ProjectY.Middleware.Core.DTOs.SendOtpDTO)">
+            <summary>
+            Sent otp to user
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.OtpController.ValidateOtp(ProjectY.Middleware.Core.DTOs.ValidateOtpDTO)">
+            <summary>
+            validate otp set
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+    </members>
+</doc>

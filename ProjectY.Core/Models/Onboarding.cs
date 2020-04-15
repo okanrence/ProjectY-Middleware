@@ -1,12 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+using System;
 
 namespace ProjectY.Middleware.Core.Models
 {
-    public class Customer
+    public class Onboarding
     {
         public long Id { get; set; }
+        public string Reference { get; set; }
         public string BVN { get; set; }
         public string FirstName { get; set; }
         public string LastName { get; set; }
@@ -20,11 +19,15 @@ namespace ProjectY.Middleware.Core.Models
         public DateTime? LastLogin { get; set; }
         public OnboardingStatus OnboardingStatus { get; set; }
 
+        public Onboarding()
+        {
+            DateCreated = DateTime.Now;
+        }
     }
 
     public enum OnboardingStatus
     {
-        Ongoing,
+        Started = 1,
         Completed
     }
 }

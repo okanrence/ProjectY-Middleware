@@ -14,11 +14,16 @@ using ProjectY.Middleware.Core.BVNService;
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.Fakes;
 using ProjectY.Middleware.Core.Providers;
-using Services_BVN;
-using static Services_BVN.ServiceClient;
-using System.ServiceModel;
-using ProjectY.Core.BVNService;
-using ProjectY.Core.Fakes;
+using ProjectY.Middleware.Core;
+using ProjectY.Middleware.Core.Implementations;
+using ProjectY.Middleware.Core.OtpProvider;
+using System.Data;
+using ProjectY.Middleware.Core.Utilities;
+using System.Data.SqlClient;
+using ProjectY.Middleware.Client.Filters;
+using Microsoft.AspNetCore.Mvc.Filters;
+using System.Reflection;
+using System.IO;
 
 namespace ProjectY.Client
 {
@@ -35,12 +40,55 @@ namespace ProjectY.Client
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddControllers();
-            services.AddScoped<IBVNServiceProvider, BvnServiceProvider>();
-            services.AddScoped<ICustomerDAO, CustomerDAO>();
+            services.AddScoped<IOnboardingService, OnboardingService>();
+            services.AddScoped<IAuthenticationService, AuthenticationService>();
+            services.AddScoped<IUserService, UserService>();
 
-            services.AddSingleton<IOmniChannelProvider, FakeOmniChannelProvider>();
-            // services.AddScoped<IBVNIntegration, BVNIntegration>();
-            // services.AddScoped<ICustomerDAO, CustomerDAO>();
+          
+
+            // DAOs
+            services.AddScoped<IOnboardingDAO, OnboardingDAO>();
+            services.AddScoped<IUserDAO, UserDAO>();
+            services.AddScoped<IOtpDAO, OtpDAO>();
+            services.AddScoped<ISecretQuestionDAO, SecretQuestionDAO>();
+            services.AddScoped<ISessionDAO, SessionDAO>();
+            services.AddScoped<IDeviceDAO, DeviceDAO>();
+
+            // Utilities
+            services.AddScoped<ICodeGenerator, CodeGenerator>();
+            services.AddScoped<ICryptoProvider, CryptoProvider>();
+            services.AddScoped<IMessageProvider, MessageProvider>();
+            services.AddScoped<IValidators, Validators>();
+
+            //Fakes
+            services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
+            services.AddScoped<IBnvServiceProvider, FakeBvnServiceProvider>();
+            services.AddScoped<IOtpService, FakeOtpService>();
+            services.AddScoped<INotifier, FakeNotifier>();
+
+            //Filter
+            services.AddScoped<AuthFilter>();
+
+            //concrete
+            // services.AddScoped<IOtpService, OtpService>();
+            //services.AddScoped<IMessagePackProvider, MessagePackProvider>();
+          //  services.AddScoped<IBnvServiceProvider, BvnServiceProvider>();
+
+            var connection = Configuration.GetConnectionString("ApplicationConnection");
+            services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));
+            services.Configure<SystemSettings>(opt => Configuration.GetSection("SystemSettings").Bind(opt));
+            services.Configure<BVNProviderSettings>(opt => Configuration.GetSection("BVNProviderSettings").Bind(opt));
+
+            services.AddSwaggerGen(c =>
+            {
+                c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo { Title = "Project Y APIs", Version = "v1" });
+                // XML Documentation
+                var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+                var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+                c.IncludeXmlComments(xmlPath);
+
+                c.OperationFilter<SwaggerHeaderFilter>();
+            });
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -62,10 +110,14 @@ namespace ProjectY.Client
                 endpoints.MapControllers();
             });
 
-            //app.Run(async (context) => {
-            //    var client = new ServiceClient();
-            //    var response = await client.BVNEnquiryAsync("2345566777");
-            //});
+            app.UseSwagger();
+            app.UseSwaggerUI(c =>
+            {
+                string swaggerJsonBasePath = string.IsNullOrWhiteSpace(c.RoutePrefix) ? "." : "..";
+                c.SwaggerEndpoint($"{swaggerJsonBasePath}/swagger/v1/swagger.json", "Project Y APIs");
+            });
+
+            app.UseExceptionHandler("/error/500");
         }
     }
 }

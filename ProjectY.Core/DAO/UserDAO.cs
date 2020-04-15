@@ -1,0 +1,108 @@
+﻿using Dapper;
+using ProjectY.Middleware.Core.Models;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace ProjectY.Middleware.Core.DAO
+{
+    public class UserDAO : BaseConnection, IUserDAO
+    {
+
+        public UserDAO(IDbConnection connection) : base(connection)
+        {
+        }
+        public async Task<long> Add(User user)
+        {
+            var sql = @"INSERT INTO Users
+                            (
+                                BVN, 
+                                FirstName, 
+                                LastName, 
+                                MiddleName, 
+                                EmailAddress, 
+                                DateOfBirth, 
+                                Gender, 
+                                Title, 
+                                PhoneNumber, 
+                                DateCreated,
+                                Password,
+                                PasswordSalt,
+                                Pin,
+                                PinSalt,
+                                FailedLoginCount,
+                                ProfileStatus
+                             )
+                             VALUES 
+                             (
+                                @BVN, 
+                                @FirstName, 
+                                @LastName, 
+                                @MiddleName, 
+                                @EmailAddress, 
+                                @DateOfBirth, 
+                                @Gender, 
+                                @Title, 
+                                @PhoneNumber, 
+                                @DateCreated,
+                                @Password,
+                                @PasswordSalt,
+                                @Pin,
+                                @PinSalt,
+                                @FailedLoginCount,
+                                @ProfileStatus
+                            );
+                             SELECT SCOPE_IDENTITY()";
+
+            var customerCreated = await _dbConnection.QueryFirstOrDefaultAsync<long>(sql, user, UnitOfWorkSession?.GetDbTransaction());
+            return customerCreated;
+        }
+
+        public async Task<User> FindByEmail(string email)
+        {
+            return await _dbConnection.
+                        QueryFirstOrDefaultAsync<User>
+                        ("SELECT * FROM Users c WHERE c.EmailAddress = @EmailAddress",
+                          new User { EmailAddress = email }
+                        );
+        }
+
+        public async Task<User> FindById(long Id)
+        {
+            return await _dbConnection.
+                         QueryFirstOrDefaultAsync<User>
+                         ("SELECT * FROM Users c WHERE c.Id = @Id",
+                           new User { Id = Id }
+                         );
+        }
+
+
+        public async Task<User> FindByPhoneNumber(string phoneNumber)
+        {
+            return await _dbConnection.
+                QueryFirstOrDefaultAsync<User>
+                ("SELECT * FROM Users c WHERE c.PhoneNumber = @PhoneNumber",
+                   new User { PhoneNumber = phoneNumber }
+                );
+        }
+
+        public async Task Update(User user)
+        {
+            string sql = @"UPDATE Users 
+                          SET   BVN = @BVN, 
+                                Pin = @Pin,
+                                PinSalt = @PinSalt,
+                                Password = @Password,
+                                PasswordSalt = @PasswordSalt,
+                                LastLogin = @LastLogin,
+                                FailedLoginCount = @FailedLoginCount,
+                                ProfileStatus = @ProfileStatus
+                          WHERE Id = @Id";
+
+            await _dbConnection.ExecuteAsync(sql, user, UnitOfWorkSession?.GetDbTransaction());
+        }
+    }
+}

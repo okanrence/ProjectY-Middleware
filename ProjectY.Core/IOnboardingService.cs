@@ -9,9 +9,8 @@ namespace ProjectY.Middleware.Core
 {
     public interface IOnboardingService
     {
-        Task InitiateOnboarding(InitiatieOnboardingDTO request);
-        Task CompleteOnboarding(CompleteOnboardingDTO request);
-        Task<PayloadResponse<BvnDetailsDTO>> ValidateBvn(string bvn, DateTime dateOfBirth);
-
+        Task<PayloadResponse<string>> InitiateOnboarding(InitiateOnboardingDTO request);
+        Task<PayloadResponse<BvnDetailsDTO>> ValidateBvn(string bvn, string dateOfBirth);
+        Task<BasicResponse> CompleteOnboarding(CompleteOnboardingDTO request);
     }
 }

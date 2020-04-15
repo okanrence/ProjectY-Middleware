@@ -4,9 +4,13 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core
 {
-    public class AppSettings
+    public class SystemSettings
     {
         public int CodeLength { get; set; }
         public int OtpDuration { get; set; }
+        public int MinPasswordLength { get; set; }
+        public int MinimumAgeLimit { get; set; }
+        public int MaximumLoginAttempt { get; set; }
+
     }
 }

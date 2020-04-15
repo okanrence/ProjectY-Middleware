@@ -4,8 +4,8 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
-   public class InitiatieOnboardingDTO
+    public class AuthenticatedUserDTO
     {
-       
+        public long UserId { get; set; }
     }
 }
