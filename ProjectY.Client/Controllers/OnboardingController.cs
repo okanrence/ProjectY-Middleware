@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Core;
@@ -22,7 +23,13 @@ namespace ProjectY.Middleware.Client.Controllers
             this.logger = logger;
         }
 
+        /// <summary>
+        /// Initiate Onboarding
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
         [HttpPost("initiate")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<IActionResult> OnboardCustomer([FromBody] InitiateOnboardingDTO request)
         {
             logger.LogInformation("Test Information");
@@ -35,7 +42,14 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok();
         }
 
+        /// <summary>
+        /// Complete Onboarding
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
         [HttpPut("complete")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+
         public async Task<IActionResult> OnboardCustomer([FromBody] CompleteOnboardingDTO request)
         {
             var result = await _service.CompleteOnboarding(request);
@@ -46,7 +60,14 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok();
         }
 
+        /// <summary>
+        /// Validate BVN
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
         [HttpPost("bvn/verify")]
+        [ProducesResponseType(typeof(BvnDetailsDTO), StatusCodes.Status200OK)]
+
         public async Task<IActionResult> ValidateBvn([FromBody] ValidateBvnDTO request)
         {
             var result = await _service.ValidateBvn(request.Bvn, request.DateOfBirth);

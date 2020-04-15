@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Client.Filters;
@@ -25,7 +26,14 @@ namespace ProjectY.Middleware.Client.Controllers
             _service = customerService;
         }
 
+        /// <summary>
+        /// Create New Pin
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
         [HttpPut("pin/create")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> AddPin([FromBody] CreatePinDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
@@ -37,8 +45,13 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok();
         }
 
-        [HttpGet]
-        [Route("pin/status")]
+        /// <summary>
+        /// Check if customer has set up pin
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet("pin/status")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> GetPinStatus([FromQuery] AuthenticatedUserDTO user)
         {
@@ -49,9 +62,14 @@ namespace ProjectY.Middleware.Client.Controllers
             }
             return Ok();
         }
-
-        [HttpPut]
-        [Route("pin")]
+        /// <summary>
+        /// Change User's Pin
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        [HttpPut("pin")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> ChangePin([FromBody] ChangePinDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
@@ -63,8 +81,13 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok();
         }
 
-        [HttpPut]
-        [Route("password")]
+        /// <summary>
+        /// Change User's Password
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPut("password")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
@@ -76,8 +99,13 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok();
         }
 
-        [HttpPost]
-        [Route("password/reset")]
+        /// <summary>
+        /// Initiate Pin Reset
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPost("password/reset")]
+        [ProducesResponseType(typeof(InitiatePasswordResetResponseDTO), StatusCodes.Status200OK)]
         public async Task<IActionResult> InitiatePasswordReset(InitiatePasswordResetRequestDTO request)
         {
             var result = await _service.InitiatePasswordReset(request);
@@ -88,8 +116,13 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok(result.GetPayload());
         }
 
-        [HttpPut]
-        [Route("password/reset")]
+        /// <summary>
+        /// Complete Password Reset
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPut("password/reset")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<IActionResult> CompletePasswordReset(CompletePasswordResetDTO request)
         {
             var result = await _service.CompletePasswordReset(request);
@@ -100,8 +133,12 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok();
         }
 
-        [HttpPost]
-        [Route("pin/reset")]
+        /// <summary>
+        /// Initiate Pin Reset
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost("pin/reset")]
+        [ProducesResponseType(typeof(InitiatePinResetResponseDTO), StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> InitiatePinReset([FromQuery] AuthenticatedUserDTO user)
         {
@@ -113,8 +150,13 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok(result.GetPayload());
         }
 
-        [HttpPut]
-        [Route("pin/reset")]
+        /// <summary>
+        /// Complete Pin Reset
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPut("pin/reset")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> CompletePinReset([FromBody] CompletePinResetDTO request, [FromQuery] AuthenticatedUserDTO user)
         {

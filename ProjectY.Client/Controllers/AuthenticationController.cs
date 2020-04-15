@@ -20,8 +20,13 @@ namespace ProjectY.Middleware.Client.Controllers
             _customerAuthentication = customerAuthentication;
         }
 
-        [HttpPost]
-        [Route("login")]
+        /// <summary>
+        /// Login
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPost("login")]
+        [ProducesResponseType(typeof(LoginResponseDTO), StatusCodes.Status200OK)]
         public async Task<IActionResult> Login([FromBody] LoginRequestDTO request)
         {
             var response = await _customerAuthentication.Login(request);
@@ -32,6 +37,11 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok(response.GetPayload());
         }
 
+        /// <summary>
+        /// Logout
+        /// </summary>
+        /// <param name="AuthToken"></param>
+        /// <returns></returns>
         [HttpPost]
         [Route("logout")]
         public async Task<IActionResult> Logout([FromHeader] string AuthToken)

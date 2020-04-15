@@ -22,6 +22,8 @@ using ProjectY.Middleware.Core.Utilities;
 using System.Data.SqlClient;
 using ProjectY.Middleware.Client.Filters;
 using Microsoft.AspNetCore.Mvc.Filters;
+using System.Reflection;
+using System.IO;
 
 namespace ProjectY.Client
 {
@@ -50,6 +52,7 @@ namespace ProjectY.Client
             services.AddScoped<IOtpDAO, OtpDAO>();
             services.AddScoped<ISecretQuestionDAO, SecretQuestionDAO>();
             services.AddScoped<ISessionDAO, SessionDAO>();
+            services.AddScoped<IDeviceDAO, DeviceDAO>();
 
             // Utilities
             services.AddScoped<ICodeGenerator, CodeGenerator>();
@@ -79,6 +82,12 @@ namespace ProjectY.Client
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo { Title = "Project Y APIs", Version = "v1" });
+                // XML Documentation
+                var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+                var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+                c.IncludeXmlComments(xmlPath);
+
+                c.OperationFilter<SwaggerHeaderFilter>();
             });
         }
 
@@ -105,7 +114,7 @@ namespace ProjectY.Client
             app.UseSwaggerUI(c =>
             {
                 string swaggerJsonBasePath = string.IsNullOrWhiteSpace(c.RoutePrefix) ? "." : "..";
-                c.SwaggerEndpoint($"{swaggerJsonBasePath}/swagger/v1/swagger.json", "FBNMobile API");
+                c.SwaggerEndpoint($"{swaggerJsonBasePath}/swagger/v1/swagger.json", "Project Y APIs");
             });
 
             app.UseExceptionHandler("/error/500");
