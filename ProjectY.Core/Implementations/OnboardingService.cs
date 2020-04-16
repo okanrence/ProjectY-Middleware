@@ -21,18 +21,20 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IOtpService _otpService;
         private readonly ISecretQuestionDAO _secretQuestionDAO;
         private readonly IDeviceDAO _deviceDAO;
+        private readonly IWalletServiceProvider _walletProvider;
         private readonly IMessageProvider _messageProvider;
         private readonly IValidators _validators;
         private readonly ICryptoProvider _cryptoProvider;
 
         public OnboardingService(
             IBnvServiceProvider bvnServiceProvider, IOnboardingDAO onboardingDAO, ILogger<OnboardingService> logger,
-            IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO,
+            IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO, IWalletServiceProvider walletProvider,
             IMessageProvider messageProvider, IUserDAO userDAO, IValidators validators, ICryptoProvider cryptoProvider)
         {
             _otpService = otpService;
             _secretQuestionDAO = secretQuestionDAO;
             _deviceDAO = deviceDAO;
+            _walletProvider = walletProvider;
             _messageProvider = messageProvider;
             _onboardingDAO = onboardingDAO;
             _logger = logger;
@@ -89,15 +91,34 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.CUSTOMER_NOT_FOUND)}");
             };
 
-            var validationResponse = await _otpService.ValidateOtp(request.PhoneNumber, request.OTP, OtpPurpose.ONBOARDING);
-
-            if (!validationResponse.IsSuccessful)
+            if (string.IsNullOrEmpty(request.BVN))
             {
-                return validationResponse;
-            };
+                var validationResponse = await _otpService.ValidateOtp(request.PhoneNumber, request.OTP, OtpPurpose.ONBOARDING);
+
+                if (!validationResponse.IsSuccessful)
+                {
+                    return validationResponse;
+                };
+            }
+
+           
 
             var passwordSalt = await _cryptoProvider.GenerateSalt();
             var password = await _cryptoProvider.GenerateHash(request.NewPassword.Password, passwordSalt);
+
+            var walletCreationResponse = await _walletProvider.CreateWallet(new CreateWalletDTO()
+            {
+                EmailAddress = request.EmailAddress,
+                FirstName = onboarding.FirstName,
+                LastName = onboarding.LastName,
+                MiddleName = onboarding.MiddleName,
+                PhoneNumber = onboarding.PhoneNumber
+            });
+
+            if (!walletCreationResponse.IsSuccessful)
+            {
+                return walletCreationResponse;
+            }
 
             var user = new User
             {
@@ -138,21 +159,21 @@ namespace ProjectY.Middleware.Core.Implementations
 
                 var securityQuestions = new List<SecretQuestion>();
 
-            foreach (var securityQuestion in request.SecretQuestions)
-            {
-                var salt = await _cryptoProvider.GenerateSalt();
-                var hashedAnswer = await _cryptoProvider.GenerateHash(securityQuestion.Answer, salt);
-                SecretQuestion newSecurityQuestion = new SecretQuestion
+                foreach (var securityQuestion in request.SecretQuestions)
                 {
-                    Question = securityQuestion.Question.ToLower(),
-                    Answer = hashedAnswer,
-                    AnswerSalt = salt,
-                    UserId = userId,
-                    DateCreated = DateTime.Now,
-                    QuestionReference = Guid.NewGuid().ToString()
-                };
-                securityQuestions.Add(newSecurityQuestion);
-            }
+                    var salt = await _cryptoProvider.GenerateSalt();
+                    var hashedAnswer = await _cryptoProvider.GenerateHash(securityQuestion.Answer, salt);
+                    SecretQuestion newSecurityQuestion = new SecretQuestion
+                    {
+                        Question = securityQuestion.Question.ToLower(),
+                        Answer = hashedAnswer,
+                        AnswerSalt = salt,
+                        UserId = userId,
+                        DateCreated = DateTime.Now,
+                        QuestionReference = Guid.NewGuid().ToString()
+                    };
+                    securityQuestions.Add(newSecurityQuestion);
+                }
 
                 await _secretQuestionDAO.AddMany(securityQuestions);
 

@@ -30,7 +30,7 @@ namespace ProjectY.Middleware.Core.DAO
 
         public async Task<Device> Find(string deviceId)
         {
-            var sql = "Select d.*, c.* from Devices d, User c where d.UserId = c.id and d.DeviceId = @deviceId";
+            var sql = "Select d.*, c.* from Devices d, Users c where d.UserId = c.id and d.DeviceId = @deviceId";
             return (await _dbConnection.QueryAsync<Device, User, Device>(sql,
                 (d, c) =>
                 {
@@ -59,7 +59,7 @@ namespace ProjectY.Middleware.Core.DAO
 
         public async Task<bool> IsAvailable(string deviceID)
         {
-            var query = "SELECT customer_id FROM Devices WHERE deviceId=@deviceID";
+            var query = "SELECT userId FROM Devices WHERE deviceId=@deviceID";
             var result = await _dbConnection.ExecuteScalarAsync<long?>(query, new { deviceID });
             return result == null;
         }

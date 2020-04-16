@@ -41,7 +41,7 @@ namespace ProjectY.Middleware.Core.DTOs
                 sourceModel = "Date of Birth.";
                 return false;
             }
-            if (string.IsNullOrEmpty(OTP))
+            if (string.IsNullOrEmpty(BVN) && string.IsNullOrEmpty(OTP))
             {
                 sourceModel = "OTP";
                 return false;

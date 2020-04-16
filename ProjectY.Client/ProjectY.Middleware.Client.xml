@@ -31,9 +31,17 @@
             </summary>
             <returns></returns>
         </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.CustomerController.ChangePin(ProjectY.Middleware.Core.DTOs.ChangePinDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Change User's Pin
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.CustomerController.ChangePassword(ProjectY.Middleware.Core.DTOs.ChangePasswordDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
             <summary>
-            Change Pin
+            Change User's Password
             </summary>
             <param name="request"></param>
             <returns></returns>

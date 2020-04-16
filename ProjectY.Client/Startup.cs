@@ -63,14 +63,16 @@ namespace ProjectY.Client
             //Fakes
             services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
             services.AddScoped<IBnvServiceProvider, FakeBvnServiceProvider>();
-            services.AddScoped<IOtpService, FakeOtpService>();
+           services.AddScoped<IOtpService, FakeOtpService>();
             services.AddScoped<INotifier, FakeNotifier>();
+            services.AddScoped<IWalletServiceProvider, FakeWalletServiceProvider>();
+            services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
 
             //Filter
             services.AddScoped<AuthFilter>();
 
             //concrete
-            // services.AddScoped<IOtpService, OtpService>();
+            //services.AddScoped<IOtpService, OtpService>();
             //services.AddScoped<IMessagePackProvider, MessagePackProvider>();
           //  services.AddScoped<IBnvServiceProvider, BvnServiceProvider>();
 

@@ -2,6 +2,7 @@
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Models;
 using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -13,7 +14,7 @@ namespace ProjectY.Middleware.Core.Fakes
     {
         private readonly ILogger _logger;
 
-        public FakeOtpService(ILogger<FakeNotifier> logger)
+        public FakeOtpService(ILogger<FakeOtpService> logger)
         {
             _logger = logger;
         }
@@ -25,7 +26,17 @@ namespace ProjectY.Middleware.Core.Fakes
 
         public Task<BasicResponse> ValidateOtp(string phoneNumber, string otp, OtpPurpose otpPurpose)
         {
-            return Task.FromResult(new BasicResponse(true));
+            var result = new BasicResponse(false);
+
+            if (!otp.Equals("123456"))
+            {
+                result.FaultType = FaultMode.INVALID_OBJECT_STATE;
+                result.Error = new ErrorResponse() { ErrorCode = ResponseCodes.INVALID_OTP, Description = "Invalid OTP" };
+                return Task.FromResult(result);
+            }
+
+            result.IsSuccessful = true;
+            return Task.FromResult(result);
 
         }
     }
