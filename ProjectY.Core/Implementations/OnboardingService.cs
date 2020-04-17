@@ -101,7 +101,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 };
             }
 
-           
+
 
             var passwordSalt = await _cryptoProvider.GenerateSalt();
             var password = await _cryptoProvider.GenerateHash(request.NewPassword.Password, passwordSalt);
@@ -237,26 +237,15 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 if (existingOnboarding.OnboardingStatus == OnboardingStatus.Started)
                 {
-                    var customerExists = await _userDAO.FindByPhoneNumber(request.PhoneNumber) != null;
-
-                    if (customerExists)
+                    if (!request.SourceIsBvn)
                     {
-                        existingOnboarding.OnboardingStatus = OnboardingStatus.Completed;
-                        await _onboardingDAO.Update(existingOnboarding);
-
-                        return ErrorResponse.Create<PayloadResponse<string>>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.CUSTOMER_ALREADY_EXIST, _messageProvider.GetMessage(ResponseCodes.CUSTOMER_ALREADY_EXIST));
+                        await _otpService.SendOtp(request.PhoneNumber, OtpPurpose.ONBOARDING);
                     }
-                    else
-                    {
-                        if (!request.SourceIsBvn)
-                        {
-                            await _otpService.SendOtp(request.PhoneNumber, OtpPurpose.ONBOARDING);
-                        }
 
-                        response.IsSuccessful = true;
-                        response.SetPayload(existingOnboarding.Reference);
-                        return response;
-                    }
+                    response.IsSuccessful = true;
+                    response.SetPayload(existingOnboarding.Reference);
+                    return response;
+
                 }
                 else
                 {
