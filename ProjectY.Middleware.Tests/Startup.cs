@@ -57,16 +57,20 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<IUserDAO, UserDAO>();
             services.AddScoped<IOtpDAO, OtpDAO>();
             services.AddScoped<ISecretQuestionDAO, SecretQuestionDAO>();
+            services.AddScoped<IDeviceDAO, DeviceDAO>();
 
             // Utilities
             services.AddScoped<ICodeGenerator, CodeGenerator>();
             services.AddScoped<ICryptoProvider, CryptoProvider>();
             services.AddScoped<IMessageProvider, MessageProvider>();
+            services.AddScoped<IValidators, Validators>();
 
             //Fakes
             services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
             services.AddScoped<IBnvServiceProvider, FakeBvnServiceProvider>();
             services.AddScoped<INotifier, FakeNotifier>();
+            services.AddScoped<IWalletServiceProvider, FakeWalletServiceProvider>();
+            services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
 
             //concrete
             services.AddScoped<IOtpService, OtpService>();

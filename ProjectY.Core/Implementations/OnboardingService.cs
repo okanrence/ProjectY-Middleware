@@ -233,6 +233,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 response.SetPayload(onboarding.Reference);
                 return response;
             }
+            
             else
             {
                 if (existingOnboarding.OnboardingStatus == OnboardingStatus.Started)
