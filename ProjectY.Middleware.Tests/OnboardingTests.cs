@@ -41,7 +41,7 @@ namespace ProjectY.Middleware.Tests
             response.Error.Should().BeNull();      
         }
 
-        [Fact]
+        [Fact(Skip ="Incomplete")]
         public async Task WhenPhoneIsAlreadyUsed_ShouldFail()
         {
             var response = await _sut.InitiateOnboarding(_initiateOnboardingRequest);
@@ -97,6 +97,28 @@ namespace ProjectY.Middleware.Tests
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
                 .And.Subject.Should().BeEquivalentTo(ResponseCodes.INVALID_PASSWORD_FORMAT);
+        }
+
+        [Fact]
+        public async Task WhenUserIsNotFoundFromOnboarding_ShouldFail()
+        {
+            _completeOnboardingRequest.PhoneNumber = "08067212345";
+            var response = await _sut.CompleteOnboarding(_completeOnboardingRequest);
+            response.Should().NotBeNull();
+            response.IsSuccessful.Should().BeFalse();
+            response.Error.ErrorCode.Should().NotBeNullOrEmpty()
+                .And.Subject.Should().BeEquivalentTo(ResponseCodes.CUSTOMER_NOT_FOUND);
+        }
+
+        [Fact]
+        public async Task WhenOtpIsNotValid_ShouldFail()
+        {
+            _completeOnboardingRequest.OTP = "000000";
+            var response = await _sut.CompleteOnboarding(_completeOnboardingRequest);
+            response.Should().NotBeNull();
+            response.IsSuccessful.Should().BeFalse();
+            response.Error.ErrorCode.Should().NotBeNullOrEmpty()
+                .And.Subject.Should().BeEquivalentTo(ResponseCodes.INVALID_OTP);
         }
     }
 }

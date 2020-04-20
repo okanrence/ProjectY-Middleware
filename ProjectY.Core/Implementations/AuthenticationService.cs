@@ -20,12 +20,12 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly SystemSettings _settings;
         private const int DEVICE_COUNT = 2;//TODO: Move to external source
 
-        public AuthenticationService(IUserDAO customerDAO,
+        public AuthenticationService(IUserDAO userDAO,
                                       ICryptoProvider cryptoProvider,
                                       IMessageProvider messageProvider, IDeviceDAO deviceDAO,
                                       ISessionDAO sessionDAO, IOptions<SystemSettings> settingsProvider)
         {
-            _customerDAO = customerDAO;
+            _customerDAO = userDAO;
             _cryptoProvider = cryptoProvider;
             _messageProvider = messageProvider;
             _deviceDAO = deviceDAO;

@@ -28,8 +28,8 @@ namespace ProjectY.Middleware.Tests
             var dob = Convert.ToDateTime("2000-04-10");
             var NewPassword = new NewPasswordDTO()
             {
-                Password = "test@123",
-                ConfirmPassword = "test@123"
+                Password = "Test@123",
+                ConfirmPassword = "Test@123"
             };
 
             SecretQuestionDTO[] secretQuestions = new SecretQuestionDTO[2];
@@ -51,6 +51,17 @@ namespace ProjectY.Middleware.Tests
             };
 
             return initiateOnboarding;
+        }
+
+        public static LoginRequestDTO LoginRequest()
+        {
+            var loginRequestDTO = new LoginRequestDTO()
+            {
+                DeviceId = "ABCD123456",
+                PhoneNumber = "09012345632",
+                Password = "Test123"
+            };
+            return loginRequestDTO;
         }
     }
 }

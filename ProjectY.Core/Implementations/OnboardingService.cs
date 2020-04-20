@@ -63,7 +63,7 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        ResponseCodes.INVALID_DOB_RANGE,
                         _messageProvider.GetMessage(ResponseCodes.INVALID_DOB_RANGE));
             }
 
@@ -71,7 +71,7 @@ namespace ProjectY.Middleware.Core.Implementations
             var IsValidPassword = await _validators.IsValidPasword(request.NewPassword.Password);
             if (!IsValidPassword)
             {
-                return ErrorResponse.Create<BasicResponse>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_INPUT_PARAMETER,
+                return ErrorResponse.Create<BasicResponse>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_PASSWORD_FORMAT,
                        _messageProvider.GetMessage(ResponseCodes.INVALID_PASSWORD_FORMAT));
             }
 
