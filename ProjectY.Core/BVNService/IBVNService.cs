@@ -1,7 +1,6 @@
 using System.Threading.Tasks;
-using Services_BVN;
 
-namespace ProjectY.Core.BVNService
+namespace ProjectY.Middleware.Core.BVNService
 {
     public interface IBVNService
     {

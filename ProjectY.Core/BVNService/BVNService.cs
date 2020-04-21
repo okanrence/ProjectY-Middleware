@@ -7,7 +7,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace Services_BVN
+namespace ProjectY.Middleware.Core.BVNService
 {
     using System.Runtime.Serialization;
     
@@ -22,7 +22,7 @@ namespace Services_BVN
         
         private string BVNNoField;
         
-        private Services_BVN.Response StatusField;
+        private ProjectY.Middleware.Core.BVNService.Response StatusField;
         
         [System.Runtime.Serialization.DataMemberAttribute()]
         public string AccountName
@@ -51,7 +51,7 @@ namespace Services_BVN
         }
         
         [System.Runtime.Serialization.DataMemberAttribute()]
-        public Services_BVN.Response Status
+        public ProjectY.Middleware.Core.BVNService.Response Status
         {
             get
             {
@@ -107,12 +107,12 @@ namespace Services_BVN
     public partial class BVNEnquiryResponse2 : object
     {
         
-        private Services_BVN.BVNAccountName[] BVNListField;
+        private ProjectY.Middleware.Core.BVNService.BVNAccountName[] BVNListField;
         
-        private Services_BVN.Response StatusField;
+        private ProjectY.Middleware.Core.BVNService.Response StatusField;
         
         [System.Runtime.Serialization.DataMemberAttribute()]
-        public Services_BVN.BVNAccountName[] BVNList
+        public ProjectY.Middleware.Core.BVNService.BVNAccountName[] BVNList
         {
             get
             {
@@ -125,7 +125,7 @@ namespace Services_BVN
         }
         
         [System.Runtime.Serialization.DataMemberAttribute()]
-        public Services_BVN.Response Status
+        public ProjectY.Middleware.Core.BVNService.Response Status
         {
             get
             {
@@ -181,12 +181,12 @@ namespace Services_BVN
     public partial class ValidatorResponse : object
     {
         
-        private Services_BVN.NIBSSResponse ResultField;
+        private ProjectY.Middleware.Core.BVNService.NIBSSResponse ResultField;
         
-        private Services_BVN.Response StatusField;
+        private ProjectY.Middleware.Core.BVNService.Response StatusField;
         
         [System.Runtime.Serialization.DataMemberAttribute()]
-        public Services_BVN.NIBSSResponse Result
+        public ProjectY.Middleware.Core.BVNService.NIBSSResponse Result
         {
             get
             {
@@ -199,7 +199,7 @@ namespace Services_BVN
         }
         
         [System.Runtime.Serialization.DataMemberAttribute()]
-        public Services_BVN.Response Status
+        public ProjectY.Middleware.Core.BVNService.Response Status
         {
             get
             {
@@ -566,7 +566,7 @@ namespace Services_BVN
         
         private string CifIDField;
         
-        private Services_BVN.Response ResponseField;
+        private ProjectY.Middleware.Core.BVNService.Response ResponseField;
         
         [System.Runtime.Serialization.DataMemberAttribute()]
         public string AccountNumber
@@ -595,7 +595,7 @@ namespace Services_BVN
         }
         
         [System.Runtime.Serialization.DataMemberAttribute()]
-        public Services_BVN.Response Response
+        public ProjectY.Middleware.Core.BVNService.Response Response
         {
             get
             {
@@ -698,40 +698,40 @@ namespace Services_BVN
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.1")]
-    [System.ServiceModel.ServiceContractAttribute(ConfigurationName="Services_BVN.IService")]
+    [System.ServiceModel.ServiceContractAttribute(ConfigurationName="ProjectY.Middleware.Core.BVNService.IService")]
     public interface IService
     {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IService/BVNEnquiry", ReplyAction="http://tempuri.org/IService/BVNEnquiryResponse")]
-        System.Threading.Tasks.Task<Services_BVN.BVNEnquiryResponse> BVNEnquiryAsync(string AccountNumber);
+        System.Threading.Tasks.Task<ProjectY.Middleware.Core.BVNService.BVNEnquiryResponse> BVNEnquiryAsync(string AccountNumber);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IService/BVNEnquiry2", ReplyAction="http://tempuri.org/IService/BVNEnquiry2Response")]
-        System.Threading.Tasks.Task<Services_BVN.BVNEnquiryResponse2> BVNEnquiry2Async(string AccountNumber);
+        System.Threading.Tasks.Task<ProjectY.Middleware.Core.BVNService.BVNEnquiryResponse2> BVNEnquiry2Async(string AccountNumber);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IService/ValidateBVN", ReplyAction="http://tempuri.org/IService/ValidateBVNResponse")]
-        System.Threading.Tasks.Task<Services_BVN.ValidatorResponse> ValidateBVNAsync(string BvnNumber);
+        System.Threading.Tasks.Task<ProjectY.Middleware.Core.BVNService.ValidatorResponse> ValidateBVNAsync(string BvnNumber);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IService/ValidateBVNWithAccount", ReplyAction="http://tempuri.org/IService/ValidateBVNWithAccountResponse")]
-        System.Threading.Tasks.Task<Services_BVN.ValidatorResponse> ValidateBVNWithAccountAsync(string AccountNumber);
+        System.Threading.Tasks.Task<ProjectY.Middleware.Core.BVNService.ValidatorResponse> ValidateBVNWithAccountAsync(string AccountNumber);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IService/LinkBVNWithAccount", ReplyAction="http://tempuri.org/IService/LinkBVNWithAccountResponse")]
-        System.Threading.Tasks.Task<Services_BVN.LinkBVNResponse> LinkBVNWithAccountAsync(Services_BVN.LinkRequest Details);
+        System.Threading.Tasks.Task<ProjectY.Middleware.Core.BVNService.LinkBVNResponse> LinkBVNWithAccountAsync(ProjectY.Middleware.Core.BVNService.LinkRequest Details);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IService/LinkBVNWithCustID", ReplyAction="http://tempuri.org/IService/LinkBVNWithCustIDResponse")]
-        System.Threading.Tasks.Task<Services_BVN.LinkBVNResponse[]> LinkBVNWithCustIDAsync(Services_BVN.LinkRequestCustID Details);
+        System.Threading.Tasks.Task<ProjectY.Middleware.Core.BVNService.LinkBVNResponse[]> LinkBVNWithCustIDAsync(ProjectY.Middleware.Core.BVNService.LinkRequestCustID Details);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IService/AutoLinkBVNWithAccount", ReplyAction="http://tempuri.org/IService/AutoLinkBVNWithAccountResponse")]
-        System.Threading.Tasks.Task<Services_BVN.LinkBVNResponse> AutoLinkBVNWithAccountAsync(Services_BVN.AutoLinkRequest Details);
+        System.Threading.Tasks.Task<ProjectY.Middleware.Core.BVNService.LinkBVNResponse> AutoLinkBVNWithAccountAsync(ProjectY.Middleware.Core.BVNService.AutoLinkRequest Details);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.1")]
-    public interface IServiceChannel : Services_BVN.IService, System.ServiceModel.IClientChannel
+    public interface IServiceChannel : ProjectY.Middleware.Core.BVNService.IService, System.ServiceModel.IClientChannel
     {
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.1")]
-    public partial class ServiceClient : System.ServiceModel.ClientBase<Services_BVN.IService>, Services_BVN.IService
+    public partial class ServiceClient : System.ServiceModel.ClientBase<ProjectY.Middleware.Core.BVNService.IService>, ProjectY.Middleware.Core.BVNService.IService
     {
         
         /// <summary>
@@ -767,37 +767,37 @@ namespace Services_BVN
         {
         }
         
-        public System.Threading.Tasks.Task<Services_BVN.BVNEnquiryResponse> BVNEnquiryAsync(string AccountNumber)
+        public System.Threading.Tasks.Task<ProjectY.Middleware.Core.BVNService.BVNEnquiryResponse> BVNEnquiryAsync(string AccountNumber)
         {
             return base.Channel.BVNEnquiryAsync(AccountNumber);
         }
         
-        public System.Threading.Tasks.Task<Services_BVN.BVNEnquiryResponse2> BVNEnquiry2Async(string AccountNumber)
+        public System.Threading.Tasks.Task<ProjectY.Middleware.Core.BVNService.BVNEnquiryResponse2> BVNEnquiry2Async(string AccountNumber)
         {
             return base.Channel.BVNEnquiry2Async(AccountNumber);
         }
         
-        public System.Threading.Tasks.Task<Services_BVN.ValidatorResponse> ValidateBVNAsync(string BvnNumber)
+        public System.Threading.Tasks.Task<ProjectY.Middleware.Core.BVNService.ValidatorResponse> ValidateBVNAsync(string BvnNumber)
         {
             return base.Channel.ValidateBVNAsync(BvnNumber);
         }
         
-        public System.Threading.Tasks.Task<Services_BVN.ValidatorResponse> ValidateBVNWithAccountAsync(string AccountNumber)
+        public System.Threading.Tasks.Task<ProjectY.Middleware.Core.BVNService.ValidatorResponse> ValidateBVNWithAccountAsync(string AccountNumber)
         {
             return base.Channel.ValidateBVNWithAccountAsync(AccountNumber);
         }
         
-        public System.Threading.Tasks.Task<Services_BVN.LinkBVNResponse> LinkBVNWithAccountAsync(Services_BVN.LinkRequest Details)
+        public System.Threading.Tasks.Task<ProjectY.Middleware.Core.BVNService.LinkBVNResponse> LinkBVNWithAccountAsync(ProjectY.Middleware.Core.BVNService.LinkRequest Details)
         {
             return base.Channel.LinkBVNWithAccountAsync(Details);
         }
         
-        public System.Threading.Tasks.Task<Services_BVN.LinkBVNResponse[]> LinkBVNWithCustIDAsync(Services_BVN.LinkRequestCustID Details)
+        public System.Threading.Tasks.Task<ProjectY.Middleware.Core.BVNService.LinkBVNResponse[]> LinkBVNWithCustIDAsync(ProjectY.Middleware.Core.BVNService.LinkRequestCustID Details)
         {
             return base.Channel.LinkBVNWithCustIDAsync(Details);
         }
         
-        public System.Threading.Tasks.Task<Services_BVN.LinkBVNResponse> AutoLinkBVNWithAccountAsync(Services_BVN.AutoLinkRequest Details)
+        public System.Threading.Tasks.Task<ProjectY.Middleware.Core.BVNService.LinkBVNResponse> AutoLinkBVNWithAccountAsync(ProjectY.Middleware.Core.BVNService.AutoLinkRequest Details)
         {
             return base.Channel.AutoLinkBVNWithAccountAsync(Details);
         }

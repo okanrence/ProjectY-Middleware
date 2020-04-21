@@ -8,7 +8,6 @@ using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Models;
 using ProjectY.Middleware.Core.Providers;
 using ProjectY.Middleware.Core.Utilities;
-using Services_BVN;
 
 namespace ProjectY.Middleware.Core.Implementations
 {

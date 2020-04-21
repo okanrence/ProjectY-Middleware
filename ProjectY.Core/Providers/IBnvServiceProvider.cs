@@ -1,4 +1,4 @@
-﻿using Services_BVN;
+﻿using ProjectY.Middleware.Core.BVNService;
 using System;
 using System.Collections.Generic;
 using System.Text;
