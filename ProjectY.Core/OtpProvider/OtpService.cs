@@ -33,28 +33,34 @@ namespace ProjectY.Middleware.Core.OtpProvider
         public async Task<BasicResponse> SendOtp(string username, OtpPurpose otpPurpose)
         {
             var result = new BasicResponse(false);
-            var otp = await _otpDAO.Find(username, otpPurpose);
+            var oldOtp = await _otpDAO.FindByDesc(username, otpPurpose);
             var code = await _codeGenerator.Generate(_settings.CodeLength);
             var salt = await _cryptoProvider.GenerateSalt();
             var message = GenerateMessage(code, otpPurpose);
-            if (otp == null)
+            
+            var newOtp = new Otp
             {
-                otp = new Otp
-                {
-                    Code = await _cryptoProvider.GenerateHash(code, salt),
-                    Salt = salt,
-                    Purpose = otpPurpose,
-                    UserId = username,
-                    DateCreated = DateTime.UtcNow
-                };
-                await _otpDAO.Add(otp);
+                Code = await _cryptoProvider.GenerateHash(code, salt),
+                Salt = salt,
+                Purpose = otpPurpose,
+                UserId = username,
+                DateCreated = DateTime.UtcNow
+            };
+
+            if (oldOtp == null)
+            {
+                await _otpDAO.Add(newOtp);
             }
             else
             {
-                otp.Salt = salt;
-                otp.DateCreated = DateTime.UtcNow;
-                otp.Code = await _cryptoProvider.GenerateHash(code, salt);
-                await _otpDAO.Update(otp);
+                var ticket = _otpDAO.Begin(); 
+
+                oldOtp.IsActive = false;
+
+                await _otpDAO.Update(oldOtp);
+                await _otpDAO.Add(newOtp);
+
+                ticket.Commit();
             }
 
             _ = _notifier.SendSMS(username, message);
@@ -70,17 +76,11 @@ namespace ProjectY.Middleware.Core.OtpProvider
 
         public async Task<BasicResponse> ValidateOtp(string username, string otpValue, OtpPurpose otpPurpose)
         {
-            var otp = await _otpDAO.Find(username, otpPurpose);
+            var otp = await _otpDAO.FindByDesc(username, otpPurpose);
             if (otp == null)
             {
                 return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.INVALID_OTP,
                                                            _messageProvider.GetMessage(ResponseCodes.INVALID_OTP));
-            }
-
-            if (DateTime.UtcNow > otp.DateCreated.AddMinutes(_settings.OtpDuration))
-            {
-                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.EXPIRED_OTP,
-                                                           _messageProvider.GetMessage(ResponseCodes.EXPIRED_OTP));
             }
 
             if (!(await _cryptoProvider.AreEqual(otpValue, otp.Code, otp.Salt)))
@@ -89,7 +89,18 @@ namespace ProjectY.Middleware.Core.OtpProvider
                     _messageProvider.GetMessage(ResponseCodes.INVALID_OTP));
             }
 
+            if ((DateTime.UtcNow > otp.DateCreated.AddMinutes(_settings.OtpDuration)))
+            {
+                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.EXPIRED_OTP,
+                                                           _messageProvider.GetMessage(ResponseCodes.EXPIRED_OTP));
+            }
+
+            if (!otp.IsActive)
+            {
+                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.INVALID_OTP,
+                                                           _messageProvider.GetMessage(ResponseCodes.INVALID_OTP));
+            }
             return new BasicResponse(true);
-        }
+        } 
     }
 }

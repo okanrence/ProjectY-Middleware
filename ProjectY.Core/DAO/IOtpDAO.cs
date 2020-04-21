@@ -11,6 +11,7 @@ namespace ProjectY.Middleware.Core.DAO
         Task Add(Otp otp);
         Task Delete(long id);
         Task<Otp> Find(string userId, OtpPurpose purpose);
+        Task<Otp> FindByDesc(string userId, OtpPurpose purpose);
         Task Update(Otp otp);
     }
 }

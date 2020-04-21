@@ -24,6 +24,7 @@ namespace ProjectY.Middleware.Core.DAO
                              (userid,
                               salt,
                               code,
+                              isactive,
                               datecreated,
                               purpose)
                             VALUES
@@ -31,6 +32,7 @@ namespace ProjectY.Middleware.Core.DAO
                               @UserId,
                               @Salt,
                               @Code,
+                              @IsUsed,
                               @DateCreated,
                               @Purpose)";
 
@@ -51,17 +53,21 @@ namespace ProjectY.Middleware.Core.DAO
         public async Task<Otp> Find(string userId, OtpPurpose purpose)
         {
             var query = @"SELECT * FROM OTPs WHERE userId = @userId AND purpose = @purpose";
-            return await _dbConnection.QuerySingleOrDefaultAsync<Otp>(query, new { userId, purpose });
+            return await _dbConnection.QueryFirstOrDefaultAsync<Otp>(query, new { userId, purpose });
+        }
+
+        public async Task<Otp> FindByDesc(string userId, OtpPurpose purpose)
+        {
+            var query = @"SELECT * FROM OTPs WHERE userId = @userId AND purpose = @purpose ORDER BY id DESC";
+            return await _dbConnection.QueryFirstOrDefaultAsync<Otp>(query, new { userId, purpose });
         }
 
         public async Task Update(Otp otp)
         {
             string query = @"UPDATE OTPs
-                             SET code = @Code,
-                                 salt = @Salt,
-                                 datecreated = @DateCreated
-                             WHERE id = @Id";
-            await _dbConnection.ExecuteAsync(query, new { otp.Code, otp.Salt, otp.Id, otp.DateCreated },
+                             SET isactive = @IsActive
+                             WHERE userid = @UserId";
+            await _dbConnection.ExecuteAsync(query, new { otp.IsActive, otp.UserId },
                 UnitOfWorkSession?.GetDbTransaction());
         }
     }

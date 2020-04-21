@@ -21,8 +21,10 @@ namespace ProjectY.Middleware.Tests
     {
         public IUserDAO UserDAO { get; }
         public IOnboardingDAO OnboardingDAO { get; }
+        public IOtpDAO OtpDAO { get; }
         public IOnboardingService OnboardingService { get; }
         public IAuthenticationService AuthenticationService { get; }
+        public IOtpService OtpService { get; }
 
         public Startup()
         {
@@ -38,8 +40,10 @@ namespace ProjectY.Middleware.Tests
 
             UserDAO = provider.GetRequiredService<IUserDAO>();
             OnboardingDAO = provider.GetRequiredService<IOnboardingDAO>();
+            OtpDAO = provider.GetRequiredService<IOtpDAO>();
             OnboardingService = provider.GetRequiredService<IOnboardingService>();
             AuthenticationService = provider.GetRequiredService<IAuthenticationService>();
+            OtpService = provider.GetRequiredService<IOtpService>();
         }
 
         private static IServiceCollection ConfigureServices(IConfigurationRoot config)
@@ -54,6 +58,7 @@ namespace ProjectY.Middleware.Tests
             //Services
             services.AddScoped<IOnboardingService, OnboardingService>();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
+            services.AddScoped<IOtpService, OtpService>();
 
 
             // DAOs
@@ -63,6 +68,7 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<ISecretQuestionDAO, SecretQuestionDAO>();
             services.AddScoped<IDeviceDAO, DeviceDAO>();
             services.AddScoped<ISessionDAO, SessionDAO>();
+            services.AddScoped<IOtpDAO, OtpDAO>();
 
             // Utilities
             services.AddScoped<ICodeGenerator, CodeGenerator>();
