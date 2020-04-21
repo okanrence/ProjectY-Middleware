@@ -19,22 +19,22 @@ namespace ProjectY.Middleware.Core.DAO
         {
             try
             {
-
-                string query = @"INSERT INTO OTPs
-                             (userid,
-                              salt,
-                              code,
-                              isactive,
-                              datecreated,
-                              purpose)
-                            VALUES
-                            (
-                              @UserId,
-                              @Salt,
-                              @Code,
-                              @IsUsed,
-                              @DateCreated,
-                              @Purpose)";
+                string query = @" INSERT INTO OTPs
+                                 (userid,
+                                  salt,
+                                  code,
+                                  isactive,
+                                  datecreated,
+                                  purpose)
+                                VALUES
+                                ( 
+                                  @UserId,
+                                  @Salt,
+                                  @Code,
+                                  @isactive,
+                                  @DateCreated,
+                                  @Purpose
+                                )";
 
                 await _dbConnection.ExecuteAsync(query, otp, UnitOfWorkSession?.GetDbTransaction());
             }
@@ -44,30 +44,29 @@ namespace ProjectY.Middleware.Core.DAO
             }
         }
 
-        public async Task Delete(long id)
+       
+
+        public async Task Deactivate(string userId, OtpPurpose purpose)
         {
-            string query = @"DELETE FROM OTPs WHERE id = @id";
-            await _dbConnection.ExecuteAsync(query, new { id }, UnitOfWorkSession?.GetDbTransaction());
+            string query = @"DELETE FROM OTPs WHERE userId = @userId AND purpose = @purpose";
+            await _dbConnection.ExecuteAsync(query, new { userId, purpose }, UnitOfWorkSession?.GetDbTransaction());
         }
 
         public async Task<Otp> Find(string userId, OtpPurpose purpose)
         {
-            var query = @"SELECT * FROM OTPs WHERE userId = @userId AND purpose = @purpose";
-            return await _dbConnection.QueryFirstOrDefaultAsync<Otp>(query, new { userId, purpose });
-        }
-
-        public async Task<Otp> FindByDesc(string userId, OtpPurpose purpose)
-        {
-            var query = @"SELECT * FROM OTPs WHERE userId = @userId AND purpose = @purpose ORDER BY id DESC";
+            var query = @"SELECT * FROM OTPs WHERE userId = @userId AND purpose = @purpose and Isactive = 1"; //we are only interested in active OTP
             return await _dbConnection.QueryFirstOrDefaultAsync<Otp>(query, new { userId, purpose });
         }
 
         public async Task Update(Otp otp)
         {
             string query = @"UPDATE OTPs
-                             SET isactive = @IsActive
-                             WHERE userid = @UserId";
-            await _dbConnection.ExecuteAsync(query, new { otp.IsActive, otp.UserId },
+                             SET code = @Code,
+                                 salt = @Salt,
+                                 datecreated = @DateCreated,
+                                 isactive = @isactive
+                                WHERE id = @Id";
+            await _dbConnection.ExecuteAsync(query, new { otp.Code, otp.Salt, otp.Id, otp.DateCreated, otp.IsActive },
                 UnitOfWorkSession?.GetDbTransaction());
         }
     }
