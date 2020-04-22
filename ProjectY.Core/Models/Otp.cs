@@ -10,6 +10,7 @@ namespace ProjectY.Middleware.Core.Models
         public string UserId { get; set; }
         public string Salt { get; set; }
         public string Code { get; set; }
+        public bool IsActive { get; set; }
         public DateTime DateCreated { get; set; }
         public OtpPurpose Purpose { get; set; }
     }

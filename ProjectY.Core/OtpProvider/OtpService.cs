@@ -37,6 +37,8 @@ namespace ProjectY.Middleware.Core.OtpProvider
             var code = "123456"; //await _codeGenerator.Generate(_settings.CodeLength);
             var salt = await _cryptoProvider.GenerateSalt();
             var message = GenerateMessage(code, otpPurpose);
+            var ticket = _otpDAO.Begin();
+          
             if (otp == null)
             {
                 otp = new Otp
@@ -45,17 +47,22 @@ namespace ProjectY.Middleware.Core.OtpProvider
                     Salt = salt,
                     Purpose = otpPurpose,
                     UserId = username,
-                    DateCreated = DateTime.UtcNow
+                    DateCreated = DateTime.UtcNow,
+                    IsActive = true
                 };
+                await _otpDAO.Deactivate(username, otpPurpose);
                 await _otpDAO.Add(otp);
             }
             else
             {
+                otp.IsActive = true;
                 otp.Salt = salt;
                 otp.DateCreated = DateTime.UtcNow;
                 otp.Code = await _cryptoProvider.GenerateHash(code, salt);
                 await _otpDAO.Update(otp);
             }
+
+            ticket.Commit();
 
             _ = _notifier.SendSMS(username, message);
             result.IsSuccessful = true;
@@ -77,7 +84,7 @@ namespace ProjectY.Middleware.Core.OtpProvider
                                                            _messageProvider.GetMessage(ResponseCodes.INVALID_OTP));
             }
 
-            if (DateTime.UtcNow > otp.DateCreated.AddMinutes(_settings.OtpDuration))
+            if ((DateTime.UtcNow > otp.DateCreated.AddMinutes(_settings.OtpDuration)))
             {
                 return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.EXPIRED_OTP,
                                                            _messageProvider.GetMessage(ResponseCodes.EXPIRED_OTP));
@@ -88,6 +95,10 @@ namespace ProjectY.Middleware.Core.OtpProvider
                 return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.INVALID_OTP,
                     _messageProvider.GetMessage(ResponseCodes.INVALID_OTP));
             }
+
+            otp.IsActive = false;
+            _ = _otpDAO.Update(otp);
+
 
             return new BasicResponse(true);
         }

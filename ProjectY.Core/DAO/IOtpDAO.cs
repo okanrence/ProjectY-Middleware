@@ -9,7 +9,7 @@ namespace ProjectY.Middleware.Core.DAO
     public interface IOtpDAO : IBaseConnection
     {
         Task Add(Otp otp);
-        Task Delete(long id);
+        Task Deactivate(string userId, OtpPurpose purpose);
         Task<Otp> Find(string userId, OtpPurpose purpose);
         Task Update(Otp otp);
     }
