@@ -2,6 +2,7 @@
 using ProjectY.Middleware.Core.Providers;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -9,7 +10,7 @@ namespace ProjectY.Middleware.Core.Fakes
 {
     public class FakeBankServiceProvider : IBankServiceProvider
     {
-        private static IDictionary<string, IEnumerable<BankAccountDTO>> _accounts;
+        private static IEnumerable<BankAccountDTO> _accounts;
 
         public FakeBankServiceProvider()
         {
@@ -19,13 +20,9 @@ namespace ProjectY.Middleware.Core.Fakes
         #region"MockData"
         public void BuildMockData()
         {
-            _accounts = new Dictionary<string, IEnumerable<BankAccountDTO>>
+            _accounts = new List<BankAccountDTO>()
             {
-                {
-                    "C001",
-                    new[]
-                    {
-                            new BankAccountDTO
+                 new BankAccountDTO
                             {
                                 Number = "0013456789",
                                 Description = "First Savings",
@@ -35,7 +32,9 @@ namespace ProjectY.Middleware.Core.Fakes
                                     BookBalance = 125000,
                                     AvailableBalance = 125000
                                 },
-                                IsDebitable = true
+                                Name= "Olanrewaju Okanrende" ,
+                                PhoneNumber="09089403302",
+                                ProductCode="SB202"
                             },
                             new BankAccountDTO
                             {
@@ -47,7 +46,9 @@ namespace ProjectY.Middleware.Core.Fakes
                                     BookBalance = 4000,
                                     AvailableBalance = 3950
                                 },
-                                IsDebitable = true
+                                Name= "Jane Doe" ,
+                                PhoneNumber="09089403302",
+                                ProductCode="SB212"
                             },
                              new BankAccountDTO
                             {
@@ -59,75 +60,44 @@ namespace ProjectY.Middleware.Core.Fakes
                                     BookBalance = 4000,
                                     AvailableBalance = 3950
                                 },
-                                IsDebitable = false
+                                Name= "John Doe" ,
+                                PhoneNumber="09089403302",
+                                ProductCode="SB222"
                             }
-                    }
-                },
+                    };
 
-                {
-                    "C002",
-                    new[]
-                    {
-                            new BankAccountDTO
-                            {
-                                Number = "0023456789",
-                                Description = "First Savings",
-                                Currency = "NGN",
-                                Balance = new AccountBalanceDTO
-                                {
-                                    BookBalance = 125000,
-                                    AvailableBalance = 125000
-                                },
-                                IsDebitable = true
-                            },
-                            new BankAccountDTO
-                            {
-                                Number = "0026543210",
-                                Description = "First Current",
-                                Currency = "NGN",
-                                Balance = new AccountBalanceDTO
-                                {
-                                    BookBalance = 4000,
-                                    AvailableBalance = 3950
-                                },
-                                IsDebitable = true
-                            }
-                    }
-                }
-
-
-            };
         }
         #endregion
 
         public Task<PayloadResponse<NameEnquiryResponseDTO>> AccountEnquiry(string accountNumber)
         {
             var response = new PayloadResponse<NameEnquiryResponseDTO>(true);
-            response.SetPayload( new NameEnquiryResponseDTO { Name = "Test Account" });
+            response.SetPayload(new NameEnquiryResponseDTO { Name = "John Doe" });
             return Task.FromResult(response);
         }
 
-        public Task<PayloadResponse<IEnumerable<BankAccountDTO>>> GetAccounts(string customerID)
+        public Task<PayloadResponse<BankAccountDTO>> GetAccount(string accountNumber)
         {
-            var response = new PayloadResponse<IEnumerable<BankAccountDTO>>(false);
-           
-            if (_accounts.TryGetValue(customerID, out var accounts))
+            var response = new PayloadResponse<BankAccountDTO>(false);
+
+            var account = _accounts.FirstOrDefault(x => x.Number == accountNumber);
+            if (account != null)
             {
                 response.IsSuccessful = true;
-                response.SetPayload(accounts);
+                response.SetPayload(account);
             }
             else
             {
                 response.Error = new ErrorResponse
                 {
-                    ErrorCode = string.Empty
+                    ErrorCode = ResponseCodes.ACCOUNT_DISABLED
                 };
             }
 
             return Task.FromResult(response);
         }
 
-       
+
 
         public Task<BasicResponse> Transfer(TransferRequestDTO request, string reference)
         {

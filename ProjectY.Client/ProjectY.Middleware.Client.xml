@@ -96,14 +96,14 @@
         </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.OtpController.SendOtp(ProjectY.Middleware.Core.DTOs.SendOtpDTO)">
             <summary>
-            Sent otp to user
+            Send otp to user
             </summary>
             <param name="request"></param>
             <returns></returns>
         </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.OtpController.ValidateOtp(ProjectY.Middleware.Core.DTOs.ValidateOtpDTO)">
             <summary>
-            validate otp set
+            validate otp sent to user
             </summary>
             <param name="request"></param>
             <returns></returns>

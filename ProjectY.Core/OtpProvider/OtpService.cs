@@ -34,7 +34,7 @@ namespace ProjectY.Middleware.Core.OtpProvider
         {
             var result = new BasicResponse(false);
             var otp = await _otpDAO.Find(username, otpPurpose);
-            var code = "123456"; //await _codeGenerator.Generate(_settings.CodeLength);
+            var code = await _codeGenerator.Generate(_settings.CodeLength);
             var salt = await _cryptoProvider.GenerateSalt();
             var message = GenerateMessage(code, otpPurpose);
             var ticket = _otpDAO.Begin();
@@ -50,7 +50,7 @@ namespace ProjectY.Middleware.Core.OtpProvider
                     DateCreated = DateTime.UtcNow,
                     IsActive = true
                 };
-                await _otpDAO.Deactivate(username, otpPurpose);
+              
                 await _otpDAO.Add(otp);
             }
             else
@@ -96,8 +96,7 @@ namespace ProjectY.Middleware.Core.OtpProvider
                     _messageProvider.GetMessage(ResponseCodes.INVALID_OTP));
             }
 
-            otp.IsActive = false;
-            _ = _otpDAO.Update(otp);
+            await _otpDAO.Deactivate(username, otpPurpose);
 
 
             return new BasicResponse(true);

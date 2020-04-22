@@ -57,7 +57,6 @@ namespace ProjectY.Client
             services.AddScoped<IDeviceDAO, DeviceDAO>();
 
             // Utilities
-            services.AddScoped<ICodeGenerator, CodeGenerator>();
             services.AddScoped<ICryptoProvider, CryptoProvider>();
             services.AddScoped<IMessageProvider, MessageProvider>();
             services.AddScoped<IValidators, Validators>();
@@ -69,6 +68,7 @@ namespace ProjectY.Client
             services.AddScoped<INotifier, FakeNotifier>();
             services.AddScoped<IWalletServiceProvider, FakeWalletServiceProvider>();
             services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
+            services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
 
             //Filter
             services.AddScoped<AuthFilter>();
@@ -76,7 +76,9 @@ namespace ProjectY.Client
             //concrete
             services.AddScoped<IOtpService, OtpService>();
             //services.AddScoped<IMessagePackProvider, MessagePackProvider>();
-          //  services.AddScoped<IBnvServiceProvider, BvnServiceProvider>();
+            //services.AddScoped<IBnvServiceProvider, BvnServiceProvider>();
+           //services.AddScoped<ICodeGenerator, CodeGenerator>();
+
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");
             services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));

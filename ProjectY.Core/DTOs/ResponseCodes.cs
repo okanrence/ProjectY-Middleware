@@ -36,6 +36,7 @@ namespace ProjectY.Middleware.Core.DTOs
         public const string NO_CARDS_FOUND = "027";
         public const string POSTILLON_ERROR = "028";
         public const string NO_MATCHING_CARDS_FOUND = "029";
+        public const string ACCOUNT_NOT_FOUND = "030";
 
     }
 }

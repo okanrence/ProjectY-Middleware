@@ -8,7 +8,7 @@ namespace ProjectY.Middleware.Core.Providers
 {
     public interface IBankServiceProvider
     {
-        Task<PayloadResponse<IEnumerable<BankAccountDTO>>> GetAccounts(string customerID);
+        Task<PayloadResponse<BankAccountDTO>> GetAccount(string accountNumber);
         Task<PayloadResponse<NameEnquiryResponseDTO>> AccountEnquiry(string accountNumber);
         Task<BasicResponse> Transfer(TransferRequestDTO request, string reference);
     }

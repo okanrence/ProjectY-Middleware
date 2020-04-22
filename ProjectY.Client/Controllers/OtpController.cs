@@ -20,7 +20,7 @@ namespace ProjectY.Middleware.Client.Controllers
             _service = service;
         }
         /// <summary>
-        /// Sent otp to user
+        /// Send otp to user
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
@@ -37,7 +37,7 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         /// <summary>
-        /// validate otp set
+        /// validate otp sent to user
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
