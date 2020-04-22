@@ -33,7 +33,7 @@ namespace ProjectY.Middleware.Client.Controllers
             {
                 return CreateResponse(result.Error, result.FaultType);
             }
-            return Ok(result);
+            return Ok();
         }
 
         /// <summary>
@@ -50,7 +50,7 @@ namespace ProjectY.Middleware.Client.Controllers
             {
                 return CreateResponse(result.Error, result.FaultType);
             }
-            return Ok(result);
+            return Ok();
         }
 
 

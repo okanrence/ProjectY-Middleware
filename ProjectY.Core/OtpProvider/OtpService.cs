@@ -34,7 +34,7 @@ namespace ProjectY.Middleware.Core.OtpProvider
         {
             var result = new BasicResponse(false);
             var otp = await _otpDAO.Find(username, otpPurpose);
-            var code = await _codeGenerator.Generate(_settings.CodeLength);
+            var code = "123456"; //await _codeGenerator.Generate(_settings.CodeLength);
             var salt = await _cryptoProvider.GenerateSalt();
             var message = GenerateMessage(code, otpPurpose);
             if (otp == null)
