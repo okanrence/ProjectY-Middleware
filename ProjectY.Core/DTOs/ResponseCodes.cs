@@ -33,5 +33,9 @@ namespace ProjectY.Middleware.Core.DTOs
         public const string DEVICE_DISABLED = "024";
         public const string DEVICE_NOT_AVAILABLE = "025";
         public const string INCORRECT_ANSWER = "026";
+        public const string NO_CARDS_FOUND = "027";
+        public const string POSTILLON_ERROR = "028";
+        public const string NO_MATCHING_CARDS_FOUND = "029";
+
     }
 }

@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Options;
+using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Providers;
 using System;
 using System.Collections.Generic;
@@ -21,7 +22,7 @@ namespace ProjectY.Middleware.Core.BVNService
         {
             _bnvSettings = bnvSettings.Value;
             _binding = new BasicHttpBinding(BasicHttpSecurityMode.None);
-            _factory = new ChannelFactory<IService>(_binding, new EndpointAddress("http://172.16.249.195/NIBSSBVNValidatorV2/service.svc?wsdl"));
+            _factory = new ChannelFactory<IService>(_binding, new EndpointAddress(_bnvSettings.BaseUrl));
             _serviceProxy = _factory.CreateChannel();
         }
 
@@ -30,10 +31,5 @@ namespace ProjectY.Middleware.Core.BVNService
             var ans = await _serviceProxy.ValidateBVNAsync(bvn);
             return ans;
         }
-
-      
-
-        //TODO: Write your method here. Method should call ValidateBVN(string bvn) method via the _serviceProxy interface.
-        //TODO: Write a unit test to  test your method.
     }
 }

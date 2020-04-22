@@ -1,0 +1,19 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace ProjectY.Middleware.Core.PostBridge
+{
+
+    public class CardVerificationRequest
+    {
+        public List<KeyValue> KeyValues { get; set; }
+    }
+    public class KeyValue
+    {
+        public string Key { get; set; }
+        public string Value { get; set; }
+    }
+
+    
+}

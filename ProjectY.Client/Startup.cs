@@ -24,6 +24,8 @@ using ProjectY.Middleware.Client.Filters;
 using Microsoft.AspNetCore.Mvc.Filters;
 using System.Reflection;
 using System.IO;
+using ProjectY.Middleware.Core.PostBridge;
+using System.Net.Http;
 
 namespace ProjectY.Client
 {
@@ -62,7 +64,7 @@ namespace ProjectY.Client
 
             //Fakes
             services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
-            services.AddScoped<IBnvServiceProvider, FakeBvnServiceProvider>();
+            services.AddScoped<IPostBridgeProvider, FakePostBridgeProvider>();
            services.AddScoped<IOtpService, FakeOtpService>();
             services.AddScoped<INotifier, FakeNotifier>();
             services.AddScoped<IWalletServiceProvider, FakeWalletServiceProvider>();
@@ -80,6 +82,22 @@ namespace ProjectY.Client
             services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));
             services.Configure<SystemSettings>(opt => Configuration.GetSection("SystemSettings").Bind(opt));
             services.Configure<BVNProviderSettings>(opt => Configuration.GetSection("BVNProviderSettings").Bind(opt));
+            services.Configure<PostBridgeSettings>(opt => Configuration.GetSection("PostBridgeSettings").Bind(opt));
+
+
+            services.AddHttpClient("HttpMessageHandler").ConfigurePrimaryHttpMessageHandler(() =>
+            {
+                return new HttpClientHandler()
+                {
+                    AllowAutoRedirect = false,
+                    UseDefaultCredentials = true,
+                    ClientCertificateOptions = ClientCertificateOption.Manual,
+                    ServerCertificateCustomValidationCallback = (message, cert, chain, policy) =>
+                    {
+                        return true;
+                    }
+                };
+            });
 
             services.AddSwaggerGen(c =>
             {

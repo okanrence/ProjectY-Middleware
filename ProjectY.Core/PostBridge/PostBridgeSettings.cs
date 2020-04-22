@@ -6,7 +6,7 @@ namespace ProjectY.Middleware.Core.PostBridge
 {
    public class PostBridgeSettings
     {
-        public string Address { get; set; }
-        public int TimeOut { get; set; }
+        public string PostillionUrl { get; set; }
+        public string CardVerifierUrl { get; set; }
     }
 }
