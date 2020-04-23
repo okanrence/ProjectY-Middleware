@@ -1,0 +1,19 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace ProjectY.Middleware.Core.BankService
+{
+    public class BaseResponse
+    {
+
+        public string ResponseCode { get; set; }
+        public string ResponseMessage { get; set; }
+
+        public bool IsSuccessful()
+        {
+            return ResponseCode == "00";
+        }
+
+    }
+}
