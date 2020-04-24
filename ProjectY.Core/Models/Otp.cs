@@ -20,6 +20,7 @@ namespace ProjectY.Middleware.Core.Models
         ONBOARDING = 1,
         DEVICE_SWITCH,
         QUESTIONS_RESET,
-        PASSWORD_RESET
+        PASSWORD_RESET,
+        ACCOUNT_LINKING
     }
 }

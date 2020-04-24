@@ -11,6 +11,8 @@ namespace ProjectY.Middleware.Core
         public int MinPasswordLength { get; set; }
         public int MinimumAgeLimit { get; set; }
         public int MaximumLoginAttempt { get; set; }
+        public string[] PermittedProductCodeTypes { get; set; }
+        public string[] PermittedCurrencies { get; set; }
 
     }
 }

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.Providers
 {
-   public interface IBnvServiceProvider
+   public interface IBvnServiceProvider
     {
         Task<ValidatorResponse> ValidateBVN(string bvn);
     }

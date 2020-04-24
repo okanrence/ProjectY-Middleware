@@ -13,7 +13,7 @@ namespace ProjectY.Middleware.Core.Implementations
 {
     public class OnboardingService : IOnboardingService
     {
-        private readonly IBnvServiceProvider _bvnServiceProvider;
+        private readonly IBvnServiceProvider _bvnServiceProvider;
         private readonly IOnboardingDAO _onboardingDAO;
         private readonly ILogger<OnboardingService> _logger;
         private readonly IUserDAO _userDAO;
@@ -26,7 +26,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ICryptoProvider _cryptoProvider;
 
         public OnboardingService(
-            IBnvServiceProvider bvnServiceProvider, IOnboardingDAO onboardingDAO, ILogger<OnboardingService> logger,
+            IBvnServiceProvider bvnServiceProvider, IOnboardingDAO onboardingDAO, ILogger<OnboardingService> logger,
             IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO, IWalletServiceProvider walletProvider,
             IMessageProvider messageProvider, IUserDAO userDAO, IValidators validators, ICryptoProvider cryptoProvider)
         {

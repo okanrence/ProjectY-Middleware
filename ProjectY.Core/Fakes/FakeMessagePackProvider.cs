@@ -54,7 +54,10 @@ namespace ProjectY.Middleware.Core.Fakes
                     ["023"] = "This device has not been registered to this user",
                     ["024"] = "This device is has been disabled",
                     ["025"] = "This device is already registered to another user",
-                    ["026"] = "Answer is incorrect"
+                    ["026"] = "Answer is incorrect",
+                    ["030"] = "Account does not exist.",
+                    ["031"] = "Account type not allowed for this purpose.",
+                    ["032"] = "Sorry, no linking has been initiated yet."
                 },
 
             };

@@ -90,7 +90,7 @@ namespace ProjectY.Middleware.Core.Fakes
             {
                 response.Error = new ErrorResponse
                 {
-                    ErrorCode = ResponseCodes.ACCOUNT_DISABLED
+                    ErrorCode = ResponseCodes.ACCOUNT_NOT_FOUND
                 };
             }
 

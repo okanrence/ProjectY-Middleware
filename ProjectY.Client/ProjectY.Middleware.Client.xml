@@ -4,6 +4,28 @@
         <name>ProjectY.Middleware.Client</name>
     </assembly>
     <members>
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountLinkingController.VerifyAccountNumber(ProjectY.Middleware.Core.DTOs.VerifyAccountNumberRequestDTO)">
+            <summary>
+            Verify account number of customer to be linked to wallet
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountLinkingController.InitiateAccountLinking(ProjectY.Middleware.Core.DTOs.InitiateAccountLinkingRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Initiate account linking by verifing card details.
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountLinkingController.CompleteAccountLinking(ProjectY.Middleware.Core.DTOs.CompleteAccountLinkingRequestDTO)">
+            <summary>
+            Complete account linking.
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.AuthenticationController.Login(ProjectY.Middleware.Core.DTOs.LoginRequestDTO)">
             <summary>
             Login
