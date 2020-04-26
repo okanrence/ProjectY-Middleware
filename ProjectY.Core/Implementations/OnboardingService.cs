@@ -261,7 +261,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<BvnDetailsDTO>> ValidateBvn(string bvn, string dateOfBirth)
         {
-            _logger.LogInformation($"{nameof(bvn)} => {bvn} ;{nameof(dateOfBirth)} => {dateOfBirth}");
+            _logger.LogInformation($"{nameof(bvn)} => {bvn}; {nameof(dateOfBirth)} => {dateOfBirth}");
 
             var response = new PayloadResponse<BvnDetailsDTO>(false);
             var result = await _bvnServiceProvider.ValidateBVN(bvn);
