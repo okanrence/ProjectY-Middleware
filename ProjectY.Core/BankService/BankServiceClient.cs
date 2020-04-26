@@ -1,0 +1,155 @@
+﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using ProjectY.Middleware.Core.DTOs;
+using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Utilities;
+using System;
+using System.Net.Http;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace ProjectY.Middleware.Core.BankService
+{
+
+    public class BankServiceClient : IBankServiceProvider
+    {
+        private readonly HttpClient _client;
+        private readonly BankServiceSettings _fiSettings;
+        private readonly SystemSettings _settings;
+        readonly ILogger _logger;
+        internal const string _prefix = "FI";
+
+        public BankServiceClient(IOptions<BankServiceSettings> fiSettingProvider, IHttpClientFactory factory, ILogger<BankServiceClient> logger, IOptions<SystemSettings> settingsProvider)
+        {
+            _fiSettings = fiSettingProvider.Value;
+            _client = factory.CreateClient("HttpMessageHandler");
+            BuildFiClient();
+            _logger = logger;
+            _settings = settingsProvider.Value;
+        }
+
+        private void BuildFiClient()
+        {
+            _client.BaseAddress = new Uri(_fiSettings.BaseAddress);
+            _client.DefaultRequestHeaders.Add("AppId", _fiSettings.AppId);
+            _client.DefaultRequestHeaders.Add("AppKey", _fiSettings.AppKey);
+        }
+
+        protected async Task<T> PostMessage<T, U>(U request, string path)
+        {
+            var input = Util.SerializeAsJson<U>(request);
+            _logger.LogInformation($"REQUEST: {input}");
+            var message = new StringContent(input, Encoding.UTF8, "application/json");
+            var rawResponse = await _client.PostAsync(path, message);
+            var body = await rawResponse.Content.ReadAsStringAsync();
+            _logger.LogInformation($"FI Response : {body}");
+            if (!rawResponse.IsSuccessStatusCode)
+            {
+                throw new Exception("Service invocation failure"); //TODO: Replace with gateway error
+            }
+            return Util.DeserializeFromJson<T>(body);
+        }
+
+        public async Task<PayloadResponse<BankAccountDTO>> GetAccount(string accountNumber)
+        {
+            var request = new AccountDetailsRequest(_settings.CountryId, accountNumber)
+            {
+                RequestId = GenerateReference()
+            };
+
+            var response = new PayloadResponse<BankAccountDTO>(false);
+            var serviceResponse = await PostMessage<AccountDetailsResponse, AccountDetailsRequest>(request, _fiSettings.AccountDetailsPath);
+            if (!serviceResponse.IsSuccessful())
+            {
+                response.Error = new ErrorResponse
+                {
+                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
+                };
+                return response;
+            }
+
+            var result = new BankAccountDTO
+            {
+                Number = serviceResponse.AccountNumber,
+                Currency = serviceResponse.CurrencyCode,
+                Description = serviceResponse.Product,
+                Name = serviceResponse.AccountName,
+                Balance = new AccountBalanceDTO
+                {
+                    AvailableBalance = serviceResponse.AvailableBalance,
+                    BookBalance = serviceResponse.BookBalance
+                },
+            };
+
+            response.IsSuccessful = true;
+            response.SetPayload(result);
+            return response;
+        }
+
+
+        private static string GenerateReference()
+        {
+            return Guid.NewGuid().ToString();
+        }
+        public async Task<PayloadResponse<NameEnquiryResponseDTO>> AccountEnquiry(string accountNumber)
+        {
+            var response = new PayloadResponse<NameEnquiryResponseDTO>(false);
+            var request = new NameEnquiryRequest(_settings.CountryId, accountNumber)
+            {
+                RequestId = GenerateReference()
+            };
+
+            var serviceResponse = await PostMessage<NameEnquiryResponse, NameEnquiryRequest>(request, _fiSettings.NameEnquiryPath);
+            if (!serviceResponse.IsSuccessful())
+            {
+                response.Error = new ErrorResponse
+                {
+                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
+                };
+                return response;
+            }
+            response.IsSuccessful = true;
+            response.SetPayload(new NameEnquiryResponseDTO { Name = serviceResponse.AccountName });
+            return response;
+        }
+
+        public async Task<BasicResponse> Transfer(TransferRequestDTO request, string reference)
+        {
+            var response = new BasicResponse(false);
+            var payload = new IntraBankTransferRequest(_settings.CountryId)
+            {
+                Amount = request.Amount,
+                SourceAccountNumber = request.SourceAccountId,
+                DestinationAccountNumber = request.DestinationAccountId,
+                ClientReferenceId = reference,
+                RequestId = GenerateReference(),
+                Narration = request.Narration
+
+            };
+            try
+            {
+                var serviceResponse = await PostMessage<BaseResponse, IntraBankTransferRequest>(payload, _fiSettings.LocalTransferPath);
+                if (!serviceResponse.IsSuccessful())
+                {
+                    response.Error = new ErrorResponse
+                    {
+                         ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
+                    };
+                    return response;
+                }
+                response.IsSuccessful = true;
+              
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogCritical("FI CLIENT FAILURE", ex);
+                response.Error = new ErrorResponse
+                {
+                     ErrorCode = ResponseCodes.GENERAL_ERROR
+                };
+                return response;
+            }
+        }
+    }
+}
