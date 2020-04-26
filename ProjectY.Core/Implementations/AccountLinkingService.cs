@@ -37,19 +37,19 @@ namespace ProjectY.Middleware.Core.Implementations
             _postBridgeProvider = postBridgeProvider;
             _logger = logger;
         }
-        public async Task<PayloadResponse<VerifyAccountNumberResponseDTO>> VerifyAccountNumber(string accountNumber)
+        public async Task<PayloadResponse<VerifyAccountNumberResponseDTO>> VerifyAccountNumber(VerifyAccountNumberRequestDTO request)
         {
             var response = new PayloadResponse<VerifyAccountNumberResponseDTO>();
 
-            if (String.IsNullOrEmpty(accountNumber))
+            if (!request.IsValid(out var sourceModel))
             {
                 return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER, 
-                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - Account Number.");
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - {sourceModel}");
             };
 
-            var result = await _bankServiceProvider.GetAccount(accountNumber);
+            var result = await _bankServiceProvider.GetAccount(request.AccountNumber);
 
             if (!result.IsSuccessful)
             {
@@ -66,16 +66,16 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.ACCOUNT_NOT_AllOWED,
-                        _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_AllOWED));
+                        ResponseCodes.ACCOUNT_NOT_ALLOWED,
+                        _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_ALLOWED));
             }
 
             if (!_settings.PermittedCurrencies.Contains(accountDetails.Currency))
             {
                 return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.ACCOUNT_NOT_AllOWED,
-                        _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_AllOWED));
+                        ResponseCodes.ACCOUNT_NOT_ALLOWED,
+                        _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_ALLOWED));
             }
 
             var account = new VerifyAccountNumberResponseDTO()
@@ -125,23 +125,8 @@ namespace ProjectY.Middleware.Core.Implementations
                 Reference = Guid.NewGuid().ToString()
             };
             
-            var ticket = _accountLinkingDAO.Begin();
-            try
-            {
-                await _accountLinkingDAO.Add(accountLinking);
-                ticket.Commit();
-            }
-            catch (Exception e)
-            {
-                _logger.LogError(e, 
-                    "Error completing initiate account linking for user with account name {0}", 
-                    new { request.CardAccountNumber }
-                    );
-                ticket.Rollback();
-                return ErrorResponse.Create<PayloadResponse<object>>(FaultMode.SERVER,
-                        ResponseCodes.GENERAL_ERROR, _messageProvider.GetMessage(ResponseCodes.GENERAL_ERROR));
-            }
-
+            await _accountLinkingDAO.Add(accountLinking);
+            
             await _otpService.SendOtp(request.CardAccountPhoneNumber, OtpPurpose.ACCOUNT_LINKING);
 
             response.SetPayload(new { reference = accountLinking.Reference });
@@ -151,47 +136,43 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<BasicResponse> CompleteAccountLinking(CompleteAccountLinkingRequestDTO request)
         {
-            try
+            var response = new BasicResponse();
+            if (request.IsValid(out var sourceModel) == false)
             {
-                var response = new BasicResponse();
-                if (request.IsValid(out var sourceModel) == false)
-                {
-                    return ErrorResponse.Create<BasicResponse>(
-                            FaultMode.CLIENT_INVALID_ARGUMENT,
-                            ResponseCodes.INVALID_INPUT_PARAMETER,
-                            $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - {sourceModel}");
-                };
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - {sourceModel}");
+            };
 
-                var accountLinking = await _accountLinkingDAO.FindByReference(request.Reference);
-                if (accountLinking == null)
-                {
-                    return ErrorResponse.Create<BasicResponse>(
-                            FaultMode.CLIENT_INVALID_ARGUMENT,
-                            ResponseCodes.NO_LINKING_INITIATED,
-                            _messageProvider.GetMessage(ResponseCodes.NO_LINKING_INITIATED));
-                }
-
-                var validationResponse = await _otpService.ValidateOtp(accountLinking.AccountPhoneNumber, request.OTP, OtpPurpose.ACCOUNT_LINKING);
-                if (!validationResponse.IsSuccessful)
-                {
-                    return validationResponse;
-                };
-
-                accountLinking.LinkedStatus = LinkedStatus.linked;
-                await _accountLinkingDAO.Update(accountLinking);
-
-                response.IsSuccessful = true;
-                return response;
-            }
-            catch (Exception e)
+            var accountLinking = await _accountLinkingDAO.FindByReference(request.Reference);
+            if (accountLinking == null)
             {
-                _logger.LogError(e,
-                            "Error while completing account linking for user with account linking reference {0}",
-                            new { request.Reference }
-                            );
-                return ErrorResponse.Create<PayloadResponse<object>>(FaultMode.SERVER,
-                        ResponseCodes.GENERAL_ERROR, _messageProvider.GetMessage(ResponseCodes.GENERAL_ERROR));
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.INVALID_OBJECT_STATE,
+                        ResponseCodes.REQUEST_NOT_FOUND,
+                        _messageProvider.GetMessage(ResponseCodes.REQUEST_NOT_FOUND));
             }
+
+            if (accountLinking.LinkedStatus == LinkedStatus.Completed)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.INVALID_OBJECT_STATE,
+                        ResponseCodes.ACCOUNT_ALREADY_LINKED,
+                        _messageProvider.GetMessage(ResponseCodes.ACCOUNT_ALREADY_LINKED));
+            }
+
+            var validationResponse = await _otpService.ValidateOtp(accountLinking.AccountPhoneNumber, request.OTP, OtpPurpose.ACCOUNT_LINKING);
+            if (!validationResponse.IsSuccessful)
+            {
+                return validationResponse;
+            };
+
+            accountLinking.LinkedStatus = LinkedStatus.Completed;
+            await _accountLinkingDAO.Update(accountLinking);
+
+            response.IsSuccessful = true;
+            return response;
         }
 
     }

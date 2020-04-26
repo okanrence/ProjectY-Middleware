@@ -17,7 +17,7 @@ namespace ProjectY.Middleware.Core.Models
     public enum LinkedStatus
     {
         initiated = 1,
-        linked,
+        Completed,
         deactivated
     }
 }

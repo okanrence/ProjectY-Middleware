@@ -16,12 +16,10 @@ namespace ProjectY.Middleware.Client.Controllers
     public class AccountLinkingController : RootController
     {
         private readonly IAccountLinkingService _service;
-        private readonly ILogger<AccountLinkingController> logger;
 
-        public AccountLinkingController(IAccountLinkingService service, ILogger<AccountLinkingController> logger)
+        public AccountLinkingController(IAccountLinkingService service)
         {
             _service = service;
-            this.logger = logger;
         }
 
         /// <summary>
@@ -36,10 +34,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> VerifyAccountNumber([FromBody] VerifyAccountNumberRequestDTO request)
         {
-            logger.LogInformation("Account linking Information");
-            logger.LogError("Account linking Information: ");
-
-            var result = await _service.VerifyAccountNumber(request.AccountNumber);
+            var result = await _service.VerifyAccountNumber(request);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -53,15 +48,12 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <param name="request"></param>
         /// <param name="user"></param>
         /// <returns></returns>
-        [HttpPost("linking/initiate")]
+        [HttpPost("linking")]
         [ProducesResponseType(typeof(object), StatusCodes.Status200OK)]
 
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> InitiateAccountLinking([FromBody] InitiateAccountLinkingRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
-            logger.LogInformation("Account linking Information");
-            logger.LogError("Account linking Information: ");
-
             var result = await _service.InitiateAccountLinking(user.UserId, request);
             if (!result.IsSuccessful)
             {
@@ -75,15 +67,12 @@ namespace ProjectY.Middleware.Client.Controllers
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        [HttpPut("linking/complete")]
+        [HttpPut("linking")]
         [ProducesResponseType(StatusCodes.Status200OK)]
 
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> CompleteAccountLinking([FromBody] CompleteAccountLinkingRequestDTO request)
         {
-            logger.LogInformation("Account linking Information");
-            logger.LogError("Account linking Information: ");
-
             var result = await _service.CompleteAccountLinking (request);
             if (!result.IsSuccessful)
             {

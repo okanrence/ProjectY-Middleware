@@ -57,7 +57,8 @@ namespace ProjectY.Middleware.Core.Fakes
                     ["026"] = "Answer is incorrect",
                     ["030"] = "Account does not exist.",
                     ["031"] = "Account type not allowed for this purpose.",
-                    ["032"] = "Sorry, no linking has been initiated yet."
+                    ["032"] = "Sorry, no request for this reference was found.",
+                    ["033"] = "This account is already linked to this wallet."
                 },
 
             };

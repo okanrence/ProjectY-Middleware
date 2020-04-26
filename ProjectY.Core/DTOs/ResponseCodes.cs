@@ -37,8 +37,9 @@ namespace ProjectY.Middleware.Core.DTOs
         public const string POSTILLON_ERROR = "028";
         public const string NO_MATCHING_CARDS_FOUND = "029";
         public const string ACCOUNT_NOT_FOUND = "030";
-        public const string ACCOUNT_NOT_AllOWED = "031";
-        public const string NO_LINKING_INITIATED = "032";
+        public const string ACCOUNT_NOT_ALLOWED = "031";
+        public const string REQUEST_NOT_FOUND = "032";
+        public const string ACCOUNT_ALREADY_LINKED = "033";
 
     }
 }
