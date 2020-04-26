@@ -13,7 +13,7 @@ using ProjectY.Middleware.Core.Utilities;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
-    public class AccountLinkingService : IAccountLinkingService 
+    public class AccountService : IAccountService 
     {
         private readonly IAccountLinkingDAO _accountLinkingDAO;
         private readonly IBankServiceProvider _bankServiceProvider;
@@ -21,12 +21,12 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IMessageProvider _messageProvider;
         private readonly IOtpService _otpService;
         private readonly IPostBridgeProvider _postBridgeProvider;
-        private readonly ILogger<AccountLinkingService> _logger;
+        private readonly ILogger<AccountService> _logger;
 
-        public AccountLinkingService(
+        public AccountService(
             IBankServiceProvider bankServiceProvider, IOptions<SystemSettings> settingsProvider,
             IMessageProvider messageProvider, IOtpService otpService, IPostBridgeProvider postBridgeProvider,
-            IAccountLinkingDAO accountLinkingDAO, ILogger<AccountLinkingService> logger
+            IAccountLinkingDAO accountLinkingDAO, ILogger<AccountService> logger
             )
         {
             _accountLinkingDAO = accountLinkingDAO;

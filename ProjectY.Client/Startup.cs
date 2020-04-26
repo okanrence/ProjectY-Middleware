@@ -45,7 +45,7 @@ namespace ProjectY.Client
             services.AddScoped<IOnboardingService, OnboardingService>();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<IUserService, UserService>();
-            services.AddScoped<IAccountLinkingService, AccountLinkingService>();
+            services.AddScoped<IAccountService, AccountService>();
 
 
 
@@ -69,7 +69,6 @@ namespace ProjectY.Client
            //services.AddScoped<IOtpService, FakeOtpService>();
             services.AddScoped<INotifier, FakeNotifier>();
             services.AddScoped<IWalletServiceProvider, FakeWalletServiceProvider>();
-            services.AddScoped<IBnvServiceProvider, FakeBvnServiceProvider>();
             services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
             services.AddScoped<IBvnServiceProvider, FakeBvnServiceProvider>();
             services.AddScoped<ICodeGenerator, FakeCodeGenerator>();

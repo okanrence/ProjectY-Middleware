@@ -13,11 +13,11 @@ namespace ProjectY.Middleware.Client.Controllers
 {
     [ApiController]
     [Route("api/v1/account")]
-    public class AccountLinkingController : RootController
+    public class AccountController : RootController
     {
-        private readonly IAccountLinkingService _service;
+        private readonly IAccountService _service;
 
-        public AccountLinkingController(IAccountLinkingService service)
+        public AccountController(IAccountService service)
         {
             _service = service;
         }
@@ -48,7 +48,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <param name="request"></param>
         /// <param name="user"></param>
         /// <returns></returns>
-        [HttpPost("linking")]
+        [HttpPost("link")]
         [ProducesResponseType(typeof(object), StatusCodes.Status200OK)]
 
         [ServiceFilter(typeof(AuthFilter))]
@@ -67,7 +67,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        [HttpPut("linking")]
+        [HttpPut("link")]
         [ProducesResponseType(StatusCodes.Status200OK)]
 
         [ServiceFilter(typeof(AuthFilter))]

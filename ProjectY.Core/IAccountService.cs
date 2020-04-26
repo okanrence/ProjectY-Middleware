@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core
 {
-    public interface IAccountLinkingService
+    public interface IAccountService
     {
         Task<PayloadResponse<VerifyAccountNumberResponseDTO>> VerifyAccountNumber(VerifyAccountNumberRequestDTO request);
         Task<PayloadResponse<InitiateAccountLinkingResponseDTO>> InitiateAccountLinking(long userId, InitiateAccountLinkingRequestDTO request);
