@@ -30,7 +30,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost("initiate")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public async Task<IActionResult> OnboardCustomer([FromBody] InitiateOnboardingDTO request)
+        public async Task<IActionResult> InitiateOnboarding([FromBody] InitiateOnboardingDTO request)
         {
             logger.LogInformation("Test Information");
             logger.LogError("Test Information");
@@ -50,7 +50,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [HttpPut("complete")]
         [ProducesResponseType(StatusCodes.Status200OK)]
 
-        public async Task<IActionResult> OnboardCustomer([FromBody] CompleteOnboardingDTO request)
+        public async Task<IActionResult> CompleteOnboarding([FromBody] CompleteOnboardingDTO request)
         {
             var result = await _service.CompleteOnboarding(request);
             if (!result.IsSuccessful)

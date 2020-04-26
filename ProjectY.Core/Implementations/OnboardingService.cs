@@ -45,6 +45,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<BasicResponse> CompleteOnboarding(CompleteOnboardingDTO request)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var response = new BasicResponse();
 
 
@@ -194,6 +196,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<string>> InitiateOnboarding(InitiateOnboardingDTO request)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var response = new PayloadResponse<string>(false);
 
             if (!request.IsValid(out var sourceModel))
@@ -257,6 +261,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<BvnDetailsDTO>> ValidateBvn(string bvn, string dateOfBirth)
         {
+            _logger.LogInformation($"{nameof(bvn)} => {bvn} ;{nameof(dateOfBirth)} => {dateOfBirth}");
+
             var response = new PayloadResponse<BvnDetailsDTO>(false);
             var result = await _bvnServiceProvider.ValidateBVN(bvn);
 
@@ -280,7 +286,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_PHONE_NUMBER, _messageProvider.GetMessage(ResponseCodes.INVALID_PHONE_NUMBER));
             }
 
-            _ = _otpService.SendOtp(phoneNumber, OtpPurpose.ONBOARDING);
+            await _otpService.SendOtp(phoneNumber, OtpPurpose.ONBOARDING);
 
             BvnDetailsDTO bvnDetails = new BvnDetailsDTO
             {

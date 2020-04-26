@@ -67,6 +67,7 @@ namespace ProjectY.Client
            //services.AddScoped<IOtpService, FakeOtpService>();
             services.AddScoped<INotifier, FakeNotifier>();
             services.AddScoped<IWalletServiceProvider, FakeWalletServiceProvider>();
+            services.AddScoped<IBnvServiceProvider, FakeBvnServiceProvider>();
             services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
             services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
 
@@ -75,9 +76,11 @@ namespace ProjectY.Client
 
             //concrete
             services.AddScoped<IOtpService, OtpService>();
+            //services.AddScoped<IPostBridgeProvider, PostBridgeProvider>();
             //services.AddScoped<IMessagePackProvider, MessagePackProvider>();
             //services.AddScoped<IBnvServiceProvider, BvnServiceProvider>();
-           //services.AddScoped<ICodeGenerator, CodeGenerator>();
+            //services.AddScoped<IBankServiceProvider, BankServiceProvider>();
+            //services.AddScoped<ICodeGenerator, CodeGenerator>();
 
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");
@@ -120,8 +123,12 @@ namespace ProjectY.Client
             {
                 app.UseDeveloperExceptionPage();
             }
+            else
+            {
+                app.UseExceptionHandler("/error/500");
+            }
 
-            // app.UseHttpsRedirection();
+            //app.UseHttpsRedirection();
 
             app.UseRouting();
 
@@ -139,7 +146,6 @@ namespace ProjectY.Client
                 c.SwaggerEndpoint($"{swaggerJsonBasePath}/swagger/v1/swagger.json", "Project Y APIs");
             });
 
-            app.UseExceptionHandler("/error/500");
         }
     }
 }

@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 using System.Linq;
+using Microsoft.Extensions.Logging;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -17,11 +18,12 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ICryptoProvider _cryptoProvider;
         private readonly IMessageProvider _messageProvider;
         private readonly IValidators _validators;
+        private readonly ILogger<UserService> _logger;
         private readonly IOtpService _otpService;
         private readonly ISecretQuestionDAO _secretQuestionDAO;
 
         public UserService(
-                    IMessageProvider messageProvider, IValidators validators,
+                    IMessageProvider messageProvider, IValidators validators, ILogger<UserService> logger,
                    IUserDAO userDAO, ICryptoProvider cryptoProvider,
                     IOtpService otpService, ISecretQuestionDAO secretQuestionDAO)
         {
@@ -29,12 +31,15 @@ namespace ProjectY.Middleware.Core.Implementations
             _cryptoProvider = cryptoProvider;
             _messageProvider = messageProvider;
             _validators = validators;
+            _logger = logger;
             _otpService = otpService;
             _secretQuestionDAO = secretQuestionDAO;
         }
 
         public async Task<BasicResponse> AddPin(long userId, CreatePinDTO request)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var response = new BasicResponse();
 
             if (!request.IsValid(out var source))
@@ -72,6 +77,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<BasicResponse> ChangePassword(long userId, ChangePasswordDTO request)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var response = new BasicResponse();
 
             if (!request.IsValid(out var source))
@@ -127,6 +134,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<BasicResponse> ChangePin(long userId, ChangePinDTO request)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var response = new BasicResponse();
 
             if (!request.IsValid(out var source))
@@ -206,6 +215,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<InitiatePasswordResetResponseDTO>> InitiatePasswordReset(InitiatePasswordResetRequestDTO request)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var response = new PayloadResponse<InitiatePasswordResetResponseDTO>(false);
 
             if (!request.IsValid(out var source))
@@ -225,7 +236,7 @@ namespace ProjectY.Middleware.Core.Implementations
                     $"{_messageProvider.GetMessage(ResponseCodes.CUSTOMER_NOT_FOUND)}");
             };
 
-          _ = _otpService.SendOtp(request.PhoneNumber, OtpPurpose.PASSWORD_RESET);
+            await _otpService.SendOtp(request.PhoneNumber, OtpPurpose.PASSWORD_RESET);
 
             var questions = await _secretQuestionDAO.FindByCustomerId(user.Id);
             var questionsList = questions.ToList();
@@ -241,7 +252,7 @@ namespace ProjectY.Middleware.Core.Implementations
                     QuestionReference = questionsList[questionNumber].QuestionReference,
                     Question = questionsList[questionNumber].Question,
                 }
-        };
+            };
 
             response.SetPayload(result);
             response.IsSuccessful = true;
@@ -250,6 +261,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<BasicResponse> CompletePasswordReset(CompletePasswordResetDTO request)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var response = new BasicResponse();
 
             if (!request.IsValid(out var source))
@@ -277,7 +290,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 return validationResponse;
             };
 
-            var secretQuestion = await 
+            var secretQuestion = await
                 _secretQuestionDAO.FindByQuestionReference(request.Answer.QuestionReference);
 
             var verifySecretQuestion = await _cryptoProvider.AreEqual(request.Answer.Answer,
@@ -307,6 +320,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<InitiatePinResetResponseDTO>> InitiatePinReset(long userId)
         {
+
             var response = new PayloadResponse<InitiatePinResetResponseDTO>();
 
             var user = await _userDAO.FindById(userId);
@@ -323,7 +337,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             Random random = new Random();
             var questionIndex = (random.Next(1, questionsList.Count)) - 1;
-            
+
             var initiatePinResetResponseDTO = new InitiatePinResetResponseDTO
             {
                 Question = new QuestionDTO()
@@ -341,6 +355,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<BasicResponse> CompletePinReset(long userId, CompletePinResetDTO request)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var response = new BasicResponse();
 
             if (request.IsValid(out var sourceModel) == false)
@@ -361,7 +377,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            var user = await  _userDAO.FindById(userId); ;
+            var user = await _userDAO.FindById(userId); ;
             if (string.IsNullOrEmpty(user.Pin))
             {
                 return ErrorResponse.Create<BasicResponse>(

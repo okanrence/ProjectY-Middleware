@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.DTOs;
@@ -18,10 +19,11 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ICryptoProvider _cryptoProvider;
         private readonly ISessionDAO _sessionDAO;
         private readonly SystemSettings _settings;
+        private readonly ILogger<AuthenticationService> _logger;
         private const int DEVICE_COUNT = 2;//TODO: Move to external source
 
         public AuthenticationService(IUserDAO userDAO,
-                                      ICryptoProvider cryptoProvider,
+                                      ICryptoProvider cryptoProvider, ILogger<AuthenticationService> logger,
                                       IMessageProvider messageProvider, IDeviceDAO deviceDAO,
                                       ISessionDAO sessionDAO, IOptions<SystemSettings> settingsProvider)
         {
@@ -31,9 +33,11 @@ namespace ProjectY.Middleware.Core.Implementations
             _deviceDAO = deviceDAO;
             _sessionDAO = sessionDAO;
             _settings = settingsProvider.Value;
+            _logger = logger;
         }
         public async Task<PayloadResponse<LoginResponseDTO>> Login(LoginRequestDTO request)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
             var response = new PayloadResponse<LoginResponseDTO>();
 
             if (request.IsValid(out var sourceModel) == false)
@@ -80,7 +84,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 }
 
                 await _customerDAO.Update(user);
-                
+
                 return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(
                     FaultMode.CLIENT_INVALID_ARGUMENT,
                     ResponseCodes.INVALID_LOGIN_DETAILS,

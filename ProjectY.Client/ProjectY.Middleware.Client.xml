@@ -73,14 +73,14 @@
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.OnboardCustomer(ProjectY.Middleware.Core.DTOs.InitiateOnboardingDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.InitiateOnboarding(ProjectY.Middleware.Core.DTOs.InitiateOnboardingDTO)">
             <summary>
             Initiate Onboarding
             </summary>
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.OnboardCustomer(ProjectY.Middleware.Core.DTOs.CompleteOnboardingDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.CompleteOnboarding(ProjectY.Middleware.Core.DTOs.CompleteOnboardingDTO)">
             <summary>
             Complete Onboarding
             </summary>
