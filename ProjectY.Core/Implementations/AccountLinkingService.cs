@@ -90,13 +90,13 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<object>> InitiateAccountLinking(long userId, InitiateAccountLinkingRequestDTO request) 
+        public async Task<PayloadResponse<InitiateAccountLinkingResponseDTO>> InitiateAccountLinking(long userId, InitiateAccountLinkingRequestDTO request) 
         {
-            var response = new PayloadResponse<object>();
+            var response = new PayloadResponse<InitiateAccountLinkingResponseDTO>();
 
             if (request.IsValid(out var sourceModel) == false)
             {
-                return ErrorResponse.Create<PayloadResponse<object>>(
+                return ErrorResponse.Create<PayloadResponse<InitiateAccountLinkingResponseDTO>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER,
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - {sourceModel}");
@@ -109,7 +109,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (!validateCardResult.IsSuccessful)
             {
-                return ErrorResponse.Create<PayloadResponse<object>>(
+                return ErrorResponse.Create<PayloadResponse<InitiateAccountLinkingResponseDTO>>(
                         validateCardResult.FaultType, 
                         validateCardResult.Error.ErrorCode, 
                         validateCardResult.Error.Description
@@ -129,7 +129,7 @@ namespace ProjectY.Middleware.Core.Implementations
             
             await _otpService.SendOtp(request.CardAccountPhoneNumber, OtpPurpose.ACCOUNT_LINKING);
 
-            response.SetPayload(new { reference = accountLinking.Reference });
+            response.SetPayload(new InitiateAccountLinkingResponseDTO  { Reference = accountLinking.Reference });
             response.IsSuccessful = true;
             return response;
         }
