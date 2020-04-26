@@ -194,21 +194,22 @@ namespace ProjectY.Middleware.Core.Implementations
         }
 
 
-        public async Task<PayloadResponse<string>> InitiateOnboarding(InitiateOnboardingDTO request)
+        public async Task<PayloadResponse<InitiateOnboardingResponseDTO>> InitiateOnboarding(InitiateOnboardingDTO request)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
-            var response = new PayloadResponse<string>(false);
+        
+            var response = new PayloadResponse<InitiateOnboardingResponseDTO>(false);
 
             if (!request.IsValid(out var sourceModel))
             {
-                return ErrorResponse.Create<PayloadResponse<string>>(FaultMode.CLIENT_INVALID_ARGUMENT,
+                return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER, $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
             if (!(await _deviceDAO.IsAvailable(request.DeviceId)))
             {
-                return ErrorResponse.Create<PayloadResponse<string>>(FaultMode.INVALID_OBJECT_STATE,
+                return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(FaultMode.INVALID_OBJECT_STATE,
                     ResponseCodes.DEVICE_NOT_AVAILABLE, _messageProvider.GetMessage(ResponseCodes.DEVICE_NOT_AVAILABLE));
             }
 
@@ -233,7 +234,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
                 await _onboardingDAO.Add(onboarding);
                 response.IsSuccessful = true;
-                response.SetPayload(onboarding.Reference);
+                response.SetPayload( new InitiateOnboardingResponseDTO { Reference = onboarding.Reference });
                 return response;
             }
             
@@ -247,13 +248,13 @@ namespace ProjectY.Middleware.Core.Implementations
                     }
 
                     response.IsSuccessful = true;
-                    response.SetPayload(existingOnboarding.Reference);
+                    response.SetPayload( new InitiateOnboardingResponseDTO { Reference = existingOnboarding.Reference });
                     return response;
 
                 }
                 else
                 {
-                    return ErrorResponse.Create<PayloadResponse<string>>(
+                    return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(
                       FaultMode.INVALID_OBJECT_STATE, ResponseCodes.CUSTOMER_ALREADY_EXIST, _messageProvider.GetMessage(ResponseCodes.CUSTOMER_ALREADY_EXIST));
                 }
             }
