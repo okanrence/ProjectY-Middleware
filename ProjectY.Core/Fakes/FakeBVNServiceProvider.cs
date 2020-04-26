@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.Fakes
 {
-    public class FakeBvnServiceProvider : IBnvServiceProvider
+    public class FakeBvnServiceProvider : IBvnServiceProvider
     {
         private static ICollection<NIBSSResponse> _nibbsResponses;
         public FakeBvnServiceProvider()

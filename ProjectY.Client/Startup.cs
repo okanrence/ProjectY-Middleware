@@ -45,8 +45,9 @@ namespace ProjectY.Client
             services.AddScoped<IOnboardingService, OnboardingService>();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<IUserService, UserService>();
+            services.AddScoped<IAccountLinkingService, AccountLinkingService>();
 
-          
+
 
             // DAOs
             services.AddScoped<IOnboardingDAO, OnboardingDAO>();
@@ -55,6 +56,7 @@ namespace ProjectY.Client
             services.AddScoped<ISecretQuestionDAO, SecretQuestionDAO>();
             services.AddScoped<ISessionDAO, SessionDAO>();
             services.AddScoped<IDeviceDAO, DeviceDAO>();
+            services.AddScoped<IAccountLinkingDAO, AccountLinkingDAO>();
 
             // Utilities
             services.AddScoped<ICryptoProvider, CryptoProvider>();
@@ -69,6 +71,7 @@ namespace ProjectY.Client
             services.AddScoped<IWalletServiceProvider, FakeWalletServiceProvider>();
             services.AddScoped<IBnvServiceProvider, FakeBvnServiceProvider>();
             services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
+            services.AddScoped<IBvnServiceProvider, FakeBvnServiceProvider>();
             services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
 
             //Filter

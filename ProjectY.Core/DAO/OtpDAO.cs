@@ -48,7 +48,9 @@ namespace ProjectY.Middleware.Core.DAO
 
         public async Task Deactivate(string userId, OtpPurpose purpose)
         {
-            string query = @"DELETE FROM OTPs WHERE userId = @userId AND purpose = @purpose";
+            string query = @"UPDATE OTPs 
+                             SET isactive = 0 
+                             WHERE userId = @userId AND purpose = @purpose";
             await _dbConnection.ExecuteAsync(query, new { userId, purpose }, UnitOfWorkSession?.GetDbTransaction());
         }
 
