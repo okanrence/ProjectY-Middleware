@@ -15,14 +15,12 @@ namespace ProjectY.Middleware.Core.BVNService
 
         private readonly ChannelFactory<IService> _factory;
         private readonly IService _serviceProxy;
-        private readonly Binding _binding;
         private readonly BVNProviderSettings _bnvSettings;
 
         public BvnServiceProvider(IOptions<BVNProviderSettings> bnvSettings)
         {
             _bnvSettings = bnvSettings.Value;
-            _binding = new BasicHttpBinding(BasicHttpSecurityMode.None);
-            _factory = new ChannelFactory<IService>(_binding, new EndpointAddress(_bnvSettings.BaseUrl));
+            _factory = new ChannelFactory<IService>(new BasicHttpBinding(BasicHttpSecurityMode.None), new EndpointAddress(_bnvSettings.BaseUrl));
             _serviceProxy = _factory.CreateChannel();
         }
 

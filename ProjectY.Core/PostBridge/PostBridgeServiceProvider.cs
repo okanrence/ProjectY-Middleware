@@ -19,7 +19,6 @@ namespace ProjectY.Middleware.Core.PostBridge
 
         private readonly ChannelFactory<IService> _factory;
         private readonly IService _serviceProxy;
-        private readonly Binding _binding;
         private readonly PostBridgeSettings _settings;
         private readonly IMessageProvider _messageProvider;
         private const string POSITILION_SUCCESS_CODE = "00";
@@ -33,8 +32,7 @@ namespace ProjectY.Middleware.Core.PostBridge
         public PostBridgeServiceProvider(IOptions<PostBridgeSettings> settings, IMessageProvider messageProvider, IHttpClientFactory factory)
         {
             _settings = settings.Value;
-            _binding = new BasicHttpBinding(BasicHttpSecurityMode.None);
-            _factory = new ChannelFactory<IService>(_binding, new EndpointAddress(_settings.PostillionUrl));
+            _factory = new ChannelFactory<IService>(new BasicHttpBinding(BasicHttpSecurityMode.None), new EndpointAddress(_settings.PostillionUrl));
             _serviceProxy = _factory.CreateChannel();
             _messageProvider = messageProvider;
 
