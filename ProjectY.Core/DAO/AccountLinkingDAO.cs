@@ -17,14 +17,12 @@ namespace ProjectY.Middleware.Core.DAO
 
         public async Task Add(AccountLinking accountLinking)
         {
-            try
-            {
                 string query = @" INSERT INTO AccountLinking
                                  (AccountNumber,
                                   AccountPhoneNumber,
                                   UserId,
                                   LinkedStatus,
-                                  Reference,
+                                  Reference
                                   )
                                 VALUES
                                 ( 
@@ -37,17 +35,24 @@ namespace ProjectY.Middleware.Core.DAO
                                 )";
 
                 await _dbConnection.ExecuteAsync(query, accountLinking, UnitOfWorkSession?.GetDbTransaction());
-            }
-            catch (Exception e)
-            {
-
-            }
         }
 
         public async Task<AccountLinking> FindByReference(string reference)
         {
             return await _dbConnection.QueryFirstOrDefaultAsync<AccountLinking>("SELECT * FROM AccountLinking WHERE Reference = @Reference",
                    new AccountLinking { Reference = reference });
+        }
+
+        public async Task<AccountLinking> FindByAccountNumber(string accountnumber)
+        {
+            return await _dbConnection.QueryFirstOrDefaultAsync<AccountLinking>("SELECT * FROM AccountLinking WHERE AccountNumber = @AccountNumber",
+                   new AccountLinking { AccountNumber = accountnumber });
+        }
+
+        public async Task<IEnumerable<AccountLinking>> FindByUserId(long userId)
+        {
+            return await _dbConnection.QueryAsync<AccountLinking>("SELECT * FROM AccountLinking WHERE UserId = @UserId AND LinkedStatus = 2",
+                   new AccountLinking { UserId = userId });
         }
 
         public async Task Update(AccountLinking accountLinking)

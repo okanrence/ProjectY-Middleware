@@ -1,5 +1,4 @@
-
-/****** Object:  Table [dbo].[AccountLinking]    Script Date: 4/24/2020 2:58:53 PM ******/
+/****** Object:  Table [dbo].[AccountLinking]    Script Date: 4/27/2020 3:33:40 PM ******/
 SET ANSI_NULLS ON
 GO
 
@@ -12,7 +11,8 @@ CREATE TABLE [dbo].[AccountLinking](
 	[AccountPhoneNumber] [nvarchar](20) NOT NULL,
 	[UserId] [bigint] NOT NULL,
 	[LinkedStatus] [smallint] NOT NULL,
-	[Reference] [nvarchar](500) NOT NULL
+	[Reference] [nvarchar](500) NOT NULL,
+	[AccountName] [nvarchar](500) NOT NULL
 ) ON [PRIMARY]
 GO
 

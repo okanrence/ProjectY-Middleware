@@ -40,6 +40,9 @@ namespace ProjectY.Middleware.Core.DTOs
         public const string ACCOUNT_NOT_ALLOWED = "031";
         public const string REQUEST_NOT_FOUND = "032";
         public const string ACCOUNT_ALREADY_LINKED = "033";
+        public const string NO_LINKED_ACCOUNT = "034";
+        public const string INCORRECT_TRANSACTION_PIN = "035";
+        public const string INSUFFICIENT_FUND = "036";
 
     }
 }

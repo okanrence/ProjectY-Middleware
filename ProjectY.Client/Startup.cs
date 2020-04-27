@@ -46,6 +46,7 @@ namespace ProjectY.Client
             services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IAccountService, AccountService>();
+            services.AddScoped<IWalletService, WalletService>();
 
 
 
