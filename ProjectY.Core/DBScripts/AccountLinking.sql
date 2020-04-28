@@ -12,7 +12,9 @@ CREATE TABLE [dbo].[AccountLinking](
 	[AccountPhoneNumber] [nvarchar](20) NOT NULL,
 	[UserId] [bigint] NOT NULL,
 	[LinkedStatus] [smallint] NOT NULL,
-	[Reference] [nvarchar](500) NOT NULL
+	[Reference] [nvarchar](500) NOT NULL,
+	[CheckSum] [nvarchar](MAX) NOT NULL,
+	[CheckSumSalt] [nvarchar](MAX) NOT NULL
 ) ON [PRIMARY]
 GO
 

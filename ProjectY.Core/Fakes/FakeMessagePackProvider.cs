@@ -29,44 +29,53 @@ namespace ProjectY.Middleware.Core.Fakes
             {
                 Mappings = new Dictionary<string, string>
                 {
-                    ["001"] = "OTP is invalid",
-                    ["002"] = "OTP is expired",
-                    ["003"] = "Invalid Request",
-                    ["004"] = "Could not find user profile",
-                    ["005"] = "User already exists.",
-                    ["006"] = "Invalid BVN supplied.",
-                    ["007"] = "Phone number is not valid.",
-                    ["008"] = "Password entered does not match the required format.",
-                    ["009"] = "Pin entered does not match the required format.",
-                    ["010"] = "Invalid username or password",
-                    ["011"] = "Invalid session.",
-                    ["012"] = "An error occured while processing this request",
-                    ["013"] = "Date of Birth must be less than or equal to the minimum age range.",
-                    ["014"] = "No pin set for this user yet.",
-                    ["015"] = "The new pin must be different from the old pin.",
-                    ["016"] = "Old pin supplied is incorrect",
-                    ["017"] = "Old password supplied is incorrect.",
-                    ["018"] = "The new password must be different from the old password.",
-                    ["019"] = "Profile is locked. Please call contact center",
-                    ["020"] = "Profile is disabled, Please call contact center",
-                    ["021"] = "New device detected. Please register device to continue",
-                    ["022"] = "Device limit has been reached for this user",
-                    ["023"] = "This device has not been registered to this user",
-                    ["024"] = "This device is has been disabled",
-                    ["025"] = "This device is already registered to another user",
-                    ["026"] = "Answer is incorrect",
-                    ["030"] = "Account does not exist.",
-                    ["031"] = "Account type not allowed for this purpose.",
-                    ["032"] = "Sorry, no request for this reference was found.",
-                    ["033"] = "This account is already linked to this wallet."
+                    ["E001"] = "Sorry, looks like you supplied an invalid OTP.",
+                    ["E002"] = "Oops, thos OTP has expired, kindly resend another one.",
+                    ["E003"] = "Invalid Request",
+                    ["E004"] = "This user is already registed with us. wink! wink!!.",
+                    ["E005"] = "Errmm..this BVN is not quite right. Please check and retry",
+                    ["E006"] = "Phone number is not valid.",
+                    ["E007"] = "Password does not match the required format.",
+                    ["E008"] = "Pin does not match the required format.",
+                    ["E009"] = "Invalid username or password",
+                    ["E010"] = "Invalid session.",
+                    ["E011"] = "Invalid age range supplied.",
+                    ["E012"] = "The new pin must be different from the old pin.",
+                    ["E013"] = "Invalid old pin supplied",
+                    ["E014"] = "Old password supplied is incorrect.",
+                    ["E015"] = "The new password must be different from the old password.",
+                    ["E016"] = "Profile is locked. Please call contact center",
+                    ["E017"] = "Profile is disabled, Please call contact center",
+                    ["E018"] = "New device detected. Please register device to continue",
+                    ["E019"] = "Device limit has been reached for this user",
+                    ["E020"] = "This device has not been registered to this user",
+                    ["E021"] = "This device is has been disabled",
+                    ["E022"] = "This device is already registered to another user",
+                    ["E023"] = "Answer is incorrect",
+                    ["E024"] = "We could not retrieve your cards",
+                    ["E025"] = "Card service Error",
+                    ["E026"] = "No matching cards.",
+                    ["E027"] = "Seems this account is invalid. Please check and try again.",
+                    ["E028"] = "We love you, but this account is not allowed",
+                    ["E029"] = "Sorry we could not locate this reques",
+                    ["E030"] = "This request is status inconsistent",
+                    ["E031"] = "User profile not found",
+                    ["E032"] = "This request is mismatched",
+
+
+                    ["E099"] = "An error occured while processing this request",
+                    
                 },
 
             };
 
             var messages = new Dictionary<OtpPurpose, string>
             {
-                [OtpPurpose.ONBOARDING] = "Please use {0} to complete your onboarding",
-                [OtpPurpose.DEVICE_SWITCH] = "Please use {0} to complete your device switching"
+                [OtpPurpose.ONBOARDING] = "Please use {0} to complete your onboarding.",
+                [OtpPurpose.DEVICE_SWITCH] = "Please use {0} to complete your device switching.",
+                [OtpPurpose.PASSWORD_RESET] = "Please use {0} to complete your password reset.",
+                [OtpPurpose.QUESTIONS_RESET] = "Please use {0} to complete your secret questions reset.",
+                [OtpPurpose.ACCOUNT_LINKING] = "Please use {0} to complete your account linking."
             };
             pack.NotificationMessages = messages;
             return pack;

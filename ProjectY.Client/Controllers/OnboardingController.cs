@@ -28,7 +28,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        [HttpPost("initiate")]
+        [HttpPost()]
         [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<IActionResult> InitiateOnboarding([FromBody] InitiateOnboardingDTO request)
         {
@@ -47,7 +47,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        [HttpPut("complete")]
+        [HttpPut()]
         [ProducesResponseType(StatusCodes.Status200OK)]
 
         public async Task<IActionResult> CompleteOnboarding([FromBody] CompleteOnboardingDTO request)

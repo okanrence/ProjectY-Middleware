@@ -64,8 +64,8 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.INVALID_DOB_RANGE,
-                        _messageProvider.GetMessage(ResponseCodes.INVALID_DOB_RANGE));
+                        ResponseCodes.INVALID_DOB,
+                        _messageProvider.GetMessage(ResponseCodes.INVALID_DOB));
             }
 
 
@@ -81,15 +81,15 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.CUSTOMER_ALREADY_EXIST,
-                        $"{_messageProvider.GetMessage(ResponseCodes.CUSTOMER_ALREADY_EXIST)}");
+                        ResponseCodes.USER_ALREADY_EXIST,
+                        $"{_messageProvider.GetMessage(ResponseCodes.USER_ALREADY_EXIST)}");
             };
 
             var onboarding = await _onboardingDAO.FindByPhoneNumber(request.PhoneNumber);
             if (onboarding == null)
             {
-                return ErrorResponse.Create<BasicResponse>(FaultMode.REQUESTED_ENTITY_NOT_FOUND, ResponseCodes.CUSTOMER_NOT_FOUND,
-                        $"{_messageProvider.GetMessage(ResponseCodes.CUSTOMER_NOT_FOUND)}");
+                return ErrorResponse.Create<BasicResponse>(FaultMode.REQUESTED_ENTITY_NOT_FOUND, ResponseCodes.REQUEST_NOT_FOUND,
+                        $"{_messageProvider.GetMessage(ResponseCodes.REQUEST_NOT_FOUND)}");
             };
 
             if (string.IsNullOrEmpty(request.BVN))
@@ -255,7 +255,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 else
                 {
                     return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(
-                      FaultMode.INVALID_OBJECT_STATE, ResponseCodes.CUSTOMER_ALREADY_EXIST, _messageProvider.GetMessage(ResponseCodes.CUSTOMER_ALREADY_EXIST));
+                      FaultMode.INVALID_OBJECT_STATE, ResponseCodes.USER_ALREADY_EXIST, _messageProvider.GetMessage(ResponseCodes.USER_ALREADY_EXIST));
                 }
             }
         }

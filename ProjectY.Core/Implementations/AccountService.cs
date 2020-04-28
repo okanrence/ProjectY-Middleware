@@ -13,7 +13,7 @@ using ProjectY.Middleware.Core.Utilities;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
-    public class AccountService : IAccountService 
+    public class AccountService : IAccountService
     {
         private readonly IAccountLinkingDAO _accountLinkingDAO;
         private readonly IBankServiceProvider _bankServiceProvider;
@@ -22,11 +22,12 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IOtpService _otpService;
         private readonly IPostBridgeProvider _postBridgeProvider;
         private readonly ILogger<AccountService> _logger;
+        private readonly ICryptoProvider _cryptoProvider;
 
         public AccountService(
             IBankServiceProvider bankServiceProvider, IOptions<SystemSettings> settingsProvider,
             IMessageProvider messageProvider, IOtpService otpService, IPostBridgeProvider postBridgeProvider,
-            IAccountLinkingDAO accountLinkingDAO, ILogger<AccountService> logger
+            IAccountLinkingDAO accountLinkingDAO, ILogger<AccountService> logger, ICryptoProvider cryptoProvider
             )
         {
             _accountLinkingDAO = accountLinkingDAO;
@@ -36,6 +37,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _otpService = otpService;
             _postBridgeProvider = postBridgeProvider;
             _logger = logger;
+            _cryptoProvider = cryptoProvider;
         }
         public async Task<PayloadResponse<VerifyAccountNumberResponseDTO>> VerifyAccountNumber(VerifyAccountNumberRequestDTO request)
         {
@@ -45,7 +47,7 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.INVALID_INPUT_PARAMETER, 
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - {sourceModel}");
             };
 
@@ -90,7 +92,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<InitiateAccountLinkingResponseDTO>> InitiateAccountLinking(long userId, InitiateAccountLinkingRequestDTO request) 
+        public async Task<PayloadResponse<InitiateAccountLinkingResponseDTO>> InitiateAccountLinking(long userId, InitiateAccountLinkingRequestDTO request)
         {
             var response = new PayloadResponse<InitiateAccountLinkingResponseDTO>();
 
@@ -103,38 +105,43 @@ namespace ProjectY.Middleware.Core.Implementations
             };
 
             var validateCardResult = await _postBridgeProvider.ValidateCard(
-                                        request.CardAccountNumber, request.CardPanPrefix, 
+                                        request.CardAccountNumber, request.CardPanPrefix,
                                         request.CardPanSurfix, request.CardPin
                                         );
 
             if (!validateCardResult.IsSuccessful)
             {
                 return ErrorResponse.Create<PayloadResponse<InitiateAccountLinkingResponseDTO>>(
-                        validateCardResult.FaultType, 
-                        validateCardResult.Error.ErrorCode, 
+                        validateCardResult.FaultType,
+                        validateCardResult.Error.ErrorCode,
                         validateCardResult.Error.Description
                         );
             }
+
+            var salt = await _cryptoProvider.GenerateSalt();
+            var hashedAccount = await _cryptoProvider.GenerateHash(request.CardAccountNumber, salt);
 
             var accountLinking = new AccountLinking
             {
                 UserId = userId,
                 AccountNumber = request.CardAccountNumber,
                 AccountPhoneNumber = request.CardAccountPhoneNumber,
-                LinkedStatus = LinkedStatus.initiated,
-                Reference = Guid.NewGuid().ToString()
+                Status = LinkedStatus.Initiated,
+                Reference = Guid.NewGuid().ToString(),
+                Checksum = hashedAccount,
+                ChecksumSalt = salt
             };
-            
+
             await _accountLinkingDAO.Add(accountLinking);
-            
+
             await _otpService.SendOtp(request.CardAccountPhoneNumber, OtpPurpose.ACCOUNT_LINKING);
 
-            response.SetPayload(new InitiateAccountLinkingResponseDTO  { Reference = accountLinking.Reference });
+            response.SetPayload(new InitiateAccountLinkingResponseDTO { Reference = accountLinking.Reference });
             response.IsSuccessful = true;
             return response;
         }
 
-        public async Task<BasicResponse> CompleteAccountLinking(CompleteAccountLinkingRequestDTO request)
+        public async Task<BasicResponse> CompleteAccountLinking(long userId, CompleteAccountLinkingRequestDTO request)
         {
             var response = new BasicResponse();
             if (request.IsValid(out var sourceModel) == false)
@@ -154,12 +161,20 @@ namespace ProjectY.Middleware.Core.Implementations
                         _messageProvider.GetMessage(ResponseCodes.REQUEST_NOT_FOUND));
             }
 
-            if (accountLinking.LinkedStatus == LinkedStatus.Completed)
+            if (accountLinking.UserId != userId)
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.INVALID_OBJECT_STATE,
-                        ResponseCodes.ACCOUNT_ALREADY_LINKED,
-                        _messageProvider.GetMessage(ResponseCodes.ACCOUNT_ALREADY_LINKED));
+                        ResponseCodes.REQUEST_MISMATCH,
+                        _messageProvider.GetMessage(ResponseCodes.REQUEST_MISMATCH));
+            }
+
+            if (accountLinking.Status == LinkedStatus.Completed)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.INVALID_OBJECT_STATE,
+                        ResponseCodes.INVALID_REQUEST_STATE,
+                        _messageProvider.GetMessage(ResponseCodes.INVALID_REQUEST_STATE));
             }
 
             var validationResponse = await _otpService.ValidateOtp(accountLinking.AccountPhoneNumber, request.OTP, OtpPurpose.ACCOUNT_LINKING);
@@ -168,7 +183,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 return validationResponse;
             };
 
-            accountLinking.LinkedStatus = LinkedStatus.Completed;
+            accountLinking.Status = LinkedStatus.Completed;
             await _accountLinkingDAO.Update(accountLinking);
 
             response.IsSuccessful = true;

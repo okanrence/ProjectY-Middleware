@@ -17,8 +17,7 @@ namespace ProjectY.Middleware.Core.DAO
 
         public async Task Add(Otp otp)
         {
-            try
-            {
+           
                 string query = @" INSERT INTO OTPs
                                  (userid,
                                   salt,
@@ -37,11 +36,7 @@ namespace ProjectY.Middleware.Core.DAO
                                 )";
 
                 await _dbConnection.ExecuteAsync(query, otp, UnitOfWorkSession?.GetDbTransaction());
-            }
-            catch (Exception e)
-            {
-
-            }
+           
         }
 
        

@@ -157,13 +157,6 @@ namespace ProjectY.Middleware.Core.Implementations
             }
 
             var user = await _userDAO.FindById(userId);
-            if (string.IsNullOrEmpty(user.Pin))
-            {
-                return ErrorResponse.Create<BasicResponse>(
-                        FaultMode.REQUESTED_ENTITY_NOT_FOUND,
-                        ResponseCodes.NO_PIN,
-                        $"{_messageProvider.GetMessage(ResponseCodes.NO_PIN)}");
-            };
 
             var verifyOldPin = await _cryptoProvider.AreEqual(request.OldPin, user.Pin, user.PinSalt);
             if (!verifyOldPin)
@@ -205,8 +198,8 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.REQUESTED_ENTITY_NOT_FOUND,
-                        ResponseCodes.NO_PIN,
-                        $"{_messageProvider.GetMessage(ResponseCodes.NO_PIN)}");
+                        ResponseCodes.REQUEST_NOT_FOUND,
+                        $"{_messageProvider.GetMessage(ResponseCodes.REQUEST_NOT_FOUND)}");
             };
 
             response.IsSuccessful = true;
@@ -232,8 +225,8 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(
                     FaultMode.REQUESTED_ENTITY_NOT_FOUND,
-                    ResponseCodes.CUSTOMER_NOT_FOUND,
-                    $"{_messageProvider.GetMessage(ResponseCodes.CUSTOMER_NOT_FOUND)}");
+                    ResponseCodes.USER_NOT_FOUND,
+                    $"{_messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND)}");
             };
 
             await _otpService.SendOtp(request.PhoneNumber, OtpPurpose.PASSWORD_RESET);
@@ -324,13 +317,6 @@ namespace ProjectY.Middleware.Core.Implementations
             var response = new PayloadResponse<InitiatePinResetResponseDTO>();
 
             var user = await _userDAO.FindById(userId);
-            if (string.IsNullOrEmpty(user.Pin))
-            {
-                return ErrorResponse.Create<PayloadResponse<InitiatePinResetResponseDTO>>(
-                        FaultMode.REQUESTED_ENTITY_NOT_FOUND,
-                        ResponseCodes.NO_PIN,
-                        $"{_messageProvider.GetMessage(ResponseCodes.NO_PIN)}");
-            };
 
             var questions = await _secretQuestionDAO.FindByCustomerId(user.Id);
             var questionsList = questions.ToList();
@@ -378,13 +364,6 @@ namespace ProjectY.Middleware.Core.Implementations
             }
 
             var user = await _userDAO.FindById(userId); ;
-            if (string.IsNullOrEmpty(user.Pin))
-            {
-                return ErrorResponse.Create<BasicResponse>(
-                        FaultMode.REQUESTED_ENTITY_NOT_FOUND,
-                        ResponseCodes.NO_PIN,
-                        $"{_messageProvider.GetMessage(ResponseCodes.NO_PIN)}");
-            };
 
             var secretQuestion = await _secretQuestionDAO.FindByQuestionReference(request.Answer.QuestionReference);
 

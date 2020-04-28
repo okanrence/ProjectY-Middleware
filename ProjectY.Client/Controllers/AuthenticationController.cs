@@ -10,7 +10,7 @@ using ProjectY.Middleware.Core.DTOs;
 namespace ProjectY.Middleware.Client.Controllers
 {
     [ApiController]
-    [Route("api/v1/authentication")]
+    [Route("api/v1/auth")]
     public class AuthenticationController : RootController
     {
         private readonly IAuthenticationService _customerAuthentication;
@@ -25,7 +25,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        [HttpPost("login")]
+        [HttpPost()]
         [ProducesResponseType(typeof(LoginResponseDTO), StatusCodes.Status200OK)]
         public async Task<IActionResult> Login([FromBody] LoginRequestDTO request)
         {

@@ -17,31 +17,29 @@ namespace ProjectY.Middleware.Core.DAO
 
         public async Task Add(AccountLinking accountLinking)
         {
-            try
-            {
-                string query = @" INSERT INTO AccountLinking
+
+            string query = @" INSERT INTO AccountLinking
                                  (AccountNumber,
                                   AccountPhoneNumber,
                                   UserId,
-                                  LinkedStatus,
+                                  Status,
                                   Reference,
+                                  CheckSum,
+                                  CheckSumSalt
                                   )
                                 VALUES
                                 ( 
                                   @AccountNumber,
                                   @AccountPhoneNumber,
                                   @UserId,
-                                  @isactive,
-                                  @LinkedStatus,
-                                  @Reference
+                                  @Status,
+                                  @Reference,
+                                  @CheckSum,
+                                  @CheckSumSalt
                                 )";
 
-                await _dbConnection.ExecuteAsync(query, accountLinking, UnitOfWorkSession?.GetDbTransaction());
-            }
-            catch (Exception e)
-            {
+            await _dbConnection.ExecuteAsync(query, accountLinking, UnitOfWorkSession?.GetDbTransaction());
 
-            }
         }
 
         public async Task<AccountLinking> FindByReference(string reference)
@@ -53,9 +51,9 @@ namespace ProjectY.Middleware.Core.DAO
         public async Task Update(AccountLinking accountLinking)
         {
             string query = @"UPDATE AccountLinking
-                             SET LinkedStatus = @LinkedStatus
+                             SET Status = @Status
                                 WHERE Reference = @Reference";
-            await _dbConnection.ExecuteAsync(query, new { accountLinking.LinkedStatus, accountLinking.Reference },
+            await _dbConnection.ExecuteAsync(query, new { accountLinking.Status, accountLinking.Reference },
                 UnitOfWorkSession?.GetDbTransaction());
         }
     }

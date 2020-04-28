@@ -116,7 +116,7 @@ namespace ProjectY.Middleware.Core.PostBridge
 
             if (matchingCard == null || string.IsNullOrEmpty(matchingCard.CardPan))
             {
-                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.NO_MATCHING_CARDS_FOUND, _messageProvider.GetMessage(ResponseCodes.NO_MATCHING_CARDS_FOUND));
+                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.CARD_MISMATCH, _messageProvider.GetMessage(ResponseCodes.CARD_MISMATCH));
             }
 
             return await ValidateCardPin(matchingCard.CardPan, pin);

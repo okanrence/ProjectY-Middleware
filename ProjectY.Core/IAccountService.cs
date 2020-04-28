@@ -10,6 +10,6 @@ namespace ProjectY.Middleware.Core
     {
         Task<PayloadResponse<VerifyAccountNumberResponseDTO>> VerifyAccountNumber(VerifyAccountNumberRequestDTO request);
         Task<PayloadResponse<InitiateAccountLinkingResponseDTO>> InitiateAccountLinking(long userId, InitiateAccountLinkingRequestDTO request);
-        Task<BasicResponse> CompleteAccountLinking(CompleteAccountLinkingRequestDTO request);
+        Task<BasicResponse> CompleteAccountLinking(long userId, CompleteAccountLinkingRequestDTO request);
     }
 }

@@ -30,9 +30,8 @@ namespace ProjectY.Middleware.Client.Controllers
         [HttpPost("verify")]
         [ProducesResponseType(typeof(VerifyAccountNumberResponseDTO), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> VerifyAccountNumber([FromBody] VerifyAccountNumberRequestDTO request)
+        public async Task<IActionResult> VerifyAccountNumber([FromBody] VerifyAccountNumberRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.VerifyAccountNumber(request);
             if (!result.IsSuccessful)
@@ -71,9 +70,9 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
 
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> CompleteAccountLinking([FromBody] CompleteAccountLinkingRequestDTO request)
+        public async Task<IActionResult> CompleteAccountLinking([FromBody] CompleteAccountLinkingRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.CompleteAccountLinking (request);
+            var result = await _service.CompleteAccountLinking (user.UserId, request);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);

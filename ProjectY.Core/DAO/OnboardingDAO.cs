@@ -25,7 +25,8 @@ namespace ProjectY.Middleware.Core.DAO
                                 MiddleName,
                                 PhoneNumber, 
                                 DateCreated, 
-                                OnboardingStatus 
+                                OnboardingStatus,
+                                Reference   
                              )
                              VALUES 
                              (
@@ -34,7 +35,8 @@ namespace ProjectY.Middleware.Core.DAO
                                 @MiddleName, 
                                 @PhoneNumber, 
                                 @DateCreated, 
-                                @OnboardingStatus
+                                @OnboardingStatus,
+                                @Reference
                             );";
 
             var customerId = await _dbConnection.ExecuteAsync(sql, request, UnitOfWorkSession?.GetDbTransaction());

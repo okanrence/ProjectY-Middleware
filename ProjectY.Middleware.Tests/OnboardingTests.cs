@@ -48,7 +48,7 @@ namespace ProjectY.Middleware.Tests
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
-                .And.Subject.Should().BeEquivalentTo(ResponseCodes.CUSTOMER_ALREADY_EXIST);
+                .And.Subject.Should().BeEquivalentTo(ResponseCodes.USER_ALREADY_EXIST);
 
         }
     }
@@ -84,7 +84,7 @@ namespace ProjectY.Middleware.Tests
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
-                .And.Subject.Should().BeEquivalentTo(ResponseCodes.INVALID_DOB_RANGE);
+                .And.Subject.Should().BeEquivalentTo(ResponseCodes.INVALID_DOB);
         }
 
         [Fact]
@@ -107,7 +107,7 @@ namespace ProjectY.Middleware.Tests
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
-                .And.Subject.Should().BeEquivalentTo(ResponseCodes.CUSTOMER_NOT_FOUND);
+                .And.Subject.Should().BeEquivalentTo(ResponseCodes.USER_NOT_FOUND);
         }
 
         [Fact]
