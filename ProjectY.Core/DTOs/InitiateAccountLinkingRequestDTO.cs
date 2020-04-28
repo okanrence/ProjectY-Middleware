@@ -6,6 +6,7 @@ namespace ProjectY.Middleware.Core.DTOs
 {
     public class InitiateAccountLinkingRequestDTO
     {
+        public string CardAccountName { get; set; }
         public string CardAccountNumber { get; set; }
         public string CardAccountPhoneNumber { get; set; }
         public string CardPanPrefix { get; set; }
@@ -15,6 +16,11 @@ namespace ProjectY.Middleware.Core.DTOs
         public bool IsValid(out string sourceModel)
         {
             sourceModel = string.Empty;
+            if (string.IsNullOrEmpty(CardAccountName))
+            {
+                sourceModel = "Card Account Name";
+                return false;
+            }
             if (string.IsNullOrEmpty(CardAccountNumber))
             {
                 sourceModel = "Card Account Number";

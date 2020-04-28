@@ -22,7 +22,8 @@ namespace ProjectY.Middleware.Core.DAO
                                   AccountPhoneNumber,
                                   UserId,
                                   LinkedStatus,
-                                  Reference
+                                  Reference,
+                                  AccountName
                                   )
                                 VALUES
                                 ( 
@@ -31,7 +32,8 @@ namespace ProjectY.Middleware.Core.DAO
                                   @UserId,
                                   @isactive,
                                   @LinkedStatus,
-                                  @Reference
+                                  @Reference,
+                                  @AccountName
                                 )";
 
                 await _dbConnection.ExecuteAsync(query, accountLinking, UnitOfWorkSession?.GetDbTransaction());

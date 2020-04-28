@@ -52,20 +52,36 @@ namespace ProjectY.Middleware.Core.Implementations
             var account = new VerifyAccountNumberResponseDTO();
 
             var accountAlreadyLinked = await _accountLinkingDAO.FindByAccountNumber(request.AccountNumber);
-            if (accountAlreadyLinked == null)
+            if (accountAlreadyLinked != null)
             {
-                var result = await _bankServiceProvider.GetAccount(request.AccountNumber);
-
-                if (!result.IsSuccessful)
+                if (accountAlreadyLinked.LinkedStatus == LinkedStatus.Completed)
                 {
                     return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
                             FaultMode.CLIENT_INVALID_ARGUMENT,
-                            result.Error.ErrorCode,
-                            _messageProvider.GetMessage(result.Error.ErrorCode));
+                            ResponseCodes.ACCOUNT_NOT_ALLOWED,
+                            _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_ALLOWED));
+                }
+
+                if (accountAlreadyLinked.LinkedStatus == LinkedStatus.initiated)
+                {
+                    account.AccountName = accountAlreadyLinked.AccountName;
+                    account.AccountPhoneNumber = accountAlreadyLinked.AccountPhoneNumber;
+                }
+            }
+            else
+            {
+                var getAccount = await _bankServiceProvider.GetAccount(request.AccountNumber);
+
+                if (!getAccount.IsSuccessful)
+                {
+                    return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
+                            FaultMode.CLIENT_INVALID_ARGUMENT,
+                            getAccount.Error.ErrorCode,
+                            _messageProvider.GetMessage(getAccount.Error.ErrorCode));
                 }
 
                 //Get the value of the account details.
-                var accountDetails = result.GetPayload();
+                var accountDetails = getAccount.GetPayload();
 
                 if (!_settings.PermittedProductCodeTypes.Contains(accountDetails.ProductCode))
                 {
@@ -85,18 +101,6 @@ namespace ProjectY.Middleware.Core.Implementations
 
                 account.AccountName = accountDetails.Name;
                 account.AccountPhoneNumber = accountDetails.PhoneNumber;
-            }
-            if (accountAlreadyLinked.LinkedStatus == LinkedStatus.initiated)
-            {
-                account.AccountName = accountAlreadyLinked.AccountName;
-                account.AccountPhoneNumber = accountAlreadyLinked.AccountPhoneNumber;
-            }
-            if (accountAlreadyLinked.LinkedStatus == LinkedStatus.Completed)
-            {
-                return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
-                        FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.ACCOUNT_NOT_ALLOWED,
-                        _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_ALLOWED));
             }
 
             response.IsSuccessful = true;
@@ -137,7 +141,8 @@ namespace ProjectY.Middleware.Core.Implementations
                 AccountNumber = request.CardAccountNumber,
                 AccountPhoneNumber = request.CardAccountPhoneNumber,
                 LinkedStatus = LinkedStatus.initiated,
-                Reference = Guid.NewGuid().ToString()
+                Reference = Guid.NewGuid().ToString(),
+                AccountName = request.CardAccountName
             };
             
             await _accountLinkingDAO.Add(accountLinking);
