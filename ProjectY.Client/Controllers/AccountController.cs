@@ -79,5 +79,24 @@ namespace ProjectY.Middleware.Client.Controllers
             }
             return Ok();
         }
+
+        /// <summary>
+        /// returns detail list of accounts that has been linked to wallet.
+        /// </summary>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        [HttpGet("linked")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> GetLinkedAccountDetails([FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.GetLinkedAccountDetails(user.UserId);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+        }
     }
 }

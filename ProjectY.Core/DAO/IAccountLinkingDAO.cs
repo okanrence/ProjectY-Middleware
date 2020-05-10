@@ -10,6 +10,8 @@ namespace ProjectY.Middleware.Core.DAO
     {
         Task Add(AccountLinking accountLinking);
         Task<AccountLinking> FindByReference(string reference);
+        Task<AccountLinking> FindByAccountNumber(string accountnumber);
+        Task<IEnumerable<AccountLinking>> FindByUserId(long userId);
         Task Update(AccountLinking accountLinking);
     }
 }

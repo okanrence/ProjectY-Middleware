@@ -51,40 +51,59 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - {sourceModel}");
             };
 
-            var result = await _bankServiceProvider.GetAccount(request.AccountNumber);
+            var account = new VerifyAccountNumberResponseDTO();
 
-            if (!result.IsSuccessful)
+            var accountAlreadyLinked = await _accountLinkingDAO.FindByAccountNumber(request.AccountNumber);
+            if (accountAlreadyLinked != null)
             {
-                return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
-                        FaultMode.CLIENT_INVALID_ARGUMENT,
-                        result.Error.ErrorCode,
-                        _messageProvider.GetMessage(result.Error.ErrorCode));
+                if (accountAlreadyLinked.LinkedStatus == LinkedStatus.Completed)
+                {
+                    return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
+                            FaultMode.CLIENT_INVALID_ARGUMENT,
+                            ResponseCodes.ACCOUNT_NOT_ALLOWED,
+                            _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_ALLOWED));
+                }
+
+                if (accountAlreadyLinked.LinkedStatus == LinkedStatus.initiated)
+                {
+                    account.AccountName = accountAlreadyLinked.AccountName;
+                    account.AccountPhoneNumber = accountAlreadyLinked.AccountPhoneNumber;
+                }
             }
-
-            //Get the value of the account details.
-            var accountDetails = result.GetPayload();
-
-            if (!_settings.PermittedProductCodeTypes.Contains(accountDetails.ProductCode))
+            else
             {
-                return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
-                        FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.ACCOUNT_NOT_ALLOWED,
-                        _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_ALLOWED));
+                var getAccount = await _bankServiceProvider.GetAccount(request.AccountNumber);
+
+                if (!getAccount.IsSuccessful)
+                {
+                    return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
+                            FaultMode.CLIENT_INVALID_ARGUMENT,
+                            getAccount.Error.ErrorCode,
+                            _messageProvider.GetMessage(getAccount.Error.ErrorCode));
+                }
+
+                //Get the value of the account details.
+                var accountDetails = getAccount.GetPayload();
+
+                if (!_settings.PermittedProductCodeTypes.Contains(accountDetails.ProductCode))
+                {
+                    return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
+                            FaultMode.CLIENT_INVALID_ARGUMENT,
+                            ResponseCodes.ACCOUNT_NOT_ALLOWED,
+                            _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_ALLOWED));
+                }
+
+                if (!_settings.PermittedCurrencies.Contains(accountDetails.Currency))
+                {
+                    return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
+                            FaultMode.CLIENT_INVALID_ARGUMENT,
+                            ResponseCodes.ACCOUNT_NOT_ALLOWED,
+                            _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_ALLOWED));
+                }
+
+                account.AccountName = accountDetails.Name;
+                account.AccountPhoneNumber = accountDetails.PhoneNumber;
             }
-
-            if (!_settings.PermittedCurrencies.Contains(accountDetails.Currency))
-            {
-                return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
-                        FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.ACCOUNT_NOT_ALLOWED,
-                        _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_ALLOWED));
-            }
-
-            var account = new VerifyAccountNumberResponseDTO()
-            {
-                AccountName = accountDetails.Name,
-                AccountPhoneNumber = accountDetails.PhoneNumber
-            };
 
             response.IsSuccessful = true;
             response.SetPayload(account);
@@ -187,6 +206,53 @@ namespace ProjectY.Middleware.Core.Implementations
             await _accountLinkingDAO.Update(accountLinking);
 
             response.IsSuccessful = true;
+            return response;
+        }
+
+        public async Task<PayloadResponse<List<AccountDetailsDTO>>> GetLinkedAccountDetails(long userId)
+        {
+            var response = new PayloadResponse<List<AccountDetailsDTO>>();
+
+            var linkedAccounts = await _accountLinkingDAO.FindByUserId(userId);
+
+            if (linkedAccounts == null)
+            {
+                return ErrorResponse.Create<PayloadResponse<List<AccountDetailsDTO>>>(
+                        FaultMode.INVALID_OBJECT_STATE,
+                        ResponseCodes.NO_LINKED_ACCOUNT,
+                        _messageProvider.GetMessage(ResponseCodes.NO_LINKED_ACCOUNT));
+            }
+
+            var getAccountDetailsTask = linkedAccounts.Select(account =>
+            {
+                return _bankServiceProvider.GetAccount(account.AccountNumber);
+            });
+
+            var linkedAccountDetails = await Task.WhenAll(getAccountDetailsTask);
+
+            List<AccountDetailsDTO> accountDetailsDTOs = new List<AccountDetailsDTO>();
+
+            foreach (var account in linkedAccountDetails)
+            {
+                if (!account.IsSuccessful)
+                {
+                    return ErrorResponse.Create<PayloadResponse<List<AccountDetailsDTO>>>(
+                            FaultMode.CLIENT_INVALID_ARGUMENT,
+                            account.Error.ErrorCode,
+                            _messageProvider.GetMessage(account.Error.ErrorCode));
+                }
+
+                var accountPayload = account.GetPayload();
+                accountDetailsDTOs.Add(new AccountDetailsDTO
+                {
+                    AccountName = accountPayload.Name,
+                    AvailableBalance = accountPayload.Balance.AvailableBalance,
+                    BookBalance = accountPayload.Balance.BookBalance
+                });
+            }
+
+            response.IsSuccessful = true;
+            response.SetPayload(accountDetailsDTOs);
             return response;
         }
 

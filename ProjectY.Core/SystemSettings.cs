@@ -14,6 +14,7 @@ namespace ProjectY.Middleware.Core
         public string[] PermittedProductCodeTypes { get; set; }
         public string[] PermittedCurrencies { get; set; }
         public string CountryId { get; set; }
+        public string SuspenseAccount { get; set; }
 
     }
 }

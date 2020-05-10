@@ -4,6 +4,35 @@
         <name>ProjectY.Middleware.Client</name>
     </assembly>
     <members>
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.VerifyAccountNumber(ProjectY.Middleware.Core.DTOs.VerifyAccountNumberRequestDTO)">
+            <summary>
+            Verify account number of customer to be linked to wallet
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.InitiateAccountLinking(ProjectY.Middleware.Core.DTOs.InitiateAccountLinkingRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Initiate account linking by verifing card details.
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.CompleteAccountLinking(ProjectY.Middleware.Core.DTOs.CompleteAccountLinkingRequestDTO)">
+            <summary>
+            Complete account linking.
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.GetLinkedAccountDetails(ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            returns detail list of accounts that has been linked to wallet.
+            </summary>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.AuthenticationController.Login(ProjectY.Middleware.Core.DTOs.LoginRequestDTO)">
             <summary>
             Login
@@ -99,6 +128,14 @@
             validate otp sent to user
             </summary>
             <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.WalletController.FundWallet(ProjectY.Middleware.Core.DTOs.FundWalletRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Verify account number of customer to be linked to wallet
+            </summary>
+            <param name="request"></param>
+             <param name="user"></param>
             <returns></returns>
         </member>
     </members>
