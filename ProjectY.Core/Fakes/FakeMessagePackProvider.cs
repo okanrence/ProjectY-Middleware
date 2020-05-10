@@ -61,7 +61,7 @@ namespace ProjectY.Middleware.Core.Fakes
                     ["E030"] = "This request is status inconsistent",
                     ["E031"] = "User profile not found",
                     ["E032"] = "This request is mismatched",
-                    ["E033"] = "Transaction pin supplied is incorrect."
+                    ["E033"] = "Transaction pin supplied is incorrect.",
 
                     ["E099"] = "An error occured while processing this request",
                     

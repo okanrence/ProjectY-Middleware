@@ -62,7 +62,7 @@ namespace ProjectY.Middleware.Core.Implementations
             }
 
             var validSourceAccount = await _accountLinkingDAO.FindByAccountNumber(request.SourceAccountNumber);
-            if (validSourceAccount == null || validSourceAccount.LinkedStatus != LinkedStatus.Completed)
+            if (validSourceAccount == null || validSourceAccount.Status != LinkedStatus.Completed)
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,

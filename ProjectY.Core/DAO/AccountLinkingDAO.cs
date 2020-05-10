@@ -47,6 +47,12 @@ namespace ProjectY.Middleware.Core.DAO
                    new AccountLinking { AccountNumber = accountnumber });
         }
 
+        public async Task<AccountLinking> FindByReference(string reference)
+        {
+            return await _dbConnection.QueryFirstOrDefaultAsync<AccountLinking>("SELECT * FROM AccountLinking WHERE reference = @reference",
+                 new AccountLinking { Reference = reference });
+        }
+
         public async Task<IEnumerable<AccountLinking>> FindByUserId(long userId)
         {
             return await _dbConnection.QueryAsync<AccountLinking>("SELECT * FROM AccountLinking WHERE UserId = @UserId AND LinkedStatus = 2",

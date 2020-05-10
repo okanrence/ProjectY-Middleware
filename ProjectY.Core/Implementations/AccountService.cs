@@ -56,7 +56,7 @@ namespace ProjectY.Middleware.Core.Implementations
             var accountAlreadyLinked = await _accountLinkingDAO.FindByAccountNumber(request.AccountNumber);
             if (accountAlreadyLinked != null)
             {
-                if (accountAlreadyLinked.LinkedStatus == LinkedStatus.Completed)
+                if (accountAlreadyLinked.Status == LinkedStatus.Completed)
                 {
                     return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
                             FaultMode.CLIENT_INVALID_ARGUMENT,
@@ -64,7 +64,7 @@ namespace ProjectY.Middleware.Core.Implementations
                             _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_ALLOWED));
                 }
 
-                if (accountAlreadyLinked.LinkedStatus == LinkedStatus.initiated)
+                if (accountAlreadyLinked.Status == LinkedStatus.Initiated)
                 {
                     account.AccountName = accountAlreadyLinked.AccountName;
                     account.AccountPhoneNumber = accountAlreadyLinked.AccountPhoneNumber;
@@ -218,9 +218,9 @@ namespace ProjectY.Middleware.Core.Implementations
             if (linkedAccounts == null)
             {
                 return ErrorResponse.Create<PayloadResponse<List<AccountDetailsDTO>>>(
-                        FaultMode.INVALID_OBJECT_STATE,
-                        ResponseCodes.NO_LINKED_ACCOUNT,
-                        _messageProvider.GetMessage(ResponseCodes.NO_LINKED_ACCOUNT));
+                        FaultMode.REQUESTED_ENTITY_NOT_FOUND,
+                        ResponseCodes.ACCOUNT_NOT_FOUND,
+                        _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_FOUND));
             }
 
             var getAccountDetailsTask = linkedAccounts.Select(account =>
