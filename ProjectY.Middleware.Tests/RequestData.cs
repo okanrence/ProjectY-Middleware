@@ -43,7 +43,7 @@ namespace ProjectY.Middleware.Tests
                 DateOfBirth = dob,
                 Gender = "Male",
                 Title = "Mr.",
-                OTP = "123456",
+               // OTP = "123456",
                 NewPassword = NewPassword,
                 SecretQuestions = secretQuestions,
                 DeviceId = "ABCD123456",

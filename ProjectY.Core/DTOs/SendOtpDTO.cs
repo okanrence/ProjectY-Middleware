@@ -7,7 +7,7 @@ namespace ProjectY.Middleware.Core.DTOs
 {
     public class SendOtpDTO
     {
-       public string PhoneNumber { get; set; }
-       public OtpPurpose OtpPurpose { get; set; }
+        public OtpPurpose OtpPurpose { get; set; }
+        public string PhoneNumber { get; set; }
     }
 }

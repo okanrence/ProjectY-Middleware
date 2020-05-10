@@ -13,7 +13,6 @@ namespace ProjectY.Middleware.Core.DTOs
         public DateTime? DateOfBirth { get; set; }
         public string Gender { get; set; }
         public string Title { get; set; }
-        public string OTP { get; set; }
         public NewPasswordDTO NewPassword { get; set; }
         public SecretQuestionDTO[] SecretQuestions { get; set; }
         public string DeviceId { get; set; }
@@ -41,11 +40,7 @@ namespace ProjectY.Middleware.Core.DTOs
                 sourceModel = "Date of Birth.";
                 return false;
             }
-            if (string.IsNullOrEmpty(BVN) && string.IsNullOrEmpty(OTP))
-            {
-                sourceModel = "OTP";
-                return false;
-            }
+            
             if (!NewPassword.IsValid(out sourceModel))
             {
                 return false;

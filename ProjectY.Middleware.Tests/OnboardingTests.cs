@@ -110,15 +110,15 @@ namespace ProjectY.Middleware.Tests
                 .And.Subject.Should().BeEquivalentTo(ResponseCodes.USER_NOT_FOUND);
         }
 
-        [Fact]
-        public async Task WhenOtpIsNotValid_ShouldFail()
-        {
-            _completeOnboardingRequest.OTP = "000000";
-            var response = await _sut.CompleteOnboarding(_completeOnboardingRequest);
-            response.Should().NotBeNull();
-            response.IsSuccessful.Should().BeFalse();
-            response.Error.ErrorCode.Should().NotBeNullOrEmpty()
-                .And.Subject.Should().BeEquivalentTo(ResponseCodes.INVALID_OTP);
-        }
+        //[Fact]
+        //public async Task WhenOtpIsNotValid_ShouldFail()
+        //{
+        //    _completeOnboardingRequest.OTP = "000000";
+        //    var response = await _sut.CompleteOnboarding(_completeOnboardingRequest);
+        //    response.Should().NotBeNull();
+        //    response.IsSuccessful.Should().BeFalse();
+        //    response.Error.ErrorCode.Should().NotBeNullOrEmpty()
+        //        .And.Subject.Should().BeEquivalentTo(ResponseCodes.INVALID_OTP);
+        //}
     }
 }

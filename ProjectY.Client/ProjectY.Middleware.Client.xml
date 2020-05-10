@@ -4,28 +4,6 @@
         <name>ProjectY.Middleware.Client</name>
     </assembly>
     <members>
-        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.VerifyAccountNumber(ProjectY.Middleware.Core.DTOs.VerifyAccountNumberRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
-            <summary>
-            Verify account number of customer to be linked to wallet
-            </summary>
-            <param name="request"></param>
-            <returns></returns>
-        </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.InitiateAccountLinking(ProjectY.Middleware.Core.DTOs.InitiateAccountLinkingRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
-            <summary>
-            Initiate account linking by verifing card details.
-            </summary>
-            <param name="request"></param>
-            <param name="user"></param>
-            <returns></returns>
-        </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.CompleteAccountLinking(ProjectY.Middleware.Core.DTOs.CompleteAccountLinkingRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
-            <summary>
-            Complete account linking.
-            </summary>
-            <param name="request"></param>
-            <returns></returns>
-        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.AuthenticationController.Login(ProjectY.Middleware.Core.DTOs.LoginRequestDTO)">
             <summary>
             Login
@@ -38,13 +16,6 @@
             Logout
             </summary>
             <param name="AuthToken"></param>
-            <returns></returns>
-        </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.CustomerController.AddPin(ProjectY.Middleware.Core.DTOs.CreatePinDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
-            <summary>
-            Create New Pin
-            </summary>
-            <param name="request"></param>
             <returns></returns>
         </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.CustomerController.GetPinStatus(ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">

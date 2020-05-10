@@ -92,15 +92,15 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.REQUEST_NOT_FOUND)}");
             };
 
-            if (string.IsNullOrEmpty(request.BVN))
-            {
-                var validationResponse = await _otpService.ValidateOtp(request.PhoneNumber, request.OTP, OtpPurpose.ONBOARDING);
+            //if (string.IsNullOrEmpty(request.BVN))
+            //{
+            //    var validationResponse = await _otpService.ValidateOtp(request.PhoneNumber, request.OTP, OtpPurpose.ONBOARDING);
 
-                if (!validationResponse.IsSuccessful)
-                {
-                    return validationResponse;
-                };
-            }
+            //    if (!validationResponse.IsSuccessful)
+            //    {
+            //        return validationResponse;
+            //    };
+            //}
 
 
 

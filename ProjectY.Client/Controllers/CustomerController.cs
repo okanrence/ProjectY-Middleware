@@ -26,24 +26,24 @@ namespace ProjectY.Middleware.Client.Controllers
             _service = customerService;
         }
 
-        /// <summary>
-        /// Create New Pin
-        /// </summary>
-        /// <param name="request"></param>
-        /// <returns></returns>
-        [HttpPut("pin/create")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        ///// <summary>
+        ///// Create New Pin
+        ///// </summary>
+        ///// <param name="request"></param>
+        ///// <returns></returns>
+        //[HttpPut("pin/create")]
+        //[ProducesResponseType(StatusCodes.Status200OK)]
 
-        [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> AddPin([FromBody] CreatePinDTO request, [FromQuery] AuthenticatedUserDTO user)
-        {
-            var result = await _service.AddPin(user.UserId, request);
-            if (!result.IsSuccessful)
-            {
-                return CreateResponse(result.Error, result.FaultType);
-            }
-            return Ok();
-        }
+        //[ServiceFilter(typeof(AuthFilter))] 
+        //public async Task<IActionResult> AddPin([FromBody] CreatePinDTO request, [FromQuery] AuthenticatedUserDTO user)
+        //{
+        //    var result = await _service.AddPin(user.UserId, request);
+        //    if (!result.IsSuccessful)
+        //    {
+        //        return CreateResponse(result.Error, result.FaultType);
+        //    }
+        //    return Ok();
+        //}
 
         /// <summary>
         /// Check if customer has set up pin
@@ -62,6 +62,7 @@ namespace ProjectY.Middleware.Client.Controllers
             }
             return Ok();
         }
+
         /// <summary>
         /// Change User's Pin
         /// </summary>
