@@ -81,7 +81,6 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<IBvnServiceProvider, FakeBvnServiceProvider>();
             services.AddScoped<IPostBridgeProvider, FakePostBridgeProvider>();
             services.AddScoped<INotifier, FakeNotifier>();
-            services.AddScoped<IWalletServiceProvider, FakeWalletServiceProvider>();
             services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
 
             //concrete

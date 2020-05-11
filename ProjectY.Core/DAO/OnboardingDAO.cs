@@ -26,7 +26,10 @@ namespace ProjectY.Middleware.Core.DAO
                                 PhoneNumber, 
                                 DateCreated, 
                                 OnboardingStatus,
-                                Reference   
+                                IsExistingCustomer,
+                                Username,
+                                Bvn,
+                                Reference
                              )
                              VALUES 
                              (
@@ -36,6 +39,9 @@ namespace ProjectY.Middleware.Core.DAO
                                 @PhoneNumber, 
                                 @DateCreated, 
                                 @OnboardingStatus,
+                                @IsExistingCustomer,
+                                @Username,
+                                @Bvn,
                                 @Reference
                             );";
 

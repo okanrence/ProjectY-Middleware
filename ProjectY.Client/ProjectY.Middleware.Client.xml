@@ -101,13 +101,5 @@
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.WalletController.FundWallet(ProjectY.Middleware.Core.DTOs.FundWalletRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
-            <summary>
-            Verify account number of customer to be linked to wallet
-            </summary>
-            <param name="request"></param>
-             <param name="user"></param>
-            <returns></returns>
-        </member>
     </members>
 </doc>

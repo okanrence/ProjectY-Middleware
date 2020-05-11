@@ -16,8 +16,7 @@ namespace ProjectY.Middleware.Tests
                 MiddleName = "O",
                 PhoneNumber = "08029034598",
                 DeviceId = "ABCD123456",
-                DeviceModel = "Nokia",
-                SourceIsBvn = false
+                DeviceModel = "Nokia"
             };
 
             return initiateOnboarding;

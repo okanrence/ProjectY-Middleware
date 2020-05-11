@@ -20,20 +20,18 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IOtpService _otpService;
         private readonly ISecretQuestionDAO _secretQuestionDAO;
         private readonly IDeviceDAO _deviceDAO;
-        private readonly IWalletServiceProvider _walletProvider;
         private readonly IMessageProvider _messageProvider;
         private readonly IValidators _validators;
         private readonly ICryptoProvider _cryptoProvider;
 
         public OnboardingService(
             IBvnServiceProvider bvnServiceProvider, IOnboardingDAO onboardingDAO, ILogger<OnboardingService> logger,
-            IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO, IWalletServiceProvider walletProvider,
+            IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO,
             IMessageProvider messageProvider, IUserDAO userDAO, IValidators validators, ICryptoProvider cryptoProvider)
         {
             _otpService = otpService;
             _secretQuestionDAO = secretQuestionDAO;
             _deviceDAO = deviceDAO;
-            _walletProvider = walletProvider;
             _messageProvider = messageProvider;
             _onboardingDAO = onboardingDAO;
             _logger = logger;
@@ -92,39 +90,15 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.REQUEST_NOT_FOUND)}");
             };
 
-            //if (string.IsNullOrEmpty(request.BVN))
-            //{
-            //    var validationResponse = await _otpService.ValidateOtp(request.PhoneNumber, request.OTP, OtpPurpose.ONBOARDING);
-
-            //    if (!validationResponse.IsSuccessful)
-            //    {
-            //        return validationResponse;
-            //    };
-            //}
-
-
 
             var passwordSalt = await _cryptoProvider.GenerateSalt();
             var password = await _cryptoProvider.GenerateHash(request.NewPassword.Password, passwordSalt);
 
-            var walletCreationResponse = await _walletProvider.CreateWallet(new CreateWalletDTO()
-            {
-                EmailAddress = request.EmailAddress,
-                FirstName = onboarding.FirstName,
-                LastName = onboarding.LastName,
-                MiddleName = onboarding.MiddleName,
-                PhoneNumber = onboarding.PhoneNumber
-            });
-
-            if (!walletCreationResponse.IsSuccessful)
-            {
-                return walletCreationResponse;
-            }
 
             var user = new User
             {
                 PhoneNumber = request.PhoneNumber,
-                BVN = request.BVN,
+                BVN = request.Bvn,
                 FirstName = onboarding.FirstName,
                 LastName = onboarding.LastName,
                 MiddleName = onboarding.MiddleName,
@@ -136,7 +110,8 @@ namespace ProjectY.Middleware.Core.Implementations
                 Password = password,
                 PasswordSalt = passwordSalt,
                 FailedLoginCount = 0,
-                ProfileStatus = ProfileStatus.Active
+                ProfileStatus = ProfileStatus.Active,
+                Username = onboarding.Username
             };
 
 
@@ -198,7 +173,7 @@ namespace ProjectY.Middleware.Core.Implementations
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
-        
+
             var response = new PayloadResponse<InitiateOnboardingResponseDTO>(false);
 
             if (!request.IsValid(out var sourceModel))
@@ -217,38 +192,31 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (existingOnboarding == null)
             {
-                if (!request.SourceIsBvn)
-                {
-                    await _otpService.SendOtp(request.PhoneNumber, OtpPurpose.ONBOARDING);
-                }
-
                 var onboarding = new Onboarding
                 {
                     FirstName = request.FirstName,
                     LastName = request.LastName,
                     MiddleName = request.MiddleName,
                     PhoneNumber = request.PhoneNumber,
+                    Username = request.Username,
                     OnboardingStatus = OnboardingStatus.Started,
-                    Reference = Guid.NewGuid().ToString()
+                    Reference = Guid.NewGuid().ToString(),
+                    BVN = request.Bvn,
+                    IsExistingCustomer = request.IsExistingCustomer
                 };
 
                 await _onboardingDAO.Add(onboarding);
                 response.IsSuccessful = true;
-                response.SetPayload( new InitiateOnboardingResponseDTO { Reference = onboarding.Reference });
+                response.SetPayload(new InitiateOnboardingResponseDTO { Reference = onboarding.Reference });
                 return response;
             }
-            
+
             else
             {
                 if (existingOnboarding.OnboardingStatus == OnboardingStatus.Started)
                 {
-                    if (!request.SourceIsBvn)
-                    {
-                        await _otpService.SendOtp(request.PhoneNumber, OtpPurpose.ONBOARDING);
-                    }
-
                     response.IsSuccessful = true;
-                    response.SetPayload( new InitiateOnboardingResponseDTO { Reference = existingOnboarding.Reference });
+                    response.SetPayload(new InitiateOnboardingResponseDTO { Reference = existingOnboarding.Reference });
                     return response;
 
                 }
@@ -265,44 +233,31 @@ namespace ProjectY.Middleware.Core.Implementations
             _logger.LogInformation($"{nameof(bvn)} => {bvn}; {nameof(dateOfBirth)} => {dateOfBirth}");
 
             var response = new PayloadResponse<BvnDetailsDTO>(false);
-            var result = await _bvnServiceProvider.ValidateBVN(bvn);
+            var result = await _bvnServiceProvider.GetBVNDetails(bvn);
 
-            if (result?.Result == null)
+            if (!result.IsSuccessful)
             {
                 return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_BVN, _messageProvider.GetMessage(ResponseCodes.INVALID_BVN));
             }
 
-
+            var payload = result.GetPayload();
             DateTime dob = Convert.ToDateTime(dateOfBirth);
-            DateTime bvnDob = Convert.ToDateTime(result.Result.DateOfBirth);
+            DateTime bvnDob = Convert.ToDateTime(payload.DateOfBirth);
             if (!dob.Equals(bvnDob))
             {
                 return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_BVN, _messageProvider.GetMessage(ResponseCodes.INVALID_BVN));
             }
+            
 
-            var phoneNumber = result?.Result?.PhoneNumber1 ?? result?.Result?.PhoneNumber2;
-
-            if (string.IsNullOrEmpty(phoneNumber))
+            if (string.IsNullOrEmpty(payload.PhoneNumber))
             {
-                return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_PHONE_NUMBER, _messageProvider.GetMessage(ResponseCodes.INVALID_PHONE_NUMBER));
+                return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.NO_PHONE_NUMBER_FOUND, _messageProvider.GetMessage(ResponseCodes.NO_PHONE_NUMBER_FOUND));
             }
 
-            await _otpService.SendOtp(phoneNumber, OtpPurpose.ONBOARDING);
-
-            BvnDetailsDTO bvnDetails = new BvnDetailsDTO
-            {
-                FirstName = result.Result.FirstName,
-                LastName = result.Result.LastName,
-                MiddleName = result.Result.MiddleName,
-                PhoneNumber = phoneNumber,
-                Email = result.Result.Email,
-                DateOfBirth = Convert.ToDateTime(result.Result.DateOfBirth),
-                Gender = result.Result.Gender,
-                Title = result.Result.Title
-            };
+            await _otpService.SendOtp(payload.PhoneNumber, OtpPurpose.ONBOARDING);
 
             response.IsSuccessful = true;
-            response.SetPayload(bvnDetails);
+            response.SetPayload(payload);
             return response;
         }
     }

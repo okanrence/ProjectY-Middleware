@@ -4,7 +4,18 @@
     <TargetFramework>netcoreapp3.1</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="DAO\AccountLinkingDAO.cs" />
+    <Compile Remove="DAO\IAccountLinkingDAO.cs" />
+    <Compile Remove="DTOs\WalletAccountDTO.cs" />
+    <Compile Remove="Fakes\FakeWalletServiceProvider.cs" />
+    <Compile Remove="Implementations\WalletService.cs" />
+    <Compile Remove="IWalletService.cs" />
+    <Compile Remove="Models\AccountLinking.cs" />
     <Compile Remove="PostBridge\ServiceClient.cs" />
+    <Compile Remove="Providers\IWalletServiceProvider.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Remove="DBScripts\AccountLinking.sql" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Dapper" Version="2.0.30" />

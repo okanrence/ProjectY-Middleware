@@ -32,8 +32,6 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<IActionResult> InitiateOnboarding([FromBody] InitiateOnboardingDTO request)
         {
-            logger.LogInformation("Test Information");
-            logger.LogError("Test Information");
             var result = await _service.InitiateOnboarding(request);
             if (!result.IsSuccessful)
             {

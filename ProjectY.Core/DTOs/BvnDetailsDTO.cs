@@ -6,6 +6,7 @@ namespace ProjectY.Middleware.Core.DTOs
 {
     public class BvnDetailsDTO
     {
+        public string Bvn { get; set; }
         public string FirstName { get; set; }
         public string LastName { get; set; }
         public string MiddleName { get; set; }

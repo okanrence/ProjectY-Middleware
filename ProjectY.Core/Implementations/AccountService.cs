@@ -15,7 +15,6 @@ namespace ProjectY.Middleware.Core.Implementations
 {
     public class AccountService : IAccountService
     {
-        private readonly IAccountLinkingDAO _accountLinkingDAO;
         private readonly IBankServiceProvider _bankServiceProvider;
         private readonly SystemSettings _settings;
         private readonly IMessageProvider _messageProvider;
@@ -27,10 +26,9 @@ namespace ProjectY.Middleware.Core.Implementations
         public AccountService(
             IBankServiceProvider bankServiceProvider, IOptions<SystemSettings> settingsProvider,
             IMessageProvider messageProvider, IOtpService otpService, IPostBridgeProvider postBridgeProvider,
-            IAccountLinkingDAO accountLinkingDAO, ILogger<AccountService> logger, ICryptoProvider cryptoProvider
+             ILogger<AccountService> logger, ICryptoProvider cryptoProvider
             )
         {
-            _accountLinkingDAO = accountLinkingDAO;
             _bankServiceProvider = bankServiceProvider;
             _settings = settingsProvider.Value;
             _messageProvider = messageProvider;
@@ -39,222 +37,222 @@ namespace ProjectY.Middleware.Core.Implementations
             _logger = logger;
             _cryptoProvider = cryptoProvider;
         }
-        public async Task<PayloadResponse<VerifyAccountNumberResponseDTO>> VerifyAccountNumber(VerifyAccountNumberRequestDTO request)
-        {
-            var response = new PayloadResponse<VerifyAccountNumberResponseDTO>();
+        //public async Task<PayloadResponse<VerifyAccountNumberResponseDTO>> VerifyAccountNumber(VerifyAccountNumberRequestDTO request)
+        //{
+        //    var response = new PayloadResponse<VerifyAccountNumberResponseDTO>();
 
-            if (!request.IsValid(out var sourceModel))
-            {
-                return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
-                        FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.INVALID_INPUT_PARAMETER,
-                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - {sourceModel}");
-            };
+        //    if (!request.IsValid(out var sourceModel))
+        //    {
+        //        return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
+        //                FaultMode.CLIENT_INVALID_ARGUMENT,
+        //                ResponseCodes.INVALID_INPUT_PARAMETER,
+        //                $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - {sourceModel}");
+        //    };
 
-            var account = new VerifyAccountNumberResponseDTO();
+        //    var account = new VerifyAccountNumberResponseDTO();
 
-            var accountAlreadyLinked = await _accountLinkingDAO.FindByAccountNumber(request.AccountNumber);
-            if (accountAlreadyLinked != null)
-            {
-                if (accountAlreadyLinked.Status == LinkedStatus.Completed)
-                {
-                    return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
-                            FaultMode.CLIENT_INVALID_ARGUMENT,
-                            ResponseCodes.ACCOUNT_NOT_ALLOWED,
-                            _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_ALLOWED));
-                }
+        //    var accountAlreadyLinked = await _accountLinkingDAO.FindByAccountNumber(request.AccountNumber);
+        //    if (accountAlreadyLinked != null)
+        //    {
+        //        if (accountAlreadyLinked.Status == LinkedStatus.Completed)
+        //        {
+        //            return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
+        //                    FaultMode.CLIENT_INVALID_ARGUMENT,
+        //                    ResponseCodes.ACCOUNT_NOT_ALLOWED,
+        //                    _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_ALLOWED));
+        //        }
 
-                if (accountAlreadyLinked.Status == LinkedStatus.Initiated)
-                {
-                    account.AccountName = accountAlreadyLinked.AccountName;
-                    account.AccountPhoneNumber = accountAlreadyLinked.AccountPhoneNumber;
-                }
-            }
-            else
-            {
-                var getAccount = await _bankServiceProvider.GetAccount(request.AccountNumber);
+        //        if (accountAlreadyLinked.Status == LinkedStatus.Initiated)
+        //        {
+        //            account.AccountName = accountAlreadyLinked.AccountName;
+        //            account.AccountPhoneNumber = accountAlreadyLinked.AccountPhoneNumber;
+        //        }
+        //    }
+        //    else
+        //    {
+        //        var getAccount = await _bankServiceProvider.GetAccount(request.AccountNumber);
 
-                if (!getAccount.IsSuccessful)
-                {
-                    return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
-                            FaultMode.CLIENT_INVALID_ARGUMENT,
-                            getAccount.Error.ErrorCode,
-                            _messageProvider.GetMessage(getAccount.Error.ErrorCode));
-                }
+        //        if (!getAccount.IsSuccessful)
+        //        {
+        //            return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
+        //                    FaultMode.CLIENT_INVALID_ARGUMENT,
+        //                    getAccount.Error.ErrorCode,
+        //                    _messageProvider.GetMessage(getAccount.Error.ErrorCode));
+        //        }
 
-                //Get the value of the account details.
-                var accountDetails = getAccount.GetPayload();
+        //        //Get the value of the account details.
+        //        var accountDetails = getAccount.GetPayload();
 
-                if (!_settings.PermittedProductCodeTypes.Contains(accountDetails.ProductCode))
-                {
-                    return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
-                            FaultMode.CLIENT_INVALID_ARGUMENT,
-                            ResponseCodes.ACCOUNT_NOT_ALLOWED,
-                            _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_ALLOWED));
-                }
+        //        if (!_settings.PermittedProductCodeTypes.Contains(accountDetails.ProductCode))
+        //        {
+        //            return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
+        //                    FaultMode.CLIENT_INVALID_ARGUMENT,
+        //                    ResponseCodes.ACCOUNT_NOT_ALLOWED,
+        //                    _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_ALLOWED));
+        //        }
 
-                if (!_settings.PermittedCurrencies.Contains(accountDetails.Currency))
-                {
-                    return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
-                            FaultMode.CLIENT_INVALID_ARGUMENT,
-                            ResponseCodes.ACCOUNT_NOT_ALLOWED,
-                            _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_ALLOWED));
-                }
+        //        if (!_settings.PermittedCurrencies.Contains(accountDetails.Currency))
+        //        {
+        //            return ErrorResponse.Create<PayloadResponse<VerifyAccountNumberResponseDTO>>(
+        //                    FaultMode.CLIENT_INVALID_ARGUMENT,
+        //                    ResponseCodes.ACCOUNT_NOT_ALLOWED,
+        //                    _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_ALLOWED));
+        //        }
 
-                account.AccountName = accountDetails.Name;
-                account.AccountPhoneNumber = accountDetails.PhoneNumber;
-            }
+        //        account.AccountName = accountDetails.Name;
+        //        account.AccountPhoneNumber = accountDetails.PhoneNumber;
+        //    }
 
-            response.IsSuccessful = true;
-            response.SetPayload(account);
+        //    response.IsSuccessful = true;
+        //    response.SetPayload(account);
 
-            return response;
-        }
+        //    return response;
+        //}
 
-        public async Task<PayloadResponse<InitiateAccountLinkingResponseDTO>> InitiateAccountLinking(long userId, InitiateAccountLinkingRequestDTO request)
-        {
-            var response = new PayloadResponse<InitiateAccountLinkingResponseDTO>();
+        //public async Task<PayloadResponse<InitiateAccountLinkingResponseDTO>> InitiateAccountLinking(long userId, InitiateAccountLinkingRequestDTO request)
+        //{
+        //    var response = new PayloadResponse<InitiateAccountLinkingResponseDTO>();
 
-            if (request.IsValid(out var sourceModel) == false)
-            {
-                return ErrorResponse.Create<PayloadResponse<InitiateAccountLinkingResponseDTO>>(
-                        FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.INVALID_INPUT_PARAMETER,
-                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - {sourceModel}");
-            };
+        //    if (request.IsValid(out var sourceModel) == false)
+        //    {
+        //        return ErrorResponse.Create<PayloadResponse<InitiateAccountLinkingResponseDTO>>(
+        //                FaultMode.CLIENT_INVALID_ARGUMENT,
+        //                ResponseCodes.INVALID_INPUT_PARAMETER,
+        //                $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - {sourceModel}");
+        //    };
 
-            var validateCardResult = await _postBridgeProvider.ValidateCard(
-                                        request.CardAccountNumber, request.CardPanPrefix,
-                                        request.CardPanSurfix, request.CardPin
-                                        );
+        //    var validateCardResult = await _postBridgeProvider.ValidateCard(
+        //                                request.CardAccountNumber, request.CardPanPrefix,
+        //                                request.CardPanSurfix, request.CardPin
+        //                                );
 
-            if (!validateCardResult.IsSuccessful)
-            {
-                return ErrorResponse.Create<PayloadResponse<InitiateAccountLinkingResponseDTO>>(
-                        validateCardResult.FaultType,
-                        validateCardResult.Error.ErrorCode,
-                        validateCardResult.Error.Description
-                        );
-            }
+        //    if (!validateCardResult.IsSuccessful)
+        //    {
+        //        return ErrorResponse.Create<PayloadResponse<InitiateAccountLinkingResponseDTO>>(
+        //                validateCardResult.FaultType,
+        //                validateCardResult.Error.ErrorCode,
+        //                validateCardResult.Error.Description
+        //                );
+        //    }
 
-            var salt = await _cryptoProvider.GenerateSalt();
-            var hashedAccount = await _cryptoProvider.GenerateHash(request.CardAccountNumber, salt);
+        //    var salt = await _cryptoProvider.GenerateSalt();
+        //    var hashedAccount = await _cryptoProvider.GenerateHash(request.CardAccountNumber, salt);
 
-            var accountLinking = new AccountLinking
-            {
-                UserId = userId,
-                AccountNumber = request.CardAccountNumber,
-                AccountPhoneNumber = request.CardAccountPhoneNumber,
-                Status = LinkedStatus.Initiated,
-                Reference = Guid.NewGuid().ToString(),
-                Checksum = hashedAccount,
-                ChecksumSalt = salt
-            };
+        //    var accountLinking = new AccountLinking
+        //    {
+        //        UserId = userId,
+        //        AccountNumber = request.CardAccountNumber,
+        //        AccountPhoneNumber = request.CardAccountPhoneNumber,
+        //        Status = LinkedStatus.Initiated,
+        //        Reference = Guid.NewGuid().ToString(),
+        //        Checksum = hashedAccount,
+        //        ChecksumSalt = salt
+        //    };
 
-            await _accountLinkingDAO.Add(accountLinking);
+        //    await _accountLinkingDAO.Add(accountLinking);
 
-            await _otpService.SendOtp(request.CardAccountPhoneNumber, OtpPurpose.ACCOUNT_LINKING);
+        //    await _otpService.SendOtp(request.CardAccountPhoneNumber, OtpPurpose.ACCOUNT_LINKING);
 
-            response.SetPayload(new InitiateAccountLinkingResponseDTO { Reference = accountLinking.Reference });
-            response.IsSuccessful = true;
-            return response;
-        }
+        //    response.SetPayload(new InitiateAccountLinkingResponseDTO { Reference = accountLinking.Reference });
+        //    response.IsSuccessful = true;
+        //    return response;
+        //}
 
-        public async Task<BasicResponse> CompleteAccountLinking(long userId, CompleteAccountLinkingRequestDTO request)
-        {
-            var response = new BasicResponse();
-            if (request.IsValid(out var sourceModel) == false)
-            {
-                return ErrorResponse.Create<BasicResponse>(
-                        FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.INVALID_INPUT_PARAMETER,
-                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - {sourceModel}");
-            };
+        //public async Task<BasicResponse> CompleteAccountLinking(long userId, CompleteAccountLinkingRequestDTO request)
+        //{
+        //    var response = new BasicResponse();
+        //    if (request.IsValid(out var sourceModel) == false)
+        //    {
+        //        return ErrorResponse.Create<BasicResponse>(
+        //                FaultMode.CLIENT_INVALID_ARGUMENT,
+        //                ResponseCodes.INVALID_INPUT_PARAMETER,
+        //                $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - {sourceModel}");
+        //    };
 
-            var accountLinking = await _accountLinkingDAO.FindByReference(request.Reference);
-            if (accountLinking == null)
-            {
-                return ErrorResponse.Create<BasicResponse>(
-                        FaultMode.INVALID_OBJECT_STATE,
-                        ResponseCodes.REQUEST_NOT_FOUND,
-                        _messageProvider.GetMessage(ResponseCodes.REQUEST_NOT_FOUND));
-            }
+        //    var accountLinking = await _accountLinkingDAO.FindByReference(request.Reference);
+        //    if (accountLinking == null)
+        //    {
+        //        return ErrorResponse.Create<BasicResponse>(
+        //                FaultMode.INVALID_OBJECT_STATE,
+        //                ResponseCodes.REQUEST_NOT_FOUND,
+        //                _messageProvider.GetMessage(ResponseCodes.REQUEST_NOT_FOUND));
+        //    }
 
-            if (accountLinking.UserId != userId)
-            {
-                return ErrorResponse.Create<BasicResponse>(
-                        FaultMode.INVALID_OBJECT_STATE,
-                        ResponseCodes.REQUEST_MISMATCH,
-                        _messageProvider.GetMessage(ResponseCodes.REQUEST_MISMATCH));
-            }
+        //    if (accountLinking.UserId != userId)
+        //    {
+        //        return ErrorResponse.Create<BasicResponse>(
+        //                FaultMode.INVALID_OBJECT_STATE,
+        //                ResponseCodes.REQUEST_MISMATCH,
+        //                _messageProvider.GetMessage(ResponseCodes.REQUEST_MISMATCH));
+        //    }
 
-            if (accountLinking.Status == LinkedStatus.Completed)
-            {
-                return ErrorResponse.Create<BasicResponse>(
-                        FaultMode.INVALID_OBJECT_STATE,
-                        ResponseCodes.INVALID_REQUEST_STATE,
-                        _messageProvider.GetMessage(ResponseCodes.INVALID_REQUEST_STATE));
-            }
+        //    if (accountLinking.Status == LinkedStatus.Completed)
+        //    {
+        //        return ErrorResponse.Create<BasicResponse>(
+        //                FaultMode.INVALID_OBJECT_STATE,
+        //                ResponseCodes.INVALID_REQUEST_STATE,
+        //                _messageProvider.GetMessage(ResponseCodes.INVALID_REQUEST_STATE));
+        //    }
 
-            var validationResponse = await _otpService.ValidateOtp(accountLinking.AccountPhoneNumber, request.OTP, OtpPurpose.ACCOUNT_LINKING);
-            if (!validationResponse.IsSuccessful)
-            {
-                return validationResponse;
-            };
+        //    var validationResponse = await _otpService.ValidateOtp(accountLinking.AccountPhoneNumber, request.OTP, OtpPurpose.ACCOUNT_LINKING);
+        //    if (!validationResponse.IsSuccessful)
+        //    {
+        //        return validationResponse;
+        //    };
 
-            accountLinking.Status = LinkedStatus.Completed;
-            await _accountLinkingDAO.Update(accountLinking);
+        //    accountLinking.Status = LinkedStatus.Completed;
+        //    await _accountLinkingDAO.Update(accountLinking);
 
-            response.IsSuccessful = true;
-            return response;
-        }
+        //    response.IsSuccessful = true;
+        //    return response;
+        //}
 
-        public async Task<PayloadResponse<List<AccountDetailsDTO>>> GetLinkedAccountDetails(long userId)
-        {
-            var response = new PayloadResponse<List<AccountDetailsDTO>>();
+        //public async Task<PayloadResponse<List<AccountDetailsDTO>>> GetLinkedAccountDetails(long userId)
+        //{
+        //    var response = new PayloadResponse<List<AccountDetailsDTO>>();
 
-            var linkedAccounts = await _accountLinkingDAO.FindByUserId(userId);
+        //    var linkedAccounts = await _accountLinkingDAO.FindByUserId(userId);
 
-            if (linkedAccounts == null)
-            {
-                return ErrorResponse.Create<PayloadResponse<List<AccountDetailsDTO>>>(
-                        FaultMode.REQUESTED_ENTITY_NOT_FOUND,
-                        ResponseCodes.ACCOUNT_NOT_FOUND,
-                        _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_FOUND));
-            }
+        //    if (linkedAccounts == null)
+        //    {
+        //        return ErrorResponse.Create<PayloadResponse<List<AccountDetailsDTO>>>(
+        //                FaultMode.REQUESTED_ENTITY_NOT_FOUND,
+        //                ResponseCodes.ACCOUNT_NOT_FOUND,
+        //                _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_FOUND));
+        //    }
 
-            var getAccountDetailsTask = linkedAccounts.Select(account =>
-            {
-                return _bankServiceProvider.GetAccount(account.AccountNumber);
-            });
+        //    var getAccountDetailsTask = linkedAccounts.Select(account =>
+        //    {
+        //        return _bankServiceProvider.GetAccount(account.AccountNumber);
+        //    });
 
-            var linkedAccountDetails = await Task.WhenAll(getAccountDetailsTask);
+        //    var linkedAccountDetails = await Task.WhenAll(getAccountDetailsTask);
 
-            List<AccountDetailsDTO> accountDetailsDTOs = new List<AccountDetailsDTO>();
+        //    List<AccountDetailsDTO> accountDetailsDTOs = new List<AccountDetailsDTO>();
 
-            foreach (var account in linkedAccountDetails)
-            {
-                if (!account.IsSuccessful)
-                {
-                    return ErrorResponse.Create<PayloadResponse<List<AccountDetailsDTO>>>(
-                            FaultMode.CLIENT_INVALID_ARGUMENT,
-                            account.Error.ErrorCode,
-                            _messageProvider.GetMessage(account.Error.ErrorCode));
-                }
+        //    foreach (var account in linkedAccountDetails)
+        //    {
+        //        if (!account.IsSuccessful)
+        //        {
+        //            return ErrorResponse.Create<PayloadResponse<List<AccountDetailsDTO>>>(
+        //                    FaultMode.CLIENT_INVALID_ARGUMENT,
+        //                    account.Error.ErrorCode,
+        //                    _messageProvider.GetMessage(account.Error.ErrorCode));
+        //        }
 
-                var accountPayload = account.GetPayload();
-                accountDetailsDTOs.Add(new AccountDetailsDTO
-                {
-                    AccountName = accountPayload.Name,
-                    AvailableBalance = accountPayload.Balance.AvailableBalance,
-                    BookBalance = accountPayload.Balance.BookBalance
-                });
-            }
+        //        var accountPayload = account.GetPayload();
+        //        accountDetailsDTOs.Add(new AccountDetailsDTO
+        //        {
+        //            AccountName = accountPayload.Name,
+        //            AvailableBalance = accountPayload.Balance.AvailableBalance,
+        //            BookBalance = accountPayload.Balance.BookBalance
+        //        });
+        //    }
 
-            response.IsSuccessful = true;
-            response.SetPayload(accountDetailsDTOs);
-            return response;
-        }
+        //    response.IsSuccessful = true;
+        //    response.SetPayload(accountDetailsDTOs);
+        //    return response;
+        //}
 
     }
 }

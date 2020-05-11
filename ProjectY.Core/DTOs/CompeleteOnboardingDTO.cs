@@ -7,7 +7,7 @@ namespace ProjectY.Middleware.Core.DTOs
 {
     public class CompleteOnboardingDTO
     {
-        public string BVN { get; set; }
+        public string Bvn { get; set; }
         public string PhoneNumber { get; set; }
         public string EmailAddress { get; set; }
         public DateTime? DateOfBirth { get; set; }

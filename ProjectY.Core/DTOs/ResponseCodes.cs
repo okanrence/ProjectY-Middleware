@@ -12,7 +12,7 @@ namespace ProjectY.Middleware.Core.DTOs
         public const string INVALID_INPUT_PARAMETER = "E003";
         public const string USER_ALREADY_EXIST = "E004";
         public const string INVALID_BVN = "E005";
-        public const string INVALID_PHONE_NUMBER = "E006";
+        public const string NO_PHONE_NUMBER_FOUND= "E006";
         public const string INVALID_PASSWORD_FORMAT = "E007";
         public const string INVALID_PIN_FORMAT = "E008";
         public const string INVALID_LOGIN_DETAILS = "E009";

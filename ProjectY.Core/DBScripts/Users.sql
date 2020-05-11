@@ -8,6 +8,7 @@ GO
 CREATE TABLE [dbo].[Users](
 	[Id] [bigint] IDENTITY(1,1) NOT NULL,
 	[BVN] [varchar](12) NULL,
+	[Username] [varchar](50) NULL,
 	[FirstName] [varchar](50) NOT NULL,
 	[LastName] [varchar](50) NOT NULL,
 	[MiddleName] [varchar](50) NULL,
@@ -23,7 +24,7 @@ CREATE TABLE [dbo].[Users](
 	[Pin] [nvarchar](500) NULL,
 	[PinSalt] [nvarchar](500) NULL,
 	[FailedLoginCount] [int] NOT NULL,
-	[ProfileStatus] [nvarchar](20) NOT NULL,
+	[ProfileStatus] [nvarchar](20) NOT NULL
  CONSTRAINT [PK_User] PRIMARY KEY CLUSTERED 
 (
 	[Id] ASC

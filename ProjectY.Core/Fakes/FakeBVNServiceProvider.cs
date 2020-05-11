@@ -1,4 +1,5 @@
 ﻿using ProjectY.Middleware.Core.BVNService;
+using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Providers;
 using System;
 using System.Collections.Generic;
@@ -10,7 +11,7 @@ namespace ProjectY.Middleware.Core.Fakes
 {
     public class FakeBvnServiceProvider : IBvnServiceProvider
     {
-        private static ICollection<NIBSSResponse> _nibbsResponses;
+        private static ICollection<BvnDetailsDTO> _bvnDetails;
         public FakeBvnServiceProvider()
         {
             BuildMockData();
@@ -19,169 +20,136 @@ namespace ProjectY.Middleware.Core.Fakes
 
         private static void BuildMockData()
         {
-            _nibbsResponses = new List<NIBSSResponse>()
+            _bvnDetails = new List<BvnDetailsDTO>()
             {
-                new NIBSSResponse()
+                new BvnDetailsDTO()
                 {
-                    BVN = "22200000001",
-                    DateOfBirth = "01-May-1956",
+                    
+                    DateOfBirth = Convert.ToDateTime("01-May-1956"),
                     Email = "john1@doe.com",
                     FirstName = "John",
                     Gender = "Male",
                     LastName = "Doe1",
-                    LgaOfOrigin = "Eti-Osa",
-                    LgaOfResidence = "Eti-Osa",
-                    MaritalStatus = "Married",
                     MiddleName = "A.",
-                    PhoneNumber1 = "08000000001",
+                    PhoneNumber = "08000000001",
                     Title = "Mr"
                 },
-                 new NIBSSResponse(){
-                    BVN = "22200000002",
-                    DateOfBirth = "02-May-1956",
+                 new BvnDetailsDTO(){
+                    DateOfBirth = Convert.ToDateTime("02-May-1956"),
                     Email = "john2@doe.com",
                     FirstName = "John2",
                     Gender = "Male",
                     LastName = "Doe2",
-                    LgaOfOrigin = "Ikeja",
-                    LgaOfResidence = "Ikeja",
-                    MaritalStatus = "Single",
                     MiddleName = "B.",
-                    PhoneNumber1 = "08000000002",
+                    PhoneNumber = "08000000002",
                     Title = "Mr"
                 },
-                new NIBSSResponse(){
-                    BVN = "22200000003",
-                    DateOfBirth = "03-May-1956",
+                new BvnDetailsDTO(){
+                    Bvn = "22200000003",
+                    DateOfBirth = Convert.ToDateTime("03-May-1956"),
                     Email = "john3@doe.com",
                     FirstName = "John",
                     Gender = "Female",
                     LastName = "Doe3",
-                    LgaOfOrigin = "Alimosho",
-                    LgaOfResidence = "Alimosho",
-                    MaritalStatus = "Married",
                     MiddleName = "C.",
-                    PhoneNumber1 = "08000000003",
+                    PhoneNumber = "08000000003",
                     Title = "Mrs"
                 },
 
-                new NIBSSResponse(){
-                    BVN = "22200000004",
-                    DateOfBirth = "04-May-1956",
+                new BvnDetailsDTO(){
+                    Bvn = "22200000004",
+                    DateOfBirth = Convert.ToDateTime("04-May-1956"),
                     Email = "john4@doe.com",
                     FirstName = "John4",
                     Gender = "Male",
                     LastName = "Doe4",
-                    LgaOfOrigin = "Kosofe",
-                    LgaOfResidence = "Kosofe",
-                    MaritalStatus = "Single",
                     MiddleName = "D.",
-                    PhoneNumber1 = "08000000004",
+                    PhoneNumber = "08000000004",
                     Title = "Mr"
                 },
-                new NIBSSResponse(){
-                    BVN = "22200000005",
-                    DateOfBirth = "05-May-1956",
+                new BvnDetailsDTO(){
+                    Bvn = "22200000005",
+                    DateOfBirth = Convert.ToDateTime("05-May-1956"),
                     Email = "john5@doe.com",
                     FirstName = "John",
                     Gender = "Male",
                     LastName = "Doe5",
-                    LgaOfOrigin = "Epe",
-                    LgaOfResidence = "Epe",
-                    MaritalStatus = "Married",
                     MiddleName = "E.",
-                    PhoneNumber1 = "08000000005",
+                    PhoneNumber = "08000000005",
                     Title = "Mr"
                 },
 
-                new NIBSSResponse(){
-                    BVN = "22200000006",
-                    DateOfBirth = "06-May-1956",
+                new BvnDetailsDTO(){
+                    Bvn = "22200000006",
+                    DateOfBirth = Convert.ToDateTime("06-May-1956"),
                     Email = "john6@doe.com",
                     FirstName = "John6",
                     Gender = "Female",
                     LastName = "Doe6",
-                    LgaOfOrigin = "Lagos Mainland",
-                    LgaOfResidence = "Lagos Mainland",
-                    MaritalStatus = "Single",
                     MiddleName = "F.",
-                    PhoneNumber1 = "08000000006",
+                    PhoneNumber = "08000000006",
                     Title = "Mr"
                 },
-                new NIBSSResponse(){
-                    BVN = "22200000007",
-                    DateOfBirth = "07-May-1956",
+                new BvnDetailsDTO(){
+                    Bvn = "22200000007",
+                    DateOfBirth = Convert.ToDateTime("07-May-1956"),
                     Email = "john3@doe.com",
                     FirstName = "John",
                     Gender = "Female",
                     LastName = "Doe7",
-                    LgaOfOrigin = "Ede North",
-                    LgaOfResidence = "Ede North",
-                    MaritalStatus = "Married",
                     MiddleName = "G.",
-                    PhoneNumber1 = "08000000007",
+                    PhoneNumber = "08000000007",
                     Title = "Mrs"
                 },
 
-                new NIBSSResponse(){
-                    BVN = "22200000008",
-                    DateOfBirth = "08-May-1956",
+                new BvnDetailsDTO(){
+                    Bvn = "22200000008",
+                    DateOfBirth = Convert.ToDateTime("08-May-1956"),
                     Email = "john8@doe.com",
                     FirstName = "John8",
                     Gender = "Male",
                     LastName = "Doe8",
-                    LgaOfOrigin = "Gwarimpa",
-                    LgaOfResidence = "Gwarimpa",
-                    MaritalStatus = "Single",
                     MiddleName = "H.",
-                    PhoneNumber1 = "08000000008",
+                    PhoneNumber = "08000000008",
                     Title = "Mr"
                 },
-                new NIBSSResponse(){
-                    BVN = "22200000009",
-                    DateOfBirth = "09-May-1956",
+                new BvnDetailsDTO(){
+                    Bvn = "22200000009",
+                    DateOfBirth = Convert.ToDateTime("09-May-1956"),
                     Email = "john9@doe.com",
                     FirstName = "John",
                     Gender = "Female",
                     LastName = "Doe9",
-                    LgaOfOrigin = "Aiyedaade",
-                    LgaOfResidence = "Aiyedaade",
-                    MaritalStatus = "Married",
                     MiddleName = "I.",
-                    PhoneNumber1 = "08000000009",
+                    PhoneNumber = "08000000009",
                     Title = "Mrs"
                 },
 
-                new NIBSSResponse(){
-                    BVN = "22200000010",
-                    DateOfBirth = "10-May-1956",
+                new BvnDetailsDTO(){
+                    Bvn = "22200000010",
+                    DateOfBirth = Convert.ToDateTime("10-May-2020"),
                     Email = "john10@doe.com",
                     FirstName = "John10",
                     Gender = "Male",
                     LastName = "Doe10",
-                    LgaOfOrigin = "Egbedore",
-                    LgaOfResidence = "Egbedore",
-                    MaritalStatus = "Single",
                     MiddleName = "J.",
-                    PhoneNumber1 = "08000000010",
+                    PhoneNumber = "08000000010",
                     Title = "Mr"
                 }
             };
         }
 
-        public Task<ValidatorResponse> ValidateBVN(string bvn)
+        public Task<PayloadResponse<BvnDetailsDTO>> GetBVNDetails(string bvn)
         {
-            var result = new ValidatorResponse();
-            var bvnResult = _nibbsResponses.FirstOrDefault(x => x.BVN == bvn);
+            var result = new PayloadResponse<BvnDetailsDTO>();
+            var bvnResult = _bvnDetails.FirstOrDefault(x => x.Bvn == bvn);
             if (bvnResult == null)
             {
-                result.Status = new Response() { ResponseCode = "01", ResponseMessage = "Invalid BVN" };
-
-                return Task.FromResult(result);
+                return Task.FromResult(ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_BVN, "Invalid BVN"));
             };
 
-            result.Status = new Response() { ResponseCode = "00", ResponseMessage = "Successful" };
-            result.Result = bvnResult;
+            result.IsSuccessful = true;
+            result.SetPayload(bvnResult);
             return Task.FromResult(result);
 
         }
