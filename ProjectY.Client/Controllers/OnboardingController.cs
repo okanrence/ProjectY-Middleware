@@ -76,6 +76,23 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok(result.GetPayload());
         }
 
-        
+        /// <summary>
+        /// Validate Customer Card 
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPost("card/validate")]
+        [ProducesResponseType(typeof(ValidateAccountCardResponseDTO), StatusCodes.Status200OK)]
+
+        public async Task<IActionResult> ValidateAccountCard([FromBody] ValidateAccountCardRequestDTO request)
+        {
+            var result = await _service.ValidateAccountCard(request);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+        }
+
     }
 }

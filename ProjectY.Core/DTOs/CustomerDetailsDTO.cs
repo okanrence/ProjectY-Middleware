@@ -4,12 +4,14 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
-    class CustomerDTO
+    public class CustomerDetailsDTO
     {
         public string FirstName { get; set; }
-        public string LastName { get; set; }
         public string MiddleName { get; set; }
+        public string LastName { get; set; }
         public string EmailAddress { get; set; }
         public string PhoneNumber { get; set; }
+        public string Gender { get; set; }
+        public string DateOfBirth { get; set; }
     }
 }

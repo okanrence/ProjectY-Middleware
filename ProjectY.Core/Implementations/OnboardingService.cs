@@ -23,11 +23,14 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IMessageProvider _messageProvider;
         private readonly IValidators _validators;
         private readonly ICryptoProvider _cryptoProvider;
+        private readonly IBankServiceProvider _bankServiceProvider;
+        private readonly IPostBridgeProvider _postBridgeProvider;
 
         public OnboardingService(
             IBvnServiceProvider bvnServiceProvider, IOnboardingDAO onboardingDAO, ILogger<OnboardingService> logger,
             IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO,
-            IMessageProvider messageProvider, IUserDAO userDAO, IValidators validators, ICryptoProvider cryptoProvider)
+            IMessageProvider messageProvider, IUserDAO userDAO, IValidators validators, 
+            ICryptoProvider cryptoProvider, IPostBridgeProvider postBridgeProvider, IBankServiceProvider bankServiceProvider)
         {
             _otpService = otpService;
             _secretQuestionDAO = secretQuestionDAO;
@@ -39,6 +42,8 @@ namespace ProjectY.Middleware.Core.Implementations
             _userDAO = userDAO;
             _validators = validators;
             _cryptoProvider = cryptoProvider;
+            _postBridgeProvider = postBridgeProvider;
+            _bankServiceProvider = bankServiceProvider;
         }
 
         public async Task<BasicResponse> CompleteOnboarding(CompleteOnboardingDTO request)
@@ -258,6 +263,59 @@ namespace ProjectY.Middleware.Core.Implementations
 
             response.IsSuccessful = true;
             response.SetPayload(payload);
+            return response;
+        }
+
+        public async Task<PayloadResponse<ValidateAccountCardResponseDTO>> ValidateAccountCard(ValidateAccountCardRequestDTO request)
+        {
+            var response = new PayloadResponse<ValidateAccountCardResponseDTO>();
+
+            if (!request.IsValid(out var sourceModel))
+            {
+                return ErrorResponse.Create<PayloadResponse<ValidateAccountCardResponseDTO>>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+            };
+
+            var validateCardResult = await _postBridgeProvider.ValidateCard(
+                                        request.CardAccountNumber, request.CardPanPrefix,
+                                        request.CardPanSurfix, request.CardPin
+                                        );
+
+            if (!validateCardResult.IsSuccessful)
+            {
+                return ErrorResponse.Create<PayloadResponse<ValidateAccountCardResponseDTO>>(
+                        validateCardResult.FaultType,
+                        validateCardResult.Error.ErrorCode,
+                        validateCardResult.Error.Description
+                        );
+            }
+
+            var getCustomerDetails = await _bankServiceProvider.GetCustomer(request.CardAccountNumber);
+            if (!getCustomerDetails.IsSuccessful)
+            {
+                return ErrorResponse.Create<PayloadResponse<ValidateAccountCardResponseDTO>>(
+                    getCustomerDetails.FaultType,
+                    getCustomerDetails.Error.ErrorCode,
+                    getCustomerDetails.Error.Description
+                    );
+            }
+
+            var customerPayload = getCustomerDetails.GetPayload();
+            var customerDetails = new ValidateAccountCardResponseDTO
+            {
+                FirstName = customerPayload.FirstName,
+                MiddleName = customerPayload.MiddleName,
+                LastName = customerPayload.LastName,
+                EmailAddress = customerPayload.EmailAddress,
+                PhoneNumber = customerPayload.PhoneNumber,
+                Gender = customerPayload.Gender,
+                DateOfBirth = customerPayload.DateOfBirth
+            };
+
+            response.SetPayload(customerDetails);
+            response.IsSuccessful = true;
             return response;
         }
     }

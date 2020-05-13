@@ -87,6 +87,13 @@
             <param name="request"></param>
             <returns></returns>
         </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.ValidateAccountCard(ProjectY.Middleware.Core.DTOs.ValidateAccountCardRequestDTO)">
+            <summary>
+            Validate Customer Card 
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.OtpController.SendOtp(ProjectY.Middleware.Core.DTOs.SendOtpDTO)">
             <summary>
             Send otp to user

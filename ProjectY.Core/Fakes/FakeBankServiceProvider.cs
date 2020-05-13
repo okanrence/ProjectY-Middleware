@@ -103,5 +103,12 @@ namespace ProjectY.Middleware.Core.Fakes
         {
             return Task.FromResult(new BasicResponse(true));
         }
+
+        public Task<PayloadResponse<CustomerDetailsDTO>> GetCustomer(string accountNumber)
+        {
+            var response = new PayloadResponse<CustomerDetailsDTO>();
+
+            return Task.FromResult(response);
+        }
     }
 }

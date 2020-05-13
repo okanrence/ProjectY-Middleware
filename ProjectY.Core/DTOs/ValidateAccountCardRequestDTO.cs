@@ -4,11 +4,9 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
-    public class InitiateAccountLinkingRequestDTO
+    public class ValidateAccountCardRequestDTO
     {
-        public string CardAccountName { get; set; }
         public string CardAccountNumber { get; set; }
-        public string CardAccountPhoneNumber { get; set; }
         public string CardPanPrefix { get; set; }
         public string CardPanSurfix { get; set; }
         public string CardPin { get; set; }
@@ -16,19 +14,9 @@ namespace ProjectY.Middleware.Core.DTOs
         public bool IsValid(out string sourceModel)
         {
             sourceModel = string.Empty;
-            if (string.IsNullOrEmpty(CardAccountName))
-            {
-                sourceModel = "Card Account Name";
-                return false;
-            }
             if (string.IsNullOrEmpty(CardAccountNumber))
             {
                 sourceModel = "Card Account Number";
-                return false;
-            }
-            if (string.IsNullOrEmpty(CardAccountPhoneNumber))
-            {
-                sourceModel = "Card Account Phone Number";
                 return false;
             }
             if (string.IsNullOrEmpty(CardPanPrefix) || CardPanPrefix.Length != 6 || !IsNumber(CardPanPrefix))

@@ -151,5 +151,10 @@ namespace ProjectY.Middleware.Core.BankService
                 return response;
             }
         }
+
+        public Task<PayloadResponse<CustomerDetailsDTO>> GetCustomer(string accountNumber)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
