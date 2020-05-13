@@ -94,5 +94,20 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok(result.GetPayload());
         }
 
+        /// <summary>
+        /// Check username availability
+        /// </summary>
+        /// <param name="username"></param>
+        /// <returns></returns>
+        [HttpGet("username/verify")]
+        public async Task<IActionResult> VerifyUsername([FromQuery] string username)
+        {
+            var result = await _service.VerifyUsername(username);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok();
+        }
     }
 }

@@ -94,6 +94,13 @@
             <param name="request"></param>
             <returns></returns>
         </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.VerifyUsername(System.String)">
+            <summary>
+            Check username availability
+            </summary>
+            <param name="username"></param>
+            <returns></returns>
+        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.OtpController.SendOtp(ProjectY.Middleware.Core.DTOs.SendOtpDTO)">
             <summary>
             Send otp to user

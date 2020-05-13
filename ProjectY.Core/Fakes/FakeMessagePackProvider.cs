@@ -32,7 +32,7 @@ namespace ProjectY.Middleware.Core.Fakes
                     ["E001"] = "Sorry, looks like you supplied an invalid OTP.",
                     ["E002"] = "Oops, thos OTP has expired, kindly resend another one.",
                     ["E003"] = "Invalid Request",
-                    ["E004"] = "This user is already registed with us. wink! wink!!.",
+                    ["E004"] = "This user is already registered with us. wink! wink!!.",
                     ["E005"] = "Errmm..this BVN is not quite right. Please check and retry",
                     ["E006"] = "Phone number is not valid.",
                     ["E007"] = "Password does not match the required format.",
@@ -62,6 +62,7 @@ namespace ProjectY.Middleware.Core.Fakes
                     ["E031"] = "User profile not found",
                     ["E032"] = "This request is mismatched",
                     ["E033"] = "Transaction pin supplied is incorrect.",
+                    ["E034"] = "Username is already in use",
 
                     ["E099"] = "An error occured while processing this request",
                     

@@ -29,7 +29,7 @@ namespace ProjectY.Middleware.Core.Implementations
         public OnboardingService(
             IBvnServiceProvider bvnServiceProvider, IOnboardingDAO onboardingDAO, ILogger<OnboardingService> logger,
             IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO,
-            IMessageProvider messageProvider, IUserDAO userDAO, IValidators validators, 
+            IMessageProvider messageProvider, IUserDAO userDAO, IValidators validators,
             ICryptoProvider cryptoProvider, IPostBridgeProvider postBridgeProvider, IBankServiceProvider bankServiceProvider)
         {
             _otpService = otpService;
@@ -178,7 +178,6 @@ namespace ProjectY.Middleware.Core.Implementations
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
-
             var response = new PayloadResponse<InitiateOnboardingResponseDTO>(false);
 
             if (!request.IsValid(out var sourceModel))
@@ -197,23 +196,34 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (existingOnboarding == null)
             {
-                var onboarding = new Onboarding
+                Onboarding existingUsername = await _onboardingDAO.FindByUsername(request.Username);
+                if (existingUsername == null)
                 {
-                    FirstName = request.FirstName,
-                    LastName = request.LastName,
-                    MiddleName = request.MiddleName,
-                    PhoneNumber = request.PhoneNumber,
-                    Username = request.Username,
-                    OnboardingStatus = OnboardingStatus.Started,
-                    Reference = Guid.NewGuid().ToString(),
-                    BVN = request.Bvn,
-                    IsExistingCustomer = request.IsExistingCustomer
-                };
+                    var onboarding = new Onboarding
+                    {
+                        FirstName = request.FirstName,
+                        LastName = request.LastName,
+                        MiddleName = request.MiddleName,
+                        PhoneNumber = request.PhoneNumber,
+                        Username = request.Username,
+                        OnboardingStatus = OnboardingStatus.Started,
+                        Reference = Guid.NewGuid().ToString(),
+                        BVN = request.Bvn,
+                        IsExistingCustomer = request.IsExistingCustomer
+                    };
 
-                await _onboardingDAO.Add(onboarding);
-                response.IsSuccessful = true;
-                response.SetPayload(new InitiateOnboardingResponseDTO { Reference = onboarding.Reference });
-                return response;
+                    await _onboardingDAO.Add(onboarding);
+                    response.IsSuccessful = true;
+                    response.SetPayload(new InitiateOnboardingResponseDTO { Reference = onboarding.Reference });
+                    return response;
+                }
+                else
+                {
+                    return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(
+                        FaultMode.INVALID_OBJECT_STATE, ResponseCodes.USERNAME_ALREADY_TAKEN,
+                        _messageProvider.GetMessage(ResponseCodes.USERNAME_ALREADY_TAKEN)
+                    );
+                }
             }
 
             else
@@ -223,7 +233,6 @@ namespace ProjectY.Middleware.Core.Implementations
                     response.IsSuccessful = true;
                     response.SetPayload(new InitiateOnboardingResponseDTO { Reference = existingOnboarding.Reference });
                     return response;
-
                 }
                 else
                 {
@@ -252,7 +261,6 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_BVN, _messageProvider.GetMessage(ResponseCodes.INVALID_BVN));
             }
-            
 
             if (string.IsNullOrEmpty(payload.PhoneNumber))
             {
@@ -315,6 +323,19 @@ namespace ProjectY.Middleware.Core.Implementations
             };
 
             response.SetPayload(customerDetails);
+            response.IsSuccessful = true;
+            return response;
+        }
+        public async Task<BasicResponse> VerifyUsername(string username)
+        {
+            var response = new BasicResponse();
+            Onboarding existingUsername = await _onboardingDAO.FindByUsername(username);
+            if (existingUsername != null)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                  FaultMode.INVALID_OBJECT_STATE, ResponseCodes.USERNAME_ALREADY_TAKEN,
+                  _messageProvider.GetMessage(ResponseCodes.USERNAME_ALREADY_TAKEN));
+            }
             response.IsSuccessful = true;
             return response;
         }

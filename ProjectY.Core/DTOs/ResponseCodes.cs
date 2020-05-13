@@ -39,7 +39,8 @@ namespace ProjectY.Middleware.Core.DTOs
         public const string INVALID_REQUEST_STATE = "E030";
         public const string USER_NOT_FOUND = "E031";
         public const string REQUEST_MISMATCH = "E032";
-        public const string INCORRECT_TRANSACTION_PIN = "033";
+        public const string INCORRECT_TRANSACTION_PIN = "E033";
+        public const string USERNAME_ALREADY_TAKEN = "E034";
 
 
 

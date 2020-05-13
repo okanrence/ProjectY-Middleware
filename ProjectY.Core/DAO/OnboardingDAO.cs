@@ -55,6 +55,12 @@ namespace ProjectY.Middleware.Core.DAO
                    new Onboarding { PhoneNumber = phoneNumber });
         }
 
+        public async Task<Onboarding> FindByUsername(string username)
+        {
+            return await _dbConnection.QueryFirstOrDefaultAsync<Onboarding>("SELECT * FROM Onboarding c WHERE c.Username = @Username",
+                   new Onboarding { Username = username });
+        }
+
         public async Task Update(Onboarding onboarding)
         {
             string sql = @"UPDATE Onboarding 
