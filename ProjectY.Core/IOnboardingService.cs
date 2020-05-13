@@ -13,6 +13,6 @@ namespace ProjectY.Middleware.Core
         Task<PayloadResponse<BvnDetailsDTO>> ValidateBvn(string bvn, string dateOfBirth);
         Task<BasicResponse> CompleteOnboarding(CompleteOnboardingDTO request);
         Task<PayloadResponse<ValidateAccountResponseDTO>> ValidateAccount(ValidateAccountRequestDTO request);
-        Task<BasicResponse> VerifyUsername(string username);
+        Task<BasicResponse> UsernameIsAvailable(string username);
     }
 }

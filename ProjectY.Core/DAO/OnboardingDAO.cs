@@ -55,6 +55,16 @@ namespace ProjectY.Middleware.Core.DAO
                    new Onboarding { PhoneNumber = phoneNumber });
         }
 
+        public async Task<Onboarding> FindByDevice(string deviceId)
+        {
+            return await _dbConnection.QueryFirstOrDefaultAsync<Onboarding>("SELECT * FROM Onboarding c WHERE c.DeviceId = @DeviceId", new Onboarding {  DeviceId = deviceId });
+        }
+
+        public async Task<bool> UsernameIsAvailable(string username)
+        {
+            return await _dbConnection.QueryFirstOrDefaultAsync<string>("SELECT username FROM Onboarding c WHERE c.Username = @Username",
+                   new Onboarding { Username = username }) == null;
+        }
         public async Task<Onboarding> FindByUsername(string username)
         {
             return await _dbConnection.QueryFirstOrDefaultAsync<Onboarding>("SELECT * FROM Onboarding c WHERE c.Username = @Username",

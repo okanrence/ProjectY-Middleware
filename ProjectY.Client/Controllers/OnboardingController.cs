@@ -99,10 +99,10 @@ namespace ProjectY.Middleware.Client.Controllers
         /// </summary>
         /// <param name="username"></param>
         /// <returns></returns>
-        [HttpGet("username/verify")]
-        public async Task<IActionResult> VerifyUsername([FromQuery] string username)
+        [HttpGet("username/status")]
+        public async Task<IActionResult> UsernameIsAvailable([FromQuery] string username)
         {
-            var result = await _service.VerifyUsername(username);
+            var result = await _service.UsernameIsAvailable(username);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);

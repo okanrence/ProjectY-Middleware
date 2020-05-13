@@ -87,14 +87,14 @@
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.ValidateAccountCard(ProjectY.Middleware.Core.DTOs.ValidateAccountCardRequestDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.ValidateAccount(ProjectY.Middleware.Core.DTOs.ValidateAccountRequestDTO)">
             <summary>
             Validate Customer Card 
             </summary>
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.VerifyUsername(System.String)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.UsernameIsAvailable(System.String)">
             <summary>
             Check username availability
             </summary>

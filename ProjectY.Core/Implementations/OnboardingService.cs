@@ -186,46 +186,46 @@ namespace ProjectY.Middleware.Core.Implementations
                         ResponseCodes.INVALID_INPUT_PARAMETER, $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
+
             if (!(await _deviceDAO.IsAvailable(request.DeviceId)))
             {
                 return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(FaultMode.INVALID_OBJECT_STATE,
                     ResponseCodes.DEVICE_NOT_AVAILABLE, _messageProvider.GetMessage(ResponseCodes.DEVICE_NOT_AVAILABLE));
             }
 
-            Onboarding existingOnboarding = await _onboardingDAO.FindByPhoneNumber(request.PhoneNumber);
+            Onboarding existingOnboarding = await _onboardingDAO.FindByDevice(request.DeviceId);
 
             if (existingOnboarding == null)
             {
-                Onboarding existingUsername = await _onboardingDAO.FindByUsername(request.Username);
-                if (existingUsername == null)
-                {
-                    var onboarding = new Onboarding
-                    {
-                        FirstName = request.FirstName,
-                        LastName = request.LastName,
-                        MiddleName = request.MiddleName,
-                        PhoneNumber = request.PhoneNumber,
-                        Username = request.Username,
-                        OnboardingStatus = OnboardingStatus.Started,
-                        Reference = Guid.NewGuid().ToString(),
-                        BVN = request.Bvn,
-                        IsExistingCustomer = request.IsExistingCustomer
-                    };
-
-                    await _onboardingDAO.Add(onboarding);
-                    response.IsSuccessful = true;
-                    response.SetPayload(new InitiateOnboardingResponseDTO { Reference = onboarding.Reference });
-                    return response;
-                }
-                else
+                var usernameIsAvailable = await UsernameIsAvailable(request.Username);
+                if (!usernameIsAvailable.IsSuccessful)
                 {
                     return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(
-                        FaultMode.INVALID_OBJECT_STATE, ResponseCodes.USERNAME_ALREADY_TAKEN,
-                        _messageProvider.GetMessage(ResponseCodes.USERNAME_ALREADY_TAKEN)
-                    );
+                            usernameIsAvailable.FaultType,
+                            usernameIsAvailable.Error.ErrorCode,
+                            usernameIsAvailable.Error.Description
+                            );
                 }
-            }
 
+                var onboarding = new Onboarding
+                {
+                    FirstName = request.FirstName,
+                    LastName = request.LastName,
+                    MiddleName = request.MiddleName,
+                    PhoneNumber = request.PhoneNumber,
+                    Username = request.Username,
+                    DeviceId = request.DeviceId,
+                    OnboardingStatus = OnboardingStatus.Started,
+                    Reference = Guid.NewGuid().ToString(),
+                    BVN = request.Bvn,
+                    IsExistingCustomer = request.IsExistingCustomer
+                };
+
+                await _onboardingDAO.Add(onboarding);
+                response.IsSuccessful = true;
+                response.SetPayload(new InitiateOnboardingResponseDTO { Reference = onboarding.Reference });
+                return response;
+            }
             else
             {
                 if (existingOnboarding.OnboardingStatus == OnboardingStatus.Started)
@@ -326,11 +326,11 @@ namespace ProjectY.Middleware.Core.Implementations
             response.IsSuccessful = true;
             return response;
         }
-        public async Task<BasicResponse> VerifyUsername(string username)
+        public async Task<BasicResponse> UsernameIsAvailable(string username)
         {
             var response = new BasicResponse();
-            Onboarding existingUsername = await _onboardingDAO.FindByUsername(username);
-            if (existingUsername != null)
+            var usernameIsAvailable = await _onboardingDAO.UsernameIsAvailable(username);
+            if (usernameIsAvailable )
             {
                 return ErrorResponse.Create<BasicResponse>(
                   FaultMode.INVALID_OBJECT_STATE, ResponseCodes.USERNAME_ALREADY_TAKEN,

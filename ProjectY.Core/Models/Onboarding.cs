@@ -5,6 +5,7 @@ namespace ProjectY.Middleware.Core.Models
     public class Onboarding
     {
         public long Id { get; set; }
+        public string DeviceId { get; set; }
         public string Reference { get; set; }
         public string BVN { get; set; }
         public string Username { get; set; }
