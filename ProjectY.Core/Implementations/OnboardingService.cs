@@ -266,36 +266,36 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<ValidateAccountCardResponseDTO>> ValidateAccountCard(ValidateAccountCardRequestDTO request)
+        public async Task<PayloadResponse<ValidateAccountResponseDTO>> ValidateAccount(ValidateAccountRequestDTO request)
         {
-            var response = new PayloadResponse<ValidateAccountCardResponseDTO>();
+            var response = new PayloadResponse<ValidateAccountResponseDTO>();
 
             if (!request.IsValid(out var sourceModel))
             {
-                return ErrorResponse.Create<PayloadResponse<ValidateAccountCardResponseDTO>>(
+                return ErrorResponse.Create<PayloadResponse<ValidateAccountResponseDTO>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER,
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
             var validateCardResult = await _postBridgeProvider.ValidateCard(
-                                        request.CardAccountNumber, request.CardPanPrefix,
+                                        request.AccountNumber, request.CardPanPrefix,
                                         request.CardPanSurfix, request.CardPin
                                         );
 
             if (!validateCardResult.IsSuccessful)
             {
-                return ErrorResponse.Create<PayloadResponse<ValidateAccountCardResponseDTO>>(
+                return ErrorResponse.Create<PayloadResponse<ValidateAccountResponseDTO>>(
                         validateCardResult.FaultType,
                         validateCardResult.Error.ErrorCode,
                         validateCardResult.Error.Description
                         );
             }
 
-            var getCustomerDetails = await _bankServiceProvider.GetCustomer(request.CardAccountNumber);
+            var getCustomerDetails = await _bankServiceProvider.GetCustomer(request.AccountNumber);
             if (!getCustomerDetails.IsSuccessful)
             {
-                return ErrorResponse.Create<PayloadResponse<ValidateAccountCardResponseDTO>>(
+                return ErrorResponse.Create<PayloadResponse<ValidateAccountResponseDTO>>(
                     getCustomerDetails.FaultType,
                     getCustomerDetails.Error.ErrorCode,
                     getCustomerDetails.Error.Description
@@ -303,7 +303,7 @@ namespace ProjectY.Middleware.Core.Implementations
             }
 
             var customerPayload = getCustomerDetails.GetPayload();
-            var customerDetails = new ValidateAccountCardResponseDTO
+            var customerDetails = new ValidateAccountResponseDTO
             {
                 FirstName = customerPayload.FirstName,
                 MiddleName = customerPayload.MiddleName,

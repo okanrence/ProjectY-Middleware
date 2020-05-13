@@ -82,11 +82,11 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPost("card/validate")]
-        [ProducesResponseType(typeof(ValidateAccountCardResponseDTO), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ValidateAccountResponseDTO), StatusCodes.Status200OK)]
 
-        public async Task<IActionResult> ValidateAccountCard([FromBody] ValidateAccountCardRequestDTO request)
+        public async Task<IActionResult> ValidateAccount([FromBody] ValidateAccountRequestDTO request)
         {
-            var result = await _service.ValidateAccountCard(request);
+            var result = await _service.ValidateAccount(request);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
