@@ -11,7 +11,7 @@ CREATE TABLE [dbo].[Devices](
 	[deviceId] [nvarchar](50) NOT NULL,
 	[model] [nvarchar](50) NULL,
 	[isactive] [bit] NOT NULL,
-	UserId [bigint] NULL,
+	[UserId] [bigint] NULL,
 	[datecreated] [datetime] NOT NULL,
 PRIMARY KEY CLUSTERED 
 (

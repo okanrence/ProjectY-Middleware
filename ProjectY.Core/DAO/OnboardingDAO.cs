@@ -19,30 +19,38 @@ namespace ProjectY.Middleware.Core.DAO
         public async Task<long> Add(Onboarding request)
         {
             var sql = @"INSERT INTO Onboarding
-                            ( 
-                                FirstName, 
-                                LastName, 
-                                MiddleName,
-                                PhoneNumber, 
-                                DateCreated, 
-                                OnboardingStatus,
-                                IsExistingCustomer,
-                                Username,
-                                Bvn,
-                                Reference
+                            (FirstName,
+                             LastName,
+                             MiddleName,
+                             PhoneNumber,
+                             DateCreated,
+                             OnboardingStatus,
+                             IsExistingCustomer,
+                             Username,
+                             Bvn,
+                             Reference,
+                             EmailAddress,
+                             Gender,
+                             Title,
+                             AccountNumber,
+                             DeviceId
                              )
                              VALUES 
                              (
-                                @FirstName, 
-                                @LastName, 
-                                @MiddleName, 
-                                @PhoneNumber, 
-                                @DateCreated, 
+                                @FirstName,
+                                @LastName,
+                                @MiddleName,
+                                @PhoneNumber,
+                                @DateCreated,
                                 @OnboardingStatus,
                                 @IsExistingCustomer,
                                 @Username,
                                 @Bvn,
-                                @Reference
+                                @Reference,
+                                @EmailAddress,
+                                @Gender,
+                                @Title,
+                                @AccountNumber,@DeviceId
                             );";
 
             var customerId = await _dbConnection.ExecuteAsync(sql, request, UnitOfWorkSession?.GetDbTransaction());
@@ -75,7 +83,7 @@ namespace ProjectY.Middleware.Core.DAO
         {
             string sql = @"UPDATE Onboarding 
                           SET   OnboardingStatus = @OnboardingStatus
-                          WHERE PhoneNumber = @PhoneNumber";
+                          WHERE DeviceId = @DeviceId";
 
             await _dbConnection.ExecuteAsync(sql, onboarding, UnitOfWorkSession?.GetDbTransaction());
         }

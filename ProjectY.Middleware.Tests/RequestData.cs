@@ -16,7 +16,14 @@ namespace ProjectY.Middleware.Tests
                 MiddleName = "O",
                 PhoneNumber = "08029034598",
                 DeviceId = "ABCD123456",
-                DeviceModel = "Nokia"
+                AccountNumber = "01232091827",
+                IsExistingCustomer = true,
+                EmailAddress = "jane@doe.com",
+                DateOfBirth = "22-May-1779",
+                Gender = "Male",
+                Username = "user1",
+                Title = "Mr"
+
             };
 
             return initiateOnboarding;
@@ -24,7 +31,6 @@ namespace ProjectY.Middleware.Tests
 
         public static CompleteOnboardingDTO completeOnboarding()
         {
-            var dob = Convert.ToDateTime("2000-04-10");
             var NewPassword = new NewPasswordDTO()
             {
                 Password = "Test@123",
@@ -38,11 +44,6 @@ namespace ProjectY.Middleware.Tests
             var initiateOnboarding = new CompleteOnboardingDTO()
             {
                 PhoneNumber = "08029034598",
-                EmailAddress = "tester@gmail.com",
-                DateOfBirth = dob,
-                Gender = "Male",
-                Title = "Mr.",
-               // OTP = "123456",
                 NewPassword = NewPassword,
                 SecretQuestions = secretQuestions,
                 DeviceId = "ABCD123456",

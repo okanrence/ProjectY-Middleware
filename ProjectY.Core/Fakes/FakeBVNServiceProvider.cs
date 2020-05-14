@@ -24,7 +24,7 @@ namespace ProjectY.Middleware.Core.Fakes
             {
                 new BvnDetailsDTO()
                 {
-                    
+                    Bvn = "22200000001",
                     DateOfBirth = Convert.ToDateTime("01-May-1956"),
                     Email = "john1@doe.com",
                     FirstName = "John",
@@ -35,6 +35,7 @@ namespace ProjectY.Middleware.Core.Fakes
                     Title = "Mr"
                 },
                  new BvnDetailsDTO(){
+                    Bvn = "22200000002",
                     DateOfBirth = Convert.ToDateTime("02-May-1956"),
                     Email = "john2@doe.com",
                     FirstName = "John2",

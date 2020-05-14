@@ -12,6 +12,6 @@ namespace ProjectY.Middleware.Core.DTOs
         public string EmailAddress { get; set; }
         public string PhoneNumber { get; set; }
         public string Gender { get; set; }
-        public string DateOfBirth { get; set; }
+        public DateTime DateOfBirth { get; set; }
     }
 }

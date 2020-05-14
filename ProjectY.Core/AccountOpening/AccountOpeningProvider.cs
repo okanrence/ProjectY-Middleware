@@ -8,6 +8,7 @@ using System.ServiceModel;
 using System.ServiceModel.Channels;
 using System.Text;
 using System.Threading.Tasks;
+using USSDAccountOpening.Service;
 using USSDAccountOpening.Utilities;
 
 namespace ProjectY.Middleware.Core.AccountOpening

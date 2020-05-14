@@ -7,12 +7,7 @@ namespace ProjectY.Middleware.Core.DTOs
 {
     public class CompleteOnboardingDTO
     {
-        public string Bvn { get; set; }
-        public string PhoneNumber { get; set; }
-        public string EmailAddress { get; set; }
-        public DateTime? DateOfBirth { get; set; }
-        public string Gender { get; set; }
-        public string Title { get; set; }
+        public string Username { get; set; }
         public NewPasswordDTO NewPassword { get; set; }
         public SecretQuestionDTO[] SecretQuestions { get; set; }
         public string DeviceId { get; set; }
@@ -20,11 +15,11 @@ namespace ProjectY.Middleware.Core.DTOs
 
         public bool IsValid(out string sourceModel)
         {
-            if (string.IsNullOrEmpty(PhoneNumber))
-            {
-                sourceModel = "Phone number";
-                return false;
-            }
+            //if (string.IsNullOrEmpty(PhoneNumber))
+            //{
+            //    sourceModel = "Phone number";
+            //    return false;
+            //}
             if (string.IsNullOrEmpty(DeviceId))
             {
                 sourceModel = "DeviceId";
@@ -35,9 +30,9 @@ namespace ProjectY.Middleware.Core.DTOs
                 sourceModel = "Device Model";
                 return false;
             }
-            if (DateOfBirth == null)
+            if (string.IsNullOrEmpty(Username))
             {
-                sourceModel = "Date of Birth.";
+                sourceModel = "Username";
                 return false;
             }
             

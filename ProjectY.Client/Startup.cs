@@ -1,15 +1,9 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.HttpsPolicy;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Core.BVNService;
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.Fakes;
@@ -21,12 +15,11 @@ using System.Data;
 using ProjectY.Middleware.Core.Utilities;
 using System.Data.SqlClient;
 using ProjectY.Middleware.Client.Filters;
-using Microsoft.AspNetCore.Mvc.Filters;
 using System.Reflection;
 using System.IO;
 using ProjectY.Middleware.Core.PostBridge;
 using System.Net.Http;
-
+using ProjectY.Middleware.Core.AccountOpening;
 
 namespace ProjectY.Client
 {
@@ -71,6 +64,7 @@ namespace ProjectY.Client
             services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
             services.AddScoped<IBvnServiceProvider, FakeBvnServiceProvider>();
             services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
+            services.AddScoped<IAccountOpeningProvider, FakeAccountOpeningProvider>();
 
             //Filter
             services.AddScoped<AuthFilter>();
@@ -82,6 +76,7 @@ namespace ProjectY.Client
             //services.AddScoped<IBnvServiceProvider, BvnServiceProvider>();
             //services.AddScoped<IBankServiceProvider, BankServiceProvider>();
             //services.AddScoped<ICodeGenerator, CodeGenerator>();
+            //services.AddScoped<IAccountOpeningProvider, AccountOpeningProvider>();
 
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");
@@ -89,7 +84,7 @@ namespace ProjectY.Client
             services.Configure<SystemSettings>(opt => Configuration.GetSection("SystemSettings").Bind(opt));
             services.Configure<BVNProviderSettings>(opt => Configuration.GetSection("BVNProviderSettings").Bind(opt));
             services.Configure<PostBridgeSettings>(opt => Configuration.GetSection("PostBridgeSettings").Bind(opt));
-
+            services.Configure<AccountOpeningProviderSettings>(opt => Configuration.GetSection("AccountOpeningProviderSettings").Bind(opt));
 
             services.AddHttpClient("HttpMessageHandler").ConfigurePrimaryHttpMessageHandler(() =>
             {

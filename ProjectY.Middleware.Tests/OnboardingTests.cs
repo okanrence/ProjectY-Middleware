@@ -76,28 +76,28 @@ namespace ProjectY.Middleware.Tests
                 .And.Subject.Should().BeEquivalentTo(ResponseCodes.INVALID_INPUT_PARAMETER);
         }
 
-        [Fact]
-        public async Task WhenDateOfBirthIsNOtValid_ShouldFail()
-        {
-            _completeOnboardingRequest.DateOfBirth = Convert.ToDateTime("2020-04-18");
-            var response = await _sut.CompleteOnboarding(_completeOnboardingRequest);
-            response.Should().NotBeNull();
-            response.IsSuccessful.Should().BeFalse();
-            response.Error.ErrorCode.Should().NotBeNullOrEmpty()
-                .And.Subject.Should().BeEquivalentTo(ResponseCodes.INVALID_DOB);
-        }
+        //[Fact]
+        //public async Task WhenDateOfBirthIsNOtValid_ShouldFail()
+        //{
+        //    _completeOnboardingRequest.DateOfBirth = Convert.ToDateTime("2020-04-18");
+        //    var response = await _sut.CompleteOnboarding(_completeOnboardingRequest);
+        //    response.Should().NotBeNull();
+        //    response.IsSuccessful.Should().BeFalse();
+        //    response.Error.ErrorCode.Should().NotBeNullOrEmpty()
+        //        .And.Subject.Should().BeEquivalentTo(ResponseCodes.INVALID_DOB);
+        //}
 
-        [Fact]
-        public async Task WhenPasswordFormatIsNOtValid_ShouldFail()
-        {
-            _completeOnboardingRequest.NewPassword.Password = "test";
-            _completeOnboardingRequest.NewPassword.ConfirmPassword = "test";
-            var response = await _sut.CompleteOnboarding(_completeOnboardingRequest);
-            response.Should().NotBeNull();
-            response.IsSuccessful.Should().BeFalse();
-            response.Error.ErrorCode.Should().NotBeNullOrEmpty()
-                .And.Subject.Should().BeEquivalentTo(ResponseCodes.INVALID_PASSWORD_FORMAT);
-        }
+        //[Fact]
+        //public async Task WhenPasswordFormatIsNOtValid_ShouldFail()
+        //{
+        //    _completeOnboardingRequest.NewPassword.Password = "test";
+        //    _completeOnboardingRequest.NewPassword.ConfirmPassword = "test";
+        //    var response = await _sut.CompleteOnboarding(_completeOnboardingRequest);
+        //    response.Should().NotBeNull();
+        //    response.IsSuccessful.Should().BeFalse();
+        //    response.Error.ErrorCode.Should().NotBeNullOrEmpty()
+        //        .And.Subject.Should().BeEquivalentTo(ResponseCodes.INVALID_PASSWORD_FORMAT);
+        //}
 
         [Fact]
         public async Task WhenUserIsNotFoundFromOnboarding_ShouldFail()

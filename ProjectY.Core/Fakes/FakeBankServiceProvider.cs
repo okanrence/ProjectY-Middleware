@@ -106,8 +106,18 @@ namespace ProjectY.Middleware.Core.Fakes
 
         public Task<PayloadResponse<CustomerDetailsDTO>> GetCustomer(string accountNumber)
         {
-            var response = new PayloadResponse<CustomerDetailsDTO>();
-
+            var payload = new CustomerDetailsDTO()
+            {
+                DateOfBirth = Convert.ToDateTime("10-05-1933"),
+                EmailAddress = "jane@doe.com",
+                FirstName = "OLanrewaju",
+                Gender = "Male",
+                LastName = "Okanrende",
+                MiddleName = "Opeyemi",
+                PhoneNumber = "080290343212"
+            };
+            var response = new PayloadResponse<CustomerDetailsDTO>(true);
+            response.SetPayload(payload);
             return Task.FromResult(response);
         }
     }

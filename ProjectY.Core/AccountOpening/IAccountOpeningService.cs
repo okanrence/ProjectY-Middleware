@@ -694,140 +694,142 @@ namespace USSDAccountOpening.Utilities
     }
 }
 
-
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ServiceModel.ServiceContractAttribute(ConfigurationName="IAccountOpening")]
-public interface IAccountOpening
+namespace USSDAccountOpening.Service
 {
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountOpening/CreateAccountWithoutBVN", ReplyAction="http://tempuri.org/IAccountOpening/CreateAccountWithoutBVNResponse")]
-    USSDAccountOpening.Utilities.UtilityAccountResponse CreateAccountWithoutBVN(USSDAccountOpening.Data.CustomerReq request);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountOpening/CreateAccountWithoutBVN", ReplyAction="http://tempuri.org/IAccountOpening/CreateAccountWithoutBVNResponse")]
-    System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityAccountResponse> CreateAccountWithoutBVNAsync(USSDAccountOpening.Data.CustomerReq request);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountOpening/CreateAccountWithBVN", ReplyAction="http://tempuri.org/IAccountOpening/CreateAccountWithBVNResponse")]
-    USSDAccountOpening.Utilities.UtilityAccountResponse CreateAccountWithBVN(string mobileNumber, string BVN, string DateOfBirth);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountOpening/CreateAccountWithBVN", ReplyAction="http://tempuri.org/IAccountOpening/CreateAccountWithBVNResponse")]
-    System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityAccountResponse> CreateAccountWithBVNAsync(string mobileNumber, string BVN, string DateOfBirth);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountOpening/ValidateBVN", ReplyAction="http://tempuri.org/IAccountOpening/ValidateBVNResponse")]
-    USSDAccountOpening.Utilities.UtilityBVNResponseDetails ValidateBVN(string mobileNumber, string BVN);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountOpening/ValidateBVN", ReplyAction="http://tempuri.org/IAccountOpening/ValidateBVNResponse")]
-    System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityBVNResponseDetails> ValidateBVNAsync(string mobileNumber, string BVN);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountOpening/BVNEnquiry", ReplyAction="http://tempuri.org/IAccountOpening/BVNEnquiryResponse")]
-    USSDAccountOpening.Utilities.UtilityBVNEnquiryResponseDetails BVNEnquiry(string mobileNumber, string AccountNumber);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountOpening/BVNEnquiry", ReplyAction="http://tempuri.org/IAccountOpening/BVNEnquiryResponse")]
-    System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityBVNEnquiryResponseDetails> BVNEnquiryAsync(string mobileNumber, string AccountNumber);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountOpening/BVNLinkage", ReplyAction="http://tempuri.org/IAccountOpening/BVNLinkageResponse")]
-    USSDAccountOpening.Utilities.UtilityLinkBVNResponseDetails BVNLinkage(USSDAccountOpening.Utilities.UtilityBVNRLinkageRequestDetails linkBVNReq);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountOpening/BVNLinkage", ReplyAction="http://tempuri.org/IAccountOpening/BVNLinkageResponse")]
-    System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityLinkBVNResponseDetails> BVNLinkageAsync(USSDAccountOpening.Utilities.UtilityBVNRLinkageRequestDetails linkBVNReq);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountOpening/BVNLinkageAll", ReplyAction="http://tempuri.org/IAccountOpening/BVNLinkageAllResponse")]
-    USSDAccountOpening.Utilities.UtilityLinkBVNResponseDetailsAll BVNLinkageAll(USSDAccountOpening.Utilities.UtilityBVNRLinkageRequestDetailsAll linkBVNReq);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountOpening/BVNLinkageAll", ReplyAction="http://tempuri.org/IAccountOpening/BVNLinkageAllResponse")]
-    System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityLinkBVNResponseDetailsAll> BVNLinkageAllAsync(USSDAccountOpening.Utilities.UtilityBVNRLinkageRequestDetailsAll linkBVNReq);
-}
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ServiceModel.ServiceContractAttribute(ConfigurationName = "IAccountOpening")]
+    public interface IAccountOpening
+    {
 
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-public interface IAccountOpeningChannel : IAccountOpening, System.ServiceModel.IClientChannel
-{
-}
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/IAccountOpening/CreateAccountWithoutBVN", ReplyAction = "http://tempuri.org/IAccountOpening/CreateAccountWithoutBVNResponse")]
+        USSDAccountOpening.Utilities.UtilityAccountResponse CreateAccountWithoutBVN(USSDAccountOpening.Data.CustomerReq request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-public partial class AccountOpeningClient : System.ServiceModel.ClientBase<IAccountOpening>, IAccountOpening
-{
-    
-    public AccountOpeningClient()
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/IAccountOpening/CreateAccountWithoutBVN", ReplyAction = "http://tempuri.org/IAccountOpening/CreateAccountWithoutBVNResponse")]
+        System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityAccountResponse> CreateAccountWithoutBVNAsync(USSDAccountOpening.Data.CustomerReq request);
+
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/IAccountOpening/CreateAccountWithBVN", ReplyAction = "http://tempuri.org/IAccountOpening/CreateAccountWithBVNResponse")]
+        USSDAccountOpening.Utilities.UtilityAccountResponse CreateAccountWithBVN(string mobileNumber, string BVN, string DateOfBirth);
+
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/IAccountOpening/CreateAccountWithBVN", ReplyAction = "http://tempuri.org/IAccountOpening/CreateAccountWithBVNResponse")]
+        System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityAccountResponse> CreateAccountWithBVNAsync(string mobileNumber, string BVN, string DateOfBirth);
+
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/IAccountOpening/ValidateBVN", ReplyAction = "http://tempuri.org/IAccountOpening/ValidateBVNResponse")]
+        USSDAccountOpening.Utilities.UtilityBVNResponseDetails ValidateBVN(string mobileNumber, string BVN);
+
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/IAccountOpening/ValidateBVN", ReplyAction = "http://tempuri.org/IAccountOpening/ValidateBVNResponse")]
+        System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityBVNResponseDetails> ValidateBVNAsync(string mobileNumber, string BVN);
+
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/IAccountOpening/BVNEnquiry", ReplyAction = "http://tempuri.org/IAccountOpening/BVNEnquiryResponse")]
+        USSDAccountOpening.Utilities.UtilityBVNEnquiryResponseDetails BVNEnquiry(string mobileNumber, string AccountNumber);
+
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/IAccountOpening/BVNEnquiry", ReplyAction = "http://tempuri.org/IAccountOpening/BVNEnquiryResponse")]
+        System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityBVNEnquiryResponseDetails> BVNEnquiryAsync(string mobileNumber, string AccountNumber);
+
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/IAccountOpening/BVNLinkage", ReplyAction = "http://tempuri.org/IAccountOpening/BVNLinkageResponse")]
+        USSDAccountOpening.Utilities.UtilityLinkBVNResponseDetails BVNLinkage(USSDAccountOpening.Utilities.UtilityBVNRLinkageRequestDetails linkBVNReq);
+
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/IAccountOpening/BVNLinkage", ReplyAction = "http://tempuri.org/IAccountOpening/BVNLinkageResponse")]
+        System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityLinkBVNResponseDetails> BVNLinkageAsync(USSDAccountOpening.Utilities.UtilityBVNRLinkageRequestDetails linkBVNReq);
+
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/IAccountOpening/BVNLinkageAll", ReplyAction = "http://tempuri.org/IAccountOpening/BVNLinkageAllResponse")]
+        USSDAccountOpening.Utilities.UtilityLinkBVNResponseDetailsAll BVNLinkageAll(USSDAccountOpening.Utilities.UtilityBVNRLinkageRequestDetailsAll linkBVNReq);
+
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/IAccountOpening/BVNLinkageAll", ReplyAction = "http://tempuri.org/IAccountOpening/BVNLinkageAllResponse")]
+        System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityLinkBVNResponseDetailsAll> BVNLinkageAllAsync(USSDAccountOpening.Utilities.UtilityBVNRLinkageRequestDetailsAll linkBVNReq);
+    }
+
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public interface IAccountOpeningChannel : IAccountOpening, System.ServiceModel.IClientChannel
     {
     }
-    
-    public AccountOpeningClient(string endpointConfigurationName) : 
-            base(endpointConfigurationName)
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public partial class AccountOpeningClient : System.ServiceModel.ClientBase<IAccountOpening>, IAccountOpening
     {
-    }
-    
-    public AccountOpeningClient(string endpointConfigurationName, string remoteAddress) : 
-            base(endpointConfigurationName, remoteAddress)
-    {
-    }
-    
-    public AccountOpeningClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) : 
-            base(endpointConfigurationName, remoteAddress)
-    {
-    }
-    
-    public AccountOpeningClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
-            base(binding, remoteAddress)
-    {
-    }
-    
-    public USSDAccountOpening.Utilities.UtilityAccountResponse CreateAccountWithoutBVN(USSDAccountOpening.Data.CustomerReq request)
-    {
-        return base.Channel.CreateAccountWithoutBVN(request);
-    }
-    
-    public System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityAccountResponse> CreateAccountWithoutBVNAsync(USSDAccountOpening.Data.CustomerReq request)
-    {
-        return base.Channel.CreateAccountWithoutBVNAsync(request);
-    }
-    
-    public USSDAccountOpening.Utilities.UtilityAccountResponse CreateAccountWithBVN(string mobileNumber, string BVN, string DateOfBirth)
-    {
-        return base.Channel.CreateAccountWithBVN(mobileNumber, BVN, DateOfBirth);
-    }
-    
-    public System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityAccountResponse> CreateAccountWithBVNAsync(string mobileNumber, string BVN, string DateOfBirth)
-    {
-        return base.Channel.CreateAccountWithBVNAsync(mobileNumber, BVN, DateOfBirth);
-    }
-    
-    public USSDAccountOpening.Utilities.UtilityBVNResponseDetails ValidateBVN(string mobileNumber, string BVN)
-    {
-        return base.Channel.ValidateBVN(mobileNumber, BVN);
-    }
-    
-    public System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityBVNResponseDetails> ValidateBVNAsync(string mobileNumber, string BVN)
-    {
-        return base.Channel.ValidateBVNAsync(mobileNumber, BVN);
-    }
-    
-    public USSDAccountOpening.Utilities.UtilityBVNEnquiryResponseDetails BVNEnquiry(string mobileNumber, string AccountNumber)
-    {
-        return base.Channel.BVNEnquiry(mobileNumber, AccountNumber);
-    }
-    
-    public System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityBVNEnquiryResponseDetails> BVNEnquiryAsync(string mobileNumber, string AccountNumber)
-    {
-        return base.Channel.BVNEnquiryAsync(mobileNumber, AccountNumber);
-    }
-    
-    public USSDAccountOpening.Utilities.UtilityLinkBVNResponseDetails BVNLinkage(USSDAccountOpening.Utilities.UtilityBVNRLinkageRequestDetails linkBVNReq)
-    {
-        return base.Channel.BVNLinkage(linkBVNReq);
-    }
-    
-    public System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityLinkBVNResponseDetails> BVNLinkageAsync(USSDAccountOpening.Utilities.UtilityBVNRLinkageRequestDetails linkBVNReq)
-    {
-        return base.Channel.BVNLinkageAsync(linkBVNReq);
-    }
-    
-    public USSDAccountOpening.Utilities.UtilityLinkBVNResponseDetailsAll BVNLinkageAll(USSDAccountOpening.Utilities.UtilityBVNRLinkageRequestDetailsAll linkBVNReq)
-    {
-        return base.Channel.BVNLinkageAll(linkBVNReq);
-    }
-    
-    public System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityLinkBVNResponseDetailsAll> BVNLinkageAllAsync(USSDAccountOpening.Utilities.UtilityBVNRLinkageRequestDetailsAll linkBVNReq)
-    {
-        return base.Channel.BVNLinkageAllAsync(linkBVNReq);
+
+        public AccountOpeningClient()
+        {
+        }
+
+        public AccountOpeningClient(string endpointConfigurationName) :
+                base(endpointConfigurationName)
+        {
+        }
+
+        public AccountOpeningClient(string endpointConfigurationName, string remoteAddress) :
+                base(endpointConfigurationName, remoteAddress)
+        {
+        }
+
+        public AccountOpeningClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
+                base(endpointConfigurationName, remoteAddress)
+        {
+        }
+
+        public AccountOpeningClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
+                base(binding, remoteAddress)
+        {
+        }
+
+        public USSDAccountOpening.Utilities.UtilityAccountResponse CreateAccountWithoutBVN(USSDAccountOpening.Data.CustomerReq request)
+        {
+            return base.Channel.CreateAccountWithoutBVN(request);
+        }
+
+        public System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityAccountResponse> CreateAccountWithoutBVNAsync(USSDAccountOpening.Data.CustomerReq request)
+        {
+            return base.Channel.CreateAccountWithoutBVNAsync(request);
+        }
+
+        public USSDAccountOpening.Utilities.UtilityAccountResponse CreateAccountWithBVN(string mobileNumber, string BVN, string DateOfBirth)
+        {
+            return base.Channel.CreateAccountWithBVN(mobileNumber, BVN, DateOfBirth);
+        }
+
+        public System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityAccountResponse> CreateAccountWithBVNAsync(string mobileNumber, string BVN, string DateOfBirth)
+        {
+            return base.Channel.CreateAccountWithBVNAsync(mobileNumber, BVN, DateOfBirth);
+        }
+
+        public USSDAccountOpening.Utilities.UtilityBVNResponseDetails ValidateBVN(string mobileNumber, string BVN)
+        {
+            return base.Channel.ValidateBVN(mobileNumber, BVN);
+        }
+
+        public System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityBVNResponseDetails> ValidateBVNAsync(string mobileNumber, string BVN)
+        {
+            return base.Channel.ValidateBVNAsync(mobileNumber, BVN);
+        }
+
+        public USSDAccountOpening.Utilities.UtilityBVNEnquiryResponseDetails BVNEnquiry(string mobileNumber, string AccountNumber)
+        {
+            return base.Channel.BVNEnquiry(mobileNumber, AccountNumber);
+        }
+
+        public System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityBVNEnquiryResponseDetails> BVNEnquiryAsync(string mobileNumber, string AccountNumber)
+        {
+            return base.Channel.BVNEnquiryAsync(mobileNumber, AccountNumber);
+        }
+
+        public USSDAccountOpening.Utilities.UtilityLinkBVNResponseDetails BVNLinkage(USSDAccountOpening.Utilities.UtilityBVNRLinkageRequestDetails linkBVNReq)
+        {
+            return base.Channel.BVNLinkage(linkBVNReq);
+        }
+
+        public System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityLinkBVNResponseDetails> BVNLinkageAsync(USSDAccountOpening.Utilities.UtilityBVNRLinkageRequestDetails linkBVNReq)
+        {
+            return base.Channel.BVNLinkageAsync(linkBVNReq);
+        }
+
+        public USSDAccountOpening.Utilities.UtilityLinkBVNResponseDetailsAll BVNLinkageAll(USSDAccountOpening.Utilities.UtilityBVNRLinkageRequestDetailsAll linkBVNReq)
+        {
+            return base.Channel.BVNLinkageAll(linkBVNReq);
+        }
+
+        public System.Threading.Tasks.Task<USSDAccountOpening.Utilities.UtilityLinkBVNResponseDetailsAll> BVNLinkageAllAsync(USSDAccountOpening.Utilities.UtilityBVNRLinkageRequestDetailsAll linkBVNReq)
+        {
+            return base.Channel.BVNLinkageAllAsync(linkBVNReq);
+        }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -22,6 +23,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IDeviceDAO _deviceDAO;
         private readonly IMessageProvider _messageProvider;
         private readonly IValidators _validators;
+        private readonly IAccountOpeningProvider _accountOpeningProvider;
         private readonly ICryptoProvider _cryptoProvider;
         private readonly IBankServiceProvider _bankServiceProvider;
         private readonly IPostBridgeProvider _postBridgeProvider;
@@ -29,7 +31,7 @@ namespace ProjectY.Middleware.Core.Implementations
         public OnboardingService(
             IBvnServiceProvider bvnServiceProvider, IOnboardingDAO onboardingDAO, ILogger<OnboardingService> logger,
             IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO,
-            IMessageProvider messageProvider, IUserDAO userDAO, IValidators validators,
+            IMessageProvider messageProvider, IUserDAO userDAO, IValidators validators, IAccountOpeningProvider accountOpeningProvider,
             ICryptoProvider cryptoProvider, IPostBridgeProvider postBridgeProvider, IBankServiceProvider bankServiceProvider)
         {
             _otpService = otpService;
@@ -41,6 +43,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _bvnServiceProvider = bvnServiceProvider;
             _userDAO = userDAO;
             _validators = validators;
+            _accountOpeningProvider = accountOpeningProvider;
             _cryptoProvider = cryptoProvider;
             _postBridgeProvider = postBridgeProvider;
             _bankServiceProvider = bankServiceProvider;
@@ -62,14 +65,14 @@ namespace ProjectY.Middleware.Core.Implementations
             };
 
 
-            var isValidDOB = await _validators.IsValidDOB(request.DateOfBirth);
-            if (!isValidDOB)
-            {
-                return ErrorResponse.Create<BasicResponse>(
-                        FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.INVALID_DOB,
-                        _messageProvider.GetMessage(ResponseCodes.INVALID_DOB));
-            }
+            //var isValidDOB = await _validators.IsValidDOB(request.DateOfBirth);
+            //if (!isValidDOB)
+            //{
+            //    return ErrorResponse.Create<BasicResponse>(
+            //            FaultMode.CLIENT_INVALID_ARGUMENT,
+            //            ResponseCodes.INVALID_DOB,
+            //            _messageProvider.GetMessage(ResponseCodes.INVALID_DOB));
+            //}
 
 
             var IsValidPassword = await _validators.IsValidPasword(request.NewPassword.Password);
@@ -79,22 +82,14 @@ namespace ProjectY.Middleware.Core.Implementations
                        _messageProvider.GetMessage(ResponseCodes.INVALID_PASSWORD_FORMAT));
             }
 
-            var customerExist = await _userDAO.FindByPhoneNumber(request.PhoneNumber);
-            if (customerExist != null)
-            {
-                return ErrorResponse.Create<BasicResponse>(
-                        FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.USER_ALREADY_EXIST,
-                        $"{_messageProvider.GetMessage(ResponseCodes.USER_ALREADY_EXIST)}");
-            };
+           
 
-            var onboarding = await _onboardingDAO.FindByPhoneNumber(request.PhoneNumber);
+            var onboarding = await _onboardingDAO.FindByDevice(request.DeviceId);
             if (onboarding == null)
             {
                 return ErrorResponse.Create<BasicResponse>(FaultMode.REQUESTED_ENTITY_NOT_FOUND, ResponseCodes.REQUEST_NOT_FOUND,
                         $"{_messageProvider.GetMessage(ResponseCodes.REQUEST_NOT_FOUND)}");
             };
-
 
             var passwordSalt = await _cryptoProvider.GenerateSalt();
             var password = await _cryptoProvider.GenerateHash(request.NewPassword.Password, passwordSalt);
@@ -102,15 +97,15 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var user = new User
             {
-                PhoneNumber = request.PhoneNumber,
-                BVN = request.Bvn,
+                PhoneNumber = onboarding.PhoneNumber,
+                BVN = onboarding.Bvn,
                 FirstName = onboarding.FirstName,
                 LastName = onboarding.LastName,
                 MiddleName = onboarding.MiddleName,
-                EmailAddress = request.EmailAddress,
-                DateOfBirth = request.DateOfBirth,
-                Gender = request.Gender,
-                Title = request.Title,
+                EmailAddress = onboarding.EmailAddress,
+                DateOfBirth = onboarding.DateOfBirth,
+                Gender = onboarding.Gender,
+                Title = onboarding.Title,
                 DateCreated = DateTime.Now,
                 Password = password,
                 PasswordSalt = passwordSalt,
@@ -164,7 +159,7 @@ namespace ProjectY.Middleware.Core.Implementations
             }
             catch (Exception e)
             {
-                _logger.LogError(e, "Error completing onboarding for {0}", new[] { request.PhoneNumber });
+                _logger.LogError(e, "Error completing onboarding for {0}", new[] { onboarding.PhoneNumber });
                 ticket.Rollback();
                 return ErrorResponse.Create<BasicResponse>(FaultMode.SERVER,
                         ResponseCodes.GENERAL_ERROR, _messageProvider.GetMessage(ResponseCodes.GENERAL_ERROR));
@@ -193,6 +188,14 @@ namespace ProjectY.Middleware.Core.Implementations
                     ResponseCodes.DEVICE_NOT_AVAILABLE, _messageProvider.GetMessage(ResponseCodes.DEVICE_NOT_AVAILABLE));
             }
 
+            var phoneAlreadyExists = await _userDAO.FindByPhoneNumber(request.PhoneNumber);
+            if (phoneAlreadyExists != null)
+            {
+                return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.PHONE_ALREADY_USED,
+                        $"{_messageProvider.GetMessage(ResponseCodes.PHONE_ALREADY_USED)}");
+            };
             Onboarding existingOnboarding = await _onboardingDAO.FindByDevice(request.DeviceId);
 
             if (existingOnboarding == null)
@@ -200,11 +203,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 var usernameIsAvailable = await UsernameIsAvailable(request.Username);
                 if (!usernameIsAvailable.IsSuccessful)
                 {
-                    return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(
-                            usernameIsAvailable.FaultType,
-                            usernameIsAvailable.Error.ErrorCode,
-                            usernameIsAvailable.Error.Description
-                            );
+                    return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(usernameIsAvailable.FaultType, usernameIsAvailable.Error);
                 }
 
                 var onboarding = new Onboarding
@@ -215,29 +214,50 @@ namespace ProjectY.Middleware.Core.Implementations
                     PhoneNumber = request.PhoneNumber,
                     Username = request.Username,
                     DeviceId = request.DeviceId,
+                    DateOfBirth = Convert.ToDateTime(request.DateOfBirth),
+                    EmailAddress = request.EmailAddress,
+                    Gender = request.Gender,
+                    Title = request.Title,
                     OnboardingStatus = OnboardingStatus.Started,
                     Reference = Guid.NewGuid().ToString(),
-                    BVN = request.Bvn,
-                    IsExistingCustomer = request.IsExistingCustomer
+                    Bvn = request.Bvn,
+                    IsExistingCustomer = request.IsExistingCustomer,
+                    AccountNumber = request.AccountNumber
                 };
 
                 await _onboardingDAO.Add(onboarding);
+
+                if (!request.IsExistingCustomer)
+                {
+                    var accountOpeningResponse = await _accountOpeningProvider.CreateAccount(request.Bvn, request.PhoneNumber, request.DateOfBirth);
+
+                    if (!accountOpeningResponse.IsSuccessful)
+                    {
+                        return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(accountOpeningResponse.FaultType, accountOpeningResponse.Error);
+                    }
+
+                    onboarding.OnboardingStatus = OnboardingStatus.AccountCreated;
+                    onboarding.AccountNumber = accountOpeningResponse.GetPayload().AccountNumber;
+                    await _onboardingDAO.Update(onboarding);
+                }
+
+
                 response.IsSuccessful = true;
-                response.SetPayload(new InitiateOnboardingResponseDTO { Reference = onboarding.Reference });
+                response.SetPayload(new InitiateOnboardingResponseDTO { Reference = onboarding.Reference, AccountNumber = onboarding.AccountNumber });
                 return response;
             }
             else
             {
-                if (existingOnboarding.OnboardingStatus == OnboardingStatus.Started)
+                if (new OnboardingStatus[] { OnboardingStatus.Started, OnboardingStatus.AccountCreated }.Contains(existingOnboarding.OnboardingStatus))
                 {
                     response.IsSuccessful = true;
-                    response.SetPayload(new InitiateOnboardingResponseDTO { Reference = existingOnboarding.Reference });
+                    response.SetPayload(new InitiateOnboardingResponseDTO { Reference = existingOnboarding.Reference, AccountNumber = existingOnboarding.AccountNumber });
                     return response;
                 }
                 else
                 {
                     return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(
-                      FaultMode.INVALID_OBJECT_STATE, ResponseCodes.USER_ALREADY_EXIST, _messageProvider.GetMessage(ResponseCodes.USER_ALREADY_EXIST));
+                      FaultMode.INVALID_OBJECT_STATE, ResponseCodes.INVALID_REQUEST_STATE, _messageProvider.GetMessage(ResponseCodes.INVALID_REQUEST_STATE));
                 }
             }
         }
@@ -293,33 +313,28 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (!validateCardResult.IsSuccessful)
             {
-                return ErrorResponse.Create<PayloadResponse<ValidateAccountResponseDTO>>(
-                        validateCardResult.FaultType,
-                        validateCardResult.Error.ErrorCode,
-                        validateCardResult.Error.Description
-                        );
+                return ErrorResponse.Create<PayloadResponse<ValidateAccountResponseDTO>>(validateCardResult.FaultType, validateCardResult.Error);
             }
 
-            var getCustomerDetails = await _bankServiceProvider.GetCustomer(request.AccountNumber);
-            if (!getCustomerDetails.IsSuccessful)
+            var customerDetailsResponse = await _bankServiceProvider.GetCustomer(request.AccountNumber);
+            if (!customerDetailsResponse.IsSuccessful)
             {
-                return ErrorResponse.Create<PayloadResponse<ValidateAccountResponseDTO>>(
-                    getCustomerDetails.FaultType,
-                    getCustomerDetails.Error.ErrorCode,
-                    getCustomerDetails.Error.Description
-                    );
+                return ErrorResponse.Create<PayloadResponse<ValidateAccountResponseDTO>>(customerDetailsResponse.FaultType, customerDetailsResponse.Error);
             }
 
-            var customerPayload = getCustomerDetails.GetPayload();
+            var payload = customerDetailsResponse.GetPayload();
+
+            await _otpService.SendOtp(payload.PhoneNumber, OtpPurpose.ONBOARDING);
+
             var customerDetails = new ValidateAccountResponseDTO
             {
-                FirstName = customerPayload.FirstName,
-                MiddleName = customerPayload.MiddleName,
-                LastName = customerPayload.LastName,
-                EmailAddress = customerPayload.EmailAddress,
-                PhoneNumber = customerPayload.PhoneNumber,
-                Gender = customerPayload.Gender,
-                DateOfBirth = customerPayload.DateOfBirth
+                FirstName = payload.FirstName,
+                MiddleName = payload.MiddleName,
+                LastName = payload.LastName,
+                EmailAddress = payload.EmailAddress,
+                PhoneNumber = payload.PhoneNumber,
+                Gender = payload.Gender,
+                DateOfBirth = payload.DateOfBirth
             };
 
             response.SetPayload(customerDetails);
@@ -330,7 +345,7 @@ namespace ProjectY.Middleware.Core.Implementations
         {
             var response = new BasicResponse();
             var usernameIsAvailable = await _onboardingDAO.UsernameIsAvailable(username);
-            if (usernameIsAvailable )
+            if (!usernameIsAvailable)
             {
                 return ErrorResponse.Create<BasicResponse>(
                   FaultMode.INVALID_OBJECT_STATE, ResponseCodes.USERNAME_ALREADY_TAKEN,

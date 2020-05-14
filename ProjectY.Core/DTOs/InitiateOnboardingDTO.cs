@@ -12,10 +12,14 @@ namespace ProjectY.Middleware.Core.DTOs
         public string LastName { get; set; }
         public string MiddleName { get; set; }
         public string PhoneNumber { get; set; }
+        public string EmailAddress { get; set; }
+        public string DateOfBirth { get; set; }
+        public string Gender { get; set; }
+        public string Title { get; set; }
         public bool IsExistingCustomer { get; set; }
         public string Username { get; set; }
         public string DeviceId { get; set; }
-        public string DeviceModel { get; set; }
+        public string AccountNumber { get; set; }
 
         public bool IsValid(out string sourceModel)
         {
@@ -25,15 +29,10 @@ namespace ProjectY.Middleware.Core.DTOs
                 sourceModel = "Bvn";
                 return false;
             }
-            
+
             if (string.IsNullOrEmpty(DeviceId))
             {
                 sourceModel = "Device Id";
-                return false;
-            }
-            if (string.IsNullOrEmpty(DeviceModel))
-            {
-                sourceModel = "Device Model";
                 return false;
             }
             if (string.IsNullOrEmpty(Username))
@@ -54,6 +53,11 @@ namespace ProjectY.Middleware.Core.DTOs
             if (FirstName?.Length > 50 || FirstName?.Length < 2)
             {
                 sourceModel = "FirstName";
+                return false;
+            }
+            if (IsExistingCustomer && string.IsNullOrEmpty(PhoneNumber))
+            {
+                sourceModel = "AccountNumber";
                 return false;
             }
             return true;
