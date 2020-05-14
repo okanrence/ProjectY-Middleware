@@ -8,6 +8,7 @@ namespace ProjectY.Middleware.Core.DTOs
     {
         public AnswerDTO Answer { get; set; }
         public NewPasswordDTO NewPassword { get; set; }
+        public string Username { get; set; }
         public string PhoneNumber { get; set; }
         public string DeviceId { get; set; }
         public string OTP { get; set; }

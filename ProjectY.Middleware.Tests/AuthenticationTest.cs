@@ -25,7 +25,7 @@ namespace ProjectY.Middleware.Tests
         [Fact]
         public async Task WhenRequestObjectIsInvalid_ShouldFail()
         {
-            _loginRequest.PhoneNumber = string.Empty;
+            _loginRequest.Username = string.Empty;
             var response = await _sut.Login(_loginRequest);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
@@ -36,7 +36,7 @@ namespace ProjectY.Middleware.Tests
         [Fact]
         public async Task WhenLoginDataIsInvalid_ShouldFail()
         {
-            _loginRequest.PhoneNumber = "095362541525";
+            _loginRequest.Username = "095362541525";
             var response = await _sut.Login(_loginRequest);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();

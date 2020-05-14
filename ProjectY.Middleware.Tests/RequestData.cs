@@ -58,7 +58,7 @@ namespace ProjectY.Middleware.Tests
             var loginRequestDTO = new LoginRequestDTO()
             {
                 DeviceId = "ABCD123456",
-                PhoneNumber = "09012345632",
+                Username = "09012345632",
                 Password = "Test123"
             };
             return loginRequestDTO;

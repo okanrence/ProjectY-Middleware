@@ -91,6 +91,15 @@ namespace ProjectY.Middleware.Core.DAO
                 );
         }
 
+        public async Task<User> FindByUsername(string username)
+        {
+            return await _dbConnection.
+                QueryFirstOrDefaultAsync<User>
+                ("SELECT * FROM Users c WHERE c.Username = @Username",
+                   new User { Username = username }
+                );
+        }
+
         public async Task Update(User user)
         {
             string sql = @"UPDATE Users 
