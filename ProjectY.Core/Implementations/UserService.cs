@@ -277,7 +277,9 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            var validationResponse = await _otpService.ValidateOtp(request.PhoneNumber, request.OTP, OtpPurpose.PASSWORD_RESET);
+            var user = await _userDAO.FindByUsername(request.Username);
+
+            var validationResponse = await _otpService.ValidateOtp(user.PhoneNumber, request.OTP, OtpPurpose.PASSWORD_RESET);
 
             if (!validationResponse.IsSuccessful)
             {
@@ -300,7 +302,6 @@ namespace ProjectY.Middleware.Core.Implementations
             var newPasswordSalt = await _cryptoProvider.GenerateSalt();
             var newPasswordHash = await _cryptoProvider.GenerateHash(request.NewPassword.Password, newPasswordSalt);
 
-            var user = await _userDAO.FindByUsername(request.Username);
 
             user.Password = newPasswordHash;
             user.PasswordSalt = newPasswordSalt;
