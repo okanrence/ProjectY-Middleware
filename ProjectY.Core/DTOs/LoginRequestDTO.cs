@@ -21,7 +21,7 @@ namespace ProjectY.Middleware.Core.DTOs
             }
             if (string.IsNullOrEmpty(Username))
             {
-                sourceModel = "Phone number";
+                sourceModel = "Username";
                 return false;
             }
             if (string.IsNullOrEmpty(Password))
