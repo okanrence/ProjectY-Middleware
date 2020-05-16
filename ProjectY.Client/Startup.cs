@@ -20,6 +20,7 @@ using System.IO;
 using ProjectY.Middleware.Core.PostBridge;
 using System.Net.Http;
 using ProjectY.Middleware.Core.AccountOpening;
+using ProjectY.Middleware.Core.BankService;
 
 namespace ProjectY.Client
 {
@@ -36,6 +37,8 @@ namespace ProjectY.Client
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddControllers();
+
+           
             services.AddScoped<IOnboardingService, OnboardingService>();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<IUserService, UserService>();
@@ -55,36 +58,46 @@ namespace ProjectY.Client
             services.AddScoped<ICryptoProvider, CryptoProvider>();
             services.AddScoped<IMessageProvider, MessageProvider>();
             services.AddScoped<IValidators, Validators>();
+            services.AddScoped<IOtpService, OtpService>();
 
-            //Fakes
-            services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
-            services.AddScoped<IPostBridgeProvider, FakePostBridgeProvider>();
-           //services.AddScoped<IOtpService, FakeOtpService>();
-            services.AddScoped<INotifier, FakeNotifier>();
-            services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
-            services.AddScoped<IBvnServiceProvider, FakeBvnServiceProvider>();
-            services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
-            services.AddScoped<IAccountOpeningProvider, FakeAccountOpeningProvider>();
 
             //Filter
             services.AddScoped<AuthFilter>();
 
-            //concrete
-            services.AddScoped<IOtpService, OtpService>();
-            //services.AddScoped<IPostBridgeProvider, PostBridgeProvider>();
-            //services.AddScoped<IMessagePackProvider, MessagePackProvider>();
-            //services.AddScoped<IBnvServiceProvider, BvnServiceProvider>();
-            //services.AddScoped<IBankServiceProvider, BankServiceProvider>();
-            //services.AddScoped<ICodeGenerator, CodeGenerator>();
-            //services.AddScoped<IAccountOpeningProvider, AccountOpeningProvider>();
+           
 
+            var useMocks = Configuration.GetValue<bool>("SystemSettings:UseMocks");
+            if (useMocks)
+            {
+                //Fakes
+                services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
+                services.AddScoped<IPostBridgeProvider, FakePostBridgeProvider>();
+                services.AddScoped<INotifier, FakeNotifier>();
+                services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
+                services.AddScoped<IBvnServiceProvider, FakeBvnServiceProvider>();
+                services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
+                services.AddScoped<IAccountOpeningProvider, FakeAccountOpeningProvider>();
+
+            }
+            else
+            {
+                //concrete
+                services.AddScoped<IPostBridgeProvider, PostBridgeProvider>();
+                services.AddScoped<IMessagePackProvider, MessagePackProvider>();
+                services.AddScoped<IBvnServiceProvider, BvnServiceProvider>();
+                services.AddScoped<IBankServiceProvider, BankServiceClient>();
+                services.AddScoped<ICodeGenerator, CodeGenerator>();
+                services.AddScoped<IAccountOpeningProvider, AccountOpeningProvider>();
+            }
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");
             services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));
             services.Configure<SystemSettings>(opt => Configuration.GetSection("SystemSettings").Bind(opt));
             services.Configure<BVNProviderSettings>(opt => Configuration.GetSection("BVNProviderSettings").Bind(opt));
             services.Configure<PostBridgeSettings>(opt => Configuration.GetSection("PostBridgeSettings").Bind(opt));
-            services.Configure<AccountOpeningProviderSettings>(opt => Configuration.GetSection("AccountOpeningProviderSettings").Bind(opt));
+            services.Configure<AccountOpeningSettings>(opt => Configuration.GetSection("AccountOpeningSettings").Bind(opt));
+
+
 
             services.AddHttpClient("HttpMessageHandler").ConfigurePrimaryHttpMessageHandler(() =>
             {

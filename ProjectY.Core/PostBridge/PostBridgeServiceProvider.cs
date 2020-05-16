@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.PostBridge
 {
-    public class PostBridgeServiceProvider : IPostBridgeProvider
+    public class PostBridgeProvider : IPostBridgeProvider
     {
 
         private readonly ChannelFactory<IService> _factory;
@@ -29,7 +29,7 @@ namespace ProjectY.Middleware.Core.PostBridge
 
 
         private readonly HttpClient _client;
-        public PostBridgeServiceProvider(IOptions<PostBridgeSettings> settings, IMessageProvider messageProvider, IHttpClientFactory factory)
+        public PostBridgeProvider(IOptions<PostBridgeSettings> settings, IMessageProvider messageProvider, IHttpClientFactory factory)
         {
             _settings = settings.Value;
             _factory = new ChannelFactory<IService>(new BasicHttpBinding(BasicHttpSecurityMode.None), new EndpointAddress(_settings.PostillionUrl));

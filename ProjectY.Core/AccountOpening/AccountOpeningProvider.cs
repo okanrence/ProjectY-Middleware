@@ -18,11 +18,11 @@ namespace ProjectY.Middleware.Core.AccountOpening
 
         private readonly ChannelFactory<IAccountOpening> _factory;
         private readonly IAccountOpening _serviceProxy;
-        private readonly AccountOpeningProviderSettings _settings;
+        private readonly AccountOpeningSettings _settings;
         private readonly IMessageProvider _messageProvider;
         private const string _SUCCESSCODE = "00"; //confirm actual response code
         private const string _prefix = "AC"; 
-        public AccountOpeningProvider(IOptions<AccountOpeningProviderSettings> settings, IMessageProvider messageProvider)
+        public AccountOpeningProvider(IOptions<AccountOpeningSettings> settings, IMessageProvider messageProvider)
         {
             _settings = settings.Value;
             _factory = new ChannelFactory<IAccountOpening>(new BasicHttpBinding(BasicHttpSecurityMode.None), new EndpointAddress(_settings.BaseUrl));

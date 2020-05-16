@@ -4,7 +4,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.AccountOpening
 {
-   public class AccountOpeningProviderSettings
+   public class AccountOpeningSettings
     {
         public string BaseUrl { get; set; }
     }
