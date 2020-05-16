@@ -68,7 +68,7 @@ namespace ProjectY.Middleware.Tests
         [Fact]
         public async Task WhenRequestObjectIsInvalid_ShouldFail()
         {
-            _completeOnboardingRequest.PhoneNumber = string.Empty;
+           // _completeOnboardingRequest.PhoneNumber = string.Empty;
             var response = await _sut.CompleteOnboarding(_completeOnboardingRequest);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
@@ -102,7 +102,7 @@ namespace ProjectY.Middleware.Tests
         [Fact]
         public async Task WhenUserIsNotFoundFromOnboarding_ShouldFail()
         {
-            _completeOnboardingRequest.PhoneNumber = "08067212345";
+          //  _completeOnboardingRequest.PhoneNumber = "08067212345";
             var response = await _sut.CompleteOnboarding(_completeOnboardingRequest);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
