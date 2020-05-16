@@ -3,7 +3,7 @@ namespace ProjectY.Middleware.Core.DTOs
     public class InitiatePasswordResetRequestDTO
     {
         public string DeviceId { get; set; }
-        public string PhoneNumber { get; set; }
+        public string Username { get; set; }
         public bool IsValid(out string sourceModel)
         {
             sourceModel = string.Empty;
@@ -13,9 +13,9 @@ namespace ProjectY.Middleware.Core.DTOs
                 sourceModel = "Device Id";
                 return false;
             }
-            if (string.IsNullOrEmpty(PhoneNumber))
+            if (string.IsNullOrEmpty(Username))
             {
-                sourceModel = "Phone number";
+                sourceModel = "Username";
                 return false;
             }
             return true;

@@ -220,7 +220,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{source}");
             };
 
-            var user = await _userDAO.FindByPhoneNumber(request.PhoneNumber);
+            var user = await _userDAO.FindByUsername(request.Username);
             if (user == null)
             {
                 return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(
@@ -229,7 +229,7 @@ namespace ProjectY.Middleware.Core.Implementations
                     $"{_messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND)}");
             };
 
-            await _otpService.SendOtp(request.PhoneNumber, OtpPurpose.PASSWORD_RESET);
+            await _otpService.SendOtp(user.PhoneNumber, OtpPurpose.PASSWORD_RESET);
 
             var questions = await _secretQuestionDAO.FindByCustomerId(user.Id);
             var questionsList = questions.ToList();
@@ -240,6 +240,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var result = new InitiatePasswordResetResponseDTO
             {
+                PhoneNumber = user.PhoneNumber,
                 Question = new QuestionDTO()
                 {
                     QuestionReference = questionsList[questionNumber].QuestionReference,
@@ -276,7 +277,9 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            var validationResponse = await _otpService.ValidateOtp(request.PhoneNumber, request.OTP, OtpPurpose.PASSWORD_RESET);
+            var user = await _userDAO.FindByUsername(request.Username);
+
+            var validationResponse = await _otpService.ValidateOtp(user.PhoneNumber, request.OTP, OtpPurpose.PASSWORD_RESET);
 
             if (!validationResponse.IsSuccessful)
             {
@@ -299,7 +302,6 @@ namespace ProjectY.Middleware.Core.Implementations
             var newPasswordSalt = await _cryptoProvider.GenerateSalt();
             var newPasswordHash = await _cryptoProvider.GenerateHash(request.NewPassword.Password, newPasswordSalt);
 
-            var user = await _userDAO.FindByPhoneNumber(request.PhoneNumber);
 
             user.Password = newPasswordHash;
             user.PasswordSalt = newPasswordSalt;
