@@ -38,7 +38,7 @@ namespace ProjectY.Client
         {
             services.AddControllers();
 
-           
+
             services.AddScoped<IOnboardingService, OnboardingService>();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<IUserService, UserService>();
@@ -61,34 +61,30 @@ namespace ProjectY.Client
             services.AddScoped<IOtpService, OtpService>();
 
 
-            //Filter
+            //Filters
             services.AddScoped<AuthFilter>();
 
-           
 
-            var useMocks = Configuration.GetValue<bool>("SystemSettings:UseMocks");
-            if (useMocks)
-            {
-                //Fakes
-                services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
-                services.AddScoped<IPostBridgeProvider, FakePostBridgeProvider>();
-                services.AddScoped<INotifier, FakeNotifier>();
-                services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
-                services.AddScoped<IBvnServiceProvider, FakeBvnServiceProvider>();
-                services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
-                services.AddScoped<IAccountOpeningProvider, FakeAccountOpeningProvider>();
 
-            }
-            else
-            {
-                //concrete
-                services.AddScoped<IPostBridgeProvider, PostBridgeProvider>();
-                services.AddScoped<IMessagePackProvider, MessagePackProvider>();
-                services.AddScoped<IBvnServiceProvider, BvnServiceProvider>();
-                services.AddScoped<IBankServiceProvider, BankServiceClient>();
-                services.AddScoped<ICodeGenerator, CodeGenerator>();
-                services.AddScoped<IAccountOpeningProvider, AccountOpeningProvider>();
-            }
+
+            //Fakes
+            services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
+            services.AddScoped<IPostBridgeProvider, FakePostBridgeProvider>();
+            services.AddScoped<INotifier, FakeNotifier>();
+            services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
+            services.AddScoped<IBvnServiceProvider, FakeBvnServiceProvider>();
+            services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
+            services.AddScoped<IAccountOpeningProvider, FakeAccountOpeningProvider>();
+
+            //Concretes
+            //services.AddScoped<IPostBridgeProvider, PostBridgeProvider>();
+            //services.AddScoped<IMessagePackProvider, MessagePackProvider>();
+            //services.AddScoped<IBvnServiceProvider, BvnServiceProvider>();
+            //services.AddScoped<IBankServiceProvider, BankServiceClient>();
+            //services.AddScoped<ICodeGenerator, CodeGenerator>();
+            //services.AddScoped<IAccountOpeningProvider, AccountOpeningProvider>();
+            //services.AddScoped<INotifier, Notifier>();
+
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");
             services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));
@@ -96,6 +92,7 @@ namespace ProjectY.Client
             services.Configure<BVNProviderSettings>(opt => Configuration.GetSection("BVNProviderSettings").Bind(opt));
             services.Configure<PostBridgeSettings>(opt => Configuration.GetSection("PostBridgeSettings").Bind(opt));
             services.Configure<AccountOpeningSettings>(opt => Configuration.GetSection("AccountOpeningSettings").Bind(opt));
+            services.Configure<BankServiceSettings>(opt => Configuration.GetSection("BankServiceSettings").Bind(opt));
 
 
 

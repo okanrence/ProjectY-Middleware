@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.PostBridge;
 using ProjectY.Middleware.Core.Providers;
@@ -9,6 +10,7 @@ using System.Linq;
 using System.Net.Http;
 using System.ServiceModel;
 using System.ServiceModel.Channels;
+using System.ServiceModel.Security;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -21,6 +23,7 @@ namespace ProjectY.Middleware.Core.PostBridge
         private readonly IService _serviceProxy;
         private readonly PostBridgeSettings _settings;
         private readonly IMessageProvider _messageProvider;
+        private readonly ILogger<PostBridgeProvider> _logger;
         private const string POSITILION_SUCCESS_CODE = "00";
         private const string PANKEY = "CardPAN",
             PINKEY = "Pin",
@@ -29,12 +32,21 @@ namespace ProjectY.Middleware.Core.PostBridge
 
 
         private readonly HttpClient _client;
-        public PostBridgeProvider(IOptions<PostBridgeSettings> settings, IMessageProvider messageProvider, IHttpClientFactory factory)
+        public PostBridgeProvider(IOptions<PostBridgeSettings> settings, IMessageProvider messageProvider, IHttpClientFactory factory, ILogger<PostBridgeProvider> logger)
         {
+
             _settings = settings.Value;
-            _factory = new ChannelFactory<IService>(new BasicHttpBinding(BasicHttpSecurityMode.None), new EndpointAddress(_settings.PostillionUrl));
+            _factory = new ChannelFactory<IService>(new BasicHttpBinding(BasicHttpSecurityMode.Transport), new EndpointAddress(_settings.PostillionUrl));
+            _factory.Credentials.ServiceCertificate.SslCertificateAuthentication =
+               new X509ServiceCertificateAuthentication()
+               {
+                   CertificateValidationMode = X509CertificateValidationMode.None,
+                   RevocationMode = System.Security.Cryptography.X509Certificates.X509RevocationMode.NoCheck
+               };
             _serviceProxy = _factory.CreateChannel();
             _messageProvider = messageProvider;
+            _logger = logger;
+
 
             _client = factory.CreateClient("HttpMessageHandler");
             _client.BaseAddress = new Uri(_settings.CardVerifierUrl);
@@ -44,6 +56,8 @@ namespace ProjectY.Middleware.Core.PostBridge
         {
             var result = new PayloadResponse<IEnumerable<AccountCardsDTO>>();
             var response = await _serviceProxy.GetActiveCardsLinkedToAccountAsync(accountNumber);
+            _logger.LogInformation($"GetActiveCardsLinkedToAccountAsync Response = {Newtonsoft.Json.JsonConvert.SerializeObject(response)}");
+
             if (response.ResponseCode != POSITILION_SUCCESS_CODE)
             {
                 return ErrorResponse.Create<PayloadResponse<IEnumerable<AccountCardsDTO>>>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.NO_CARDS_FOUND, _messageProvider.GetMessage(ResponseCodes.NO_CARDS_FOUND));
@@ -68,6 +82,8 @@ namespace ProjectY.Middleware.Core.PostBridge
             var message = new StringContent(input, Encoding.UTF8, "application/json");
 
             var rawResponse = await _client.PostAsync(path, message);
+            _logger.LogInformation($"ValidatePinResponse Response = {Newtonsoft.Json.JsonConvert.SerializeObject(rawResponse)}");
+
             var result = Util.DeserializeFromJson<Dictionary<string, string>>(await rawResponse.Content.ReadAsStringAsync());
 
             if (rawResponse.IsSuccessStatusCode)

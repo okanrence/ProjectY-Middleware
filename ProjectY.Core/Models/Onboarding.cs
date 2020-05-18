@@ -8,7 +8,6 @@ namespace ProjectY.Middleware.Core.Models
         public string DeviceId { get; set; }
         public string Reference { get; set; }
         public string Bvn { get; set; }
-        public string Username { get; set; }
         public string FirstName { get; set; }
         public string LastName { get; set; }
         public string MiddleName { get; set; }

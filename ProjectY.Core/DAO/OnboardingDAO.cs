@@ -26,14 +26,13 @@ namespace ProjectY.Middleware.Core.DAO
                              DateCreated,
                              OnboardingStatus,
                              IsExistingCustomer,
-                             Username,
                              Bvn,
                              Reference,
                              EmailAddress,
                              Gender,
                              Title,
                              AccountNumber,
-                             DeviceId
+                             DeviceId, DateOfBirth
                              )
                              VALUES 
                              (
@@ -44,13 +43,12 @@ namespace ProjectY.Middleware.Core.DAO
                                 @DateCreated,
                                 @OnboardingStatus,
                                 @IsExistingCustomer,
-                                @Username,
                                 @Bvn,
                                 @Reference,
                                 @EmailAddress,
                                 @Gender,
                                 @Title,
-                                @AccountNumber,@DeviceId
+                                @AccountNumber,@DeviceId,@DateOfBirth
                             );";
 
             var customerId = await _dbConnection.ExecuteAsync(sql, request, UnitOfWorkSession?.GetDbTransaction());
@@ -66,17 +64,6 @@ namespace ProjectY.Middleware.Core.DAO
         public async Task<Onboarding> FindByDevice(string deviceId)
         {
             return await _dbConnection.QueryFirstOrDefaultAsync<Onboarding>("SELECT * FROM Onboarding c WHERE c.DeviceId = @DeviceId", new Onboarding {  DeviceId = deviceId });
-        }
-
-        public async Task<bool> UsernameIsAvailable(string username)
-        {
-            return await _dbConnection.QueryFirstOrDefaultAsync<string>("SELECT username FROM Onboarding c WHERE c.Username = @Username",
-                   new Onboarding { Username = username }) == null;
-        }
-        public async Task<Onboarding> FindByUsername(string username)
-        {
-            return await _dbConnection.QueryFirstOrDefaultAsync<Onboarding>("SELECT * FROM Onboarding c WHERE c.Username = @Username",
-                   new Onboarding { Username = username });
         }
 
         public async Task Update(Onboarding onboarding)

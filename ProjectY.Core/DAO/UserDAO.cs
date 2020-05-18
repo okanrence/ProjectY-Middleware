@@ -100,6 +100,12 @@ namespace ProjectY.Middleware.Core.DAO
                 );
         }
 
+        public async Task<bool> UsernameIsAvailable(string username)
+        {
+            return await _dbConnection.QueryFirstOrDefaultAsync<string>("SELECT username FROM Users c WHERE c.Username = @Username",
+                   new User { Username = username }) == null;
+        }
+
         public async Task Update(User user)
         {
             string sql = @"UPDATE Users 

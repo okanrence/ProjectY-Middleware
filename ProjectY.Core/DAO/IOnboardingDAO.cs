@@ -7,8 +7,6 @@ namespace ProjectY.Middleware.Core.DAO
     {
         Task<Onboarding> FindByPhoneNumber(string phoneNumber);
         Task<Onboarding> FindByDevice(string deviceId);
-        Task<bool> UsernameIsAvailable(string username);
-        Task<Onboarding> FindByUsername(string username);
         Task<long> Add(Onboarding onboarding);
         Task Update(Onboarding onboarding);
     }

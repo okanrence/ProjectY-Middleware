@@ -42,6 +42,7 @@ namespace ProjectY.Middleware.Core.DTOs
         public const string INCORRECT_TRANSACTION_PIN = "E033";
         public const string USERNAME_ALREADY_TAKEN = "E034";
         public const string PHONE_ALREADY_USED = "E035";
+        public const string NO_QUESTIONS = "E036";
 
 
 

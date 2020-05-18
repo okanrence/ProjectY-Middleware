@@ -21,11 +21,12 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ILogger<UserService> _logger;
         private readonly IOtpService _otpService;
         private readonly ISecretQuestionDAO _secretQuestionDAO;
+        private readonly IDeviceDAO _deviceDAO;
 
         public UserService(
                     IMessageProvider messageProvider, IValidators validators, ILogger<UserService> logger,
                    IUserDAO userDAO, ICryptoProvider cryptoProvider,
-                    IOtpService otpService, ISecretQuestionDAO secretQuestionDAO)
+                    IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO)
         {
             _userDAO = userDAO;
             _cryptoProvider = cryptoProvider;
@@ -34,6 +35,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _logger = logger;
             _otpService = otpService;
             _secretQuestionDAO = secretQuestionDAO;
+            _deviceDAO = deviceDAO;
         }
 
         public async Task<BasicResponse> AddPin(long userId, CreatePinDTO request)
@@ -229,6 +231,19 @@ namespace ProjectY.Middleware.Core.Implementations
                     $"{_messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND)}");
             };
 
+            var device = await _deviceDAO.Find(request.DeviceId);
+            if (device?.User == null || device.UserId != user.Id)
+            {
+                return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(FaultMode.UNAUTHORIZED,
+                                 ResponseCodes.DEVICE_MISMATCH, _messageProvider.GetMessage(ResponseCodes.DEVICE_MISMATCH));
+            }
+
+            if (!device.IsActive)
+            {
+                return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(FaultMode.UNAUTHORIZED,
+                    ResponseCodes.DEVICE_DISABLED, _messageProvider.GetMessage(ResponseCodes.DEVICE_DISABLED));
+            }
+
             await _otpService.SendOtp(user.PhoneNumber, OtpPurpose.PASSWORD_RESET);
 
             var questions = await _secretQuestionDAO.FindByCustomerId(user.Id);
@@ -279,6 +294,28 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var user = await _userDAO.FindByUsername(request.Username);
 
+            if (user == null)
+            {
+                return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(
+                    FaultMode.REQUESTED_ENTITY_NOT_FOUND,
+                    ResponseCodes.USER_NOT_FOUND,
+                    $"{_messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND)}");
+            };
+
+            var device = await _deviceDAO.Find(request.DeviceId);
+            if (device?.User == null || device.UserId != user.Id)
+            {
+                return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(FaultMode.UNAUTHORIZED,
+                                 ResponseCodes.DEVICE_MISMATCH, _messageProvider.GetMessage(ResponseCodes.DEVICE_MISMATCH));
+            }
+
+            if (!device.IsActive)
+            {
+                return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(FaultMode.UNAUTHORIZED,
+                    ResponseCodes.DEVICE_DISABLED, _messageProvider.GetMessage(ResponseCodes.DEVICE_DISABLED));
+            }
+
+
             var validationResponse = await _otpService.ValidateOtp(user.PhoneNumber, request.OTP, OtpPurpose.PASSWORD_RESET);
 
             if (!validationResponse.IsSuccessful)
@@ -288,6 +325,15 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var secretQuestion = await
                 _secretQuestionDAO.FindByQuestionReference(request.Answer.QuestionReference);
+
+
+            if (secretQuestion == null)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                       FaultMode.INVALID_OBJECT_STATE,
+                       ResponseCodes.NO_QUESTIONS,
+                       $"{_messageProvider.GetMessage(ResponseCodes.NO_QUESTIONS)}");
+            }
 
             var verifySecretQuestion = await _cryptoProvider.AreEqual(request.Answer.Answer,
                 secretQuestion.Answer, secretQuestion.AnswerSalt);
@@ -369,6 +415,13 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var secretQuestion = await _secretQuestionDAO.FindByQuestionReference(request.Answer.QuestionReference);
 
+            if(secretQuestion == null)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                       FaultMode.INVALID_OBJECT_STATE,
+                       ResponseCodes.NO_QUESTIONS,
+                       $"{_messageProvider.GetMessage(ResponseCodes.NO_QUESTIONS)}");
+            }
             var verifySecretQuestion = await _cryptoProvider.AreEqual(request.Answer.Answer,
                 secretQuestion.Answer, secretQuestion.AnswerSalt);
             if (!verifySecretQuestion)

@@ -10,6 +10,7 @@ namespace ProjectY.Middleware.Core.DAO
         Task<User> FindByEmail(string email); 
         Task<User> FindByPhoneNumber(string phoneNumber);
         Task<User> FindByUsername(string username);
+        Task<bool> UsernameIsAvailable(string username);
         Task Update(User user);
     }
 }

@@ -64,7 +64,11 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-
+            var usernameIsAvailable = await UsernameIsAvailable(request.Username);
+            if (!usernameIsAvailable.IsSuccessful)
+            {
+                return ErrorResponse.Create<BasicResponse>(usernameIsAvailable.FaultType, usernameIsAvailable.Error);
+            }
             //var isValidDOB = await _validators.IsValidDOB(request.DateOfBirth);
             //if (!isValidDOB)
             //{
@@ -111,7 +115,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 PasswordSalt = passwordSalt,
                 FailedLoginCount = 0,
                 ProfileStatus = ProfileStatus.Active,
-                Username = onboarding.Username
+                Username = request.Username
             };
 
 
@@ -200,11 +204,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (existingOnboarding == null)
             {
-                var usernameIsAvailable = await UsernameIsAvailable(request.Username);
-                if (!usernameIsAvailable.IsSuccessful)
-                {
-                    return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(usernameIsAvailable.FaultType, usernameIsAvailable.Error);
-                }
+              
 
                 var onboarding = new Onboarding
                 {
@@ -212,7 +212,6 @@ namespace ProjectY.Middleware.Core.Implementations
                     LastName = request.LastName,
                     MiddleName = request.MiddleName,
                     PhoneNumber = request.PhoneNumber,
-                    Username = request.Username,
                     DeviceId = request.DeviceId,
                     DateOfBirth = Convert.ToDateTime(request.DateOfBirth),
                     EmailAddress = request.EmailAddress,
@@ -344,7 +343,7 @@ namespace ProjectY.Middleware.Core.Implementations
         public async Task<BasicResponse> UsernameIsAvailable(string username)
         {
             var response = new BasicResponse();
-            var usernameIsAvailable = await _onboardingDAO.UsernameIsAvailable(username);
+            var usernameIsAvailable = await _userDAO.UsernameIsAvailable(username);
             if (!usernameIsAvailable)
             {
                 return ErrorResponse.Create<BasicResponse>(

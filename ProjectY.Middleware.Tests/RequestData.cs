@@ -21,7 +21,6 @@ namespace ProjectY.Middleware.Tests
                 EmailAddress = "jane@doe.com",
                 DateOfBirth = "22-May-1779",
                 Gender = "Male",
-                Username = "user1",
                 Title = "Mr"
 
             };
@@ -47,7 +46,7 @@ namespace ProjectY.Middleware.Tests
                 NewPassword = NewPassword,
                 SecretQuestions = secretQuestions,
                 DeviceId = "ABCD123456",
-                DeviceModel = "Nokia",
+                DeviceModel = "Nokia", Username = "test1"
             };
 
             return initiateOnboarding;

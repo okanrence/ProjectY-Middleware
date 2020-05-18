@@ -63,7 +63,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        [HttpPost("bvn/verify")]
+        [HttpPost("bvn/validate")]
         [ProducesResponseType(typeof(BvnDetailsDTO), StatusCodes.Status200OK)]
 
         public async Task<IActionResult> ValidateBvn([FromBody] ValidateBvnDTO request)

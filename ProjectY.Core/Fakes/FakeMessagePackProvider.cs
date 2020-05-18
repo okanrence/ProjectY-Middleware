@@ -64,6 +64,7 @@ namespace ProjectY.Middleware.Core.Fakes
                     ["E033"] = "Transaction pin supplied is incorrect.",
                     ["E034"] = "Username is already in use",
                     ["E035"] = "Phonenumber is already in use",
+                    ["E036"] = "No secret questions found... quite strange!",
 
                     ["E099"] = "An error occured while processing this request",
                     

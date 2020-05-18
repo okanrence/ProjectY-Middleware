@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Providers;
 using ProjectY.Middleware.Core.Utilities;
@@ -6,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.ServiceModel;
 using System.ServiceModel.Channels;
+using System.ServiceModel.Security;
 using System.Text;
 using System.Threading.Tasks;
 using USSDAccountOpening.Service;
@@ -20,20 +22,29 @@ namespace ProjectY.Middleware.Core.AccountOpening
         private readonly IAccountOpening _serviceProxy;
         private readonly AccountOpeningSettings _settings;
         private readonly IMessageProvider _messageProvider;
+        private readonly ILogger<AccountOpeningProvider> _logger;
         private const string _SUCCESSCODE = "00"; //confirm actual response code
         private const string _prefix = "AC"; 
-        public AccountOpeningProvider(IOptions<AccountOpeningSettings> settings, IMessageProvider messageProvider)
+        public AccountOpeningProvider(IOptions<AccountOpeningSettings> settings, IMessageProvider messageProvider, ILogger<AccountOpeningProvider> logger)
         {
             _settings = settings.Value;
-            _factory = new ChannelFactory<IAccountOpening>(new BasicHttpBinding(BasicHttpSecurityMode.None), new EndpointAddress(_settings.BaseUrl));
+            _factory = new ChannelFactory<IAccountOpening>(new BasicHttpBinding(BasicHttpSecurityMode.Transport), new EndpointAddress(_settings.BaseUrl));
+            _factory.Credentials.ServiceCertificate.SslCertificateAuthentication =
+               new X509ServiceCertificateAuthentication()
+               {
+                   CertificateValidationMode = X509CertificateValidationMode.None,
+                   RevocationMode = System.Security.Cryptography.X509Certificates.X509RevocationMode.NoCheck
+               };
             _serviceProxy = _factory.CreateChannel();
             _messageProvider = messageProvider;
+            _logger = logger;
         }
 
         public async Task<PayloadResponse<NewAccountDTO>> CreateAccount(string bvn, string mobileNumber, string DateOfBirth)
         {
             var result = new PayloadResponse<NewAccountDTO>(false);
             var response = await _serviceProxy.CreateAccountWithBVNAsync(mobileNumber, bvn, DateOfBirth);
+            _logger.LogInformation($"CreateAccountWithBVNAsync Response = {Newtonsoft.Json.JsonConvert.SerializeObject(response)}");
 
             var responseBody = response?.Response;
 
