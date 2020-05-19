@@ -21,6 +21,7 @@ using ProjectY.Middleware.Core.PostBridge;
 using System.Net.Http;
 using ProjectY.Middleware.Core.AccountOpening;
 using ProjectY.Middleware.Core.BankService;
+using ProjectY.Middleware.Core.SmsService;
 
 namespace ProjectY.Client
 {
@@ -93,7 +94,7 @@ namespace ProjectY.Client
             services.Configure<PostBridgeSettings>(opt => Configuration.GetSection("PostBridgeSettings").Bind(opt));
             services.Configure<AccountOpeningSettings>(opt => Configuration.GetSection("AccountOpeningSettings").Bind(opt));
             services.Configure<BankServiceSettings>(opt => Configuration.GetSection("BankServiceSettings").Bind(opt));
-
+            services.Configure<SmsProviderSetting>(opt => Configuration.GetSection("SmsProvider").Bind(opt));
 
 
             services.AddHttpClient("HttpMessageHandler").ConfigurePrimaryHttpMessageHandler(() =>
