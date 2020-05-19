@@ -7,7 +7,7 @@ GO
 
 CREATE TABLE [dbo].[Users](
 	[Id] [bigint] IDENTITY(1,1) NOT NULL,
-	[BVN] [varchar](12) NULL,
+	[Bvn] [varchar](12) NULL,
 	[Username] [varchar](50) NULL,
 	[FirstName] [varchar](50) NOT NULL,
 	[LastName] [varchar](50) NOT NULL,

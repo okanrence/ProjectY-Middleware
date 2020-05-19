@@ -121,5 +121,11 @@ namespace ProjectY.Middleware.Core.DAO
 
             await _dbConnection.ExecuteAsync(sql, user, UnitOfWorkSession?.GetDbTransaction());
         }
+
+        public async Task<bool> BvnIsRegistered(string bvn)
+        {
+            return await _dbConnection.QueryFirstOrDefaultAsync<User>("SELECT * FROM Users c WHERE c.Bvn = @Bvn",
+                   new User { Bvn = bvn }) != null;
+        }
     }
 }

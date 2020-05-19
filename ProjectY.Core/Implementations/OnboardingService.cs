@@ -102,7 +102,7 @@ namespace ProjectY.Middleware.Core.Implementations
             var user = new User
             {
                 PhoneNumber = onboarding.PhoneNumber,
-                BVN = onboarding.Bvn,
+                Bvn = onboarding.Bvn,
                 FirstName = onboarding.FirstName,
                 LastName = onboarding.LastName,
                 MiddleName = onboarding.MiddleName,
@@ -240,7 +240,6 @@ namespace ProjectY.Middleware.Core.Implementations
                     await _onboardingDAO.Update(onboarding);
                 }
 
-
                 response.IsSuccessful = true;
                 response.SetPayload(new InitiateOnboardingResponseDTO { Reference = onboarding.Reference, AccountNumber = onboarding.AccountNumber });
                 return response;
@@ -266,6 +265,13 @@ namespace ProjectY.Middleware.Core.Implementations
             _logger.LogInformation($"{nameof(bvn)} => {bvn}; {nameof(dateOfBirth)} => {dateOfBirth}");
 
             var response = new PayloadResponse<BvnDetailsDTO>(false);
+
+            var bvnIsRegistered = await _userDAO.BvnIsRegistered(bvn);
+            if (bvnIsRegistered)
+            {
+                return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.BVN_ALREADY_REGISTERED, _messageProvider.GetMessage(ResponseCodes.BVN_ALREADY_REGISTERED));
+            }
+
             var result = await _bvnServiceProvider.GetBVNDetails(bvn);
 
             if (!result.IsSuccessful)
