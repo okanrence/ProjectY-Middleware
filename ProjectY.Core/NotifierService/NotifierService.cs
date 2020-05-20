@@ -35,11 +35,8 @@ namespace ProjectY.Middleware.Core.SmsService
 
         public async Task SendSMS(string phoneNumber, string message, string accountNumber)
         {
-            var smsAccountNumber = accountNumber;
-            if (string.IsNullOrEmpty(accountNumber))
-            {
-                smsAccountNumber = _accountNumber;
-            }
+            var smsAccountNumber = accountNumber ?? _accountNumber;
+
             try
             {
                 var request = new SmsRequest
@@ -57,11 +54,11 @@ namespace ProjectY.Middleware.Core.SmsService
                 {
                     client.BaseAddress = new Uri(_smsProviderSetting.Value.SMSBaseEndPoint);
                     client.DefaultRequestHeaders.Accept.Clear();
-                    client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue($"{_smsProviderSetting.Value.RequestFormat}"));
+                    client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
                     var requestJson = JsonConvert.SerializeObject(request);
 
-                    var response = await client.PostAsync(_smsProviderSetting.Value.SendSMSEndPoint, new StringContent(requestJson, Encoding.UTF8, _smsProviderSetting.Value.RequestFormat));
+                    var response = await client.PostAsync(_smsProviderSetting.Value.SendSMSEndPoint, new StringContent(requestJson, Encoding.UTF8, "application/json"));
                     var responseMsg = await response.Content.ReadAsStringAsync();
                     _logger.LogInformation($"SMS-RESPONSE: {responseMsg}");
                     if (response.StatusCode == HttpStatusCode.OK)

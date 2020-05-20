@@ -8,7 +8,7 @@ namespace ProjectY.Middleware.Core.Providers
 
     public interface INotifier
     {
-        Task SendSMS(string phoneNumber, string message, string accountNumber = "");
+        Task SendSMS(string phoneNumber, string message, string accountNumber = null);
         Task SendEmail(string emailAddress, string message);
     }
 

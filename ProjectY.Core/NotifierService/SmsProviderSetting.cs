@@ -12,6 +12,5 @@ namespace ProjectY.Middleware.Core.SmsService
         public string CountryId { get; set; }
         public string SMSBaseEndPoint { get; set; }
         public string SendSMSEndPoint { get; set; }
-        public string RequestFormat { get; set; }
     }
 }
