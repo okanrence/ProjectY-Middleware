@@ -5,8 +5,11 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
-    public class InitiateOnboardingDTO
+    public class InitiateOnboardingRequestDTO
     {
+        public string Username { get; set; }
+        public NewPasswordDTO NewPassword { get; set; }
+        public SecretQuestionDTO[] SecretQuestions { get; set; }
         public string Bvn { get; set; }
         public string FirstName { get; set; }
         public string LastName { get; set; }
@@ -54,6 +57,30 @@ namespace ProjectY.Middleware.Core.DTOs
             {
                 sourceModel = "AccountNumber";
                 return false;
+            }
+            if (string.IsNullOrEmpty(Username))
+            {
+                sourceModel = "Username";
+                return false;
+            }
+
+            if (!NewPassword.IsValid(out sourceModel))
+            {
+                return false;
+            }
+
+            if (SecretQuestions == null || SecretQuestions.Length != 2)
+            {
+                sourceModel = "Secret Question";
+                return false;
+            }
+
+            foreach (var question in SecretQuestions)
+            {
+                if (!question.IsValid(out sourceModel))
+                {
+                    return false;
+                }
             }
             return true;
         }

@@ -8,6 +8,7 @@ namespace ProjectY.Middleware.Core.Models
     {
         public long Id { get; set; }
         public string Bvn { get; set; }
+        public string AccountNumber { get; set; }
         public string Username { get; set; }
         public string FirstName { get; set; }
         public string LastName { get; set; }
@@ -25,7 +26,14 @@ namespace ProjectY.Middleware.Core.Models
         public string PinSalt { get; set; }
         public int FailedLoginCount { get; set; }
         public ProfileStatus ProfileStatus { get; set; }
+        public OnboardingStatus OnboardingStatus { get; set; }
+    }
 
+    public enum OnboardingStatus
+    {
+        Started = 1,
+        AccountCreated,
+        Completed
     }
 
     public enum ProfileStatus
@@ -35,3 +43,4 @@ namespace ProjectY.Middleware.Core.Models
         Disabled
     }  
 }
+

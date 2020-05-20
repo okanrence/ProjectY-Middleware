@@ -20,6 +20,7 @@ namespace ProjectY.Middleware.Core.DAO
             var sql = @"INSERT INTO Users
                             (
                                 BVN, 
+                                AccountNumber,
                                 FirstName, 
                                 LastName, 
                                 MiddleName, 
@@ -32,14 +33,14 @@ namespace ProjectY.Middleware.Core.DAO
                                 DateCreated,
                                 Password,
                                 PasswordSalt,
-                                Pin,
-                                PinSalt,
                                 FailedLoginCount,
-                                ProfileStatus
+                                ProfileStatus,
+                                OnboardingStatus
                              )
                              VALUES 
                              (
                                 @BVN, 
+                                @AccountNumber,
                                 @FirstName, 
                                 @LastName, 
                                 @MiddleName, 
@@ -52,10 +53,9 @@ namespace ProjectY.Middleware.Core.DAO
                                 @DateCreated,
                                 @Password,
                                 @PasswordSalt,
-                                @Pin,
-                                @PinSalt,
                                 @FailedLoginCount,
-                                @ProfileStatus
+                                @ProfileStatus,
+                                @OnboardingStatus
                             );
                              SELECT SCOPE_IDENTITY()";
 
@@ -116,7 +116,8 @@ namespace ProjectY.Middleware.Core.DAO
                                 PasswordSalt = @PasswordSalt,
                                 LastLogin = @LastLogin,
                                 FailedLoginCount = @FailedLoginCount,
-                                ProfileStatus = @ProfileStatus
+                                ProfileStatus = @ProfileStatus,
+                                OnboardingStatus = @OnboardingStatus
                           WHERE Id = @Id";
 
             await _dbConnection.ExecuteAsync(sql, user, UnitOfWorkSession?.GetDbTransaction());

@@ -13,7 +13,7 @@ namespace ProjectY.Middleware.Tests
     {
         readonly IOnboardingService _sut;
         readonly Startup _testStartup;
-        private static InitiateOnboardingDTO _initiateOnboardingRequest;
+        private static InitiateOnboardingRequestDTO _initiateOnboardingRequest;
         public InitiateOnboardingTests()
         {
             _testStartup = Startup.Create();

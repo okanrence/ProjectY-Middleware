@@ -15,7 +15,7 @@ namespace ProjectY.Middleware.Tests
     {
         readonly IOtpService _sut;
         readonly Startup _testStartup;
-        private static InitiateOnboardingDTO _initiateOnboardingRequest;
+        private static InitiateOnboardingRequestDTO _initiateOnboardingRequest;
         public SendOtpTest()
         {
             _testStartup = Startup.Create();
@@ -36,7 +36,7 @@ namespace ProjectY.Middleware.Tests
     {
         readonly IOtpService _sut;
         readonly Startup _testStartup;
-        private static InitiateOnboardingDTO _initiateOnboardingRequest;
+        private static InitiateOnboardingRequestDTO _initiateOnboardingRequest;
         public ValidateOtpTest()
         {
             _testStartup = Startup.Create();
