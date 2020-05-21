@@ -20,7 +20,6 @@ namespace ProjectY.Middleware.Tests
     public class Startup
     {
         public IUserDAO UserDAO { get; }
-        public IOnboardingDAO OnboardingDAO { get; }
         public IOtpDAO OtpDAO { get; }
         public IOnboardingService OnboardingService { get; }
         public IAuthenticationService AuthenticationService { get; }
@@ -39,7 +38,6 @@ namespace ProjectY.Middleware.Tests
             var provider = services.BuildServiceProvider();
 
             UserDAO = provider.GetRequiredService<IUserDAO>();
-            OnboardingDAO = provider.GetRequiredService<IOnboardingDAO>();
             OtpDAO = provider.GetRequiredService<IOtpDAO>();
             OnboardingService = provider.GetRequiredService<IOnboardingService>();
             AuthenticationService = provider.GetRequiredService<IAuthenticationService>();
@@ -62,7 +60,6 @@ namespace ProjectY.Middleware.Tests
 
 
             // DAOs
-            services.AddScoped<IOnboardingDAO, OnboardingDAO>();
             services.AddScoped<IUserDAO, UserDAO>();
             services.AddScoped<IOtpDAO, OtpDAO>();
             services.AddScoped<ISecretQuestionDAO, SecretQuestionDAO>();

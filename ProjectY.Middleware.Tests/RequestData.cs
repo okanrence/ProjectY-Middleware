@@ -30,23 +30,13 @@ namespace ProjectY.Middleware.Tests
 
         public static CompleteOnboardingDTO completeOnboarding()
         {
-            var NewPassword = new NewPasswordDTO()
-            {
-                Password = "Test@123",
-                ConfirmPassword = "Test@123"
-            };
-
-            SecretQuestionDTO[] secretQuestions = new SecretQuestionDTO[2];
-            secretQuestions[0] = new SecretQuestionDTO { Question = "What is my name", Answer = "tester" };
-            secretQuestions[1] = new SecretQuestionDTO { Question = "What is my first car", Answer = "mercedes" };
-
             var initiateOnboarding = new CompleteOnboardingDTO()
             {
-               // PhoneNumber = "08029034598",
-                NewPassword = NewPassword,
-                SecretQuestions = secretQuestions,
+                // PhoneNumber = "08029034598",
+
                 DeviceId = "ABCD123456",
-                DeviceModel = "Nokia", Username = "test1"
+                DeviceModel = "Nokia",
+                Username = "test1"
             };
 
             return initiateOnboarding;

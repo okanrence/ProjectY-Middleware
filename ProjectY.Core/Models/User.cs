@@ -38,6 +38,7 @@ namespace ProjectY.Middleware.Core.Models
 
     public enum ProfileStatus
     {
+        Inactive,
         Active,
         Locked,
         Disabled

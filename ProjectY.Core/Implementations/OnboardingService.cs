@@ -15,7 +15,6 @@ namespace ProjectY.Middleware.Core.Implementations
     public class OnboardingService : IOnboardingService
     {
         private readonly IBvnServiceProvider _bvnServiceProvider;
-        private readonly IOnboardingDAO _onboardingDAO;
         private readonly ILogger<OnboardingService> _logger;
         private readonly IUserDAO _userDAO;
         private readonly IOtpService _otpService;
@@ -29,7 +28,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IPostBridgeProvider _postBridgeProvider;
 
         public OnboardingService(
-            IBvnServiceProvider bvnServiceProvider, IOnboardingDAO onboardingDAO, ILogger<OnboardingService> logger,
+            IBvnServiceProvider bvnServiceProvider, ILogger<OnboardingService> logger,
             IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO,
             IMessageProvider messageProvider, IUserDAO userDAO, IValidators validators, IAccountOpeningProvider accountOpeningProvider,
             ICryptoProvider cryptoProvider, IPostBridgeProvider postBridgeProvider, IBankServiceProvider bankServiceProvider)
@@ -38,7 +37,6 @@ namespace ProjectY.Middleware.Core.Implementations
             _secretQuestionDAO = secretQuestionDAO;
             _deviceDAO = deviceDAO;
             _messageProvider = messageProvider;
-            _onboardingDAO = onboardingDAO;
             _logger = logger;
             _bvnServiceProvider = bvnServiceProvider;
             _userDAO = userDAO;
@@ -49,6 +47,105 @@ namespace ProjectY.Middleware.Core.Implementations
             _bankServiceProvider = bankServiceProvider;
         }
 
+        //public async Task<BasicResponse> CompleteOnboarding(CompleteOnboardingDTO request)
+        //{
+        //    _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
+        //    var response = new BasicResponse();
+
+
+        //    if (request.IsValid(out var sourceModel) == false)
+        //    {
+        //        return ErrorResponse.Create<BasicResponse>(
+        //                FaultMode.CLIENT_INVALID_ARGUMENT,
+        //                ResponseCodes.INVALID_INPUT_PARAMETER,
+        //                $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+        //    };
+
+        //    var usernameIsAvailable = await UsernameIsAvailable(request.Username);
+        //    if (!usernameIsAvailable.IsSuccessful)
+        //    {
+        //        return ErrorResponse.Create<BasicResponse>(usernameIsAvailable.FaultType, usernameIsAvailable.Error);
+        //    }
+        //    //var isValidDOB = await _validators.IsValidDOB(request.DateOfBirth);
+        //    //if (!isValidDOB)
+        //    //{
+        //    //    return ErrorResponse.Create<BasicResponse>(
+        //    //            FaultMode.CLIENT_INVALID_ARGUMENT,
+        //    //            ResponseCodes.INVALID_DOB,
+        //    //            _messageProvider.GetMessage(ResponseCodes.INVALID_DOB));
+        //    //}
+
+
+        //    var IsValidPassword = await _validators.IsValidPasword(request.NewPassword.Password);
+        //    if (!IsValidPassword)
+        //    {
+        //        return ErrorResponse.Create<BasicResponse>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_PASSWORD_FORMAT,
+        //               _messageProvider.GetMessage(ResponseCodes.INVALID_PASSWORD_FORMAT));
+        //    }
+
+
+
+        //    //var onboarding = await _onboardingDAO.FindByDevice(request.DeviceId);
+        //    //if (onboarding == null)
+        //    //{
+        //    //    return ErrorResponse.Create<BasicResponse>(FaultMode.REQUESTED_ENTITY_NOT_FOUND, ResponseCodes.REQUEST_NOT_FOUND,
+        //    //            $"{_messageProvider.GetMessage(ResponseCodes.REQUEST_NOT_FOUND)}");
+        //    //};
+
+        //    //var passwordSalt = await _cryptoProvider.GenerateSalt();
+        //    //var password = await _cryptoProvider.GenerateHash(request.NewPassword.Password, passwordSalt);
+
+
+        //    //var user = new User
+        //    //{
+        //    //    PhoneNumber = onboarding.PhoneNumber,
+        //    //    Bvn = onboarding.Bvn,
+        //    //    FirstName = onboarding.FirstName,
+        //    //    LastName = onboarding.LastName,
+        //    //    MiddleName = onboarding.MiddleName,
+        //    //    EmailAddress = onboarding.EmailAddress,
+        //    //    DateOfBirth = onboarding.DateOfBirth,
+        //    //    Gender = onboarding.Gender,
+        //    //    Title = onboarding.Title,
+        //    //    DateCreated = DateTime.Now,
+        //    //    Password = password,
+        //    //    PasswordSalt = passwordSalt,
+        //    //    FailedLoginCount = 0,
+        //    //    ProfileStatus = ProfileStatus.Active,
+        //    //    Username = request.Username
+        //    //};
+
+
+        //    var ticket = _userDAO.Begin();
+        //    _deviceDAO.Join(ticket);
+        //    try
+        //    {
+        //        var userId = await _userDAO.Add(user);
+
+        //        var device = new Device
+        //        {
+        //            DateCreated = DateTime.UtcNow,
+        //            DeviceId = request.DeviceId,
+        //            IsActive = true,
+        //            UserId = userId,
+        //            Model = request.DeviceModel
+        //        };
+        //        await _deviceDAO.Add(device);
+
+        //    }
+        //    catch (Exception e)
+        //    {
+        //        _logger.LogError(e, "Error completing onboarding for {0}", new[] { onboarding.PhoneNumber });
+        //        ticket.Rollback();
+        //        return ErrorResponse.Create<BasicResponse>(FaultMode.SERVER,
+        //                ResponseCodes.GENERAL_ERROR, _messageProvider.GetMessage(ResponseCodes.GENERAL_ERROR));
+        //    }
+        //    response.IsSuccessful = true;
+        //    return response;
+        //}
+
+      
         public async Task<BasicResponse> CompleteOnboarding(CompleteOnboardingDTO request)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
@@ -64,106 +161,38 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            var usernameIsAvailable = await UsernameIsAvailable(request.Username);
-            if (!usernameIsAvailable.IsSuccessful)
+            var user = await _userDAO.FindByUsername(request.Username);
+            if (user == null)
             {
-                return ErrorResponse.Create<BasicResponse>(usernameIsAvailable.FaultType, usernameIsAvailable.Error);
-            }
-            //var isValidDOB = await _validators.IsValidDOB(request.DateOfBirth);
-            //if (!isValidDOB)
-            //{
-            //    return ErrorResponse.Create<BasicResponse>(
-            //            FaultMode.CLIENT_INVALID_ARGUMENT,
-            //            ResponseCodes.INVALID_DOB,
-            //            _messageProvider.GetMessage(ResponseCodes.INVALID_DOB));
-            //}
-
-
-            var IsValidPassword = await _validators.IsValidPasword(request.NewPassword.Password);
-            if (!IsValidPassword)
-            {
-                return ErrorResponse.Create<BasicResponse>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_PASSWORD_FORMAT,
-                       _messageProvider.GetMessage(ResponseCodes.INVALID_PASSWORD_FORMAT));
-            }
-
-           
-
-            var onboarding = await _onboardingDAO.FindByDevice(request.DeviceId);
-            if (onboarding == null)
-            {
-                return ErrorResponse.Create<BasicResponse>(FaultMode.REQUESTED_ENTITY_NOT_FOUND, ResponseCodes.REQUEST_NOT_FOUND,
-                        $"{_messageProvider.GetMessage(ResponseCodes.REQUEST_NOT_FOUND)}");
+                return ErrorResponse.Create<BasicResponse>(FaultMode.REQUESTED_ENTITY_NOT_FOUND, ResponseCodes.USER_NOT_FOUND,
+                        $"{_messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND)}");
             };
 
-            var passwordSalt = await _cryptoProvider.GenerateSalt();
-            var password = await _cryptoProvider.GenerateHash(request.NewPassword.Password, passwordSalt);
 
 
-            var user = new User
-            {
-                PhoneNumber = onboarding.PhoneNumber,
-                Bvn = onboarding.Bvn,
-                FirstName = onboarding.FirstName,
-                LastName = onboarding.LastName,
-                MiddleName = onboarding.MiddleName,
-                EmailAddress = onboarding.EmailAddress,
-                DateOfBirth = onboarding.DateOfBirth,
-                Gender = onboarding.Gender,
-                Title = onboarding.Title,
-                DateCreated = DateTime.Now,
-                Password = password,
-                PasswordSalt = passwordSalt,
-                FailedLoginCount = 0,
-                ProfileStatus = ProfileStatus.Active,
-                Username = request.Username
-            };
-
+            user.ProfileStatus = ProfileStatus.Active;
+            user.OnboardingStatus = OnboardingStatus.Completed;
 
             var ticket = _userDAO.Begin();
-            _secretQuestionDAO.Join(ticket);
-            _onboardingDAO.Join(ticket);
             _deviceDAO.Join(ticket);
             try
             {
-                var userId = await _userDAO.Add(user);
-
+               
                 var device = new Device
                 {
                     DateCreated = DateTime.UtcNow,
                     DeviceId = request.DeviceId,
                     IsActive = true,
-                    UserId = userId,
+                    UserId = user.Id,
                     Model = request.DeviceModel
                 };
                 await _deviceDAO.Add(device);
-
-                var securityQuestions = new List<SecretQuestion>();
-
-                foreach (var securityQuestion in request.SecretQuestions)
-                {
-                    var salt = await _cryptoProvider.GenerateSalt();
-                    var hashedAnswer = await _cryptoProvider.GenerateHash(securityQuestion.Answer, salt);
-                    SecretQuestion newSecurityQuestion = new SecretQuestion
-                    {
-                        Question = securityQuestion.Question.ToLower(),
-                        Answer = hashedAnswer,
-                        AnswerSalt = salt,
-                        UserId = userId,
-                        DateCreated = DateTime.Now,
-                        QuestionReference = Guid.NewGuid().ToString()
-                    };
-                    securityQuestions.Add(newSecurityQuestion);
-                }
-
-                await _secretQuestionDAO.AddMany(securityQuestions);
-
-                onboarding.OnboardingStatus = OnboardingStatus.Completed;
-                await _onboardingDAO.Update(onboarding);
+                await _userDAO.Update(user);
                 ticket.Commit();
             }
             catch (Exception e)
             {
-                _logger.LogError(e, "Error completing onboarding for {0}", new[] { onboarding.PhoneNumber });
+                _logger.LogError(e, "Error completing onboarding for {0}", new[] { request.Username });
                 ticket.Rollback();
                 return ErrorResponse.Create<BasicResponse>(FaultMode.SERVER,
                         ResponseCodes.GENERAL_ERROR, _messageProvider.GetMessage(ResponseCodes.GENERAL_ERROR));
@@ -172,14 +201,13 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-
         public async Task<BasicResponse> InitiateOnboarding(InitiateOnboardingRequestDTO request)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
             var response = new BasicResponse(false);
 
-            if (!request.IsValid(out var sourceModel)) 
+            if (!request.IsValid(out var sourceModel))
             {
                 return ErrorResponse.Create<BasicResponse>(FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER, $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
@@ -215,7 +243,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 AccountNumber = request.AccountNumber ?? null,
                 Username = request.Username,
                 FirstName = request.FirstName,
-                MiddleName =request.MiddleName,
+                MiddleName = request.MiddleName,
                 LastName = request.LastName,
                 EmailAddress = request.EmailAddress,
                 DateOfBirth = Convert.ToDateTime(request.DateOfBirth),
@@ -226,7 +254,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 Password = password,
                 PasswordSalt = passwordSalt,
                 FailedLoginCount = 0,
-                ProfileStatus = ProfileStatus.Active,
+                ProfileStatus = ProfileStatus.Inactive,
                 OnboardingStatus = OnboardingStatus.Started
             };
 
@@ -264,6 +292,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 return ErrorResponse.Create<BasicResponse>(FaultMode.SERVER,
                         ResponseCodes.GENERAL_ERROR, _messageProvider.GetMessage(ResponseCodes.GENERAL_ERROR));
             }
+            response.IsSuccessful = true;
 
             return response;
 

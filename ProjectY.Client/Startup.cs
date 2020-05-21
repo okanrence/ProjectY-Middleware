@@ -48,7 +48,6 @@ namespace ProjectY.Client
 
 
             // DAOs
-            services.AddScoped<IOnboardingDAO, OnboardingDAO>();
             services.AddScoped<IUserDAO, UserDAO>();
             services.AddScoped<IOtpDAO, OtpDAO>();
             services.AddScoped<ISecretQuestionDAO, SecretQuestionDAO>();
