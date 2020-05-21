@@ -25,11 +25,4 @@ namespace ProjectY.Middleware.Core.Models
             DateCreated = DateTime.Now;
         }
     }
-
-    public enum OnboardingStatus
-    {
-        Started = 1,
-        AccountCreated,
-        Completed
-    }
 }

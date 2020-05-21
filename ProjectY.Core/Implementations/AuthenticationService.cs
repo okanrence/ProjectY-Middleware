@@ -139,9 +139,17 @@ namespace ProjectY.Middleware.Core.Implementations
             ticket.Commit();
 
             response.IsSuccessful = true;
-            var loginResponseDTO = new LoginResponseDTO()
+            var userDetails = new UserDTO
             {
-                AuthToken = CustomerSession.AuthToken
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Gender = user.Gender,
+            };
+            var loginResponseDTO = new LoginResponseDTO
+            {
+                AuthToken = CustomerSession.AuthToken,
+                OnboardingStatus = user.OnboardingStatus,
+                UserDetails = userDetails
             };
             response.SetPayload(loginResponseDTO);
 
