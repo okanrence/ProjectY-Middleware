@@ -109,7 +109,7 @@ namespace ProjectY.Middleware.Core.Fakes
             var payload = new CustomerDetailsDTO()
             {
                 DateOfBirth = Convert.ToDateTime("10-05-1933"),
-                EmailAddress = "jane@doe.com",
+                 EmailAddress = "jane@doe.com",
                 FirstName = "OLanrewaju",
                 Gender = "Male",
                 LastName = "Okanrende",

@@ -152,9 +152,38 @@ namespace ProjectY.Middleware.Core.BankService
             }
         }
 
-        public Task<PayloadResponse<CustomerDetailsDTO>> GetCustomer(string accountNumber)
+        public async Task<PayloadResponse<CustomerDetailsDTO>> GetCustomer(string accountNumber)
         {
-            throw new NotImplementedException();
+            var request = new CustomerDetailsRequest(_settings.CountryId, accountNumber)
+            {
+                RequestId = GenerateReference()
+            };
+
+            var response = new PayloadResponse<CustomerDetailsDTO>(false);
+            var serviceResponse = await PostMessage<CustomerDetailsResponse, CustomerDetailsRequest>(request, _fiSettings.CustomerDetailsPath);
+            if (!serviceResponse.IsSuccessful())
+            {
+                response.Error = new ErrorResponse
+                {
+                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
+                };
+                return response;
+            }
+
+            var result = new CustomerDetailsDTO
+            {
+                 DateOfBirth = serviceResponse.DateOfBirth,
+                 EmailAddress = serviceResponse.Email,
+                 FirstName = serviceResponse.FirstName,
+                 Gender = serviceResponse.Gender,
+                 LastName = serviceResponse.LastName,
+                   MiddleName   = serviceResponse.MiddleName,
+                  PhoneNumber = serviceResponse.MobileNo
+            };
+
+            response.IsSuccessful = true;
+            response.SetPayload(result);
+            return response;
         }
     }
 }

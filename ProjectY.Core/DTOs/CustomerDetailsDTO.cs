@@ -14,4 +14,5 @@ namespace ProjectY.Middleware.Core.DTOs
         public string Gender { get; set; }
         public DateTime DateOfBirth { get; set; }
     }
+
 }

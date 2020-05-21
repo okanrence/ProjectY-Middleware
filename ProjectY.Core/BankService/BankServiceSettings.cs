@@ -12,6 +12,7 @@ namespace ProjectY.Middleware.Core.BankService
         public string AppId { get; set; }
         public string AppKey { get; set; }
         public string AccountDetailsPath { get; set; }
+        public string CustomerDetailsPath { get; set; }
         public int Timeout { get; set; }
     }
 }
