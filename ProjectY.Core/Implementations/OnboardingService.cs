@@ -102,7 +102,7 @@ namespace ProjectY.Middleware.Core.Implementations
             var user = new User
             {
                 PhoneNumber = onboarding.PhoneNumber,
-                BVN = onboarding.Bvn,
+                Bvn = onboarding.Bvn,
                 FirstName = onboarding.FirstName,
                 LastName = onboarding.LastName,
                 MiddleName = onboarding.MiddleName,
@@ -173,92 +173,158 @@ namespace ProjectY.Middleware.Core.Implementations
         }
 
 
-        public async Task<PayloadResponse<InitiateOnboardingResponseDTO>> InitiateOnboarding(InitiateOnboardingDTO request)
+        public async Task<BasicResponse> InitiateOnboarding(InitiateOnboardingRequestDTO request)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
-            var response = new PayloadResponse<InitiateOnboardingResponseDTO>(false);
+            var response = new BasicResponse(false);
 
-            if (!request.IsValid(out var sourceModel))
+            if (!request.IsValid(out var sourceModel)) 
             {
-                return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT,
+                return ErrorResponse.Create<BasicResponse>(FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER, $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-
             if (!(await _deviceDAO.IsAvailable(request.DeviceId)))
             {
-                return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(FaultMode.INVALID_OBJECT_STATE,
+                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE,
                     ResponseCodes.DEVICE_NOT_AVAILABLE, _messageProvider.GetMessage(ResponseCodes.DEVICE_NOT_AVAILABLE));
             }
 
-            var phoneAlreadyExists = await _userDAO.FindByPhoneNumber(request.PhoneNumber);
-            if (phoneAlreadyExists != null)
+            if (!(await _userDAO.UsernameIsAvailable(request.Username)))
             {
-                return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(
-                        FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.PHONE_ALREADY_USED,
-                        $"{_messageProvider.GetMessage(ResponseCodes.PHONE_ALREADY_USED)}");
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.INVALID_OBJECT_STATE,
+                        ResponseCodes.USERNAME_ALREADY_TAKEN,
+                        $"{_messageProvider.GetMessage(ResponseCodes.USERNAME_ALREADY_TAKEN)}");
             };
-            Onboarding existingOnboarding = await _onboardingDAO.FindByDevice(request.DeviceId);
 
-            if (existingOnboarding == null)
+            var IsValidPassword = await _validators.IsValidPasword(request.NewPassword.Password);
+            if (!IsValidPassword)
             {
-              
+                return ErrorResponse.Create<BasicResponse>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_PASSWORD_FORMAT,
+                       _messageProvider.GetMessage(ResponseCodes.INVALID_PASSWORD_FORMAT));
+            }
 
-                var onboarding = new Onboarding
+            var passwordSalt = await _cryptoProvider.GenerateSalt();
+            var password = await _cryptoProvider.GenerateHash(request.NewPassword.Password, passwordSalt);
+
+            var user = new User
+            {
+                Bvn = request.Bvn,
+                AccountNumber = request.AccountNumber ?? null,
+                Username = request.Username,
+                FirstName = request.FirstName,
+                MiddleName =request.MiddleName,
+                LastName = request.LastName,
+                EmailAddress = request.EmailAddress,
+                DateOfBirth = Convert.ToDateTime(request.DateOfBirth),
+                PhoneNumber = request.PhoneNumber,
+                Gender = request.Gender,
+                Title = request.Title,
+                DateCreated = DateTime.Now,
+                Password = password,
+                PasswordSalt = passwordSalt,
+                FailedLoginCount = 0,
+                ProfileStatus = ProfileStatus.Active,
+                OnboardingStatus = OnboardingStatus.Started
+            };
+
+            var ticket = _userDAO.Begin();
+            _secretQuestionDAO.Join(ticket);
+            try
+            {
+                var userId = await _userDAO.Add(user);
+
+                var securityQuestions = new List<SecretQuestion>();
+
+                foreach (var securityQuestion in request.SecretQuestions)
                 {
-                    FirstName = request.FirstName,
-                    LastName = request.LastName,
-                    MiddleName = request.MiddleName,
-                    PhoneNumber = request.PhoneNumber,
-                    DeviceId = request.DeviceId,
-                    DateOfBirth = Convert.ToDateTime(request.DateOfBirth),
-                    EmailAddress = request.EmailAddress,
-                    Gender = request.Gender,
-                    Title = request.Title,
-                    OnboardingStatus = OnboardingStatus.Started,
-                    Reference = Guid.NewGuid().ToString(),
-                    Bvn = request.Bvn,
-                    IsExistingCustomer = request.IsExistingCustomer,
-                    AccountNumber = request.AccountNumber
-                };
-
-                await _onboardingDAO.Add(onboarding);
-
-                if (!request.IsExistingCustomer)
-                {
-                    var accountOpeningResponse = await _accountOpeningProvider.CreateAccount(request.Bvn, request.PhoneNumber, request.DateOfBirth);
-
-                    if (!accountOpeningResponse.IsSuccessful)
+                    var salt = await _cryptoProvider.GenerateSalt();
+                    var hashedAnswer = await _cryptoProvider.GenerateHash(securityQuestion.Answer, salt);
+                    SecretQuestion newSecurityQuestion = new SecretQuestion
                     {
-                        return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(accountOpeningResponse.FaultType, accountOpeningResponse.Error);
-                    }
-
-                    onboarding.OnboardingStatus = OnboardingStatus.AccountCreated;
-                    onboarding.AccountNumber = accountOpeningResponse.GetPayload().AccountNumber;
-                    await _onboardingDAO.Update(onboarding);
+                        Question = securityQuestion.Question.ToLower(),
+                        Answer = hashedAnswer,
+                        AnswerSalt = salt,
+                        UserId = userId,
+                        DateCreated = DateTime.Now,
+                        QuestionReference = Guid.NewGuid().ToString()
+                    };
+                    securityQuestions.Add(newSecurityQuestion);
                 }
 
-
-                response.IsSuccessful = true;
-                response.SetPayload(new InitiateOnboardingResponseDTO { Reference = onboarding.Reference, AccountNumber = onboarding.AccountNumber });
-                return response;
+                await _secretQuestionDAO.AddMany(securityQuestions);
+                ticket.Commit();
             }
-            else
+            catch (Exception e)
             {
-                if (new OnboardingStatus[] { OnboardingStatus.Started, OnboardingStatus.AccountCreated }.Contains(existingOnboarding.OnboardingStatus))
-                {
-                    response.IsSuccessful = true;
-                    response.SetPayload(new InitiateOnboardingResponseDTO { Reference = existingOnboarding.Reference, AccountNumber = existingOnboarding.AccountNumber });
-                    return response;
-                }
-                else
-                {
-                    return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(
-                      FaultMode.INVALID_OBJECT_STATE, ResponseCodes.INVALID_REQUEST_STATE, _messageProvider.GetMessage(ResponseCodes.INVALID_REQUEST_STATE));
-                }
+                _logger.LogError(e, "Error starting onboarding for {0}", new[] { request.Username });
+                ticket.Rollback();
+                return ErrorResponse.Create<BasicResponse>(FaultMode.SERVER,
+                        ResponseCodes.GENERAL_ERROR, _messageProvider.GetMessage(ResponseCodes.GENERAL_ERROR));
             }
+
+            return response;
+
+            //Onboarding existingOnboarding = await _onboardingDAO.FindByDevice(request.DeviceId);
+
+            //if (existingOnboarding == null)
+            //{
+
+
+            //    var onboarding = new Onboarding
+            //    {
+            //        FirstName = request.FirstName, 
+            //        LastName = request.LastName,
+            //        MiddleName = request.MiddleName,
+            //        PhoneNumber = request.PhoneNumber,
+            //        DeviceId = request.DeviceId,
+            //        DateOfBirth = Convert.ToDateTime(request.DateOfBirth),
+            //        EmailAddress = request.EmailAddress,
+            //        Gender = request.Gender,
+            //        Title = request.Title,
+            //        OnboardingStatus = OnboardingStatus.Started,
+            //        Reference = Guid.NewGuid().ToString(),
+            //        Bvn = request.Bvn,
+            //        IsExistingCustomer = request.IsExistingCustomer,
+            //        AccountNumber = request.AccountNumber
+            //    };
+
+            //    await _onboardingDAO.Add(onboarding);
+
+            //    if (!request.IsExistingCustomer)
+            //    {
+            //        var accountOpeningResponse = await _accountOpeningProvider.CreateAccount(request.Bvn, request.PhoneNumber, request.DateOfBirth);
+
+            //        if (!accountOpeningResponse.IsSuccessful)
+            //        {
+            //            return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(accountOpeningResponse.FaultType, accountOpeningResponse.Error);
+            //        }
+
+            //        onboarding.OnboardingStatus = OnboardingStatus.AccountCreated;
+            //        onboarding.AccountNumber = accountOpeningResponse.GetPayload().AccountNumber;
+            //        await _onboardingDAO.Update(onboarding);
+            //    }
+
+            //    response.IsSuccessful = true;
+            //    response.SetPayload(new InitiateOnboardingResponseDTO { Reference = onboarding.Reference, AccountNumber = onboarding.AccountNumber });
+            //    return response;
+            //}
+            //else
+            //{
+            //    if (new OnboardingStatus[] { OnboardingStatus.Started, OnboardingStatus.AccountCreated }.Contains(existingOnboarding.OnboardingStatus))
+            //    {
+            //        response.IsSuccessful = true;
+            //        response.SetPayload(new InitiateOnboardingResponseDTO { Reference = existingOnboarding.Reference, AccountNumber = existingOnboarding.AccountNumber });
+            //        return response;
+            //    }
+            //    else
+            //    {
+            //        return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(
+            //          FaultMode.INVALID_OBJECT_STATE, ResponseCodes.INVALID_REQUEST_STATE, _messageProvider.GetMessage(ResponseCodes.INVALID_REQUEST_STATE));
+            //    }
+            //}
         }
 
         public async Task<PayloadResponse<BvnDetailsDTO>> ValidateBvn(string bvn, string dateOfBirth)
@@ -266,6 +332,13 @@ namespace ProjectY.Middleware.Core.Implementations
             _logger.LogInformation($"{nameof(bvn)} => {bvn}; {nameof(dateOfBirth)} => {dateOfBirth}");
 
             var response = new PayloadResponse<BvnDetailsDTO>(false);
+
+            var bvnIsRegistered = await _userDAO.BvnIsRegistered(bvn);
+            if (bvnIsRegistered)
+            {
+                return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.BVN_ALREADY_REGISTERED, _messageProvider.GetMessage(ResponseCodes.BVN_ALREADY_REGISTERED));
+            }
+
             var result = await _bvnServiceProvider.GetBVNDetails(bvn);
 
             if (!result.IsSuccessful)

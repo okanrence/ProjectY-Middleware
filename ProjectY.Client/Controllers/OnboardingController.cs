@@ -15,12 +15,12 @@ namespace ProjectY.Middleware.Client.Controllers
     public class OnboardingController : RootController
     {
         private readonly IOnboardingService _service;
-        private readonly ILogger<OnboardingController> logger;
+        private readonly ILogger<OnboardingController> _logger;
 
         public OnboardingController(IOnboardingService service, ILogger<OnboardingController> logger)
         {
             _service = service;
-            this.logger = logger;
+            _logger = logger;
         }
 
         /// <summary>
@@ -30,14 +30,14 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost()]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public async Task<IActionResult> InitiateOnboarding([FromBody] InitiateOnboardingDTO request)
+        public async Task<IActionResult> InitiateOnboarding([FromBody] InitiateOnboardingRequestDTO request)
         {
             var result = await _service.InitiateOnboarding(request);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
             }
-            return Ok(result.GetPayload());
+            return Ok();
         }
 
         /// <summary>

@@ -16,7 +16,7 @@ namespace ProjectY.Middleware.Core.Models
         public bool IsExistingCustomer { get; set; }
         public DateTime DateCreated { get; set; }
         public OnboardingStatus OnboardingStatus { get; set; }
-        public DateTime? DateOfBirth { get; set; }
+        public DateTime DateOfBirth { get; set; }
         public string Gender { get; set; }
         public string Title { get; set; }
         public string AccountNumber { get; set; }

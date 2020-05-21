@@ -22,7 +22,7 @@ namespace ProjectY.Middleware.Core.Fakes
             return Task.CompletedTask;
         }
 
-        public Task SendSMS(string phoneNumber, string message)
+        public Task SendSMS(string phoneNumber, string message, string accountNumber)
         {
             _logger.LogInformation("Sending SMS to {0} - {1}", new[] { phoneNumber, message });
             return Task.CompletedTask;

@@ -65,6 +65,7 @@ namespace ProjectY.Middleware.Core.Fakes
                     ["E034"] = "Username is already in use",
                     ["E035"] = "Phonenumber is already in use",
                     ["E036"] = "No secret questions found... quite strange!",
+                    ["E037"] = "This bvn is already associated with a profile",
 
                     ["E099"] = "An error occured while processing this request",
                     

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using ProjectY.Middleware.Core.Models;
 
 namespace ProjectY.Middleware.Core.DTOs
 {

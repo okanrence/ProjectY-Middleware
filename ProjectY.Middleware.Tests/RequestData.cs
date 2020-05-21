@@ -7,9 +7,9 @@ namespace ProjectY.Middleware.Tests
 {
     public static class RequestData
     {
-        public static InitiateOnboardingDTO initiateOnboarding()
+        public static InitiateOnboardingRequestDTO initiateOnboarding()
         {
-            var initiateOnboarding = new InitiateOnboardingDTO()
+            var initiateOnboarding = new InitiateOnboardingRequestDTO()
             {
                 FirstName = "Olanrewaju",
                 LastName = "Okanrende",

@@ -1,4 +1,5 @@
-﻿using ProjectY.Middleware.Core.Models;
+﻿using System;
+using ProjectY.Middleware.Core.Models;
 using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.DAO
@@ -12,5 +13,6 @@ namespace ProjectY.Middleware.Core.DAO
         Task<User> FindByUsername(string username);
         Task<bool> UsernameIsAvailable(string username);
         Task Update(User user);
+        Task<bool> BvnIsRegistered(string bvn);
     }
 }
