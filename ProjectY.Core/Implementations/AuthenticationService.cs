@@ -124,7 +124,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 AuthToken = Guid.NewGuid().ToString(),
                 DateCreated = DateTime.Now
             };
-
+            var lastLoginDate = user.LastLogin;
             user.LastLogin = CustomerSession.DateCreated;
 
             var ticket = _sessionDAO.Begin();
@@ -147,6 +147,7 @@ namespace ProjectY.Middleware.Core.Implementations
                     FirstName = user.FirstName,
                     LastName = user.LastName,
                     Gender = user.Gender,
+                    LastLogin = lastLoginDate
                 }
             };
             response.IsSuccessful = true;

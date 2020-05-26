@@ -145,7 +145,7 @@ namespace ProjectY.Middleware.Core.Implementations
         //    return response;
         //}
 
-      
+
         public async Task<BasicResponse> CompleteOnboarding(CompleteOnboardingDTO request)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
@@ -177,7 +177,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _deviceDAO.Join(ticket);
             try
             {
-               
+
                 var device = new Device
                 {
                     DateCreated = DateTime.UtcNow,
@@ -292,6 +292,20 @@ namespace ProjectY.Middleware.Core.Implementations
                 return ErrorResponse.Create<BasicResponse>(FaultMode.SERVER,
                         ResponseCodes.GENERAL_ERROR, _messageProvider.GetMessage(ResponseCodes.GENERAL_ERROR));
             }
+
+            if (!request.IsExistingCustomer)
+            {
+                _ = Task.Run(() =>
+                  {
+                      var accountOpeningResponse = _accountOpeningProvider.CreateAccount(request.Bvn, request.PhoneNumber, request.DateOfBirth).Result;
+
+                      user.OnboardingStatus = OnboardingStatus.AccountCreated;
+                      user.AccountNumber = accountOpeningResponse.GetPayload().AccountNumber;
+                      _userDAO.Update(user);
+                  });
+
+            }
+
             response.IsSuccessful = true;
 
             return response;

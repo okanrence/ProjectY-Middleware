@@ -1,3 +1,5 @@
+using System;
+
 namespace ProjectY.Middleware.Core.DTOs
 {
     public class UserDTO
@@ -5,5 +7,6 @@ namespace ProjectY.Middleware.Core.DTOs
         public string FirstName { get; set; }
         public string LastName { get; set; }
         public string Gender { get; set; }
+        public DateTime? LastLogin { get; set; }
     }
 }
