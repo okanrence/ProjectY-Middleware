@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Models;
@@ -26,10 +27,13 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ICryptoProvider _cryptoProvider;
         private readonly IBankServiceProvider _bankServiceProvider;
         private readonly IPostBridgeProvider _postBridgeProvider;
+        private readonly IDocumentDAO _documentDAO;
+        private readonly SystemSettings _settings;
+        private readonly IDocumentManager _documentManager;
 
         public OnboardingService(
             IBvnServiceProvider bvnServiceProvider, ILogger<OnboardingService> logger,
-            IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO,
+            IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO, IDocumentManager documentManager, IDocumentDAO documentDAO, IOptions<SystemSettings> settings,
             IMessageProvider messageProvider, IUserDAO userDAO, IValidators validators, IAccountOpeningProvider accountOpeningProvider,
             ICryptoProvider cryptoProvider, IPostBridgeProvider postBridgeProvider, IBankServiceProvider bankServiceProvider)
         {
@@ -45,6 +49,9 @@ namespace ProjectY.Middleware.Core.Implementations
             _cryptoProvider = cryptoProvider;
             _postBridgeProvider = postBridgeProvider;
             _bankServiceProvider = bankServiceProvider;
+            _documentDAO = documentDAO;
+            _settings = settings.Value;
+            _documentManager = documentManager;
         }
 
         //public async Task<BasicResponse> CompleteOnboarding(CompleteOnboardingDTO request)
@@ -168,15 +175,31 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND)}");
             };
 
+            var reference = Guid.NewGuid().ToString();
+            var fileName = $"{reference}.{request.Signature.Extension}";
+            var filePath = $"{_settings.SignatureDirectory}\\{user.Id}";
+            var docType = DocumentType.SIGNATURE;
 
-
-            user.ProfileStatus = ProfileStatus.Active;
-            user.OnboardingStatus = OnboardingStatus.Completed;
 
             var ticket = _userDAO.Begin();
             _deviceDAO.Join(ticket);
+            _documentDAO.Join(ticket);
             try
             {
+                var file = await _documentManager.SaveDocument(filePath, fileName, request.Signature.RawData);
+
+
+                var signatureDocument = new Document
+                {
+                    Path = file,
+                    Reference = reference,
+                    UserId = user.Id,
+                    Type = docType,
+                    DateCreated = DateTime.Now
+                };
+
+                user.ProfileStatus = ProfileStatus.Active;
+                user.OnboardingStatus = OnboardingStatus.Completed;
 
                 var device = new Device
                 {
@@ -186,6 +209,8 @@ namespace ProjectY.Middleware.Core.Implementations
                     UserId = user.Id,
                     Model = request.DeviceModel
                 };
+                await _documentDAO.Add(signatureDocument);
+
                 await _deviceDAO.Add(device);
                 await _userDAO.Update(user);
                 ticket.Commit();
@@ -193,7 +218,9 @@ namespace ProjectY.Middleware.Core.Implementations
             catch (Exception e)
             {
                 _logger.LogError(e, "Error completing onboarding for {0}", new[] { request.Username });
+                _ = _documentManager.RemoveDocument($"{filePath}\\{fileName}");
                 ticket.Rollback();
+
                 return ErrorResponse.Create<BasicResponse>(FaultMode.SERVER,
                         ResponseCodes.GENERAL_ERROR, _messageProvider.GetMessage(ResponseCodes.GENERAL_ERROR));
             }
@@ -295,14 +322,10 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (!request.IsExistingCustomer)
             {
-                _ = Task.Run(() =>
-                  {
-                      var accountOpeningResponse = _accountOpeningProvider.CreateAccount(request.Bvn, request.PhoneNumber, request.DateOfBirth).Result;
-
-                      user.OnboardingStatus = OnboardingStatus.AccountCreated;
-                      user.AccountNumber = accountOpeningResponse.GetPayload().AccountNumber;
-                      _userDAO.Update(user);
-                  });
+                var accountOpeningResponse = await _accountOpeningProvider.CreateAccount(request.Bvn, request.PhoneNumber, request.DateOfBirth);
+                user.OnboardingStatus = OnboardingStatus.AccountCreated;
+                user.AccountNumber = accountOpeningResponse.GetPayload().AccountNumber;
+               await _userDAO.Update(user);
 
             }
 

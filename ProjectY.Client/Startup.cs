@@ -53,12 +53,14 @@ namespace ProjectY.Client
             services.AddScoped<ISecretQuestionDAO, SecretQuestionDAO>();
             services.AddScoped<ISessionDAO, SessionDAO>();
             services.AddScoped<IDeviceDAO, DeviceDAO>();
+            services.AddScoped<IDocumentDAO, DocumentDAO>();
 
             // Utilities
             services.AddScoped<ICryptoProvider, CryptoProvider>();
             services.AddScoped<IMessageProvider, MessageProvider>();
             services.AddScoped<IValidators, Validators>();
             services.AddScoped<IOtpService, OtpService>();
+            services.AddScoped<IDocumentManager, DocumentManager>();
 
 
             //Filters

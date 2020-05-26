@@ -10,10 +10,10 @@ namespace ProjectY.Middleware.Core.DTOs
         public string Username { get; set; }
         public string DeviceId { get; set; }
         public string DeviceModel { get; set; }
+        public DocumentDTO Signature { get; set; }
 
         public bool IsValid(out string sourceModel)
         {
-            sourceModel = string.Empty;
             if (string.IsNullOrEmpty(DeviceId))
             {
                 sourceModel = "DeviceId";
@@ -29,9 +29,11 @@ namespace ProjectY.Middleware.Core.DTOs
                 sourceModel = "Username";
                 return false;
             }
-                            
-          
-           
+            if (!Signature.IsValid(out sourceModel))
+            {
+                return false;
+            }
+
             return true;
         }
 
