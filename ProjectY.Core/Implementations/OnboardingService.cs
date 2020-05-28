@@ -214,6 +214,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 await _deviceDAO.Add(device);
                 await _userDAO.Update(user);
                 ticket.Commit();
+                response.IsSuccessful = true;
             }
             catch (Exception e)
             {
@@ -224,7 +225,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 return ErrorResponse.Create<BasicResponse>(FaultMode.SERVER,
                         ResponseCodes.GENERAL_ERROR, _messageProvider.GetMessage(ResponseCodes.GENERAL_ERROR));
             }
-            response.IsSuccessful = true;
+          
             return response;
         }
 
