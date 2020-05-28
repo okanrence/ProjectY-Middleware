@@ -46,6 +46,8 @@ namespace ProjectY.Middleware.Tests
             var dbInitializer = provider.GetRequiredService<IDbInitializer>();
 
             dbInitializer.TruncateTables();
+            var userId = dbInitializer.SeedUser().Result;
+            dbInitializer.SeedSecreteQuestion(userId);
 
         }
 

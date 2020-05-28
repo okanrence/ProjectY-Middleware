@@ -41,14 +41,15 @@ namespace ProjectY.Middleware.Tests
             response.Error.Should().BeNull();      
         }
 
-        [Fact(Skip ="Incomplete")]
-        public async Task WhenPhoneIsAlreadyUsed_ShouldFail()
+        [Fact]
+        public async Task WhenUserNameIsAlreadyTaken_ShouldFail()
         {
+            _initiateOnboardingRequest.Username = "tester1";
             var response = await _sut.InitiateOnboarding(_initiateOnboardingRequest);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
-                .And.Subject.Should().BeEquivalentTo(ResponseCodes.USER_ALREADY_EXIST);
+                .And.Subject.Should().BeEquivalentTo(ResponseCodes.USERNAME_ALREADY_TAKEN);
 
         }
     }

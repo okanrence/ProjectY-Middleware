@@ -16,7 +16,7 @@ namespace ProjectY.Middleware.Tests
 
             var initiateOnboarding = new InitiateOnboardingRequestDTO()
             {
-                Username = "tester1",
+                Username = "tester2",
                 NewPassword = new NewPasswordDTO
                 {
                     Password = "Tester@123",
