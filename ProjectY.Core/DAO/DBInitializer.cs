@@ -90,7 +90,7 @@ namespace ProjectY.Middleware.Tests
         public async Task TruncateTables()
         {
             var sql = @"TRUNCATE TABLE SecretQuestions; 
-                        --TRUNCATE TABLE Users";
+                        TRUNCATE TABLE Users";
             //add other tables here
             if (_dbConnection.State != ConnectionState.Open)
             {

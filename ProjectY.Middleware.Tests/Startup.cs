@@ -14,6 +14,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.IO;
 using System.Text;
+using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Tests
 {
@@ -43,11 +44,7 @@ namespace ProjectY.Middleware.Tests
             AuthenticationService = provider.GetRequiredService<IAuthenticationService>();
             OtpService = provider.GetRequiredService<IOtpService>();
 
-            var dbInitializer = provider.GetRequiredService<IDbInitializer>();
-
-            dbInitializer.TruncateTables();
-            var userId = dbInitializer.SeedUser().Result;
-            dbInitializer.SeedSecreteQuestion(userId);
+            InitializeData(provider).Wait();
 
         }
 
@@ -105,6 +102,15 @@ namespace ProjectY.Middleware.Tests
             return services;
         }
 
+        public async Task InitializeData(IServiceProvider provider)
+        {
+
+            var dbInitializer = provider.GetRequiredService<IDbInitializer>();
+
+            await dbInitializer.TruncateTables();
+            var userId = await dbInitializer.SeedUser();
+            await dbInitializer.SeedSecreteQuestion(userId);
+        }
         public static Startup Create()
         {
             return new Startup();
