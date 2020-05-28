@@ -20,9 +20,5 @@ PRIMARY KEY CLUSTERED
 ) ON [PRIMARY]
 GO
 
-ALTER TABLE [dbo].[Devices]  WITH CHECK ADD  CONSTRAINT [FK_Devices_ValidUser] FOREIGN KEY([userId])
-REFERENCES [dbo].[Users] ([Id])
-GO
 
-ALTER TABLE [dbo].[Devices] CHECK CONSTRAINT [FK_Devices_ValidUser]
 GO
