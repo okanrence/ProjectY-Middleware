@@ -56,6 +56,8 @@ namespace ProjectY.Middleware.Tests
             //Services
             services.AddScoped<IOnboardingService, OnboardingService>();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
+            services.AddScoped<IUserService, UserService>();
+            services.AddScoped<IAccountService, AccountService>();
             services.AddScoped<IOtpService, OtpService>();
 
 
@@ -65,6 +67,7 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<ISecretQuestionDAO, SecretQuestionDAO>();
             services.AddScoped<IDeviceDAO, DeviceDAO>();
             services.AddScoped<ISessionDAO, SessionDAO>();
+            services.AddScoped<IDocumentDAO, DocumentDAO>();
             services.AddScoped<IOtpDAO, OtpDAO>();
 
             //Utilities
@@ -72,6 +75,7 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<ICryptoProvider, CryptoProvider>();
             services.AddScoped<IMessageProvider, MessageProvider>();
             services.AddScoped<IValidators, Validators>();
+            services.AddScoped<IDocumentManager, DocumentManager>();
 
             //Fakes
             services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
@@ -79,6 +83,8 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<IPostBridgeProvider, FakePostBridgeProvider>();
             services.AddScoped<INotifier, FakeNotifier>();
             services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
+            services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
+            services.AddScoped<IAccountOpeningProvider, FakeAccountOpeningProvider>();
 
             //concrete
             services.AddScoped<IOtpService, OtpService>();

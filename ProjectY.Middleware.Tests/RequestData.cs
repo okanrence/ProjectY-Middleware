@@ -9,19 +9,32 @@ namespace ProjectY.Middleware.Tests
     {
         public static InitiateOnboardingRequestDTO initiateOnboarding()
         {
+            var questions = new SecretQuestionDTO[] { 
+            new SecretQuestionDTO{Question = "My name", Answer = "John"},
+            new SecretQuestionDTO{Question = "My position", Answer="Team leader"}
+            };
+
             var initiateOnboarding = new InitiateOnboardingRequestDTO()
             {
-                FirstName = "Olanrewaju",
-                LastName = "Okanrende",
-                MiddleName = "O",
-                PhoneNumber = "08029034598",
+                Username = "tester1",
+                NewPassword = new NewPasswordDTO
+                {
+                    Password = "Tester@123",
+                    ConfirmPassword = "Tester@123"
+                },
+                SecretQuestions = questions,
+                Bvn = "22200000001",
+                FirstName = "John",
+                LastName = "Doe1",
+                MiddleName = "OA.",
+                PhoneNumber = "08000000001",
+                EmailAddress = "john1@doe.com",
+                DateOfBirth = "01-May-1956",
+                Gender = "Male",
+                Title = "Mr",
+                IsExistingCustomer = true,
                 DeviceId = "ABCD123456",
                 AccountNumber = "01232091827",
-                IsExistingCustomer = true,
-                EmailAddress = "jane@doe.com",
-                DateOfBirth = "22-May-1779",
-                Gender = "Male",
-                Title = "Mr"
 
             };
 
