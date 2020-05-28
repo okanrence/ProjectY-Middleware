@@ -42,6 +42,11 @@ namespace ProjectY.Middleware.Tests
             OnboardingService = provider.GetRequiredService<IOnboardingService>();
             AuthenticationService = provider.GetRequiredService<IAuthenticationService>();
             OtpService = provider.GetRequiredService<IOtpService>();
+
+            var dbInitializer = provider.GetRequiredService<IDbInitializer>();
+
+            dbInitializer.TruncateTables();
+
         }
 
         private static IServiceCollection ConfigureServices(IConfigurationRoot config)
@@ -69,6 +74,7 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<ISessionDAO, SessionDAO>();
             services.AddScoped<IDocumentDAO, DocumentDAO>();
             services.AddScoped<IOtpDAO, OtpDAO>();
+            services.AddScoped<IDbInitializer, DbInitializer>();
 
             //Utilities
             services.AddScoped<ICodeGenerator, CodeGenerator>();
