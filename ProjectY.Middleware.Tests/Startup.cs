@@ -5,6 +5,7 @@ using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.Fakes;
 using ProjectY.Middleware.Core.Implementations;
+using ProjectY.Middleware.Core.Models;
 using ProjectY.Middleware.Core.OtpProvider;
 using ProjectY.Middleware.Core.Providers;
 using ProjectY.Middleware.Core.Utilities;
@@ -13,6 +14,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -22,9 +24,12 @@ namespace ProjectY.Middleware.Tests
     {
         public IUserDAO UserDAO { get; }
         public IOtpDAO OtpDAO { get; }
+        public ISecretQuestionDAO SecretQuestionDAO { get; }
         public IOnboardingService OnboardingService { get; }
         public IAuthenticationService AuthenticationService { get; }
         public IOtpService OtpService { get; }
+        public IUserService UserService { get; }
+        public ICryptoProvider CryptoProvider { get; set; }
 
         public Startup()
         {
@@ -40,9 +45,12 @@ namespace ProjectY.Middleware.Tests
 
             UserDAO = provider.GetRequiredService<IUserDAO>();
             OtpDAO = provider.GetRequiredService<IOtpDAO>();
+            SecretQuestionDAO = provider.GetRequiredService<ISecretQuestionDAO>();
             OnboardingService = provider.GetRequiredService<IOnboardingService>();
             AuthenticationService = provider.GetRequiredService<IAuthenticationService>();
             OtpService = provider.GetRequiredService<IOtpService>();
+            UserService = provider.GetRequiredService<IUserService>();
+            CryptoProvider = provider.GetRequiredService<ICryptoProvider>();
 
             InitializeData(provider).Wait();
 
@@ -109,7 +117,8 @@ namespace ProjectY.Middleware.Tests
 
             await dbInitializer.TruncateTables();
             var userId = await dbInitializer.SeedUser();
-            await dbInitializer.SeedSecreteQuestion(userId);
+            await dbInitializer.SeedSecreteQuestion(userId.First());
+            await dbInitializer.SeedDevice(userId.First());
         }
         public static Startup Create()
         {

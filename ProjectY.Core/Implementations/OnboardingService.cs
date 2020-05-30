@@ -240,6 +240,12 @@ namespace ProjectY.Middleware.Core.Implementations
                         ResponseCodes.INVALID_INPUT_PARAMETER, $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
+            if (await _userDAO.BvnIsRegistered(request.Bvn))
+            {
+                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE,
+                        ResponseCodes.BVN_ALREADY_REGISTERED, $"{_messageProvider.GetMessage(ResponseCodes.BVN_ALREADY_REGISTERED)} -{sourceModel}");
+            }
+
             if (!(await _deviceDAO.IsAvailable(request.DeviceId)))
             {
                 return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE,
@@ -289,20 +295,20 @@ namespace ProjectY.Middleware.Core.Implementations
             _secretQuestionDAO.Join(ticket);
             try
             {
-                var userId = await _userDAO.Add(user);
+                user.Id = await _userDAO.Add(user);
 
                 var securityQuestions = new List<SecretQuestion>();
 
                 foreach (var securityQuestion in request.SecretQuestions)
                 {
                     var salt = await _cryptoProvider.GenerateSalt();
-                    var hashedAnswer = await _cryptoProvider.GenerateHash(securityQuestion.Answer, salt);
+                    var hashedAnswer = await _cryptoProvider.GenerateHash(securityQuestion.Answer.ToLower(), salt);
                     SecretQuestion newSecurityQuestion = new SecretQuestion
                     {
                         Question = securityQuestion.Question.ToLower(),
                         Answer = hashedAnswer,
                         AnswerSalt = salt,
-                        UserId = userId,
+                        UserId = user.Id,
                         DateCreated = DateTime.Now,
                         QuestionReference = Guid.NewGuid().ToString()
                     };

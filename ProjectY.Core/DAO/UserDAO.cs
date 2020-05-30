@@ -110,6 +110,7 @@ namespace ProjectY.Middleware.Core.DAO
         {
             string sql = @"UPDATE Users 
                           SET   BVN = @BVN, 
+                                AccountNumber = @AccountNumber,
                                 Pin = @Pin,
                                 PinSalt = @PinSalt,
                                 --Password = @Password,
