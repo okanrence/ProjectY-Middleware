@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Xunit;
 
+[assembly: CollectionBehavior(DisableTestParallelization =true)]
 namespace ProjectY.Middleware.Tests
 {
    public class InitiateOnboardingTests
