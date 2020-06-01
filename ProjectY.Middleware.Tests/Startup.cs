@@ -5,6 +5,7 @@ using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.Fakes;
 using ProjectY.Middleware.Core.Implementations;
+using ProjectY.Middleware.Core.Models;
 using ProjectY.Middleware.Core.OtpProvider;
 using ProjectY.Middleware.Core.Providers;
 using ProjectY.Middleware.Core.Utilities;
@@ -13,7 +14,9 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.IO;
+using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Tests
 {
@@ -21,9 +24,12 @@ namespace ProjectY.Middleware.Tests
     {
         public IUserDAO UserDAO { get; }
         public IOtpDAO OtpDAO { get; }
+        public ISecretQuestionDAO SecretQuestionDAO { get; }
         public IOnboardingService OnboardingService { get; }
         public IAuthenticationService AuthenticationService { get; }
         public IOtpService OtpService { get; }
+        public IUserService UserService { get; }
+        public ICryptoProvider CryptoProvider { get; set; }
 
         public Startup()
         {
@@ -39,9 +45,15 @@ namespace ProjectY.Middleware.Tests
 
             UserDAO = provider.GetRequiredService<IUserDAO>();
             OtpDAO = provider.GetRequiredService<IOtpDAO>();
+            SecretQuestionDAO = provider.GetRequiredService<ISecretQuestionDAO>();
             OnboardingService = provider.GetRequiredService<IOnboardingService>();
             AuthenticationService = provider.GetRequiredService<IAuthenticationService>();
             OtpService = provider.GetRequiredService<IOtpService>();
+            UserService = provider.GetRequiredService<IUserService>();
+            CryptoProvider = provider.GetRequiredService<ICryptoProvider>();
+
+            InitializeData(provider).Wait();
+
         }
 
         private static IServiceCollection ConfigureServices(IConfigurationRoot config)
@@ -56,6 +68,8 @@ namespace ProjectY.Middleware.Tests
             //Services
             services.AddScoped<IOnboardingService, OnboardingService>();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
+            services.AddScoped<IUserService, UserService>();
+            services.AddScoped<IAccountService, AccountService>();
             services.AddScoped<IOtpService, OtpService>();
 
 
@@ -65,13 +79,16 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<ISecretQuestionDAO, SecretQuestionDAO>();
             services.AddScoped<IDeviceDAO, DeviceDAO>();
             services.AddScoped<ISessionDAO, SessionDAO>();
+            services.AddScoped<IDocumentDAO, DocumentDAO>();
             services.AddScoped<IOtpDAO, OtpDAO>();
+            services.AddScoped<IDbInitializer, DbInitializer>();
 
             //Utilities
             services.AddScoped<ICodeGenerator, CodeGenerator>();
             services.AddScoped<ICryptoProvider, CryptoProvider>();
             services.AddScoped<IMessageProvider, MessageProvider>();
             services.AddScoped<IValidators, Validators>();
+            services.AddScoped<IDocumentManager, DocumentManager>();
 
             //Fakes
             services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
@@ -79,6 +96,8 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<IPostBridgeProvider, FakePostBridgeProvider>();
             services.AddScoped<INotifier, FakeNotifier>();
             services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
+            services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
+            services.AddScoped<IAccountOpeningProvider, FakeAccountOpeningProvider>();
 
             //concrete
             services.AddScoped<IOtpService, OtpService>();
@@ -91,6 +110,16 @@ namespace ProjectY.Middleware.Tests
             return services;
         }
 
+        public async Task InitializeData(IServiceProvider provider)
+        {
+
+            var dbInitializer = provider.GetRequiredService<IDbInitializer>();
+
+            await dbInitializer.TruncateTables();
+            var userId = await dbInitializer.SeedUser();
+            await dbInitializer.SeedSecreteQuestion(userId.First());
+            await dbInitializer.SeedDevice(userId.First());
+        }
         public static Startup Create()
         {
             return new Startup();

@@ -9,24 +9,25 @@ using System.Text;
 using System.Threading.Tasks;
 using Xunit;
 
+
 namespace ProjectY.Middleware.Tests
 {
     public class SendOtpTest
     {
         readonly IOtpService _sut;
         readonly Startup _testStartup;
-        private static InitiateOnboardingRequestDTO _initiateOnboardingRequest;
+        private static InitiateOnboardingRequestDTO _initiateOnboardingRequestWithAccount;
         public SendOtpTest()
         {
             _testStartup = Startup.Create();
             _sut = _testStartup.OtpService;
-            _initiateOnboardingRequest = RequestData.initiateOnboarding();
+            _initiateOnboardingRequestWithAccount = RequestData.initiateOnboardingWithAccount();
         }
 
         [Fact]
         public async Task ShouldSendOTP()
         {
-            var response = await _sut.SendOtp(_initiateOnboardingRequest.PhoneNumber, OtpPurpose.ONBOARDING);
+            var response = await _sut.SendOtp(_initiateOnboardingRequestWithAccount.PhoneNumber, OtpPurpose.ONBOARDING);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeTrue();
         }
@@ -36,21 +37,21 @@ namespace ProjectY.Middleware.Tests
     {
         readonly IOtpService _sut;
         readonly Startup _testStartup;
-        private static InitiateOnboardingRequestDTO _initiateOnboardingRequest;
+        private static InitiateOnboardingRequestDTO _initiateOnboardingRequestWithAccount;
         public ValidateOtpTest()
         {
             _testStartup = Startup.Create();
             _sut = _testStartup.OtpService;
-            _initiateOnboardingRequest = RequestData.initiateOnboarding();
+            _initiateOnboardingRequestWithAccount = RequestData.initiateOnboardingWithAccount();
         }
 
         [Fact]
         public async Task WhenUserHasNoOtp_ShouldFail()
         {
-            _initiateOnboardingRequest.PhoneNumber = string.Empty;
+            _initiateOnboardingRequestWithAccount.PhoneNumber = string.Empty;
             var response = await 
                 _sut.ValidateOtp(
-                    _initiateOnboardingRequest.PhoneNumber,
+                    _initiateOnboardingRequestWithAccount.PhoneNumber,
                     "000000", OtpPurpose.ONBOARDING);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
@@ -58,12 +59,12 @@ namespace ProjectY.Middleware.Tests
                 .And.Subject.Should().BeEquivalentTo(ResponseCodes.INVALID_OTP);
         }
 
-        [Fact]
+        [Fact(Skip ="Incomplete")]
         public async Task WhenOtpHasExpired_ShouldFail()
         {
             var response = await
                 _sut.ValidateOtp(
-                    _initiateOnboardingRequest.PhoneNumber,
+                    _initiateOnboardingRequestWithAccount.PhoneNumber,
                     "955813", OtpPurpose.ONBOARDING);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
@@ -76,7 +77,7 @@ namespace ProjectY.Middleware.Tests
         {
             var response = await
                 _sut.ValidateOtp(
-                    _initiateOnboardingRequest.PhoneNumber,
+                    _initiateOnboardingRequestWithAccount.PhoneNumber,
                     "000000", OtpPurpose.ONBOARDING);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();

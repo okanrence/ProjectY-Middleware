@@ -21,10 +21,7 @@ namespace ProjectY.Middleware.Core.DAO
             string sql = @"INSERT INTO Devices (UserId, DeviceId, Model, IsActive, DateCreated) 
                         Values 
                             (@UserId, @DeviceId, @Model, @IsActive, @DateCreated)";
-            if (_dbConnection.State != ConnectionState.Open)
-            {
-                _dbConnection.Open();
-            }
+         
             await _dbConnection.ExecuteAsync(sql, device, UnitOfWorkSession?.GetDbTransaction());
         }
 

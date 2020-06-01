@@ -7,25 +7,28 @@ using System.Text;
 using System.Threading.Tasks;
 using Xunit;
 
+[assembly: CollectionBehavior(DisableTestParallelization =true)]
 namespace ProjectY.Middleware.Tests
 {
    public class InitiateOnboardingTests
     {
         readonly IOnboardingService _sut;
         readonly Startup _testStartup;
-        private static InitiateOnboardingRequestDTO _initiateOnboardingRequest;
+        private static InitiateOnboardingRequestDTO _initiateOnboardingRequestWithAccount;
+        private static InitiateOnboardingRequestDTO _initiateOnboardingRequestWithoutAccount;
         public InitiateOnboardingTests()
         {
             _testStartup = Startup.Create();
             _sut = _testStartup.OnboardingService;
-            _initiateOnboardingRequest = RequestData.initiateOnboarding();
+            _initiateOnboardingRequestWithAccount = RequestData.initiateOnboardingWithAccount();
+            _initiateOnboardingRequestWithoutAccount = RequestData.initiateOnboardingWithOutAccount();
         }
 
         [Fact]
         public async Task WhenRequestObjectIsInvalid_ShouldFail()
         {
-            _initiateOnboardingRequest.PhoneNumber = string.Empty;
-            var response = await _sut.InitiateOnboarding(_initiateOnboardingRequest);
+            _initiateOnboardingRequestWithAccount.PhoneNumber = string.Empty;
+            var response = await _sut.InitiateOnboarding(_initiateOnboardingRequestWithAccount);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -33,23 +36,56 @@ namespace ProjectY.Middleware.Tests
         }
 
         [Fact]
-        public async Task AddNewUser_ShouldSucceed()
+        public async Task WhenBVNIsAlreadyTaken_ShouldFail()
         {
-            var response = await _sut.InitiateOnboarding(_initiateOnboardingRequest);
+            _initiateOnboardingRequestWithoutAccount.Bvn = "22200000001";
+            var response = await _sut.InitiateOnboarding(_initiateOnboardingRequestWithoutAccount);
+            response.Should().NotBeNull();
+            response.IsSuccessful.Should().BeFalse();
+            response.Error.ErrorCode.Should().NotBeNullOrEmpty()
+                .And.Subject.Should().BeEquivalentTo(ResponseCodes.BVN_ALREADY_REGISTERED);
+        }
+
+
+        [Fact]
+        public async Task WhenUserNameIsAlreadyTaken_ShouldFail()
+        {
+            _initiateOnboardingRequestWithAccount.Username = "Maintester1";
+            var response = await _sut.InitiateOnboarding(_initiateOnboardingRequestWithAccount);
+            response.Should().NotBeNull();
+            response.IsSuccessful.Should().BeFalse();
+            response.Error.ErrorCode.Should().NotBeNullOrEmpty()
+                .And.Subject.Should().BeEquivalentTo(ResponseCodes.USERNAME_ALREADY_TAKEN);
+        }
+
+        [Fact]
+        public async Task WhenUserPasswordFormatIsInvalid_ShouldFail()
+        {
+            _initiateOnboardingRequestWithAccount.NewPassword.Password = "password";
+            _initiateOnboardingRequestWithAccount.NewPassword.ConfirmPassword = "password";
+            var response = await _sut.InitiateOnboarding(_initiateOnboardingRequestWithAccount);
+            response.Should().NotBeNull();
+            response.IsSuccessful.Should().BeFalse();
+            response.Error.ErrorCode.Should().NotBeNullOrEmpty()
+                .And.Subject.Should().BeEquivalentTo(ResponseCodes.INVALID_PASSWORD_FORMAT);
+        }
+
+        [Fact]
+        public async Task AddNewUserWithAccountNumber_ShouldSucceed()
+        {
+            var response = await _sut.InitiateOnboarding(_initiateOnboardingRequestWithAccount);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeTrue();
             response.Error.Should().BeNull();      
         }
 
-        [Fact(Skip ="Incomplete")]
-        public async Task WhenPhoneIsAlreadyUsed_ShouldFail()
+        [Fact]
+        public async Task AddNewUserWithoutAccountNumber_ShouldSucceed()
         {
-            var response = await _sut.InitiateOnboarding(_initiateOnboardingRequest);
+            var response = await _sut.InitiateOnboarding(_initiateOnboardingRequestWithoutAccount);
             response.Should().NotBeNull();
-            response.IsSuccessful.Should().BeFalse();
-            response.Error.ErrorCode.Should().NotBeNullOrEmpty()
-                .And.Subject.Should().BeEquivalentTo(ResponseCodes.USER_ALREADY_EXIST);
-
+            response.IsSuccessful.Should().BeTrue();
+            response.Error.Should().BeNull();
         }
     }
 
@@ -65,39 +101,36 @@ namespace ProjectY.Middleware.Tests
             _completeOnboardingRequest = RequestData.completeOnboarding();
         }
 
-        //[Fact]
-        //public async Task WhenRequestObjectIsInvalid_ShouldFail()
-        //{
-        //   // _completeOnboardingRequest.PhoneNumber = string.Empty;
-        //    var response = await _sut.CompleteOnboarding(_completeOnboardingRequest);
-        //    response.Should().NotBeNull();
-        //    response.IsSuccessful.Should().BeFalse();
-        //    response.Error.ErrorCode.Should().NotBeNullOrEmpty()
-        //        .And.Subject.Should().BeEquivalentTo(ResponseCodes.INVALID_INPUT_PARAMETER);
-        //}
+        [Fact]
+        public async Task WhenRequestObjectIsInvalid_ShouldFail()
+        {
+            _completeOnboardingRequest.Username = string.Empty;
+            var response = await _sut.CompleteOnboarding(_completeOnboardingRequest);
+            response.Should().NotBeNull();
+            response.IsSuccessful.Should().BeFalse();
+            response.Error.ErrorCode.Should().NotBeNullOrEmpty()
+                .And.Subject.Should().BeEquivalentTo(ResponseCodes.INVALID_INPUT_PARAMETER);
+        }
 
-        //[Fact]
-        //public async Task WhenDateOfBirthIsNOtValid_ShouldFail()
-        //{
-        //    _completeOnboardingRequest.DateOfBirth = Convert.ToDateTime("2020-04-18");
-        //    var response = await _sut.CompleteOnboarding(_completeOnboardingRequest);
-        //    response.Should().NotBeNull();
-        //    response.IsSuccessful.Should().BeFalse();
-        //    response.Error.ErrorCode.Should().NotBeNullOrEmpty()
-        //        .And.Subject.Should().BeEquivalentTo(ResponseCodes.INVALID_DOB);
-        //}
+        [Fact]
+        public async Task WhenUsernameIsNOtValid_ShouldFail()
+        {
+            _completeOnboardingRequest.Username = "teslim";
+            var response = await _sut.CompleteOnboarding(_completeOnboardingRequest);
+            response.Should().NotBeNull();
+            response.IsSuccessful.Should().BeFalse();
+            response.Error.ErrorCode.Should().NotBeNullOrEmpty()
+                .And.Subject.Should().BeEquivalentTo(ResponseCodes.USER_NOT_FOUND);
+        }
 
-        //[Fact]
-        //public async Task WhenPasswordFormatIsNOtValid_ShouldFail()
-        //{
-        //    _completeOnboardingRequest.NewPassword.Password = "test";
-        //    _completeOnboardingRequest.NewPassword.ConfirmPassword = "test";
-        //    var response = await _sut.CompleteOnboarding(_completeOnboardingRequest);
-        //    response.Should().NotBeNull();
-        //    response.IsSuccessful.Should().BeFalse();
-        //    response.Error.ErrorCode.Should().NotBeNullOrEmpty()
-        //        .And.Subject.Should().BeEquivalentTo(ResponseCodes.INVALID_PASSWORD_FORMAT);
-        //}
+        [Fact]
+        public async Task AddNewDevice_ShouldSucceed()
+        {
+            var response = await _sut.CompleteOnboarding(_completeOnboardingRequest);
+            response.Should().NotBeNull();
+            response.IsSuccessful.Should().BeTrue();
+            response.Error.Should().BeNull();
+        }
 
         //[Fact]
         //public async Task WhenUserIsNotFoundFromOnboarding_ShouldFail()

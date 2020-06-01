@@ -7,22 +7,67 @@ namespace ProjectY.Middleware.Tests
 {
     public static class RequestData
     {
-        public static InitiateOnboardingRequestDTO initiateOnboarding()
+        public static InitiateOnboardingRequestDTO initiateOnboardingWithAccount()
         {
+            var questions = new SecretQuestionDTO[] { 
+            new SecretQuestionDTO{Question = "My name", Answer = "John4"},
+            new SecretQuestionDTO{Question = "My position", Answer="Team leader4"}
+            };
+
             var initiateOnboarding = new InitiateOnboardingRequestDTO()
             {
-                FirstName = "Olanrewaju",
-                LastName = "Okanrende",
-                MiddleName = "O",
-                PhoneNumber = "08029034598",
-                DeviceId = "ABCD123456",
-                AccountNumber = "01232091827",
-                IsExistingCustomer = true,
-                EmailAddress = "jane@doe.com",
-                DateOfBirth = "22-May-1779",
+                Username = "Tester1",
+                NewPassword = new NewPasswordDTO
+                {
+                    Password = "Tester1@123",
+                    ConfirmPassword = "Tester1@123"
+                },
+                SecretQuestions = questions,
+                Bvn = "22200000004",
+                FirstName = "John",
+                LastName = "Doe4",
+                MiddleName = "OA.",
+                PhoneNumber = "08000000002",
+                EmailAddress = "john4@doe.com",
+                DateOfBirth = "01-May-1956",
                 Gender = "Male",
-                Title = "Mr"
+                Title = "Mr",
+                IsExistingCustomer = true,
+                DeviceId = "ABCD000004",
+                AccountNumber = "01232091827",
 
+            };
+
+            return initiateOnboarding;
+        }
+
+        public static InitiateOnboardingRequestDTO initiateOnboardingWithOutAccount()
+        {
+            var questions = new SecretQuestionDTO[] {
+            new SecretQuestionDTO{Question = "My name", Answer = "John5"},
+            new SecretQuestionDTO{Question = "My position", Answer="Team leader5"}
+            };
+
+            var initiateOnboarding = new InitiateOnboardingRequestDTO()
+            {
+                Username = "Tester5",
+                NewPassword = new NewPasswordDTO
+                {
+                    Password = "Tester5@123",
+                    ConfirmPassword = "Tester5@123"
+                },
+                SecretQuestions = questions,
+                Bvn = "22200000005",
+                FirstName = "John",
+                LastName = "Doe5",
+                MiddleName = "OA.",
+                PhoneNumber = "08000000003",
+                EmailAddress = "john5@doe.com",
+                DateOfBirth = "01-May-1956",
+                Gender = "Male",
+                Title = "Mr",
+                IsExistingCustomer = false,
+                DeviceId = "ABCD000005",
             };
 
             return initiateOnboarding;
@@ -36,7 +81,12 @@ namespace ProjectY.Middleware.Tests
 
                 DeviceId = "ABCD123456",
                 DeviceModel = "Nokia",
-                Username = "test1"
+                Username = "maintester1",
+                Signature = new DocumentDTO
+                {
+                    Extension = "png",
+                    RawData = "TUFJTlRFU1RFUjE="
+                }
             };
 
             return initiateOnboarding;
@@ -47,10 +97,64 @@ namespace ProjectY.Middleware.Tests
             var loginRequestDTO = new LoginRequestDTO()
             {
                 DeviceId = "ABCD123456",
-                Username = "09012345632",
-                Password = "Test123"
+                Username = "Maintester1",
+                Password = "Maintester1@123"
             };
             return loginRequestDTO;
+        }
+
+        public static CreatePinDTO addPinRequest()
+        {
+            var newPin = new CreatePinDTO
+            {
+                NewPin = new NewPinDTO
+                {
+                    Pin = "214365",
+                    ConfirmPin = "214365"
+                }
+            };
+
+            return newPin;
+        }
+
+        public static ChangePinDTO changePinRequest()
+        {
+            var changePin = new ChangePinDTO
+            {
+                OldPin = "214365",
+                NewPin = new NewPinDTO
+                {
+                    Pin = "214366",
+                    ConfirmPin = "214366"
+                }
+            };
+
+            return changePin;
+        }
+
+        public static CompletePinResetDTO completePinResetRequest()
+        {
+            var completePinResetDto = new CompletePinResetDTO {  
+                Answer = new AnswerDTO { Answer = "answer", QuestionReference = "questionReference"},
+                NewPin = new NewPinDTO { Pin = "214366", ConfirmPin = "214366"}
+            };
+
+            return completePinResetDto;
+        }
+
+        public static ChangePasswordDTO changePasswordRequest()
+        {
+            var changePassword = new ChangePasswordDTO
+            {
+                OldPassword = "Maintester1@123",
+                NewPassword = new NewPasswordDTO
+                {
+                    Password = "Maintester1@124",
+                    ConfirmPassword = "Maintester1@124"
+                }
+            };
+
+            return changePassword;
         }
     }
 }

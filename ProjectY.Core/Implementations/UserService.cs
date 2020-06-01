@@ -335,7 +335,7 @@ namespace ProjectY.Middleware.Core.Implementations
                        $"{_messageProvider.GetMessage(ResponseCodes.NO_QUESTIONS)}");
             }
 
-            var verifySecretQuestion = await _cryptoProvider.AreEqual(request.Answer.Answer,
+            var verifySecretQuestion = await _cryptoProvider.AreEqual(request.Answer.Answer.ToLower(),
                 secretQuestion.Answer, secretQuestion.AnswerSalt);
             if (!verifySecretQuestion)
             {
@@ -422,7 +422,7 @@ namespace ProjectY.Middleware.Core.Implementations
                        ResponseCodes.NO_QUESTIONS,
                        $"{_messageProvider.GetMessage(ResponseCodes.NO_QUESTIONS)}");
             }
-            var verifySecretQuestion = await _cryptoProvider.AreEqual(request.Answer.Answer,
+            var verifySecretQuestion = await _cryptoProvider.AreEqual(request.Answer.Answer.ToLower(),
                 secretQuestion.Answer, secretQuestion.AnswerSalt);
             if (!verifySecretQuestion)
             {
