@@ -80,8 +80,8 @@ namespace ProjectY.Middleware.Core.OtpProvider
                 var otp = await _otpDAO.Find(phoneNumber, otpPurpose);
             if (otp == null)
             {
-                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.PHONENUMBER_NOT_CORRECT,
-                                                           _messageProvider.GetMessage(ResponseCodes.PHONENUMBER_NOT_CORRECT));
+                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.INVALID_OTP,
+                                                           _messageProvider.GetMessage(ResponseCodes.INVALID_OTP));
             }
 
             if ((DateTime.UtcNow > otp.DateCreated.AddMinutes(_settings.OtpDuration)))

@@ -44,7 +44,6 @@ namespace ProjectY.Middleware.Core.DTOs
         public const string PHONE_ALREADY_USED = "E035";
         public const string NO_QUESTIONS = "E036";
         public const string BVN_ALREADY_REGISTERED = "E037";
-        public const string PHONENUMBER_NOT_CORRECT = "E038";
 
 
 
