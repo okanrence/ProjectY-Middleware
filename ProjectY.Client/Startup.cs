@@ -22,6 +22,7 @@ using System.Net.Http;
 using ProjectY.Middleware.Core.AccountOpening;
 using ProjectY.Middleware.Core.BankService;
 using ProjectY.Middleware.Core.SmsService;
+using Newtonsoft.Json.Converters;
 
 namespace ProjectY.Client
 {
@@ -38,6 +39,7 @@ namespace ProjectY.Client
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddControllers();
+           
 
 
             services.AddScoped<IOnboardingService, OnboardingService>();

@@ -4,7 +4,13 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.BankService
 {
+
     public class AccountDetailsResponse : BaseResponse
+    {
+        public AccountInformation Account { get; set; }
+    }
+
+    public class AccountInformation
     {
         public string CustomerId { get; set; }
         public string AccountNumber { get; set; }

@@ -72,8 +72,7 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<IAccountService, AccountService>();
             services.AddScoped<IOtpService, OtpService>();
 
-
-            // DAOs
+            //DAOs
             services.AddScoped<IUserDAO, UserDAO>();
             services.AddScoped<IOtpDAO, OtpDAO>();
             services.AddScoped<ISecretQuestionDAO, SecretQuestionDAO>();
@@ -99,12 +98,11 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
             services.AddScoped<IAccountOpeningProvider, FakeAccountOpeningProvider>();
 
-            //concrete
+            //Concrete
             services.AddScoped<IOtpService, OtpService>();
 
             var connection = config.GetConnectionString("ApplicationConnection");
             services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));
-
             services.Configure<SystemSettings>(opt => config.GetSection("SystemSettings").Bind(opt));
 
             return services;
@@ -112,9 +110,7 @@ namespace ProjectY.Middleware.Tests
 
         public async Task InitializeData(IServiceProvider provider)
         {
-
             var dbInitializer = provider.GetRequiredService<IDbInitializer>();
-
             await dbInitializer.TruncateTables();
             var userId = await dbInitializer.SeedUser();
             await dbInitializer.SeedSecreteQuestion(userId.First());

@@ -116,6 +116,7 @@ namespace ProjectY.Middleware.Core.DAO
                                 --Password = @Password,
                                 --PasswordSalt = @PasswordSalt,
                                 LastLogin = @LastLogin,
+                                Cif = @Cif,
                                 FailedLoginCount = @FailedLoginCount,
                                 ProfileStatus = @ProfileStatus,
                                 OnboardingStatus = @OnboardingStatus

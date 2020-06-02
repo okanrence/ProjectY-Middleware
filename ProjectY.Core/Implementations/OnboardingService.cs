@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -177,7 +178,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var reference = Guid.NewGuid().ToString();
             var fileName = $"{reference}.{request.Signature.Extension}";
-            var filePath = $"{_settings.SignatureDirectory}\\{user.Id}";
+            var filePath = $"{_settings.SignatureDirectory}{Path.DirectorySeparatorChar}{user.Id}";
             var docType = DocumentType.SIGNATURE;
 
 
@@ -186,8 +187,16 @@ namespace ProjectY.Middleware.Core.Implementations
             _documentDAO.Join(ticket);
             try
             {
-                var file = await _documentManager.SaveDocument(filePath, fileName, request.Signature.RawData);
+                var bankDetails = await _bankServiceProvider.GetAccount(user.AccountNumber);
 
+                if (!bankDetails.IsSuccessful)
+                {
+                    return ErrorResponse.Create<BasicResponse>(FaultMode.SERVER,
+                      ResponseCodes.ACCOUNT_NOT_FOUND, _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_FOUND));
+                }
+                user.Cif = bankDetails.GetPayload().Cif;
+
+                var file = await _documentManager.SaveDocument(filePath, fileName, request.Signature.RawData);
 
                 var signatureDocument = new Document
                 {
@@ -219,7 +228,7 @@ namespace ProjectY.Middleware.Core.Implementations
             catch (Exception e)
             {
                 _logger.LogError(e, "Error completing onboarding for {0}", new[] { request.Username });
-                _ = _documentManager.RemoveDocument($"{filePath}\\{fileName}");
+                _ = _documentManager.RemoveDocument($"{filePath}{Path.DirectorySeparatorChar}{fileName}");
                 ticket.Rollback();
 
                 return ErrorResponse.Create<BasicResponse>(FaultMode.SERVER,
