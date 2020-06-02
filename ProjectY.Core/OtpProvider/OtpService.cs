@@ -30,10 +30,10 @@ namespace ProjectY.Middleware.Core.OtpProvider
             _messageProvider = messageProvider;
             _notifier = notifier;
         }
-        public async Task<BasicResponse> SendOtp(string username, OtpPurpose otpPurpose)
+        public async Task<BasicResponse> SendOtp(string phoneNumber, OtpPurpose otpPurpose)
         {
             var result = new BasicResponse(false);
-            var otp = await _otpDAO.Find(username, otpPurpose);
+            var otp = await _otpDAO.Find(phoneNumber, otpPurpose);
             var code = await _codeGenerator.Generate(_settings.CodeLength);
             var salt = await _cryptoProvider.GenerateSalt();
             var message = GenerateMessage(code, otpPurpose);
@@ -46,7 +46,7 @@ namespace ProjectY.Middleware.Core.OtpProvider
                     Code = await _cryptoProvider.GenerateHash(code, salt),
                     Salt = salt,
                     Purpose = otpPurpose,
-                    UserId = username,
+                    PhoneNumber = phoneNumber,
                     DateCreated = DateTime.UtcNow,
                     IsActive = true
                 };
@@ -64,7 +64,7 @@ namespace ProjectY.Middleware.Core.OtpProvider
 
             ticket.Commit();
 
-            _ = _notifier.SendSMS(username, message);
+            _ = _notifier.SendSMS(phoneNumber, message);
             result.IsSuccessful = true;
             return result;
         }
@@ -75,13 +75,13 @@ namespace ProjectY.Middleware.Core.OtpProvider
             return string.Format(template, code);
         }
 
-        public async Task<BasicResponse> ValidateOtp(string username, string otpValue, OtpPurpose otpPurpose)
+        public async Task<BasicResponse> ValidateOtp(string phoneNumber, string otpValue, OtpPurpose otpPurpose)
         {
-                var otp = await _otpDAO.Find(username, otpPurpose);
+                var otp = await _otpDAO.Find(phoneNumber, otpPurpose);
             if (otp == null)
             {
-                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.INVALID_OTP,
-                                                           _messageProvider.GetMessage(ResponseCodes.INVALID_OTP));
+                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.PHONENUMBER_NOT_CORRECT,
+                                                           _messageProvider.GetMessage(ResponseCodes.PHONENUMBER_NOT_CORRECT));
             }
 
             if ((DateTime.UtcNow > otp.DateCreated.AddMinutes(_settings.OtpDuration)))
@@ -96,7 +96,7 @@ namespace ProjectY.Middleware.Core.OtpProvider
                     _messageProvider.GetMessage(ResponseCodes.INVALID_OTP));
             }
 
-            await _otpDAO.Deactivate(username, otpPurpose);
+            await _otpDAO.Deactivate(phoneNumber, otpPurpose);
 
 
             return new BasicResponse(true);

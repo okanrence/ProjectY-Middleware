@@ -19,7 +19,7 @@ namespace ProjectY.Middleware.Core.DAO
         {
            
                 string query = @" INSERT INTO OTPs
-                                 (userid,
+                                 (phonenumber,
                                   salt,
                                   code,
                                   isactive,
@@ -27,7 +27,7 @@ namespace ProjectY.Middleware.Core.DAO
                                   purpose)
                                 VALUES
                                 ( 
-                                  @UserId,
+                                  @PhoneNumber,
                                   @Salt,
                                   @Code,
                                   @isactive,
@@ -41,18 +41,18 @@ namespace ProjectY.Middleware.Core.DAO
 
        
 
-        public async Task Deactivate(string userId, OtpPurpose purpose)
+        public async Task Deactivate(string phonenumber, OtpPurpose purpose)
         {
             string query = @"UPDATE OTPs 
                              SET isactive = 0 
-                             WHERE userId = @userId AND purpose = @purpose";
-            await _dbConnection.ExecuteAsync(query, new { userId, purpose }, UnitOfWorkSession?.GetDbTransaction());
+                             WHERE phonenumber = @phonenumber AND purpose = @purpose";
+            await _dbConnection.ExecuteAsync(query, new { phonenumber, purpose }, UnitOfWorkSession?.GetDbTransaction());
         }
 
-        public async Task<Otp> Find(string userId, OtpPurpose purpose)
+        public async Task<Otp> Find(string phonenumber, OtpPurpose purpose)
         {
-            var query = @"SELECT * FROM OTPs WHERE userId = @userId AND purpose = @purpose and Isactive = 1"; //we are only interested in active OTP
-            return await _dbConnection.QueryFirstOrDefaultAsync<Otp>(query, new { userId, purpose });
+            var query = @"SELECT * FROM OTPs WHERE phonenumber = @phonenumber AND purpose = @purpose and Isactive = 1"; //we are only interested in active OTP
+            return await _dbConnection.QueryFirstOrDefaultAsync<Otp>(query, new { phonenumber, purpose });
         }
 
         public async Task Update(Otp otp)
