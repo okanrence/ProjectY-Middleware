@@ -1,4 +1,5 @@
 ﻿using FluentAssertions;
+using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Models;
 using ProjectY.Middleware.Core.OtpProvider;
@@ -38,34 +39,36 @@ namespace ProjectY.Middleware.Tests
         readonly IOtpService _sut;
         readonly Startup _testStartup;
         private static InitiateOnboardingRequestDTO _initiateOnboardingRequestWithAccount;
+
+        private static Otp _expiredOtp;
+        private readonly IOtpDAO _otpDAO;
         public ValidateOtpTest()
         {
             _testStartup = Startup.Create();
             _sut = _testStartup.OtpService;
             _initiateOnboardingRequestWithAccount = RequestData.initiateOnboardingWithAccount();
+
+            _expiredOtp = RequestData.expiredOtp();
+            _otpDAO = _testStartup.OtpDAO;
         }
 
         [Fact]
-        public async Task WhenUserHasNoOtp_ShouldFail()
+        public async Task WhenPhoneNumberIsNotCorrect_ShouldFail()
         {
-            _initiateOnboardingRequestWithAccount.PhoneNumber = string.Empty;
             var response = await 
-                _sut.ValidateOtp(
-                    _initiateOnboardingRequestWithAccount.PhoneNumber,
-                    "000000", OtpPurpose.ONBOARDING);
+                _sut.ValidateOtp("01232123123", "000000", OtpPurpose.ONBOARDING);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
-                .And.Subject.Should().BeEquivalentTo(ResponseCodes.INVALID_OTP);
+                .And.Subject.Should().BeEquivalentTo(ResponseCodes.PHONENUMBER_NOT_CORRECT);
         }
 
-        [Fact(Skip ="Incomplete")]
+        [Fact]
         public async Task WhenOtpHasExpired_ShouldFail()
         {
+            await _otpDAO.Add(_expiredOtp);
             var response = await
-                _sut.ValidateOtp(
-                    _initiateOnboardingRequestWithAccount.PhoneNumber,
-                    "955813", OtpPurpose.ONBOARDING);
+                _sut.ValidateOtp(_expiredOtp.PhoneNumber, "123456", OtpPurpose.ONBOARDING);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -75,6 +78,7 @@ namespace ProjectY.Middleware.Tests
         [Fact]
         public async Task WhenOtpIsNotCorrect_ShouldFail()
         {
+            await _sut.SendOtp(_initiateOnboardingRequestWithAccount.PhoneNumber, OtpPurpose.ONBOARDING);
             var response = await
                 _sut.ValidateOtp(
                     _initiateOnboardingRequestWithAccount.PhoneNumber,
@@ -83,6 +87,19 @@ namespace ProjectY.Middleware.Tests
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
                 .And.Subject.Should().BeEquivalentTo(ResponseCodes.INVALID_OTP);
+        }
+
+        [Fact]
+        public async Task WhenOTPIsValid_ShouldSucceed()
+        {
+            await _sut.SendOtp(_initiateOnboardingRequestWithAccount.PhoneNumber, OtpPurpose.ONBOARDING);
+            var response = await
+                _sut.ValidateOtp(
+                    _initiateOnboardingRequestWithAccount.PhoneNumber,
+                    "123456", OtpPurpose.ONBOARDING);
+            response.Should().NotBeNull();
+            response.IsSuccessful.Should().BeTrue();
+            response.Error.Should().BeNull();
         }
     }
 }

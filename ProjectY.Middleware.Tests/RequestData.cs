@@ -1,4 +1,5 @@
 ﻿using ProjectY.Middleware.Core.DTOs;
+using ProjectY.Middleware.Core.Models;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -155,6 +156,21 @@ namespace ProjectY.Middleware.Tests
             };
 
             return changePassword;
+        }
+
+        public static Otp expiredOtp()
+        {
+            var expiredOtp = new Otp
+            {
+                Code = "bB0SPq9/nyQRKJwUthyTk74EU8oikkBBBKQZn/8k7/E=",
+                Salt = "3D7o5ZmVW++7rDWpFaXT+G8NDN32pp4hYm7pXuUlR1A=",
+                Purpose = OtpPurpose.ONBOARDING,
+                PhoneNumber = "08000000002",
+                DateCreated = DateTime.Parse("2020-06- 02 12:53:28.483"),
+                IsActive = true
+            };
+
+            return expiredOtp;
         }
     }
 }

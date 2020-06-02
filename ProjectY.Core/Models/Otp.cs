@@ -7,7 +7,7 @@ namespace ProjectY.Middleware.Core.Models
     public class Otp
     {
         public long Id { get; set; }
-        public string UserId { get; set; }
+        public string PhoneNumber { get; set; }
         public string Salt { get; set; }
         public string Code { get; set; }
         public bool IsActive { get; set; }
