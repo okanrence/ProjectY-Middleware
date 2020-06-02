@@ -60,7 +60,7 @@ namespace ProjectY.Middleware.Tests
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
-                .And.Subject.Should().BeEquivalentTo(ResponseCodes.PHONENUMBER_NOT_CORRECT);
+                .And.Subject.Should().BeEquivalentTo(ResponseCodes.INVALID_OTP);
         }
 
         [Fact]
