@@ -46,6 +46,7 @@ namespace ProjectY.Client
             services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IAccountService, AccountService>();
+            services.AddScoped<ITransferService, TransferService>();
 
 
 
@@ -56,6 +57,7 @@ namespace ProjectY.Client
             services.AddScoped<ISessionDAO, SessionDAO>();
             services.AddScoped<IDeviceDAO, DeviceDAO>();
             services.AddScoped<IDocumentDAO, DocumentDAO>();
+            services.AddScoped<IFundsTransferDAO, FundsTransferDAO>();
 
             // Utilities
             services.AddScoped<ICryptoProvider, CryptoProvider>();

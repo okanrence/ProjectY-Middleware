@@ -66,6 +66,14 @@
             <param name="request"></param>
             <returns></returns>
         </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.FundsTransferController.IntraBankTransfer(ProjectY.Middleware.Core.DTOs.IntraBankTransferRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Perform intrabank transfers
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.InitiateOnboarding(ProjectY.Middleware.Core.DTOs.InitiateOnboardingRequestDTO)">
             <summary>
             Initiate Onboarding
