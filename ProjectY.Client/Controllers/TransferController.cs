@@ -13,12 +13,12 @@ namespace ProjectY.Middleware.Client.Controllers
 {
     [ApiController]
     [Route("api/v1/transfer")]
-    public class FundsTransferController : RootController
+    public class TransferController : RootController
     {
-        private readonly ILogger<FundsTransferController> _logger;
+        private readonly ILogger<TransferController> _logger;
         private readonly ITransferService _service;
 
-        public FundsTransferController(ILogger<FundsTransferController> logger, ITransferService transferService)
+        public TransferController(ILogger<TransferController> logger, ITransferService transferService)
         {
             _logger = logger;
             _service = transferService;
