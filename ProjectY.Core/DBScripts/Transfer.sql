@@ -1,19 +1,21 @@
-﻿/****** Object:  Table [dbo].[FundsTransfer]    Script Date: 6/3/2020 10:11:25 AM ******/
+﻿/****** Object:  Table [dbo].[Transfer]    Script Date: 6/3/2020 10:11:25 AM ******/
 SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE TABLE [dbo].[FundsTransfer](
+CREATE TABLE [dbo].[Transfer](
 	[Id] [bigint] IDENTITY(1,1) NOT NULL,
 	[UserId] [bigint] NOT NULL,
 	[SourceAccountNumber] [varchar](50) NOT NULL,
 	[DestinationAccountNumber] [varchar](50) NOT NULL,
+	[DestinationBankCode] [varchar] (20) NOT NULL,
 	[Amount] [decimal](18, 0) NOT NULL,
 	[Narration] [nvarchar](max) NOT NULL,
 	[ClientReference] [nvarchar](500) NOT NULL,
 	[TransferStatus] [int] NOT NULL,
+	[ErrorCode] [varchar] (20) NULL,
 	[TransferType] [int] NOT NULL,
 	[DateCreated] [datetime] NOT NULL,
  CONSTRAINT [PK_FundsTransfer] PRIMARY KEY CLUSTERED 

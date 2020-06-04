@@ -9,5 +9,8 @@ namespace ProjectY.Middleware.Core
     public interface ITransferService
     {
         Task<BasicResponse> Transfer(AuthenticatedTransferRequest request, long userId);
+        Task<BasicResponse> SelfTransfer(TransferRequest request, long userId);
+        Task<PayloadResponse<AccountResponseDTO>> GetAccountName(string accountNumber, string bankCode);
+
     }
 }

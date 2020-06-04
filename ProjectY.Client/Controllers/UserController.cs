@@ -68,6 +68,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// Change User's Password
         /// </summary>
         /// <param name="request"></param>
+        /// <param name="user"></param>
         /// <returns></returns>
         [HttpPut("password")]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -137,6 +138,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// Complete Pin Reset
         /// </summary>
         /// <param name="request"></param>
+        /// <param name="user"></param>
         /// <returns></returns>
         [HttpPut("pin/reset")]
         [ProducesResponseType(StatusCodes.Status200OK)]

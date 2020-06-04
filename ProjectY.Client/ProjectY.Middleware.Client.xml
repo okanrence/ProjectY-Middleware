@@ -61,6 +61,7 @@
             Complete Onboarding
             </summary>
             <param name="request"></param>
+            <param name="user"></param>
             <returns></returns>
         </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.ValidateBvn(ProjectY.Middleware.Core.DTOs.ValidateBvnDTO)">
@@ -89,16 +90,32 @@
             Send otp to user
             </summary>
             <param name="request"></param>
+            <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.OtpController.ValidateOtp(ProjectY.Middleware.Core.DTOs.ValidateOtpDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.FundsTransferController.Transfer(ProjectY.Middleware.Core.DTOs.AuthenticatedTransferRequest,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
             <summary>
-            validate otp sent to user
+            Perform bank transfers
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.FundsTransferController.SelfTransfer(ProjectY.Middleware.Core.DTOs.TransferRequest,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Perform transfers to self accounts
             </summary>
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.GetPinStatus(ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.FundsTransferController.GetAccountName(ProjectY.Middleware.Core.DTOs.AccountRequestDTO)">
+            <summary>
+            Get the name of an account number
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.InitiateOnboarding(ProjectY.Middleware.Core.DTOs.InitiateOnboardingRequestDTO)">
             <summary>
             Check if customer has set up pin
             </summary>
