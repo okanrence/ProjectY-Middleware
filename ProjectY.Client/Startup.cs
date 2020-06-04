@@ -57,7 +57,7 @@ namespace ProjectY.Client
             services.AddScoped<ISessionDAO, SessionDAO>();
             services.AddScoped<IDeviceDAO, DeviceDAO>();
             services.AddScoped<IDocumentDAO, DocumentDAO>();
-            services.AddScoped<IFundsTransferDAO, FundsTransferDAO>();
+            services.AddScoped<ITransferDAO, TransferDAO>();
 
             // Utilities
             services.AddScoped<ICryptoProvider, CryptoProvider>();

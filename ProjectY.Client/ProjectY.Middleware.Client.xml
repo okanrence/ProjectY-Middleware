@@ -66,9 +66,9 @@
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.FundsTransferController.IntraBankTransfer(ProjectY.Middleware.Core.DTOs.AuthenticatedTransferRequest,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.FundsTransferController.Transfer(ProjectY.Middleware.Core.DTOs.AuthenticatedTransferRequest,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
             <summary>
-            Perform intrabank transfers
+            Perform bank transfers
             </summary>
             <param name="request"></param>
             <param name="user"></param>

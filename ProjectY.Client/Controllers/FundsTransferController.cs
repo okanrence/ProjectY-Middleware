@@ -42,5 +42,42 @@ namespace ProjectY.Middleware.Client.Controllers
             }
             return Ok();
         }
+
+        /// <summary>
+        /// Perform transfers to self accounts
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="user"></param>
+        /// <returns></returns>
+
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> SelfTransfer([FromBody] TransferRequest request, [FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.SelfTransfer(request, user.UserId);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok();
+        }
+
+        /// <summary>
+        /// Get the name of an account number
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> GetAccountName([FromBody] AccountRequestDTO request)
+        {
+            var result = await _service.GetAccountName(request);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+        }
     }
 }

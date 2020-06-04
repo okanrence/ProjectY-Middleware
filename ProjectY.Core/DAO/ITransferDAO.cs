@@ -6,9 +6,9 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.DAO
 {
-    public interface IFundsTransferDAO : IBaseConnection
+    public interface ITransferDAO : IBaseConnection
     {
-        Task<long> Add(FundsTransfer fundsTransfer);
-        Task Update(FundsTransfer fundsTransfer);
+        Task<long> Add(Transfer transfer);
+        Task Update(Transfer transfer);
     }
 }
