@@ -27,7 +27,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _fundsTransferDAO = fundsTransferDAO;
         }
 
-        public async Task<BasicResponse> IntraBankTransfer(IntraBankTransferRequestDTO request, long userId)
+        public async Task<BasicResponse> Transfer(AuthenticatedTransferRequest request, long userId)
         {
             var response = new BasicResponse(false);
 
@@ -54,8 +54,8 @@ namespace ProjectY.Middleware.Core.Implementations
             var fundsTransfer = new FundsTransfer
             {
                 UserId = userId,
-                SourceAccountNumber = request.SourceAccountNumber,
-                DestinationAccountNumber = request.DestinationAccountNumber,
+                SourceAccountNumber = request.SourceAccountId,
+                DestinationAccountNumber = request.DestinationAccountId,
                 Amount = request.Amount,
                 Narration = request.Narration,
                 ClientReference = request.ClientReference,
@@ -67,23 +67,21 @@ namespace ProjectY.Middleware.Core.Implementations
             var tranferRequest = new TransferRequestDTO
             {
                 Amount = request.Amount,
-                SourceAccountId = request.SourceAccountNumber,
-                DestinationAccountId = request.DestinationAccountNumber,
+                SourceAccountId = request.SourceAccountId,
+                DestinationAccountId = request.DestinationAccountId,
                 Narration = request.Narration
             };
 
-            var transferCreated = await _fundsTransferDAO.Add(fundsTransfer);
+            fundsTransfer.Id = await _fundsTransferDAO.Add(fundsTransfer);
             var transferResponse = await _bankServiceProvider.Transfer(tranferRequest, request.ClientReference);
             
             if (!transferResponse.IsSuccessful)
             {
-                fundsTransfer.Id = transferCreated;
                 fundsTransfer.TransferStatus = TransferStatus.Failed;
                 await _fundsTransferDAO.Update(fundsTransfer);
                 return transferResponse;
             }
 
-            fundsTransfer.Id = transferCreated;
             fundsTransfer.TransferStatus = TransferStatus.Successful;
             await _fundsTransferDAO.Update(fundsTransfer);
 

@@ -12,7 +12,7 @@ using ProjectY.Middleware.Core.DTOs;
 namespace ProjectY.Middleware.Client.Controllers
 {
     [ApiController]
-    [Route("api/v1/funds/transfer")]
+    [Route("api/v1/transfers")]
     public class FundsTransferController : RootController
     {
         private readonly ILogger<FundsTransferController> _logger;
@@ -25,17 +25,17 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         /// <summary>
-        /// Perform intrabank transfers
+        /// Perform bank transfers
         /// </summary>
         /// <param name="request"></param>
         /// <param name="user"></param>
         /// <returns></returns>
-        [HttpPost("intrabank")]
+        
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> IntraBankTransfer([FromBody] IntraBankTransferRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
+        public async Task<IActionResult> Transfer([FromBody] AuthenticatedTransferRequest request, [FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.IntraBankTransfer(request, user.UserId);
+            var result = await _service.Transfer(request, user.UserId);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);

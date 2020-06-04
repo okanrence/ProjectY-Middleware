@@ -8,6 +8,6 @@ namespace ProjectY.Middleware.Core
 {
     public interface ITransferService
     {
-        Task<BasicResponse> IntraBankTransfer(IntraBankTransferRequestDTO request, long userId);
+        Task<BasicResponse> Transfer(AuthenticatedTransferRequest request, long userId);
     }
 }
