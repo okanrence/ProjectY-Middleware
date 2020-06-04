@@ -37,6 +37,7 @@
             Change User's Password
             </summary>
             <param name="request"></param>
+            <param name="user"></param>
             <returns></returns>
         </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.CustomerController.InitiatePasswordReset(ProjectY.Middleware.Core.DTOs.InitiatePasswordResetRequestDTO)">
@@ -64,6 +65,7 @@
             Complete Pin Reset
             </summary>
             <param name="request"></param>
+            <param name="user"></param>
             <returns></returns>
         </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.FundsTransferController.Transfer(ProjectY.Middleware.Core.DTOs.AuthenticatedTransferRequest,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
@@ -72,6 +74,21 @@
             </summary>
             <param name="request"></param>
             <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.FundsTransferController.SelfTransfer(ProjectY.Middleware.Core.DTOs.TransferRequest,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Perform transfers to self accounts
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.FundsTransferController.GetAccountName(ProjectY.Middleware.Core.DTOs.AccountRequestDTO)">
+            <summary>
+            Get the name of an account number
+            </summary>
+            <param name="request"></param>
             <returns></returns>
         </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.InitiateOnboarding(ProjectY.Middleware.Core.DTOs.InitiateOnboardingRequestDTO)">

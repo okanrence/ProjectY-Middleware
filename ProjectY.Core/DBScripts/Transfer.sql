@@ -10,6 +10,7 @@ CREATE TABLE [dbo].[Transfer](
 	[UserId] [bigint] NOT NULL,
 	[SourceAccountNumber] [varchar](50) NOT NULL,
 	[DestinationAccountNumber] [varchar](50) NOT NULL,
+	[DestinationBankCode] [varchar] (20) NOT NULL,
 	[Amount] [decimal](18, 0) NOT NULL,
 	[Narration] [nvarchar](max) NOT NULL,
 	[ClientReference] [nvarchar](500) NOT NULL,

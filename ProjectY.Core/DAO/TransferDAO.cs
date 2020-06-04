@@ -21,11 +21,11 @@ namespace ProjectY.Middleware.Core.DAO
                                  (UserId,
                                   SourceAccountNumber,
                                   DestinationAccountNumber,
+                                  DestinationBankCode,
                                   Amount,
                                   Narration,
                                   ClientReference,
                                   TransferStatus,
-                                  ErrorCode,
                                   TransferType,
                                   DateCreated)
                                 VALUES
@@ -33,19 +33,18 @@ namespace ProjectY.Middleware.Core.DAO
                                   @UserId,
                                   @SourceAccountNumber,
                                   @DestinationAccountNumber,
+                                  @DestinationBankCode,
                                   @Amount,
                                   @Narration,
                                   @ClientReference,
                                   @TransferStatus,
-                                  @ErrorCode,
                                   @TransferType,
                                   @DateCreated
                                 );
                                   SELECT SCOPE_IDENTITY()";
 
-            var transferCreated = await _dbConnection.QueryFirstOrDefaultAsync<long>(query, transfer, UnitOfWorkSession?.GetDbTransaction());
-           
-            return transferCreated;
+            return await _dbConnection.QueryFirstOrDefaultAsync<long>(query, transfer, UnitOfWorkSession?.GetDbTransaction());
+
         }
         public async Task Update(Transfer transfer)
         {

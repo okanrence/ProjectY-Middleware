@@ -46,6 +46,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 UserId = userId,
                 SourceAccountNumber = request.SourceAccountId,
                 DestinationAccountNumber = request.DestinationAccountId,
+                DestinationBankCode = request.DestinationBankCode,
                 Amount = request.Amount,
                 Narration = request.Narration,
                 ClientReference = request.ClientReference,
@@ -114,11 +115,11 @@ namespace ProjectY.Middleware.Core.Implementations
                 UserId = userId,
                 SourceAccountNumber = request.SourceAccountId,
                 DestinationAccountNumber = request.DestinationAccountId,
+                DestinationBankCode = request.DestinationBankCode,
                 Amount = request.Amount,
                 Narration = request.Narration,
                 ClientReference = request.ClientReference,
                 TransferStatus = TransferStatus.Started,
-                ErrorCode = null,
                 TransferType = TransferType.IntraBankTransfer,
                 DateCreated = DateTime.Now
             };

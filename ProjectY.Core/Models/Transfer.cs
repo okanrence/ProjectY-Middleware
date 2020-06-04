@@ -10,6 +10,7 @@ namespace ProjectY.Middleware.Core.Models
         public long UserId { get; set; }
         public string SourceAccountNumber { get; set; }
         public string DestinationAccountNumber { get; set; }
+        public string DestinationBankCode { get; set; }
         public decimal Amount { get; set; }
         public string Narration { get; set; }
         public string ClientReference { get; set; }

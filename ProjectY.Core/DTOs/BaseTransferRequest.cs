@@ -12,6 +12,7 @@ namespace ProjectY.Middleware.Core.DTOs
         public decimal Amount { get; set; }
         public string Narration { get; set; }
         public string ClientReference { get; set; }
+        public string DestinationBankCode { get; set; }
         public bool IsValid(out string problemSource)
         {
             problemSource = string.Empty;
@@ -40,6 +41,11 @@ namespace ProjectY.Middleware.Core.DTOs
             if (string.IsNullOrEmpty(ClientReference))
             {
                 problemSource = "Client Reference";
+            }
+            if (string.IsNullOrEmpty(DestinationBankCode))
+            {
+                problemSource = "Destination Bank Code";
+                return false;
             }
             return true;
         }

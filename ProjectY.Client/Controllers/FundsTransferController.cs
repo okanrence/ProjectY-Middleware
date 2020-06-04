@@ -12,7 +12,7 @@ using ProjectY.Middleware.Core.DTOs;
 namespace ProjectY.Middleware.Client.Controllers
 {
     [ApiController]
-    [Route("api/v1/transfers")]
+    [Route("api/v1/transfer")]
     public class FundsTransferController : RootController
     {
         private readonly ILogger<FundsTransferController> _logger;
@@ -30,7 +30,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <param name="request"></param>
         /// <param name="user"></param>
         /// <returns></returns>
-        
+        [HttpPost("others")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> Transfer([FromBody] AuthenticatedTransferRequest request, [FromQuery] AuthenticatedUserDTO user)
@@ -49,7 +49,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <param name="request"></param>
         /// <param name="user"></param>
         /// <returns></returns>
-
+        [HttpPost("self")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> SelfTransfer([FromBody] TransferRequest request, [FromQuery] AuthenticatedUserDTO user)
@@ -67,7 +67,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-
+        [HttpGet("account/name")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> GetAccountName([FromBody] AccountRequestDTO request)
