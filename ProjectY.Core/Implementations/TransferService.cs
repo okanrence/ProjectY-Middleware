@@ -152,19 +152,19 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<AccountResponseDTO>> GetAccountName(AccountRequestDTO request)
+        public async Task<PayloadResponse<AccountResponseDTO>> GetAccountName(string accountNumber, string bankCode)
         {
             var response = new PayloadResponse<AccountResponseDTO>(false);
 
-            if (request.IsValid(out var sourceModel) == false)
+            if (string.IsNullOrEmpty(accountNumber) || string.IsNullOrEmpty(bankCode))
             {
                 return ErrorResponse.Create<PayloadResponse<AccountResponseDTO>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER,
-                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - Account Number and Bank code required.");
             }
 
-            var result = await _bankServiceProvider.AccountEnquiry(request.AccountNumber);
+            var result = await _bankServiceProvider.AccountEnquiry(accountNumber);
             if (!result.IsSuccessful)
             {
                 return ErrorResponse.Create<PayloadResponse<AccountResponseDTO>>(

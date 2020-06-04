@@ -10,6 +10,7 @@ namespace ProjectY.Middleware.Core
     {
         Task<BasicResponse> Transfer(AuthenticatedTransferRequest request, long userId);
         Task<BasicResponse> SelfTransfer(TransferRequest request, long userId);
-        Task<PayloadResponse<AccountResponseDTO>> GetAccountName(AccountRequestDTO request);
+        Task<PayloadResponse<AccountResponseDTO>> GetAccountName(string accountNumber, string bankCode);
+
     }
 }

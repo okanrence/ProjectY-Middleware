@@ -65,14 +65,15 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <summary>
         /// Get the name of an account number
         /// </summary>
-        /// <param name="request"></param>
+        /// <param name="accountNumber"></param>
+        /// <param name="bankCode"></param>
         /// <returns></returns>
         [HttpGet("account/name")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> GetAccountName([FromBody] AccountRequestDTO request)
+        public async Task<IActionResult> GetAccountName([FromBody] string accountNumber, string bankCode)
         {
-            var result = await _service.GetAccountName(request);
+            var result = await _service.GetAccountName(accountNumber, bankCode);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
