@@ -14,36 +14,18 @@ using ProjectY.Middleware.Core.Models;
 namespace ProjectY.Middleware.Client.Controllers
 {
     [ApiController]
-    [Route("api/v1/customer")]
-    public class CustomerController : RootController
+    [Route("api/v1/user")]
+    public class UserController : RootController
     {
-        private readonly ILogger<CustomerController> _logger;
+        private readonly ILogger<UserController> _logger;
         private readonly IUserService _service;
 
-        public CustomerController(ILogger<CustomerController> logger, IUserService customerService)
+        public UserController(ILogger<UserController> logger, IUserService customerService)
         {
             _logger = logger;
             _service = customerService;
         }
 
-        ///// <summary>
-        ///// Create New Pin
-        ///// </summary>
-        ///// <param name="request"></param>
-        ///// <returns></returns>
-        //[HttpPut("pin/create")]
-        //[ProducesResponseType(StatusCodes.Status200OK)]
-
-        //[ServiceFilter(typeof(AuthFilter))] 
-        //public async Task<IActionResult> AddPin([FromBody] CreatePinDTO request, [FromQuery] AuthenticatedUserDTO user)
-        //{
-        //    var result = await _service.AddPin(user.UserId, request);
-        //    if (!result.IsSuccessful)
-        //    {
-        //        return CreateResponse(result.Error, result.FaultType);
-        //    }
-        //    return Ok();
-        //}
 
         /// <summary>
         /// Check if customer has set up pin

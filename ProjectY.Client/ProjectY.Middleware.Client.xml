@@ -4,6 +4,29 @@
         <name>ProjectY.Middleware.Client</name>
     </assembly>
     <members>
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.GetUserAccounts(ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Initiate account linking by verifing card details.
+            </summary>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.AddExclusion(ProjectY.Middleware.Core.DTOs.AccountExclusionRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Complete account linking.
+            </summary>
+            <param name="user"></param>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.RemoveExclusion(ProjectY.Middleware.Core.DTOs.AccountExclusionRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Complete account linking.
+            </summary>
+            <param name="user"></param>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.AuthenticationController.Login(ProjectY.Middleware.Core.DTOs.LoginRequestDTO)">
             <summary>
             Login
@@ -18,57 +41,9 @@
             <param name="AuthToken"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.CustomerController.GetPinStatus(ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.FundsTransferController.Transfer(ProjectY.Middleware.Core.DTOs.AuthenticatedTransferRequest,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
             <summary>
-            Check if customer has set up pin
-            </summary>
-            <returns></returns>
-        </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.CustomerController.ChangePin(ProjectY.Middleware.Core.DTOs.ChangePinDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
-            <summary>
-            Change User's Pin
-            </summary>
-            <param name="request"></param>
-            <param name="user"></param>
-            <returns></returns>
-        </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.CustomerController.ChangePassword(ProjectY.Middleware.Core.DTOs.ChangePasswordDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
-            <summary>
-            Change User's Password
-            </summary>
-            <param name="request"></param>
-            <returns></returns>
-        </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.CustomerController.InitiatePasswordReset(ProjectY.Middleware.Core.DTOs.InitiatePasswordResetRequestDTO)">
-            <summary>
-            Initiate Pin Reset
-            </summary>
-            <param name="request"></param>
-            <returns></returns>
-        </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.CustomerController.CompletePasswordReset(ProjectY.Middleware.Core.DTOs.CompletePasswordResetDTO)">
-            <summary>
-            Complete Password Reset
-            </summary>
-            <param name="request"></param>
-            <returns></returns>
-        </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.CustomerController.InitiatePinReset(ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
-            <summary>
-            Initiate Pin Reset
-            </summary>
-            <returns></returns>
-        </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.CustomerController.CompletePinReset(ProjectY.Middleware.Core.DTOs.CompletePinResetDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
-            <summary>
-            Complete Pin Reset
-            </summary>
-            <param name="request"></param>
-            <returns></returns>
-        </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.FundsTransferController.IntraBankTransfer(ProjectY.Middleware.Core.DTOs.AuthenticatedTransferRequest,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
-            <summary>
-            Perform intrabank transfers
+            Perform bank transfers
             </summary>
             <param name="request"></param>
             <param name="user"></param>
@@ -119,6 +94,54 @@
         <member name="M:ProjectY.Middleware.Client.Controllers.OtpController.ValidateOtp(ProjectY.Middleware.Core.DTOs.ValidateOtpDTO)">
             <summary>
             validate otp sent to user
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.GetPinStatus(ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Check if customer has set up pin
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.ChangePin(ProjectY.Middleware.Core.DTOs.ChangePinDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Change User's Pin
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.ChangePassword(ProjectY.Middleware.Core.DTOs.ChangePasswordDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Change User's Password
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.InitiatePasswordReset(ProjectY.Middleware.Core.DTOs.InitiatePasswordResetRequestDTO)">
+            <summary>
+            Initiate Pin Reset
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.CompletePasswordReset(ProjectY.Middleware.Core.DTOs.CompletePasswordResetDTO)">
+            <summary>
+            Complete Password Reset
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.InitiatePinReset(ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Initiate Pin Reset
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.CompletePinReset(ProjectY.Middleware.Core.DTOs.CompletePinResetDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Complete Pin Reset
             </summary>
             <param name="request"></param>
             <returns></returns>

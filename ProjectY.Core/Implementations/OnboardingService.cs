@@ -348,65 +348,6 @@ namespace ProjectY.Middleware.Core.Implementations
             response.IsSuccessful = true;
 
             return response;
-
-            //Onboarding existingOnboarding = await _onboardingDAO.FindByDevice(request.DeviceId);
-
-            //if (existingOnboarding == null)
-            //{
-
-
-            //    var onboarding = new Onboarding
-            //    {
-            //        FirstName = request.FirstName, 
-            //        LastName = request.LastName,
-            //        MiddleName = request.MiddleName,
-            //        PhoneNumber = request.PhoneNumber,
-            //        DeviceId = request.DeviceId,
-            //        DateOfBirth = Convert.ToDateTime(request.DateOfBirth),
-            //        EmailAddress = request.EmailAddress,
-            //        Gender = request.Gender,
-            //        Title = request.Title,
-            //        OnboardingStatus = OnboardingStatus.Started,
-            //        Reference = Guid.NewGuid().ToString(),
-            //        Bvn = request.Bvn,
-            //        IsExistingCustomer = request.IsExistingCustomer,
-            //        AccountNumber = request.AccountNumber
-            //    };
-
-            //    await _onboardingDAO.Add(onboarding);
-
-            //    if (!request.IsExistingCustomer)
-            //    {
-            //        var accountOpeningResponse = await _accountOpeningProvider.CreateAccount(request.Bvn, request.PhoneNumber, request.DateOfBirth);
-
-            //        if (!accountOpeningResponse.IsSuccessful)
-            //        {
-            //            return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(accountOpeningResponse.FaultType, accountOpeningResponse.Error);
-            //        }
-
-            //        onboarding.OnboardingStatus = OnboardingStatus.AccountCreated;
-            //        onboarding.AccountNumber = accountOpeningResponse.GetPayload().AccountNumber;
-            //        await _onboardingDAO.Update(onboarding);
-            //    }
-
-            //    response.IsSuccessful = true;
-            //    response.SetPayload(new InitiateOnboardingResponseDTO { Reference = onboarding.Reference, AccountNumber = onboarding.AccountNumber });
-            //    return response;
-            //}
-            //else
-            //{
-            //    if (new OnboardingStatus[] { OnboardingStatus.Started, OnboardingStatus.AccountCreated }.Contains(existingOnboarding.OnboardingStatus))
-            //    {
-            //        response.IsSuccessful = true;
-            //        response.SetPayload(new InitiateOnboardingResponseDTO { Reference = existingOnboarding.Reference, AccountNumber = existingOnboarding.AccountNumber });
-            //        return response;
-            //    }
-            //    else
-            //    {
-            //        return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(
-            //          FaultMode.INVALID_OBJECT_STATE, ResponseCodes.INVALID_REQUEST_STATE, _messageProvider.GetMessage(ResponseCodes.INVALID_REQUEST_STATE));
-            //    }
-            //}
         }
 
         public async Task<PayloadResponse<BvnDetailsDTO>> ValidateBvn(string bvn, string dateOfBirth)
@@ -467,13 +408,13 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (!validateCardResult.IsSuccessful)
             {
-                return ErrorResponse.Create<PayloadResponse<ValidateAccountResponseDTO>>(validateCardResult.FaultType, validateCardResult.Error);
+                return ErrorResponse.Create<PayloadResponse<ValidateAccountResponseDTO>>(validateCardResult.FaultType, validateCardResult.Error.ErrorCode, _messageProvider.GetMessage(validateCardResult.Error.ErrorCode));
             }
 
             var customerDetailsResponse = await _bankServiceProvider.GetCustomer(request.AccountNumber);
             if (!customerDetailsResponse.IsSuccessful)
             {
-                return ErrorResponse.Create<PayloadResponse<ValidateAccountResponseDTO>>(customerDetailsResponse.FaultType, customerDetailsResponse.Error);
+                return ErrorResponse.Create<PayloadResponse<ValidateAccountResponseDTO>>(customerDetailsResponse.FaultType, customerDetailsResponse.Error.ErrorCode, _messageProvider.GetMessage(validateCardResult.Error.ErrorCode));
             }
 
             var payload = customerDetailsResponse.GetPayload();

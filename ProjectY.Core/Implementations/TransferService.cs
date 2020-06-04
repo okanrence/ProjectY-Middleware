@@ -39,7 +39,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            var user = await _userDAO.FindById(userId);
+            var user = await _userDAO.Find(userId);
 
             var verifyPin = await _cryptoProvider.AreEqual(request.Pin, user.Pin, user.PinSalt);
             if (verifyPin)

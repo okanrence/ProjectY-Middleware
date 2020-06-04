@@ -72,7 +72,7 @@ namespace ProjectY.Middleware.Core.DAO
                         );
         }
 
-        public async Task<User> FindById(long Id)
+        public async Task<User> Find(long Id)
         {
             return await _dbConnection.
                          QueryFirstOrDefaultAsync<User>
