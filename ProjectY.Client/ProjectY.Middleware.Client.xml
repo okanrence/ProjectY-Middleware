@@ -6,14 +6,14 @@
     <members>
         <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.GetUserAccounts(ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
             <summary>
-            Initiate account linking by verifing card details.
+            Get all accounts belonging to customer
             </summary>
             <param name="user"></param>
             <returns></returns>
         </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.AddExclusion(ProjectY.Middleware.Core.DTOs.AccountExclusionRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
             <summary>
-            Complete account linking.
+            Create account exclusion
             </summary>
             <param name="user"></param>
             <param name="request"></param>
@@ -21,7 +21,7 @@
         </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.RemoveExclusion(ProjectY.Middleware.Core.DTOs.AccountExclusionRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
             <summary>
-            Complete account linking.
+            Remove account exclusion.
             </summary>
             <param name="user"></param>
             <param name="request"></param>
@@ -41,14 +41,6 @@
             <param name="AuthToken"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.FundsTransferController.Transfer(ProjectY.Middleware.Core.DTOs.AuthenticatedTransferRequest,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
-            <summary>
-            Perform bank transfers
-            </summary>
-            <param name="request"></param>
-            <param name="user"></param>
-            <returns></returns>
-        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.InitiateOnboarding(ProjectY.Middleware.Core.DTOs.InitiateOnboardingRequestDTO)">
             <summary>
             Initiate Onboarding
@@ -61,7 +53,6 @@
             Complete Onboarding
             </summary>
             <param name="request"></param>
-            <param name="user"></param>
             <returns></returns>
         </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.ValidateBvn(ProjectY.Middleware.Core.DTOs.ValidateBvnDTO)">
@@ -90,10 +81,16 @@
             Send otp to user
             </summary>
             <param name="request"></param>
-            <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.FundsTransferController.Transfer(ProjectY.Middleware.Core.DTOs.AuthenticatedTransferRequest,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.OtpController.ValidateOtp(ProjectY.Middleware.Core.DTOs.ValidateOtpDTO)">
+            <summary>
+            validate otp sent to user
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.Transfer(ProjectY.Middleware.Core.DTOs.AuthenticatedTransferRequest,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
             <summary>
             Perform bank transfers
             </summary>
@@ -101,14 +98,15 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.FundsTransferController.SelfTransfer(ProjectY.Middleware.Core.DTOs.TransferRequest,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.SelfTransfer(ProjectY.Middleware.Core.DTOs.TransferRequest,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
             <summary>
             Perform transfers to self accounts
             </summary>
             <param name="request"></param>
+            <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.FundsTransferController.GetAccountName(System.String,System.String)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.GetAccountName(System.String,System.String)">
             <summary>
             Get the name of an account number
             </summary>
@@ -116,7 +114,7 @@
             <param name="bankCode"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.InitiateOnboarding(ProjectY.Middleware.Core.DTOs.InitiateOnboardingRequestDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.GetPinStatus(ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
             <summary>
             Check if customer has set up pin
             </summary>
@@ -135,6 +133,7 @@
             Change User's Password
             </summary>
             <param name="request"></param>
+            <param name="user"></param>
             <returns></returns>
         </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.UserController.InitiatePasswordReset(ProjectY.Middleware.Core.DTOs.InitiatePasswordResetRequestDTO)">
@@ -162,6 +161,7 @@
             Complete Pin Reset
             </summary>
             <param name="request"></param>
+            <param name="user"></param>
             <returns></returns>
         </member>
     </members>
