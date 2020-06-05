@@ -22,38 +22,18 @@ namespace ProjectY.Middleware.Client.Controllers
             _service = service;
         }
 
-        /// <summary>
-        /// Verify account number of customer to be linked to wallet
-        /// </summary>
-        /// <param name="request"></param>
-        /// <returns></returns>
-        [HttpPost("verify")]
-        [ProducesResponseType(typeof(VerifyAccountNumberResponseDTO), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> VerifyAccountNumber([FromBody] VerifyAccountNumberRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
-        {
-            var result = await _service.VerifyAccountNumber(request);
-            if (!result.IsSuccessful)
-            {
-                return CreateResponse(result.Error, result.FaultType);
-            }
-            return Ok(result.GetPayload());
-        }
 
         /// <summary>
-        /// Initiate account linking by verifing card details.
+        /// Get all accounts belonging to customer
         /// </summary>
-        /// <param name="request"></param>
         /// <param name="user"></param>
         /// <returns></returns>
-        [HttpPost("link")]
+        [HttpGet]
         [ProducesResponseType(typeof(object), StatusCodes.Status200OK)]
-
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> InitiateAccountLinking([FromBody] InitiateAccountLinkingRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
+        public async Task<IActionResult> GetUserAccounts([FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.InitiateAccountLinking(user.UserId, request);
+            var result = await _service.GetUserAccounts(user.UserId);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -62,17 +42,17 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         /// <summary>
-        /// Complete account linking.
+        /// Create account exclusion
         /// </summary>
+        /// <param name="user"></param>
         /// <param name="request"></param>
         /// <returns></returns>
-        [HttpPut("link")]
+        [HttpPost("exclusion")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> CompleteAccountLinking([FromBody] CompleteAccountLinkingRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
+        public async Task<IActionResult> AddExclusion([FromBody] AccountExclusionRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.CompleteAccountLinking (user.UserId, request);
+            var result = await _service.AddExclusion(request, user.UserId);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -81,22 +61,22 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         /// <summary>
-        /// returns detail list of accounts that has been linked to wallet.
+        /// Remove account exclusion.
         /// </summary>
         /// <param name="user"></param>
+        /// <param name="request"></param>
         /// <returns></returns>
-        [HttpGet("linked")]
+        [HttpDelete("exclusion")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> GetLinkedAccountDetails([FromQuery] AuthenticatedUserDTO user)
+        public async Task<IActionResult> RemoveExclusion([FromBody] AccountExclusionRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.GetLinkedAccountDetails(user.UserId);
+            var result = await _service.RemoveExclusion(request, user.UserId);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
             }
-            return Ok(result.GetPayload());
+            return Ok();
         }
     }
 }

@@ -39,7 +39,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            var user = await _userDAO.FindById(userId);
+            var user = await _userDAO.Find(userId);
 
             var transfer = new Transfer
             {
@@ -51,7 +51,6 @@ namespace ProjectY.Middleware.Core.Implementations
                 Narration = request.Narration,
                 ClientReference = request.ClientReference,
                 TransferStatus = TransferStatus.Started,
-                ErrorCode = null,
                 TransferType = TransferType.IntraBankTransfer,
                 DateCreated = DateTime.Now
             };
@@ -88,7 +87,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 transfer.ErrorCode = transferResponse.Error.ErrorCode;
                 await _transferDAO.Update(transfer);
 
-                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, transferResponse.Error);
+                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, transferResponse.Error.ErrorCode, _messageProvider.GetMessage(transferResponse.Error.ErrorCode));
             }
 
             transfer.TransferStatus = TransferStatus.Successful;
@@ -142,7 +141,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 transfer.ErrorCode = transferResponse.Error.ErrorCode;
                 await _transferDAO.Update(transfer);
 
-                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, transferResponse.Error);
+                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, transferResponse.Error.ErrorCode, _messageProvider.GetMessage(transferResponse.Error.ErrorCode));
             }
 
             transfer.TransferStatus = TransferStatus.Successful;
@@ -168,7 +167,7 @@ namespace ProjectY.Middleware.Core.Implementations
             if (!result.IsSuccessful)
             {
                 return ErrorResponse.Create<PayloadResponse<AccountResponseDTO>>(
-                        FaultMode.INVALID_OBJECT_STATE, result.Error);
+                        FaultMode.INVALID_OBJECT_STATE, result.Error.ErrorCode, _messageProvider.GetMessage(result.Error.ErrorCode));
             }
 
             var accountDetails = new AccountResponseDTO 
