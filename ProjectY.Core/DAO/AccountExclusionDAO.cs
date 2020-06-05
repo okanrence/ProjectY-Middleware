@@ -42,7 +42,7 @@ namespace ProjectY.Middleware.Core.DAO
 
         public async Task<IEnumerable<AccountExclusion>> Find(long userId)
         {
-            return await _dbConnection.QueryAsync<AccountExclusion>(@"SELECT * FROM AccountExclusions WHERE AUserId = @userId and IsActive = 1",
+            return await _dbConnection.QueryAsync<AccountExclusion>(@"SELECT * FROM AccountExclusions WHERE UserId = @userId and IsActive = 1",
                  new { userId });
         }
         public async Task Update(AccountExclusion AccountExclusion)

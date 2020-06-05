@@ -24,7 +24,7 @@ namespace ProjectY.Middleware.Client.Controllers
 
 
         /// <summary>
-        /// Initiate account linking by verifing card details.
+        /// Get all accounts belonging to customer
         /// </summary>
         /// <param name="user"></param>
         /// <returns></returns>
@@ -42,14 +42,13 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         /// <summary>
-        /// Complete account linking.
+        /// Create account exclusion
         /// </summary>
         /// <param name="user"></param>
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPost("exclusion")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> AddExclusion([FromBody] AccountExclusionRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
@@ -62,14 +61,13 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         /// <summary>
-        /// Complete account linking.
+        /// Remove account exclusion.
         /// </summary>
         /// <param name="user"></param>
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpDelete("exclusion")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> RemoveExclusion([FromBody] AccountExclusionRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
