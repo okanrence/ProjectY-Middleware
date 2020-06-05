@@ -84,11 +84,12 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.FundsTransferController.GetAccountName(ProjectY.Middleware.Core.DTOs.AccountRequestDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.FundsTransferController.GetAccountName(System.String,System.String)">
             <summary>
             Get the name of an account number
             </summary>
-            <param name="request"></param>
+            <param name="accountNumber"></param>
+            <param name="bankCode"></param>
             <returns></returns>
         </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.InitiateOnboarding(ProjectY.Middleware.Core.DTOs.InitiateOnboardingRequestDTO)">
