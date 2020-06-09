@@ -10,19 +10,27 @@ namespace ProjectY.Middleware.Core.Fakes
 {
     public class FakeBankServiceProvider : IBankServiceProvider
     {
-        private static IEnumerable<BankAccountDTO> _accounts;
+        private readonly IEnumerable<BankAccountDTO> _accounts;
+        private readonly IDictionary<string, IEnumerable<BankAccountDTO>> _customerAccounts;
 
         public FakeBankServiceProvider()
         {
-            BuildMockData();
+            _accounts = FakeAccounts();
+
+            _customerAccounts = new Dictionary<string, IEnumerable<BankAccountDTO>>
+            {
+                {
+                    "B001",
+                   _accounts
+                }
+            };
         }
 
-        #region"MockData"
-        public void BuildMockData()
+        private static List<BankAccountDTO> FakeAccounts()
         {
-            _accounts = new List<BankAccountDTO>()
+            return new List<BankAccountDTO>()
             {
-                 new BankAccountDTO
+                            new BankAccountDTO
                             {
                                 Number = "0013456789",
                                 Description = "First Savings",
@@ -65,9 +73,7 @@ namespace ProjectY.Middleware.Core.Fakes
                                 ProductCode="SB222"
                             }
                     };
-
         }
-        #endregion
 
         public Task<PayloadResponse<NameEnquiryResponseDTO>> AccountEnquiry(string accountNumber)
         {
@@ -118,6 +124,26 @@ namespace ProjectY.Middleware.Core.Fakes
             };
             var response = new PayloadResponse<CustomerDetailsDTO>(true);
             response.SetPayload(payload);
+            return Task.FromResult(response);
+        }
+
+        public Task<PayloadResponse<IEnumerable<BankAccountDTO>>> GetAccounts(string customerID)
+        {
+            var response = new PayloadResponse<IEnumerable<BankAccountDTO>>(false);
+            var test = _customerAccounts[customerID.Trim()];
+            if (_customerAccounts.TryGetValue(customerID, out var accounts))
+            {
+                response.IsSuccessful = true;
+                response.SetPayload(accounts);
+            }
+            else
+            {
+                response.Error = new ErrorResponse
+                {
+                    ErrorCode =  ResponseCodes.ACCOUNT_NOT_FOUND
+                };
+            }
+
             return Task.FromResult(response);
         }
     }

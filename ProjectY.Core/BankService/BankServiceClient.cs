@@ -4,6 +4,7 @@ using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Providers;
 using ProjectY.Middleware.Core.Utilities;
 using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
@@ -68,16 +69,18 @@ namespace ProjectY.Middleware.Core.BankService
                 return response;
             }
 
+            var account = serviceResponse.Account;
             var result = new BankAccountDTO
             {
-                Number = serviceResponse.AccountNumber,
-                Currency = serviceResponse.CurrencyCode,
-                Description = serviceResponse.Product,
-                Name = serviceResponse.AccountName,
+                Cif = account.CustomerId,
+                Number = account.AccountNumber,
+                Currency = account.CurrencyCode,
+                Description = account.Product,
+                Name = account.AccountName,
                 Balance = new AccountBalanceDTO
                 {
-                    AvailableBalance = serviceResponse.AvailableBalance,
-                    BookBalance = serviceResponse.BookBalance
+                    AvailableBalance = account.AvailableBalance,
+                    BookBalance = account.BookBalance
                 },
             };
 
@@ -133,12 +136,12 @@ namespace ProjectY.Middleware.Core.BankService
                 {
                     response.Error = new ErrorResponse
                     {
-                         ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
+                        ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
                     };
                     return response;
                 }
                 response.IsSuccessful = true;
-              
+
                 return response;
             }
             catch (Exception ex)
@@ -146,7 +149,7 @@ namespace ProjectY.Middleware.Core.BankService
                 _logger.LogCritical("FI CLIENT FAILURE", ex);
                 response.Error = new ErrorResponse
                 {
-                     ErrorCode = ResponseCodes.GENERAL_ERROR
+                    ErrorCode = ResponseCodes.GENERAL_ERROR
                 };
                 return response;
             }
@@ -172,15 +175,55 @@ namespace ProjectY.Middleware.Core.BankService
 
             var result = new CustomerDetailsDTO
             {
-                 DateOfBirth = serviceResponse.DateOfBirth,
-                 EmailAddress = serviceResponse.Email,
-                 FirstName = serviceResponse.FirstName,
-                 Gender = serviceResponse.Gender,
-                 LastName = serviceResponse.LastName,
-                   MiddleName   = serviceResponse.MiddleName,
-                  PhoneNumber = serviceResponse.MobileNo
+                DateOfBirth = serviceResponse.DateOfBirth,
+                EmailAddress = serviceResponse.Email,
+                FirstName = serviceResponse.FirstName,
+                Gender = serviceResponse.Gender,
+                LastName = serviceResponse.LastName,
+                MiddleName = serviceResponse.MiddleName,
+                PhoneNumber = serviceResponse.MobileNo
             };
 
+            response.IsSuccessful = true;
+            response.SetPayload(result);
+            return response;
+        }
+
+        public async Task<PayloadResponse<IEnumerable<BankAccountDTO>>> GetAccounts(string customerID)
+        {
+            var request = new CustomerAccountsRequest(_settings.CountryId, customerID)
+            {
+                RequestId = GenerateReference()
+            };
+            var response = new PayloadResponse<IEnumerable<BankAccountDTO>>(false);
+            var serviceResponse = await PostMessage<CustomerAccountsResponse, CustomerAccountsRequest>(request, _fiSettings.CustomerAccountsPath);
+
+            if (!serviceResponse.IsSuccessful())
+            {
+                response.Error = new ErrorResponse
+                {
+                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
+                };
+                return response;
+            }
+            var result = new List<BankAccountDTO>();
+            foreach (var item in serviceResponse.Accounts)
+            {
+                result.Add(new BankAccountDTO
+                {
+                    Number = item.AccountNumber,
+                    Currency = item.CurrencyCode,
+                    Description = item.Product,
+                    Name = item.AccountName,
+                    Balance = new AccountBalanceDTO
+                    {
+                        AvailableBalance = item.AvailableBalance,
+                        BookBalance = item.BookBalance
+                    },
+                    IsDebitable = true
+                });
+
+            }
             response.IsSuccessful = true;
             response.SetPayload(result);
             return response;

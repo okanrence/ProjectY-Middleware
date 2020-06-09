@@ -43,19 +43,6 @@ namespace ProjectY.Middleware.Core.DTOs
             };
             return response;
         }
-
-        public static T Create<T>(FaultMode faultMode, ErrorResponse errorResponse) where T : BasicResponse, new()
-        {
-            var response = new T
-            {
-                IsSuccessful = false,
-                FaultType = faultMode,
-                Error = errorResponse
-                
-            };
-            return response;
-        }
-
     }
 
   

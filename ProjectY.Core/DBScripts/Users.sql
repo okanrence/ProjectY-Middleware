@@ -26,7 +26,8 @@ CREATE TABLE [dbo].[Users](
 	[PinSalt] [nvarchar](500) NULL,
 	[FailedLoginCount] [int] NOT NULL,
 	[ProfileStatus] [int] NOT NULL,
-	[OnboardingStatus] [int] NOT NULL
+	[OnboardingStatus] [int] NOT NULL,
+	[Cif] [nvarchar](500) NULL
  CONSTRAINT [PK_User] PRIMARY KEY CLUSTERED 
 (
 	[Id] ASC

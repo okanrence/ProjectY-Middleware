@@ -13,7 +13,7 @@ namespace ProjectY.Middleware.Core.DTOs
         public string Currency { get; set; }
         public string ProductCode { get; set; }
         public AccountBalanceDTO Balance { get; set; }
-
-
+        public bool IsDebitable { get; set; }
+        public string Cif { get; set; }
     }
 }

@@ -22,6 +22,7 @@ using System.Net.Http;
 using ProjectY.Middleware.Core.AccountOpening;
 using ProjectY.Middleware.Core.BankService;
 using ProjectY.Middleware.Core.SmsService;
+using Newtonsoft.Json.Converters;
 
 namespace ProjectY.Client
 {
@@ -38,12 +39,14 @@ namespace ProjectY.Client
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddControllers();
+           
 
 
             services.AddScoped<IOnboardingService, OnboardingService>();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IAccountService, AccountService>();
+            services.AddScoped<ITransferService, TransferService>();
 
 
 
@@ -54,6 +57,7 @@ namespace ProjectY.Client
             services.AddScoped<ISessionDAO, SessionDAO>();
             services.AddScoped<IDeviceDAO, DeviceDAO>();
             services.AddScoped<IDocumentDAO, DocumentDAO>();
+            services.AddScoped<ITransferDAO, TransferDAO>();
 
             // Utilities
             services.AddScoped<ICryptoProvider, CryptoProvider>();

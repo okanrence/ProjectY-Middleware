@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
-    public class UserService : IUserService
+    public class UserService : CommonServices, IUserService
     {
         private readonly IUserDAO _userDAO;
         private readonly ICryptoProvider _cryptoProvider;
@@ -26,7 +26,7 @@ namespace ProjectY.Middleware.Core.Implementations
         public UserService(
                     IMessageProvider messageProvider, IValidators validators, ILogger<UserService> logger,
                    IUserDAO userDAO, ICryptoProvider cryptoProvider,
-                    IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO)
+                    IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO) : base(secretQuestionDAO,messageProvider,logger,cryptoProvider)
         {
             _userDAO = userDAO;
             _cryptoProvider = cryptoProvider;
@@ -62,7 +62,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            var user = await _userDAO.FindById(userId);
+            var user = await _userDAO.Find(userId);
 
 
             var pinSalt = await _cryptoProvider.GenerateSalt();
@@ -101,7 +101,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            var user = await _userDAO.FindById(userId);
+            var user = await _userDAO.Find(userId);
 
             var verifyOldPassword = await _cryptoProvider.AreEqual(request.OldPassword, user.Password, user.PasswordSalt);
             if (!verifyOldPassword)
@@ -158,7 +158,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            var user = await _userDAO.FindById(userId);
+            var user = await _userDAO.Find(userId);
 
             var verifyOldPin = await _cryptoProvider.AreEqual(request.OldPin, user.Pin, user.PinSalt);
             if (!verifyOldPin)
@@ -195,7 +195,7 @@ namespace ProjectY.Middleware.Core.Implementations
         {
             var response = new BasicResponse();
 
-            var user = await _userDAO.FindById(userId);
+            var user = await _userDAO.Find(userId);
             if (string.IsNullOrEmpty(user.Pin))
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -323,26 +323,10 @@ namespace ProjectY.Middleware.Core.Implementations
                 return validationResponse;
             };
 
-            var secretQuestion = await
-                _secretQuestionDAO.FindByQuestionReference(request.Answer.QuestionReference);
-
-
-            if (secretQuestion == null)
+            var validateAnswerResponse = await ValidateAnswer(request.Answer);
+            if (!validateAnswerResponse.IsSuccessful)
             {
-                return ErrorResponse.Create<BasicResponse>(
-                       FaultMode.INVALID_OBJECT_STATE,
-                       ResponseCodes.NO_QUESTIONS,
-                       $"{_messageProvider.GetMessage(ResponseCodes.NO_QUESTIONS)}");
-            }
-
-            var verifySecretQuestion = await _cryptoProvider.AreEqual(request.Answer.Answer.ToLower(),
-                secretQuestion.Answer, secretQuestion.AnswerSalt);
-            if (!verifySecretQuestion)
-            {
-                return ErrorResponse.Create<BasicResponse>(
-                        FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.INCORRECT_ANSWER,
-                        $"{_messageProvider.GetMessage(ResponseCodes.INCORRECT_ANSWER)}");
+                return validateAnswerResponse;
             }
 
             var newPasswordSalt = await _cryptoProvider.GenerateSalt();
@@ -364,7 +348,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var response = new PayloadResponse<InitiatePinResetResponseDTO>();
 
-            var user = await _userDAO.FindById(userId);
+            var user = await _userDAO.Find(userId);
 
             var questions = await _secretQuestionDAO.FindByCustomerId(user.Id);
             var questionsList = questions.ToList();
@@ -411,26 +395,14 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            var user = await _userDAO.FindById(userId); ;
+            var user = await _userDAO.Find(userId); ;
 
-            var secretQuestion = await _secretQuestionDAO.FindByQuestionReference(request.Answer.QuestionReference);
+            var validateAnswerResponse = await ValidateAnswer(request.Answer);
+            if (!validateAnswerResponse.IsSuccessful)
+            {
+                return validateAnswerResponse;
+            }
 
-            if(secretQuestion == null)
-            {
-                return ErrorResponse.Create<BasicResponse>(
-                       FaultMode.INVALID_OBJECT_STATE,
-                       ResponseCodes.NO_QUESTIONS,
-                       $"{_messageProvider.GetMessage(ResponseCodes.NO_QUESTIONS)}");
-            }
-            var verifySecretQuestion = await _cryptoProvider.AreEqual(request.Answer.Answer.ToLower(),
-                secretQuestion.Answer, secretQuestion.AnswerSalt);
-            if (!verifySecretQuestion)
-            {
-                return ErrorResponse.Create<BasicResponse>(
-                        FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.INCORRECT_ANSWER,
-                        $"{_messageProvider.GetMessage(ResponseCodes.INCORRECT_ANSWER)}");
-            }
 
             var newPinSalt = await _cryptoProvider.GenerateSalt();
             var newPinHash = await _cryptoProvider.GenerateHash(request.NewPin.Pin, newPinSalt);
