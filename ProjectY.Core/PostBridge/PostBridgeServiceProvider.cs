@@ -54,24 +54,39 @@ namespace ProjectY.Middleware.Core.PostBridge
 
         public async Task<PayloadResponse<IEnumerable<AccountCardsDTO>>> GetAccountCards(string accountNumber)
         {
-            var result = new PayloadResponse<IEnumerable<AccountCardsDTO>>();
-            var response = await _serviceProxy.GetActiveCardsLinkedToAccountAsync(accountNumber);
-            _logger.LogInformation($"GetActiveCardsLinkedToAccountAsync Response = {Newtonsoft.Json.JsonConvert.SerializeObject(response)}");
-
-            if (response.ResponseCode != POSITILION_SUCCESS_CODE)
+            try
             {
-                return ErrorResponse.Create<PayloadResponse<IEnumerable<AccountCardsDTO>>>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.NO_CARDS_FOUND, _messageProvider.GetMessage(ResponseCodes.NO_CARDS_FOUND));
+                var result = new PayloadResponse<IEnumerable<AccountCardsDTO>>();
+                var response = await _serviceProxy.GetActiveCardsLinkedToAccountAsync(accountNumber);
+               
+                _logger.LogInformation($"GetActiveCardsLinkedToAccountAsync Response = {Newtonsoft.Json.JsonConvert.SerializeObject(response)}");
+
+                if (response.ResponseCode != POSITILION_SUCCESS_CODE)
+                {
+                    return ErrorResponse.Create<PayloadResponse<IEnumerable<AccountCardsDTO>>>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.NO_CARDS_FOUND, _messageProvider.GetMessage(ResponseCodes.NO_CARDS_FOUND));
+                }
+
+                if (response.Cards == null || !response.Cards.Any())
+                {
+                    return ErrorResponse.Create<PayloadResponse<IEnumerable<AccountCardsDTO>>>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.NO_CARDS_FOUND, _messageProvider.GetMessage(ResponseCodes.NO_CARDS_FOUND));
+                }
+
+                var accountCards = response.Cards.Select(y => new AccountCardsDTO { CardPan = y.cardPan, CardStatus = y.cardStatus });
+                result.IsSuccessful = true;
+                result.SetPayload(accountCards);
+                return result;
+            }
+            catch (Exception e)
+            {
+                _logger.LogInformation($"Error At GetAccountCards => {e.Message}");
+                _logger.LogInformation($"Error At GetAccountCards => {e.StackTrace}");
+                _logger.LogInformation($"Error At GetAccountCards => {e.InnerException}");
+                _logger.LogInformation($"Error At GetAccountCards => {e.InnerException?.Message}");
+                _logger.LogInformation($"Error At GetAccountCards => {e.InnerException?.StackTrace}");
+
+                throw e;
             }
 
-            if (response.Cards == null || !response.Cards.Any())
-            {
-                return ErrorResponse.Create<PayloadResponse<IEnumerable<AccountCardsDTO>>>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.NO_CARDS_FOUND, _messageProvider.GetMessage(ResponseCodes.NO_CARDS_FOUND));
-            }
-
-            var accountCards = response.Cards.Select(y => new AccountCardsDTO { CardPan = y.cardPan, CardStatus = y.cardStatus });
-            result.IsSuccessful = true;
-            result.SetPayload(accountCards);
-            return result;
         }
 
         private async Task<BasicResponse> PostRequest<U>(U request, string path)

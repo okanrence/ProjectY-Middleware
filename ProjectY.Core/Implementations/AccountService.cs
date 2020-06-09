@@ -122,7 +122,6 @@ namespace ProjectY.Middleware.Core.Implementations
             var excludedAccounts = await _accountExclusionDAO.Find(userId);
             var result = accounts.Where(p => !excludedAccounts.Any(p2 => p2.AccountNumber == p.Number));
 
-
             response.IsSuccessful = true;
             response.SetPayload(result);
             return response;
