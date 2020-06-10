@@ -116,7 +116,7 @@ namespace ProjectY.Middleware.Core.BankService
             return response;
         }
 
-        public async Task<BasicResponse> Transfer(LocalBankTransferDTO request, long reference)
+        public async Task<BasicResponse> Transfer(TransferRequestDTO request, string reference)
         {
             var response = new BasicResponse(false);
             var payload = new IntraBankTransferRequest(_settings.CountryId)
@@ -124,7 +124,7 @@ namespace ProjectY.Middleware.Core.BankService
                 Amount = request.Amount,
                 SourceAccountNumber = request.SourceAccountId,
                 DestinationAccountNumber = request.DestinationAccountId,
-                ClientReferenceId = reference.ToString(),
+                ClientReferenceId = reference,
                 RequestId = GenerateReference(),
                 Narration = request.Narration
 

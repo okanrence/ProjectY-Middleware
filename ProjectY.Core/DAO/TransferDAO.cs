@@ -25,7 +25,6 @@ namespace ProjectY.Middleware.Core.DAO
                                   Amount,
                                   Narration,
                                   ClientReference,
-                                  ServerReference,
                                   TransferStatus,
                                   TransferType,
                                   DateCreated)
@@ -38,7 +37,6 @@ namespace ProjectY.Middleware.Core.DAO
                                   @Amount,
                                   @Narration,
                                   @ClientReference,
-                                  @ServerReference,
                                   @TransferStatus,
                                   @TransferType,
                                   @DateCreated

@@ -23,7 +23,6 @@ using ProjectY.Middleware.Core.AccountOpening;
 using ProjectY.Middleware.Core.BankService;
 using ProjectY.Middleware.Core.SmsService;
 using Newtonsoft.Json.Converters;
-using ProjectY.Middleware.Core.FIP;
 
 namespace ProjectY.Client
 {
@@ -102,7 +101,6 @@ namespace ProjectY.Client
             services.Configure<AccountOpeningSettings>(opt => Configuration.GetSection("AccountOpeningSettings").Bind(opt));
             services.Configure<BankServiceSettings>(opt => Configuration.GetSection("BankServiceSettings").Bind(opt));
             services.Configure<SmsProviderSetting>(opt => Configuration.GetSection("SmsProvider").Bind(opt));
-            services.Configure<FipServiceSettings>(opt => Configuration.GetSection("FIPServiceSettings").Bind(opt));
 
 
             services.AddHttpClient("HttpMessageHandler").ConfigurePrimaryHttpMessageHandler(() =>

@@ -14,7 +14,6 @@ CREATE TABLE [dbo].[Transfers](
 	[Amount] [decimal](18, 0) NOT NULL,
 	[Narration] [nvarchar](max) NOT NULL,
 	[ClientReference] [nvarchar](500) NOT NULL,
-	[ServerReference] [bigint] NOT NULL,
 	[TransferStatus] [int] NOT NULL,
 	[ErrorCode] [varchar] (20) NULL,
 	[TransferType] [int] NOT NULL,
