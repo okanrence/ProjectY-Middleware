@@ -7,6 +7,7 @@ using ProjectY.Middleware.Core.Providers;
 using ProjectY.Middleware.Core.Utilities;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -20,10 +21,11 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IUserDAO _userDAO;
         private readonly ITransferDAO _transferDAO;
         private readonly IFipServiceProvider _fipServiceProvider;
+        private readonly ICacheProvider _cacheProvider;
         private readonly SystemSettings _settings;
 
         public TransferService(IMessageProvider messageProvider, IBankServiceProvider bankServiceProvider,
-                               ICryptoProvider cryptoProvider, IUserDAO userDAO, ITransferDAO transferDAO, IFipServiceProvider fipServiceProvider, IOptions<SystemSettings> options)
+                               ICryptoProvider cryptoProvider, IUserDAO userDAO, ITransferDAO transferDAO, IFipServiceProvider fipServiceProvider, IOptions<SystemSettings> options, ICacheProvider cacheProvider)
         {
             _messageProvider = messageProvider;
             _bankServiceProvider = bankServiceProvider;
@@ -31,6 +33,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _userDAO = userDAO;
             _transferDAO = transferDAO;
             _fipServiceProvider = fipServiceProvider;
+            _cacheProvider = cacheProvider;
             _settings = options.Value;
         }
 
@@ -59,7 +62,8 @@ namespace ProjectY.Middleware.Core.Implementations
                 ClientReference = request.ClientReference,
                 TransferStatus = TransferStatus.Started,
                 TransferType = TransferType.IntraBankTransfer,
-                DateCreated = DateTime.Now, ServerReference = GenerateServerReference()
+                DateCreated = DateTime.Now,
+                ServerReference = GenerateServerReference()
             };
 
             transfer.Id = await _transferDAO.Add(transfer);
@@ -137,7 +141,7 @@ namespace ProjectY.Middleware.Core.Implementations
             }
         }
 
-         
+
 
         public async Task<BasicResponse> SelfTransfer(TransferRequest request, long userId)
         {
@@ -228,5 +232,28 @@ namespace ProjectY.Middleware.Core.Implementations
         {
             return DateTime.Now.Ticks;
         }
+
+        public async Task<PayloadResponse<IEnumerable<OtherBankDTO>>> GetBanks()
+        {
+            async Task<IEnumerable<OtherBankDTO>> func() => await _fipServiceProvider.GetBanks();
+
+            var banks = await _cacheProvider.GetOrCreate("banklist", func);
+
+            var response = new PayloadResponse<IEnumerable<OtherBankDTO>>(false);
+
+            if (!banks.Any())
+            {
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<OtherBankDTO>>>(
+                        FaultMode.INVALID_OBJECT_STATE, ResponseCodes.GENERAL_ERROR, _messageProvider.GetMessage(ResponseCodes.GENERAL_ERROR));
+            }
+
+            response.IsSuccessful = true;
+            response.SetPayload(banks);
+
+            return response;
+
+        }
+
+
     }
 }

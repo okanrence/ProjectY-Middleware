@@ -80,5 +80,21 @@ namespace ProjectY.Middleware.Client.Controllers
             }
             return Ok(result.GetPayload());
         }
+
+        /// <summary>
+        /// Get list of other banks
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet("banks")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetBanks()
+        {
+            var result = await _service.GetBanks();
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+        }
     }
 }

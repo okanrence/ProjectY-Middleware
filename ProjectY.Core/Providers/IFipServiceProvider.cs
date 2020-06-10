@@ -11,5 +11,6 @@ namespace ProjectY.Middleware.Core.Providers
     {
         Task<PayloadResponse<NameEnquiryResponseDTO>> NameEnquiry(string accountNumber, string bankCode);
         Task<BasicResponse> Transfer(ExternalBankTransferDTO request);
+        Task<IEnumerable<OtherBankDTO>> GetBanks();
     }
 }

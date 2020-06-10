@@ -5,6 +5,7 @@ using ProjectY.Middleware.Core.Providers;
 using ProjectY.Middleware.Core.Utilities;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Reflection.Metadata;
 using System.Runtime.InteropServices;
@@ -68,7 +69,7 @@ namespace ProjectY.Middleware.Core.FIP
                 };
             }
             response.IsSuccessful = true;
-            response.SetPayload(new NameEnquiryResponseDTO { Name = fipResponse.AcctName});
+            response.SetPayload(new NameEnquiryResponseDTO { Name = fipResponse.AcctName });
             return response;
         }
 
@@ -102,7 +103,7 @@ namespace ProjectY.Middleware.Core.FIP
             fipRequest.Narration = request.Narration;
             fipRequest.SolId = request.SourceAccountSolId;
             fipRequest.Value = Convert.ToDouble(request.Amount);
-            
+
             var nipResponse = await _serviceProxy.SingleDirectCreditCustomAccountChargesAsync(fipRequest);
 
             if (nipResponse.RespCode != FIP_SUCCESS_CODE)
@@ -116,6 +117,30 @@ namespace ProjectY.Middleware.Core.FIP
             response.IsSuccessful = true;
 
             return response;
+        }
+
+        public async Task<IEnumerable<OtherBankDTO>> GetBanks()
+        {
+            var response = new PayloadResponse<IEnumerable<OtherBankDTO>>(false);
+            var header = new HeaderRequest();
+            header.AliasID = new Random().Next(0, 100000000).ToString();
+            header.RelationshipName = header.AliasID;
+            header.TraceID = _fipSettings.TraceID + new Random().Next(0, 100000000);
+
+            _logger.LogInformation("Initiating FIP Get bank list");
+
+            var fipResponse = await _serviceProxy.AvailableBanksAsync();
+
+            if (fipResponse.Length < 1)
+            {
+                response.Error = new ErrorResponse
+                {
+                    ErrorCode = ResponseCodes.GENERAL_ERROR
+                };
+            }
+
+           return fipResponse.Select(x => new OtherBankDTO() { BankCode = x.Code, BankName = x.Name });
+          
         }
     }
 }
