@@ -122,14 +122,21 @@ namespace ProjectY.Middleware.Core.Implementations
 
             async Task<BasicResponse> ProcessExternalTransfer(AuthenticatedTransferRequest request, long serverReference)
             {
+                var sourceAccountDetailsResponse = await _bankServiceProvider.GetAccount(request.SourceAccountId);
+
+                if (!sourceAccountDetailsResponse.IsSuccessful)
+                {
+                    return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, sourceAccountDetailsResponse.Error.ErrorCode, _messageProvider.GetMessage(sourceAccountDetailsResponse.Error.ErrorCode));
+                }
+                var sourceAccountDetails = sourceAccountDetailsResponse.GetPayload();
                 var tranferRequest = new ExternalBankTransferDTO
                 {
                     Amount = request.Amount,
                     SourceAccountNumber = request.SourceAccountId,
                     SourceAccountCif = user.Cif,
-                    SourceAccountName = "",
-                    Reference = GenerateServerReference(),
-                    SourceAccountSolId = "",
+                    SourceAccountName = sourceAccountDetails.Name,
+                    Reference = serverReference,
+                    SourceAccountSolId = sourceAccountDetails.SolId,
                     BeneficiaryAccountNumber = request.DestinationAccountId,
                     BeneficiaryBankCode = request.DestinationBankCode,
                     BeneficiaryName = request.DestinationAccountName,

@@ -42,7 +42,7 @@ namespace ProjectY.Middleware.Core.Fakes
                                 },
                                 Name= "Olanrewaju Okanrende" ,
                                 PhoneNumber="09089403302",
-                                ProductCode="SB202"
+                                ProductCode="SB202", SolId = "230"
                             },
                             new BankAccountDTO
                             {
@@ -56,7 +56,7 @@ namespace ProjectY.Middleware.Core.Fakes
                                 },
                                 Name= "Jane Doe" ,
                                 PhoneNumber="09089403302",
-                                ProductCode="SB212"
+                                ProductCode="SB212", SolId = "230"
                             },
                              new BankAccountDTO
                             {
@@ -70,7 +70,7 @@ namespace ProjectY.Middleware.Core.Fakes
                                 },
                                 Name= "John Doe" ,
                                 PhoneNumber="09089403302",
-                                ProductCode="SB222"
+                                ProductCode="SB222", SolId = "230"
                             }
                     };
         }
@@ -115,7 +115,7 @@ namespace ProjectY.Middleware.Core.Fakes
             var payload = new CustomerDetailsDTO()
             {
                 DateOfBirth = Convert.ToDateTime("10-05-1933"),
-                 EmailAddress = "jane@doe.com",
+                EmailAddress = "jane@doe.com",
                 FirstName = "OLanrewaju",
                 Gender = "Male",
                 LastName = "Okanrende",
@@ -140,7 +140,7 @@ namespace ProjectY.Middleware.Core.Fakes
             {
                 response.Error = new ErrorResponse
                 {
-                    ErrorCode =  ResponseCodes.ACCOUNT_NOT_FOUND
+                    ErrorCode = ResponseCodes.ACCOUNT_NOT_FOUND
                 };
             }
 

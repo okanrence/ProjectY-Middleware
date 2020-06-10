@@ -15,5 +15,6 @@ namespace ProjectY.Middleware.Core.DTOs
         public AccountBalanceDTO Balance { get; set; }
         public bool IsDebitable { get; set; }
         public string Cif { get; set; }
+        public string SolId { get; set; }
     }
 }
