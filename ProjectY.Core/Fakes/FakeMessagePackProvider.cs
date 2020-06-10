@@ -67,6 +67,7 @@ namespace ProjectY.Middleware.Core.Fakes
                     ["E036"] = "No secret questions found... quite strange!",
                     ["E037"] = "This bvn is already associated with a profile",
                     ["E038"] = "Account mismatch",
+                    ["E039"] = "Account number supplied was not found.",
 
 
                     ["E099"] = "An error occured while processing this request",

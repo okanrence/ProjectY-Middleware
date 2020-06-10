@@ -17,7 +17,7 @@ namespace ProjectY.Middleware.Core.DAO
 
         public async Task<long> Add(Transfer transfer)
         {
-            string query = @" INSERT INTO FundsTransfer
+            string query = @" INSERT INTO Transfers
                                  (UserId,
                                   SourceAccountNumber,
                                   DestinationAccountNumber,
@@ -49,7 +49,7 @@ namespace ProjectY.Middleware.Core.DAO
         public async Task Update(Transfer transfer)
         {
 
-            string query = @"UPDATE FundsTransfer
+            string query = @"UPDATE Transfers
                              SET TransferStatus = @TransferStatus,
                                  ErrorCode = @ErrorCode
                                 WHERE Id = @Id";

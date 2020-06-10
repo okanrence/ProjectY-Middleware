@@ -58,7 +58,7 @@ namespace ProjectY.Middleware.Core.Implementations
             transfer.Id = await _transferDAO.Add(transfer);
 
             var verifyPin = await _cryptoProvider.AreEqual(request.Pin, user.Pin, user.PinSalt);
-            if (verifyPin)
+            if (!verifyPin)
             {
                 transfer.TransferStatus = TransferStatus.Failed;
                 transfer.ErrorCode = ResponseCodes.INCORRECT_TRANSACTION_PIN;
