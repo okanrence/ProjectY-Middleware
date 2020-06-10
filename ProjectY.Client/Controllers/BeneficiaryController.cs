@@ -21,31 +21,11 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         /// <summary>
-        /// Handles request to transfer to a beneficiary
-        /// </summary>
-        /// <param name="request"></param>
-        /// <param name="user"></param>
-        /// <returns></returns>
-        [HttpPost("transfer")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> BeneficiaryTransfer([FromBody] BeneficiaryTransferRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
-        {
-            var result = await _service.BeneficiaryTransfer(request, user.UserId);
-            if (!result.IsSuccessful)
-            {
-                return CreateResponse(result.Error, result.FaultType);
-            }
-            return Ok();
-        }
-
-        /// <summary>
         /// Handles request to get all beneficiaries for a user
         /// </summary>
         /// <param name="user"></param>
         /// <returns></returns>
-        [HttpGet("get/all")]
+        [HttpGet("transfers")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ServiceFilter(typeof(AuthFilter))]

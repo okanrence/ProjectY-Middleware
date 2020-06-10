@@ -10,6 +10,5 @@ namespace ProjectY.Middleware.Core
     {
         Task<BasicResponse> Deactivate(string reference);
         Task<PayloadResponse<IEnumerable<GetBeneficiariesResponseDTO>>> GetBeneficiaries(long userId);
-        Task<BasicResponse> BeneficiaryTransfer(BeneficiaryTransferRequestDTO request, long userId);
     }
 }

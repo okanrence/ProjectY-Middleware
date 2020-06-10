@@ -224,6 +224,44 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
+        public async Task<BasicResponse> BeneficiaryTransfer(BeneficiaryTransferRequestDTO request, long userId)
+        {
+            BasicResponse response;
+
+            if (request.IsValid(out var sourceModel) == false)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+            };
+
+            var beneficiary = await _beneficiaryDAO.FindByReference(request.BeneficiaryReference);
+            if (beneficiary == null)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.INVALID_OBJECT_STATE,
+                        ResponseCodes.BENEFICIARY_NOT_FOUND,
+                        _messageProvider.GetMessage(ResponseCodes.BENEFICIARY_NOT_FOUND));
+            }
+
+            var transferRequest = new AuthenticatedTransferRequest
+            {
+                Amount = request.Amount,
+                SourceAccountId = request.SourceAccountId,
+                DestinationAccountId = beneficiary.AccountId,
+                DestinationAccountName = beneficiary.AccountName,
+                DestinationBankCode = beneficiary.BankCode,
+                Narration = request.Narration,
+                Pin = request.Pin,
+                ClientReference = request.ClientReference
+            };
+
+            response = await Transfer(transferRequest, userId);
+
+            return response;
+        }
+
         public async Task<PayloadResponse<AccountResponseDTO>> GetAccountName(string accountNumber, string bankCode)
         {
             var response = new PayloadResponse<AccountResponseDTO>(false);

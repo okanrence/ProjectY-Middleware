@@ -46,7 +46,6 @@ namespace ProjectY.Middleware.Core.DTOs
             if (string.IsNullOrEmpty(ClientReference))
             {
                 problemSource = "Client Reference";
-
                 return false;
             }
             if (string.IsNullOrEmpty(DestinationBankCode))

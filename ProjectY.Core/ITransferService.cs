@@ -11,6 +11,7 @@ namespace ProjectY.Middleware.Core
         Task<PayloadResponse<IEnumerable<OtherBankDTO>>> GetBanks();
         Task<BasicResponse> Transfer(AuthenticatedTransferRequest request, long userId);
         Task<BasicResponse> SelfTransfer(TransferRequest request, long userId);
+        Task<BasicResponse> BeneficiaryTransfer(BeneficiaryTransferRequestDTO request, long userId);
         Task<PayloadResponse<AccountResponseDTO>> GetAccountName(string accountNumber, string bankCode);
 
     }

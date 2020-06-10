@@ -12,57 +12,12 @@ namespace ProjectY.Middleware.Core.Implementations
     public class BeneficiaryService : IBeneficiaryService
     {
         private readonly IBeneficiaryDAO _beneficiaryDAO;
-        private readonly ITransferService _transferService;
         private readonly IMessageProvider _messageProvider;
-        private readonly ICryptoProvider _cryptoProvider;
-        private readonly IUserDAO _userDAO;
 
-        public BeneficiaryService(IBeneficiaryDAO beneficiaryDAO, ITransferService transferService, IMessageProvider messageProvider,
-                                  ICryptoProvider cryptoProvider, IUserDAO userDAO)
+        public BeneficiaryService(IBeneficiaryDAO beneficiaryDAO, IMessageProvider messageProvider)
         {
             _beneficiaryDAO = beneficiaryDAO;
-            _transferService = transferService;
             _messageProvider = messageProvider;
-            _cryptoProvider = cryptoProvider;
-            _userDAO = userDAO;
-        }
-
-        public async Task<BasicResponse> BeneficiaryTransfer(BeneficiaryTransferRequestDTO request, long userId)
-        {
-            BasicResponse response;
-
-            if (request.IsValid(out var sourceModel) == false)
-            {
-                return ErrorResponse.Create<BasicResponse>(
-                        FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.INVALID_INPUT_PARAMETER,
-                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
-            };
-
-            var beneficiary = await _beneficiaryDAO.FindByReference(request.BeneficiaryReference);
-            if (beneficiary == null)
-            {
-                return ErrorResponse.Create<BasicResponse>(
-                        FaultMode.INVALID_OBJECT_STATE,
-                        ResponseCodes.BENEFICIARY_NOT_FOUND,
-                        _messageProvider.GetMessage(ResponseCodes.BENEFICIARY_NOT_FOUND));
-            }
-
-            var transferRequest = new AuthenticatedTransferRequest
-            {
-                Amount = request.Amount,
-                SourceAccountId = request.SourceAccountId,
-                DestinationAccountId = beneficiary.AccountId,
-                DestinationAccountName = beneficiary.AccountName,
-                DestinationBankCode = beneficiary.BankCode,
-                Narration = request.Narration,
-                Pin = request.Pin,
-                ClientReference = request.ClientReference
-            };
-
-            response = await _transferService.Transfer(transferRequest, userId);
-
-            return response ;
         }
 
         public async Task<BasicResponse> Deactivate(string reference)
