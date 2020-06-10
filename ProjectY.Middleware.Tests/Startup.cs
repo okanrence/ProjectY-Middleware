@@ -29,6 +29,7 @@ namespace ProjectY.Middleware.Tests
         public IAuthenticationService AuthenticationService { get; }
         public IOtpService OtpService { get; }
         public IUserService UserService { get; }
+        public ITransferService TransferService { get; }
         public ICryptoProvider CryptoProvider { get; set; }
 
         public Startup()
@@ -50,6 +51,7 @@ namespace ProjectY.Middleware.Tests
             AuthenticationService = provider.GetRequiredService<IAuthenticationService>();
             OtpService = provider.GetRequiredService<IOtpService>();
             UserService = provider.GetRequiredService<IUserService>();
+            TransferService = provider.GetRequiredService<ITransferService>();
             CryptoProvider = provider.GetRequiredService<ICryptoProvider>();
 
             InitializeData(provider).Wait();
@@ -71,6 +73,7 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IAccountService, AccountService>();
             services.AddScoped<IOtpService, OtpService>();
+            services.AddScoped<ITransferService, TransferService>();
 
             //DAOs
             services.AddScoped<IUserDAO, UserDAO>();
@@ -80,6 +83,7 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<ISessionDAO, SessionDAO>();
             services.AddScoped<IDocumentDAO, DocumentDAO>();
             services.AddScoped<IOtpDAO, OtpDAO>();
+            services.AddScoped<ITransferDAO, TransferDAO>();
             services.AddScoped<IDbInitializer, DbInitializer>();
 
             //Utilities
