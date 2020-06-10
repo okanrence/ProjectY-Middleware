@@ -14,6 +14,7 @@ namespace ProjectY.Middleware.Core.Models
         public decimal Amount { get; set; }
         public string Narration { get; set; }
         public string ClientReference { get; set; }
+        public string ServerReference { get; set; }
         public TransferStatus TransferStatus { get; set; }
         public string ErrorCode { get; set; }
         public TransferType TransferType { get; set; }
