@@ -45,7 +45,6 @@ namespace ProjectY.Middleware.Core.DTOs
         public const string NO_QUESTIONS = "E036";
         public const string BVN_ALREADY_REGISTERED = "E037";
         public const string ACCOUNT_MISMATCH = "E038";
-        public const string INCORRECT_ACCOUNT_NUMBER = "039";
 
 
 

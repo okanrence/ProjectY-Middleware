@@ -73,7 +73,7 @@ namespace ProjectY.Middleware.Core.FIP
             return response;
         }
 
-        public async Task<BasicResponse> Transfer(ExternalBankTransferDTO request)
+        public async Task<BasicResponse> Transfer(ExternalTransferDTO request)
         {
             var response = new BasicResponse(false);
 

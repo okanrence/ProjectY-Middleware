@@ -172,36 +172,5 @@ namespace ProjectY.Middleware.Tests
 
             return expiredOtp;
         }
-
-        public static TransferRequest selfTransfer()
-        {
-            var selfTransfer = new TransferRequest
-            {
-                SourceAccountId = "01232091827",
-                DestinationAccountId = "01232091828",
-                DestinationBankCode = "002Bank",
-                Amount = 40,
-                ClientReference = "thisisatestclientreference",
-                Narration = "This is test"
-            };
-
-            return selfTransfer;
-        }
-
-        public static AuthenticatedTransferRequest intrabankTransfer()
-        {
-            var intrabankTransfer = new AuthenticatedTransferRequest
-            {
-                SourceAccountId = "01232091827",
-                DestinationAccountId = "01232091828",
-                DestinationBankCode = "002Bank",
-                Amount = 40,
-                ClientReference = "thisisatestclientreference",
-                Narration = "This is test",
-                Pin = "214365"
-            };
-
-            return intrabankTransfer;
-        }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Numerics;
 using System.Text;
 
 namespace ProjectY.Middleware.Core.Models
@@ -14,6 +15,7 @@ namespace ProjectY.Middleware.Core.Models
         public decimal Amount { get; set; }
         public string Narration { get; set; }
         public string ClientReference { get; set; }
+        public long ServerReference { get; set; }
         public TransferStatus TransferStatus { get; set; }
         public string ErrorCode { get; set; }
         public TransferType TransferType { get; set; }

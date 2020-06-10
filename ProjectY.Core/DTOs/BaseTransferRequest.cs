@@ -9,6 +9,7 @@ namespace ProjectY.Middleware.Core.DTOs
     {
         public string SourceAccountId { get; set; }
         public string DestinationAccountId { get; set; }
+        public string DestinationAccountName { get; set; }
         public decimal Amount { get; set; }
         public string Narration { get; set; }
         public string ClientReference { get; set; }
@@ -25,36 +26,26 @@ namespace ProjectY.Middleware.Core.DTOs
             if (string.IsNullOrEmpty(DestinationAccountId))
             {
                 problemSource = "Destination account number";
-                return false;
             }
             if (Amount <= 0)
             {
                 problemSource = "Amount";
-                return false;
             }
             if (string.IsNullOrEmpty(Narration))
             {
                 problemSource = "Narration";
-                return false;
             }
             if (Narration.Any(c => char.IsPunctuation(c)) || Narration.Any(c => char.IsSymbol(c)))
             {
                 problemSource = "Narration: Special characters not allowed";
-                return false;
             }
             if (string.IsNullOrEmpty(ClientReference))
             {
                 problemSource = "Client Reference";
-                return false;
             }
             if (string.IsNullOrEmpty(DestinationBankCode))
             {
                 problemSource = "Destination Bank Code";
-                return false;
-            }
-            if (String.Equals(DestinationAccountId, SourceAccountId))
-            {
-                problemSource = "destination and source match";
                 return false;
             }
             return true;

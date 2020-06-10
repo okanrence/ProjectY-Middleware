@@ -108,7 +108,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             async Task<BasicResponse> ProcessLocalTransfer(AuthenticatedTransferRequest request, long serveReference)
             {
-                var tranferRequest = new LocalBankTransferDTO
+                var tranferRequest = new LocalTransferDTO
                 {
                     Amount = request.Amount,
                     SourceAccountId = request.SourceAccountId,
@@ -129,7 +129,7 @@ namespace ProjectY.Middleware.Core.Implementations
                     return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, sourceAccountDetailsResponse.Error.ErrorCode, _messageProvider.GetMessage(sourceAccountDetailsResponse.Error.ErrorCode));
                 }
                 var sourceAccountDetails = sourceAccountDetailsResponse.GetPayload();
-                var tranferRequest = new ExternalBankTransferDTO
+                var tranferRequest = new ExternalTransferDTO
                 {
                     Amount = request.Amount,
                     SourceAccountNumber = request.SourceAccountId,
@@ -179,7 +179,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             transfer.Id = await _transferDAO.Add(transfer);
 
-            var tranferRequest = new LocalBankTransferDTO
+            var tranferRequest = new LocalTransferDTO
             {
                 Amount = request.Amount,
                 SourceAccountId = request.SourceAccountId,

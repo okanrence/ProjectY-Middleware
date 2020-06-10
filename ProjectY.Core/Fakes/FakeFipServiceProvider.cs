@@ -27,7 +27,7 @@ namespace ProjectY.Middleware.Core.Fakes
             return Task.FromResult(response);
         }
 
-        public Task<BasicResponse> Transfer(ExternalBankTransferDTO request)
+        public Task<BasicResponse> Transfer(ExternalTransferDTO request)
         {
             return Task.FromResult(new BasicResponse(true));
         }

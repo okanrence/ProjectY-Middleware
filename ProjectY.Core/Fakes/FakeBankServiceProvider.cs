@@ -78,15 +78,6 @@ namespace ProjectY.Middleware.Core.Fakes
         public Task<PayloadResponse<NameEnquiryResponseDTO>> AccountEnquiry(string accountNumber)
         {
             var response = new PayloadResponse<NameEnquiryResponseDTO>(true);
-            if (accountNumber != "0016543872")
-            {
-                response.Error = new ErrorResponse
-                {
-                    ErrorCode = ResponseCodes.INCORRECT_ACCOUNT_NUMBER
-                };
-                response.IsSuccessful = false;
-                return Task.FromResult(response);
-            }
             response.SetPayload(new NameEnquiryResponseDTO { Name = "John Doe" });
             return Task.FromResult(response);
         }
@@ -114,7 +105,7 @@ namespace ProjectY.Middleware.Core.Fakes
 
 
 
-        public Task<BasicResponse> Transfer(TransferRequestDTO request, string reference)
+        public Task<BasicResponse> Transfer(LocalTransferDTO request, long reference)
         {
             return Task.FromResult(new BasicResponse(true));
         }
