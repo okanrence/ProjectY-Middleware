@@ -114,7 +114,7 @@ namespace ProjectY.Middleware.Core.Fakes
 
 
 
-        public Task<BasicResponse> Transfer(LocalBankTransferDTO request, long reference)
+        public Task<BasicResponse> Transfer(TransferRequestDTO request, string reference)
         {
             return Task.FromResult(new BasicResponse(true));
         }

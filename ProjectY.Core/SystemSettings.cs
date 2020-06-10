@@ -17,7 +17,6 @@ namespace ProjectY.Middleware.Core
         public string SignatureDirectory { get; set; }
         public string DocumentDirectory { get; set; }
         public string SelfieDirectory { get; set; }
-        public string FbnBankCode { get; set; }
 
     }
 }

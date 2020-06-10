@@ -11,7 +11,7 @@ namespace ProjectY.Middleware.Core.Providers
         Task<PayloadResponse<IEnumerable<BankAccountDTO>>> GetAccounts(string customerID);
         Task<PayloadResponse<BankAccountDTO>> GetAccount(string accountNumber);
         Task<PayloadResponse<NameEnquiryResponseDTO>> AccountEnquiry(string accountNumber);
-        Task<BasicResponse> Transfer(LocalBankTransferDTO request, long reference);
+        Task<BasicResponse> Transfer(TransferRequestDTO request, string reference);
         Task<PayloadResponse<CustomerDetailsDTO>> GetCustomer(string accountNumber);
     }
 }
