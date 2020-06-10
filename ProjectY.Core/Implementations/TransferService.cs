@@ -20,18 +20,21 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ICryptoProvider _cryptoProvider;
         private readonly IUserDAO _userDAO;
         private readonly ITransferDAO _transferDAO;
+        private readonly IBeneficiaryDAO _beneficiaryDAO;
         private readonly IFipServiceProvider _fipServiceProvider;
         private readonly ICacheProvider _cacheProvider;
         private readonly SystemSettings _settings;
 
         public TransferService(IMessageProvider messageProvider, IBankServiceProvider bankServiceProvider,
-                               ICryptoProvider cryptoProvider, IUserDAO userDAO, ITransferDAO transferDAO, IFipServiceProvider fipServiceProvider, IOptions<SystemSettings> options, ICacheProvider cacheProvider)
+                               ICryptoProvider cryptoProvider, IUserDAO userDAO, ITransferDAO transferDAO, IBeneficiaryDAO beneficiaryDAO, 
+                               IFipServiceProvider fipServiceProvider, IOptions<SystemSettings> options, ICacheProvider cacheProvider)
         {
             _messageProvider = messageProvider;
             _bankServiceProvider = bankServiceProvider;
             _cryptoProvider = cryptoProvider;
             _userDAO = userDAO;
             _transferDAO = transferDAO;
+            _beneficiaryDAO = beneficiaryDAO;
             _fipServiceProvider = fipServiceProvider;
             _cacheProvider = cacheProvider;
             _settings = options.Value;
@@ -98,6 +101,22 @@ namespace ProjectY.Middleware.Core.Implementations
                 await _transferDAO.Update(transfer);
 
                 return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, transferResponse.Error.ErrorCode, _messageProvider.GetMessage(transferResponse.Error.ErrorCode));
+            }
+
+            if (request.SaveBeneficiary)
+            {
+                var beneficiary = new Beneficiary
+                {
+                    UserId = userId,
+                    AccountId = request.DestinationAccountId,
+                    AccountName = request.DestinationAccountName,
+                    BankCode = request.DestinationBankCode,
+                    IsActive = true,
+                    DateCreated = DateTime.Now,
+                    Reference = Guid.NewGuid().ToString()
+                };
+
+                await _beneficiaryDAO.Add(beneficiary);
             }
 
             transfer.TransferStatus = TransferStatus.Successful;
