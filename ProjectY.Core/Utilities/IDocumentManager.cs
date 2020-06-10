@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ProjectY.Middleware.Core.Providers
+namespace ProjectY.Middleware.Core.Utilities
 {
     public interface IDocumentManager
     {
