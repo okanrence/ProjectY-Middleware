@@ -114,6 +114,12 @@
             <param name="bankCode"></param>
             <returns></returns>
         </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.GetBanks">
+            <summary>
+            Get list of other banks
+            </summary>
+            <returns></returns>
+        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.UserController.GetPinStatus(ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
             <summary>
             Check if customer has set up pin

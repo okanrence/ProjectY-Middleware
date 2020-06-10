@@ -20,5 +20,6 @@ namespace ProjectY.Middleware.Core.BankService
         public string Product { get; set; }
         public string ProductCode { get; set; }
         public string AccountName { get; set; }
+        public string BranchCode { get; set; }
     }
 }

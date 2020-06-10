@@ -82,6 +82,7 @@ namespace ProjectY.Middleware.Core.BankService
                     AvailableBalance = account.AvailableBalance,
                     BookBalance = account.BookBalance
                 },
+                SolId = account.BranchCode
             };
 
             response.IsSuccessful = true;

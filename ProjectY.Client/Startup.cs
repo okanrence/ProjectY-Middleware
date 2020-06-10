@@ -66,6 +66,7 @@ namespace ProjectY.Client
             services.AddScoped<IValidators, Validators>();
             services.AddScoped<IOtpService, OtpService>();
             services.AddScoped<IDocumentManager, DocumentManager>();
+            services.AddScoped<ICacheProvider, CacheProvider>();
 
 
             //Filters
@@ -82,6 +83,7 @@ namespace ProjectY.Client
             services.AddScoped<IBvnServiceProvider, FakeBvnServiceProvider>();
             services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
             services.AddScoped<IAccountOpeningProvider, FakeAccountOpeningProvider>();
+            services.AddScoped<IFipServiceProvider, FakeFipServiceProvider>();
 
             //Concretes
             //services.AddScoped<IPostBridgeProvider, PostBridgeProvider>();
@@ -91,6 +93,7 @@ namespace ProjectY.Client
             //services.AddScoped<ICodeGenerator, CodeGenerator>();
             //services.AddScoped<IAccountOpeningProvider, AccountOpeningProvider>();
             //services.AddScoped<INotifier, Notifier>();
+           // services.AddScoped<IFipServiceProvider, FipServiceProvider>();
 
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");
@@ -102,6 +105,7 @@ namespace ProjectY.Client
             services.Configure<BankServiceSettings>(opt => Configuration.GetSection("BankServiceSettings").Bind(opt));
             services.Configure<SmsProviderSetting>(opt => Configuration.GetSection("SmsProvider").Bind(opt));
 
+            services.AddMemoryCache();
 
             services.AddHttpClient("HttpMessageHandler").ConfigurePrimaryHttpMessageHandler(() =>
             {
