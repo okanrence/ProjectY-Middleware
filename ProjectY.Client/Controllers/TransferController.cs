@@ -52,7 +52,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [HttpPost("self")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> SelfTransfer([FromBody] TransferRequest request, [FromQuery] AuthenticatedUserDTO user)
+        public async Task<IActionResult> SelfTransfer([FromBody] TransferRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.SelfTransfer(request, user.UserId);
             if (!result.IsSuccessful)

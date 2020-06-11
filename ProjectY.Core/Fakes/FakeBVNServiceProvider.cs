@@ -136,7 +136,128 @@ namespace ProjectY.Middleware.Core.Fakes
                     MiddleName = "J.",
                     PhoneNumber = "08000000010",
                     Title = "Mr"
-                }
+                },
+
+                new BvnDetailsDTO(){
+                     Bvn = "22200000011",
+                    DateOfBirth = Convert.ToDateTime("11-May-1956"),
+                    Email = "john11@doe.com",
+                    FirstName = "John",
+                    Gender = "Male",
+                    LastName = "Doe11",
+                    MiddleName = "A.",
+                    PhoneNumber = "08000000011",
+                    Title = "Mr"
+                },
+
+                new BvnDetailsDTO(){
+                    Bvn = "22200000012",
+                    DateOfBirth = Convert.ToDateTime("12-May-1956"),
+                    Email = "john2@doe.com",
+                    FirstName = "John12",
+                    Gender = "Male",
+                    LastName = "Doe12",
+                    MiddleName = "B.",
+                    PhoneNumber = "08000000012",
+                    Title = "Mr"
+                },
+
+                new BvnDetailsDTO(){
+                    Bvn = "22200000013",
+                    DateOfBirth = Convert.ToDateTime("13-May-1956"),
+                    Email = "john13@doe.com",
+                    FirstName = "John",
+                    Gender = "Female",
+                    LastName = "Doe13",
+                    MiddleName = "C.",
+                    PhoneNumber = "08000000013",
+                    Title = "Mrs"
+                },
+
+                new BvnDetailsDTO(){
+                     Bvn = "22200000014",
+                    DateOfBirth = Convert.ToDateTime("14-May-1956"),
+                    Email = "john14@doe.com",
+                    FirstName = "John14",
+                    Gender = "Male",
+                    LastName = "Doe14",
+                    MiddleName = "D.",
+                    PhoneNumber = "08000000014",
+                    Title = "Mr"
+                },
+
+                new BvnDetailsDTO(){
+                    Bvn = "22200000015",
+                    DateOfBirth = Convert.ToDateTime("15-May-1956"),
+                    Email = "john15@doe.com",
+                    FirstName = "John",
+                    Gender = "Male",
+                    LastName = "Doe15",
+                    MiddleName = "E.",
+                    PhoneNumber = "08000000015",
+                    Title = "Mr"
+                },
+
+                new BvnDetailsDTO(){
+                    Bvn = "22200000016",
+                    DateOfBirth = Convert.ToDateTime("16-May-1956"),
+                    Email = "john16@doe.com",
+                    FirstName = "John16",
+                    Gender = "Female",
+                    LastName = "Doe16",
+                    MiddleName = "F.",
+                    PhoneNumber = "08000000016",
+                    Title = "Mr"
+                },
+
+                new BvnDetailsDTO(){
+                     Bvn = "22200000017",
+                    DateOfBirth = Convert.ToDateTime("17-May-1956"),
+                    Email = "john17@doe.com",
+                    FirstName = "John",
+                    Gender = "Female",
+                    LastName = "Doe17",
+                    MiddleName = "G.",
+                    PhoneNumber = "08000000017",
+                    Title = "Mrs"
+                },
+
+                new BvnDetailsDTO(){
+                     Bvn = "22200000018",
+                    DateOfBirth = Convert.ToDateTime("18-May-1956"),
+                    Email = "john18@doe.com",
+                    FirstName = "John18",
+                    Gender = "Male",
+                    LastName = "Doe18",
+                    MiddleName = "H.",
+                    PhoneNumber = "08000000018",
+                    Title = "Mr"
+                },
+
+                new BvnDetailsDTO(){
+                     Bvn = "22200000019",
+                    DateOfBirth = Convert.ToDateTime("19-May-1956"),
+                    Email = "john19@doe.com",
+                    FirstName = "John",
+                    Gender = "Female",
+                    LastName = "Doe19",
+                    MiddleName = "I.",
+                    PhoneNumber = "08000000019",
+                    Title = "Mrs"
+                },
+
+                new BvnDetailsDTO(){
+                    Bvn = "22200000020",
+                    DateOfBirth = Convert.ToDateTime("20-May-1956"),
+                    Email = "john20@doe.com",
+                    FirstName = "John20",
+                    Gender = "Male",
+                    LastName = "Doe20",
+                    MiddleName = "J.",
+                    PhoneNumber = "08000000020",
+                    Title = "Mr"
+                },
+
             };
         }
 

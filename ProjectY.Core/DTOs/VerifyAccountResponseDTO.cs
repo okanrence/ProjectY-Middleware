@@ -4,7 +4,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
-    public class VerifyAccountNumberResponseDTO
+    public class VerifyAccountResponseDTO
     {
         public string AccountName { get; set; }
         public string AccountPhoneNumber { get; set; }

@@ -1,27 +1,20 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
-    public class AccountRequestDTO
+    public class VerifyAccountRequestDTO
     {
         public string AccountNumber { get; set; }
-        public string DestinationBankCode { get; set; }
 
         public bool IsValid(out string sourceModel)
         {
             sourceModel = string.Empty;
 
-            if (string.IsNullOrEmpty(AccountNumber) || AccountNumber.Any(c => char.IsDigit(c) == false))
+            if (string.IsNullOrEmpty(AccountNumber))
             {
                 sourceModel = "Account Number";
-                return false;
-            }
-            if (string.IsNullOrEmpty(DestinationBankCode))
-            {
-                sourceModel = "Destination Bank Code";
                 return false;
             }
 

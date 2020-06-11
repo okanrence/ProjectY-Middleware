@@ -147,7 +147,8 @@ namespace ProjectY.Middleware.Core.Implementations
                     FirstName = user.FirstName,
                     LastName = user.LastName,
                     Gender = user.Gender,
-                    LastLogin = lastLoginDate
+                    LastLogin = lastLoginDate,
+                    Bvn = user.Bvn
                 }
             };
             response.IsSuccessful = true;
