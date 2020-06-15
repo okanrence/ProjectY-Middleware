@@ -41,6 +41,28 @@
             <param name="AuthToken"></param>
             <returns></returns>
         </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.BeneficiaryController.BeneficiaryTransfer(ProjectY.Middleware.Core.DTOs.BeneficiaryTransferRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Handles request to transfer to a beneficiary
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.BeneficiaryController.GetBeneficiaries(ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Handles request to get all beneficiaries for a user
+            </summary>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.BeneficiaryController.DeactivateBeneficiary(System.String)">
+            <summary>
+            Handles request to deactivate a beneficiaries for a user
+            </summary>
+            <param name="beneficiaryReference"></param>
+            <returns></returns>
+        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.InitiateOnboarding(ProjectY.Middleware.Core.DTOs.InitiateOnboardingRequestDTO)">
             <summary>
             Initiate Onboarding

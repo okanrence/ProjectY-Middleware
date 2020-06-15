@@ -15,12 +15,11 @@ namespace ProjectY.Middleware.Client.Controllers
     [Route("api/v1/transfer")]
     public class TransferController : RootController
     {
-        private readonly ILogger<TransferController> _logger;
         private readonly ITransferService _service;
 
-        public TransferController(ILogger<TransferController> logger, ITransferService transferService)
+
+        public TransferController(ITransferService transferService)
         {
-            _logger = logger;
             _service = transferService;
         }
 
@@ -55,6 +54,26 @@ namespace ProjectY.Middleware.Client.Controllers
         public async Task<IActionResult> SelfTransfer([FromBody] TransferRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.SelfTransfer(request, user.UserId);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok();
+        }
+
+        /// <summary>
+        /// Handles request to transfer to a beneficiary
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        [HttpPost("beneficiary")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> BeneficiaryTransfer([FromBody] BeneficiaryTransferRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.BeneficiaryTransfer(request, user.UserId);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
