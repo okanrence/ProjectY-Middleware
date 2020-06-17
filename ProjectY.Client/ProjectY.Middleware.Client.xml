@@ -41,14 +41,6 @@
             <param name="AuthToken"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.BeneficiaryController.BeneficiaryTransfer(ProjectY.Middleware.Core.DTOs.BeneficiaryTransferRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
-            <summary>
-            Handles request to transfer to a beneficiary
-            </summary>
-            <param name="request"></param>
-            <param name="user"></param>
-            <returns></returns>
-        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.BeneficiaryController.GetBeneficiaries(ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
             <summary>
             Handles request to get all beneficiaries for a user
@@ -61,6 +53,20 @@
             Handles request to deactivate a beneficiaries for a user
             </summary>
             <param name="beneficiaryReference"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.ComplaintController.GetComplaintStatus(ProjectY.Middleware.Core.DTOs.ComplaintStatusRequestDTO)">
+            <summary>
+            Get the status of a complaint
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.ComplaintController.CreateComplaint(ProjectY.Middleware.Core.DTOs.CreateComplaintRequestDTO)">
+            <summary>
+            Creates a complaint
+            </summary>
+            <param name="request"></param>
             <returns></returns>
         </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.InitiateOnboarding(ProjectY.Middleware.Core.DTOs.InitiateOnboardingRequestDTO)">
@@ -123,6 +129,14 @@
         <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.SelfTransfer(ProjectY.Middleware.Core.DTOs.TransferRequest,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
             <summary>
             Perform transfers to self accounts
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.BeneficiaryTransfer(ProjectY.Middleware.Core.DTOs.BeneficiaryTransferRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Handles request to transfer to a beneficiary
             </summary>
             <param name="request"></param>
             <param name="user"></param>

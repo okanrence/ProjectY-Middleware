@@ -1,7 +1,9 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Core;
+using ProjectY.Middleware.Core.ComplaintManagement;
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.Fakes;
 using ProjectY.Middleware.Core.Implementations;
@@ -25,13 +27,15 @@ namespace ProjectY.Middleware.Tests
         public IUserDAO UserDAO { get; }
         public IOtpDAO OtpDAO { get; }
         public ISecretQuestionDAO SecretQuestionDAO { get; }
+        public IBeneficiaryDAO BeneficiaryDAO { get; }
+        public IComplaintDAO ComplaintDAO { get; }
         public IOnboardingService OnboardingService { get; }
         public IAuthenticationService AuthenticationService { get; }
         public IOtpService OtpService { get; }
         public IUserService UserService { get; }
         public ITransferService TransferService { get; }
-        public ICryptoProvider CryptoProvider { get; set; }
-
+        public IBeneficiaryService BeneficiaryService { get; }
+        public ICryptoProvider CryptoProvider { get; }
         public Startup()
         {
 
@@ -47,11 +51,14 @@ namespace ProjectY.Middleware.Tests
             UserDAO = provider.GetRequiredService<IUserDAO>();
             OtpDAO = provider.GetRequiredService<IOtpDAO>();
             SecretQuestionDAO = provider.GetRequiredService<ISecretQuestionDAO>();
+            BeneficiaryDAO = provider.GetRequiredService<IBeneficiaryDAO>();
+            ComplaintDAO = provider.GetRequiredService<IComplaintDAO>();
             OnboardingService = provider.GetRequiredService<IOnboardingService>();
             AuthenticationService = provider.GetRequiredService<IAuthenticationService>();
             OtpService = provider.GetRequiredService<IOtpService>();
             UserService = provider.GetRequiredService<IUserService>();
             TransferService = provider.GetRequiredService<ITransferService>();
+            BeneficiaryService = provider.GetRequiredService<IBeneficiaryService>();
             CryptoProvider = provider.GetRequiredService<ICryptoProvider>();
 
             InitializeData(provider).Wait();
@@ -74,6 +81,8 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<IAccountService, AccountService>();
             services.AddScoped<IOtpService, OtpService>();
             services.AddScoped<ITransferService, TransferService>();
+            services.AddScoped<IBeneficiaryService, BeneficiaryService>();
+            services.AddScoped<IComplaintManagementService, ComplaintManagementService>();
 
             //DAOs
             services.AddScoped<IUserDAO, UserDAO>();
@@ -84,6 +93,8 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<IDocumentDAO, DocumentDAO>();
             services.AddScoped<IOtpDAO, OtpDAO>();
             services.AddScoped<ITransferDAO, TransferDAO>();
+            services.AddScoped<IBeneficiaryDAO, BeneficiaryDAO>();
+            services.AddScoped<IComplaintDAO, ComplaintDAO>();
             services.AddScoped<IDbInitializer, DbInitializer>();
 
             //Utilities
@@ -92,6 +103,8 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<IMessageProvider, MessageProvider>();
             services.AddScoped<IValidators, Validators>();
             services.AddScoped<IDocumentManager, DocumentManager>();
+            services.AddScoped<ICacheProvider, CacheProvider>();
+            services.AddScoped<IMemoryCache, MemoryCache>();
 
             //Fakes
             services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
@@ -101,13 +114,16 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
             services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
             services.AddScoped<IAccountOpeningProvider, FakeAccountOpeningProvider>();
+            services.AddScoped<IFipServiceProvider, FakeFipServiceProvider>();
 
             //Concrete
             services.AddScoped<IOtpService, OtpService>();
+            services.AddScoped<IComplaintManagementProvider, ComplaintManagementServiceClient>();
 
             var connection = config.GetConnectionString("ApplicationConnection");
             services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));
             services.Configure<SystemSettings>(opt => config.GetSection("SystemSettings").Bind(opt));
+            services.Configure<ComplaintManagementServiceSettings>(opt => config.GetSection("ComplaintManagementServiceSettings").Bind(opt));
 
             return services;
         }

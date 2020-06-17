@@ -1,0 +1,14 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace ProjectY.Middleware.Core.ComplaintManagement
+{
+    public class ComplaintManagementServiceSettings
+    {
+        public string BaseAddress { get; set; }
+        public string CreateComplaintEndPoint { get; set; }
+        public string ComplaintStatusEndPoint { get; set; }
+        public string Token { get; set; }
+    }
+}

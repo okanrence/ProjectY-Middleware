@@ -24,6 +24,7 @@ using ProjectY.Middleware.Core.BankService;
 using ProjectY.Middleware.Core.SmsService;
 using Newtonsoft.Json.Converters;
 using ProjectY.Middleware.Core.FIP;
+using ProjectY.Middleware.Core.ComplaintManagement;
 
 namespace ProjectY.Client
 {
@@ -49,6 +50,7 @@ namespace ProjectY.Client
             services.AddScoped<IAccountService, AccountService>();
             services.AddScoped<ITransferService, TransferService>();
             services.AddScoped<IBeneficiaryService, BeneficiaryService>();
+            services.AddScoped<IComplaintManagementService, ComplaintManagementService>();
 
 
 
@@ -62,6 +64,7 @@ namespace ProjectY.Client
             services.AddScoped<ITransferDAO, TransferDAO>();
             services.AddScoped<IAccountExclusionDAO, AccountExclusionDAO>();
             services.AddScoped<IBeneficiaryDAO, BeneficiaryDAO>();
+            services.AddScoped<IComplaintDAO, ComplaintDAO>();
 
             // Utilities
             services.AddScoped<ICryptoProvider, CryptoProvider>();
@@ -70,6 +73,7 @@ namespace ProjectY.Client
             services.AddScoped<IOtpService, OtpService>();
             services.AddScoped<IDocumentManager, DocumentManager>();
             services.AddScoped<ICacheProvider, CacheProvider>();
+            services.AddScoped<IComplaintManagementProvider, ComplaintManagementServiceClient>();
 
 
             //Filters
@@ -108,6 +112,7 @@ namespace ProjectY.Client
             services.Configure<BankServiceSettings>(opt => Configuration.GetSection("BankServiceSettings").Bind(opt));
             services.Configure<SmsProviderSetting>(opt => Configuration.GetSection("SmsProvider").Bind(opt));
             services.Configure<FipServiceSettings>(opt => Configuration.GetSection("FIPServiceSettings").Bind(opt));
+            services.Configure<ComplaintManagementServiceSettings>(opt => Configuration.GetSection("ComplaintManagementSettings").Bind(opt));
 
             services.AddMemoryCache();
 
