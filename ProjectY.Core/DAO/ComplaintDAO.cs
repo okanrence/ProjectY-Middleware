@@ -19,23 +19,23 @@ namespace ProjectY.Middleware.Core.DAO
         {
             var sql = @"INSERT INTO Complaints
                             (
-                                AccountNumber, BankUsed, CardVariant, CategoryName, Channel, ChannelName,  ComplaintOrigin, ComplaintType,
+                                UserId, AccountNumber, BankUsed, CardVariant, CategoryName, Channel, ChannelName,  ComplaintOrigin, ComplaintType,
                                 CountryId, Currency, CustomerCIF, CustomerName, Description, EChannelMedium, Email, FirstBankBranchCode,
                                 FirstBankBranchName, FirstMobileNumber, HasFinancialImplication, Pan, MobileNumber, OtherBankName, PayCategory,
                                 PetitionersPrayer, PhoneNumber, PreferredCommChannel, Priority, ReceiversAccountNumber, ReceiversName, RecipientBank, 
                                 ReferenceID, RequestedClosureDate, RequestedService, SmartCardNumber, SourceChannel, SourceEmail, SourceMobile, Title, 
                                 MultipleTransactions, TransactionAmount, TransactionAmount1, TransactionAmount2, TransactionAmount3, TransactionDate, Type,
-                                DateCreated, IsActive
+                                DateCreated, CreationStatus
                              )
                              VALUES 
                              (
-                                @AccountNumber, @BankUsed, @CardVariant, @CategoryName, @Channel, @ChannelName, @ComplaintOrigin, @ComplaintType, 
+                                @UserId, @AccountNumber, @BankUsed, @CardVariant, @CategoryName, @Channel, @ChannelName, @ComplaintOrigin, @ComplaintType, 
                                 @CountryId, @Currency, @CustomerCIF, @CustomerName, @Description, @EChannelMedium, @Email, @FirstBankBranchCode,
                                 @FirstBankBranchName, @FirstMobileNumber, @HasFinancialImplication, @Pan, @MobileNumber, @OtherBankName, @PayCategory,
                                 @PetitionersPrayer, @PhoneNumber, @PreferredCommChannel, @Priority, @ReceiversAccountNumber, @ReceiversName, @RecipientBank,
                                 @ReferenceID, @RequestedClosureDate, @RequestedService, @SmartCardNumber, @SourceChannel, @SourceEmail, @SourceMobile, @Title, 
                                 @MultipleTransactions, @TransactionAmount, @TransactionAmount1, @TransactionAmount2, @TransactionAmount3, @TransactionDate, @Type,
-                                @DateCreated, @IsActive
+                                @DateCreated, @CreationStatus
                             );
                              SELECT SCOPE_IDENTITY()";
 
@@ -43,14 +43,24 @@ namespace ProjectY.Middleware.Core.DAO
             return complaintCreated;
         }
 
+        public async Task<Complaint> Find(Complaint complaint)
+        {
+            var query = @"SELECT * FROM Complaints WHERE TrackingNumber = @TrackingNumber AND UserId = @UserId";
+            return await _dbConnection.QueryFirstOrDefaultAsync<Complaint>(query, new { complaint.UserId, complaint.TrackingNumber });
+        }
+
         public async Task Update(Complaint complaint)
         {
             string query = @"UPDATE Complaints
                              SET TrackingNumber = @TrackingNumber,
+                                 RealTimeStatus = @RealTimeStatus,
+                                 RealTimeStatusReason = @RealTimeStatusReason,
                                  StatusDescription = @StatusDescription,
-                                 IsActive = @IsActive
+                                 CreationStatus = @CreationStatus
                                 WHERE Id = @Id";
-            await _dbConnection.ExecuteAsync(query, new { complaint.Id, complaint.TrackingNumber, complaint.StatusDescription, complaint.IsActive },
+            await _dbConnection.ExecuteAsync(query, 
+                                            new { complaint.Id, complaint.TrackingNumber, complaint.StatusDescription, 
+                                                  complaint.CreationStatus, complaint.RealTimeStatus, complaint.RealTimeStatusReason },
                 UnitOfWorkSession?.GetDbTransaction());
         }
     }

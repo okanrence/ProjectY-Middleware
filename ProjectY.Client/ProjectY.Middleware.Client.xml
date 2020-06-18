@@ -55,18 +55,20 @@
             <param name="beneficiaryReference"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.ComplaintController.GetComplaintStatus(ProjectY.Middleware.Core.DTOs.ComplaintStatusRequestDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.ComplaintController.GetComplaintStatus(ProjectY.Middleware.Core.DTOs.ComplaintStatusRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
             <summary>
             Get the status of a complaint
             </summary>
             <param name="request"></param>
+            <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.ComplaintController.CreateComplaint(ProjectY.Middleware.Core.DTOs.CreateComplaintRequestDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.ComplaintController.CreateComplaint(ProjectY.Middleware.Core.DTOs.CreateComplaintRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
             <summary>
             Creates a complaint
             </summary>
             <param name="request"></param>
+            <param name="user"></param>
             <returns></returns>
         </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.InitiateOnboarding(ProjectY.Middleware.Core.DTOs.InitiateOnboardingRequestDTO)">

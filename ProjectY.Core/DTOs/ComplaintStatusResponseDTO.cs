@@ -6,7 +6,6 @@ namespace ProjectY.Middleware.Core.DTOs
 {
     public class ComplaintStatusResponseDTO
     {
-        public string Status { get; set; }
         public string StatusReason { get; set; }
     }
 }

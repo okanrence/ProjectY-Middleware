@@ -31,7 +31,7 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
         {
             _client.BaseAddress = new Uri(_cmSettings.BaseAddress);
             _client.DefaultRequestHeaders.Add("Token", _cmSettings.Token);
-            _client.DefaultRequestHeaders.Add("Accept", "appilication/json");
+            _client.DefaultRequestHeaders.Add("Accept", "application/json");
         }
 
         protected async Task<T> PostMessage<T, U>(U request, string path) where T:BaseResponse
@@ -45,31 +45,24 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
             
             if (!rawResponse.IsSuccessStatusCode)
             {
-                return null;
+                throw new Exception();
             }
 
             var result = Util.DeserializeFromJson<T>(body);
             result.StatusCode = (int)rawResponse.StatusCode;
+            
 
             return result;
         }
 
-        public async Task<PayloadResponse<ComplaintStatusResponseDTO>> GetComplaintStatus(string trackingNumber)
+        public async Task<PayloadResponse<ComplaintStatusResponse>> GetComplaintStatus(string trackingNumber)
         {
-            var response = new PayloadResponse<ComplaintStatusResponseDTO>(false);
+            var response = new PayloadResponse<ComplaintStatusResponse>(false);
             var request = new ComplaintStatusRequest
             {
                 TrackingNumber = trackingNumber
             };
             var serviceResponse = await PostMessage<ComplaintStatusResponse, ComplaintStatusRequest>(request, _cmSettings.ComplaintStatusEndPoint);
-            if (serviceResponse == null)
-            {
-                response.Error = new ErrorResponse
-                {
-                    ErrorCode = $"{_prefix}-500"
-                };
-                return response;
-            }
             if (!serviceResponse.IsSuccess)
             {
                 response.Error = new ErrorResponse
@@ -79,8 +72,9 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
                 return response;
             }
 
-            var result = new ComplaintStatusResponseDTO
+            var result = new ComplaintStatusResponse
             {
+                IsSuccess = serviceResponse.IsSuccess,
                 Status = serviceResponse.Status,
                 StatusReason = serviceResponse.StatusReason
             };
@@ -145,14 +139,6 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
             };
 
             var serviceResponse = await PostMessage<CreateComplaintResponse, CreateComplaintRequest>(complaintRequest, _cmSettings.CreateComplaintEndPoint);
-            if (serviceResponse == null)
-            {
-                response.Error = new ErrorResponse
-                {
-                    ErrorCode = $"{_prefix}-500"
-                };
-                return response;
-            }
             if (!serviceResponse.Status)
             {
                 response.Error = new ErrorResponse

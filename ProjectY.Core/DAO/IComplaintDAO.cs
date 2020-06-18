@@ -11,5 +11,6 @@ namespace ProjectY.Middleware.Core.DAO
     {
         Task<long> Add(Complaint complaint);
         Task Update(Complaint complaint);
+        Task<Complaint> Find(Complaint complaint);
     }
 }

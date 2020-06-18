@@ -8,7 +8,7 @@ namespace ProjectY.Middleware.Core
 {
     public interface IComplaintManagementService
     {
-        Task<PayloadResponse<ComplaintStatusResponseDTO>> GetComplaintStatus(ComplaintStatusRequestDTO requestDTO);
-        Task<PayloadResponse<CreateComplaintResponseDTO>> CreateComplaint(CreateComplaintRequestDTO requestDTO);
+        Task<PayloadResponse<ComplaintStatusResponseDTO>> GetComplaintStatus(ComplaintStatusRequestDTO requestDTO, long userId);
+        Task<PayloadResponse<CreateComplaintResponseDTO>> CreateComplaint(CreateComplaintRequestDTO requestDTO, long userId);
     }
 }

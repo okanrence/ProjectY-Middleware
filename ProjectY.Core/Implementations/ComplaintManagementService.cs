@@ -22,7 +22,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _complaint = complaint;
         }
 
-        public async Task<PayloadResponse<CreateComplaintResponseDTO>> CreateComplaint(CreateComplaintRequestDTO request)
+        public async Task<PayloadResponse<CreateComplaintResponseDTO>> CreateComplaint(CreateComplaintRequestDTO request, long userId)
         {
 
             var response = new PayloadResponse<CreateComplaintResponseDTO>(false);
@@ -37,6 +37,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var complaint = new Complaint
             {
+                UserId = userId,
                 AccountNumber = request.AccountNumber,
                 BankUsed = request.BankUsed,
                 CardVariant = request.CardVariant,
@@ -82,7 +83,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 TransactionAmount3 = request.TransactionAmount3,
                 TransactionDate = request.TransactionDate,
                 Type = request.Type,
-                IsActive = ComplaintIsActive.Started.ToString(),
+                CreationStatus = ComplaintIsActive.Started.ToString(),
                 DateCreated = DateTime.Now
             };
 
@@ -140,7 +141,7 @@ namespace ProjectY.Middleware.Core.Implementations
             var serviceResponse = await _cmProvider.CreateComplaint(createComplaint);
             if (!serviceResponse.IsSuccessful)
             {
-                complaint.IsActive = ComplaintIsActive.CreationFailed.ToString();
+                complaint.CreationStatus = ComplaintIsActive.Failed.ToString();
                 await _complaint.Update(complaint);
 
                 return ErrorResponse.Create<PayloadResponse<CreateComplaintResponseDTO>>(
@@ -149,13 +150,17 @@ namespace ProjectY.Middleware.Core.Implementations
             }
 
             var createdComplaint = serviceResponse.GetPayload();
-            complaint.IsActive = ComplaintIsActive.Created.ToString();
+
+            complaint.CreationStatus = ComplaintIsActive.Successful.ToString();
+            complaint.RealTimeStatus = RealTimeStatusEnum.Active.ToString();
+            complaint.RealTimeStatusReason = "In Progress";
             complaint.StatusDescription = createdComplaint.StatusDescription;
             complaint.TrackingNumber = createdComplaint.TrackingNumber;
             await _complaint.Update(complaint);
 
             var createComplaintResponse = new CreateComplaintResponseDTO
             {
+                StatusReason = complaint.RealTimeStatusReason,
                 TrackingNumber = createdComplaint.TrackingNumber
             };
 
@@ -164,7 +169,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<ComplaintStatusResponseDTO>> GetComplaintStatus(ComplaintStatusRequestDTO request)
+        public async Task<PayloadResponse<ComplaintStatusResponseDTO>> GetComplaintStatus(ComplaintStatusRequestDTO request, long userId)
         {
 
             var response = new PayloadResponse<ComplaintStatusResponseDTO>(false);
@@ -176,19 +181,49 @@ namespace ProjectY.Middleware.Core.Implementations
                         ResponseCodes.INVALID_INPUT_PARAMETER,
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
-            var serviceResponse = await _cmProvider.GetComplaintStatus(request.TrackingNumber);
-            if (!serviceResponse.IsSuccessful)
+
+            var complaint = new Complaint
             {
-                return serviceResponse;
-            }
-            var result = new ComplaintStatusResponseDTO
-            {
-                Status = serviceResponse.GetPayload().Status,
-                StatusReason = serviceResponse.GetPayload().StatusReason
+                UserId = userId,
+                TrackingNumber = request.TrackingNumber
             };
 
+            var localComplaint = await _complaint.Find(complaint);
+            if (localComplaint == null)
+            {
+                return ErrorResponse.Create<PayloadResponse<ComplaintStatusResponseDTO>>(
+                       FaultMode.INVALID_OBJECT_STATE, ResponseCodes.COMPLAINT_NOT_FOUND,
+                       _messageProvider.GetMessage(ResponseCodes.COMPLAINT_NOT_FOUND));
+            }
+
+            ComplaintStatusResponseDTO complaintResult = new ComplaintStatusResponseDTO();
+
+            if (localComplaint.RealTimeStatus == RealTimeStatusEnum.Resolved.ToString())
+            {
+                complaintResult.StatusReason = localComplaint.RealTimeStatusReason;
+            }
+            else
+            {
+                var serviceResponse = await _cmProvider.GetComplaintStatus(request.TrackingNumber);
+                if (!serviceResponse.IsSuccessful)
+                {
+                    return ErrorResponse.Create<PayloadResponse<ComplaintStatusResponseDTO>>(
+                            FaultMode.SERVER, serviceResponse.Error.ErrorCode,
+                            "Error getting Complaint status");
+                }
+
+                var serviceResponseValue = serviceResponse.GetPayload();
+
+                complaint.RealTimeStatus = serviceResponseValue.Status;
+                complaint.RealTimeStatusReason = serviceResponseValue.StatusReason;
+                await _complaint.Update(complaint);
+
+                complaintResult.StatusReason = serviceResponseValue.StatusReason;
+            }
+
             response.IsSuccessful = true;
-            response.SetPayload(result);
+            response.SetPayload(complaintResult);
+
             return response;
         }
     }

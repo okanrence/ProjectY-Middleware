@@ -7,6 +7,7 @@ namespace ProjectY.Middleware.Core.Models
     public class Complaint
     {
         public long Id { get; set; }
+        public long UserId { get; set; }
         public string AccountNumber { get; set; }
         public string BankUsed { get; set; }
         public string CardVariant { get; set; }
@@ -52,15 +53,22 @@ namespace ProjectY.Middleware.Core.Models
         public decimal TransactionAmount3 { get; set; }
         public string TransactionDate { get; set; }
         public string Type { get; set; }
+        public string RealTimeStatus { get; set; }
+        public string RealTimeStatusReason { get; set; }
         public string StatusDescription { get; set; }
         public string TrackingNumber { get; set; }
         public DateTime DateCreated { get; set; }
-        public string IsActive { get; set; }
+        public string CreationStatus { get; set; }
     }
 
     public enum ComplaintIsActive
     {
         Started = 1,
-        Created, CreationFailed, Resolved
+        Successful, Failed
+    }
+
+    public enum RealTimeStatusEnum
+    {
+        Active = 1, Canceled, Resolved
     }
 }

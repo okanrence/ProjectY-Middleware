@@ -7,6 +7,7 @@ GO
 
 CREATE TABLE [dbo].[Complaints](
 	[Id] [bigint] IDENTITY(1,1) NOT NULL,
+	[UserId] [bigint] NOT NULL,
 	[AccountNumber] [nvarchar](20) NOT NULL,
 	[BankUsed] [nvarchar](500) NULL,
 	[CardVariant] [nvarchar](200) NULL,
@@ -52,10 +53,12 @@ CREATE TABLE [dbo].[Complaints](
 	[TransactionAmount3] [decimal](18, 0) NULL,
 	[TransactionDate] [nvarchar](100) NULL,
 	[Type] [nvarchar](50) NULL,
+	[RealTimeStatus] [nvarchar](20) NULL,
+	[RealTimeStatusReason] [nvarchar] (20) NULL,
 	[StatusDescription] [nvarchar](100) NULL,
 	[TrackingNumber] [nvarchar](100) NULL,
 	[DateCreated] [datetime] NOT NULL,
-	[IsActive] [nvarchar](20) NOT NULL,
+	[CreationStatus] [nvarchar](20) NOT NULL,
  CONSTRAINT [PK_Complaints] PRIMARY KEY CLUSTERED 
 (
 	[Id] ASC
