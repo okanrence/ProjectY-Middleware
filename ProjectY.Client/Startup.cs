@@ -80,23 +80,23 @@ namespace ProjectY.Client
 
             //Fakes
             services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
-            services.AddScoped<IPostBridgeProvider, FakePostBridgeProvider>();
+           // services.AddScoped<IPostBridgeProvider, FakePostBridgeProvider>();
             services.AddScoped<INotifier, FakeNotifier>();
-            services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
+            //services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
             services.AddScoped<IBvnServiceProvider, FakeBvnServiceProvider>();
             services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
             services.AddScoped<IAccountOpeningProvider, FakeAccountOpeningProvider>();
             services.AddScoped<IFipServiceProvider, FakeFipServiceProvider>();
 
             //Concretes
-            //services.AddScoped<IPostBridgeProvider, PostBridgeProvider>();
+            services.AddScoped<IPostBridgeProvider, PostBridgeProvider>();
             //services.AddScoped<IMessagePackProvider, MessagePackProvider>();
             //services.AddScoped<IBvnServiceProvider, BvnServiceProvider>();
-            //services.AddScoped<IBankServiceProvider, BankServiceClient>();
+            services.AddScoped<IBankServiceProvider, BankServiceClient>();
             //services.AddScoped<ICodeGenerator, CodeGenerator>();
             //services.AddScoped<IAccountOpeningProvider, AccountOpeningProvider>();
             //services.AddScoped<INotifier, Notifier>();
-           // services.AddScoped<IFipServiceProvider, FipServiceProvider>();
+            //services.AddScoped<IFipServiceProvider, FipServiceProvider>();
 
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");

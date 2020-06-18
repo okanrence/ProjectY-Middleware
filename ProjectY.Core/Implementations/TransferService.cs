@@ -262,7 +262,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<AccountResponseDTO>> GetAccountName(string accountNumber, string bankCode)
+        public async Task<PayloadResponse<NameEnquiryResponseDTO>> GetAccountName(string accountNumber, string bankCode)
         {
             if (string.IsNullOrEmpty(accountNumber) || string.IsNullOrEmpty(bankCode))
             {

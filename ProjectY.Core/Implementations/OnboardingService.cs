@@ -154,7 +154,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         ResponseCodes.INVALID_INPUT_PARAMETER, $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            if (!request.IsExistingCustomer && await _userDAO.BvnIsRegistered(request.Bvn))
+            if(!request.IsExistingCustomer && await _userDAO.BvnIsRegistered(request.Bvn))
             {
                 return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE,
                         ResponseCodes.BVN_ALREADY_REGISTERED, $"{_messageProvider.GetMessage(ResponseCodes.BVN_ALREADY_REGISTERED)} -{sourceModel}");

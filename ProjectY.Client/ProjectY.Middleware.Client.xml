@@ -41,14 +41,6 @@
             <param name="AuthToken"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.BeneficiaryController.BeneficiaryTransfer(ProjectY.Middleware.Core.DTOs.BeneficiaryTransferRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
-            <summary>
-            Handles request to transfer to a beneficiary
-            </summary>
-            <param name="request"></param>
-            <param name="user"></param>
-            <returns></returns>
-        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.BeneficiaryController.GetBeneficiaries(ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
             <summary>
             Handles request to get all beneficiaries for a user
@@ -123,6 +115,14 @@
         <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.SelfTransfer(ProjectY.Middleware.Core.DTOs.TransferRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
             <summary>
             Perform transfers to self accounts
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.BeneficiaryTransfer(ProjectY.Middleware.Core.DTOs.BeneficiaryTransferRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Handles request to transfer to a beneficiary
             </summary>
             <param name="request"></param>
             <param name="user"></param>
