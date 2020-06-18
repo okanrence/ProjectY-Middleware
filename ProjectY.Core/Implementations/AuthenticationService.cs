@@ -90,29 +90,29 @@ namespace ProjectY.Middleware.Core.Implementations
                     ResponseCodes.INVALID_LOGIN_DETAILS,
                     $"{_messageProvider.GetMessage(ResponseCodes.INVALID_LOGIN_DETAILS)}");
             }
-
-            var device = await _deviceDAO.Find(request.DeviceId);
-            if (device != null)
-            {
-                if (device.User == null)
-                {
-                    return await AddDeviceIfAllowed(user.Id);
-                }
-                if (device.UserId != user.Id)
-                {
-                    return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(FaultMode.UNAUTHORIZED,
-                       ResponseCodes.DEVICE_MISMATCH, _messageProvider.GetMessage(ResponseCodes.DEVICE_MISMATCH));
-                }
-                if (!device.IsActive)
-                {
-                    return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(FaultMode.UNAUTHORIZED,
-                        ResponseCodes.DEVICE_DISABLED, _messageProvider.GetMessage(ResponseCodes.DEVICE_DISABLED));
-                }
-            }
-            else
-            {
-                return await AddDeviceIfAllowed(user.Id);
-            }
+            //Commented on request of the tester.
+            //var device = await _deviceDAO.Find(request.DeviceId);
+            //if (device != null)
+            //{
+            //    if (device.User == null)
+            //    {
+            //        return await AddDeviceIfAllowed(user.Id);
+            //    }
+            //    if (device.UserId != user.Id)
+            //    {
+            //        return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(FaultMode.UNAUTHORIZED,
+            //           ResponseCodes.DEVICE_MISMATCH, _messageProvider.GetMessage(ResponseCodes.DEVICE_MISMATCH));
+            //    }
+            //    if (!device.IsActive)
+            //    {
+            //        return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(FaultMode.UNAUTHORIZED,
+            //            ResponseCodes.DEVICE_DISABLED, _messageProvider.GetMessage(ResponseCodes.DEVICE_DISABLED));
+            //    }
+            //}
+            //else
+            //{
+            //    return await AddDeviceIfAllowed(user.Id);
+            //}
 
 
             //Delete current user session from database...
@@ -147,7 +147,8 @@ namespace ProjectY.Middleware.Core.Implementations
                     FirstName = user.FirstName,
                     LastName = user.LastName,
                     Gender = user.Gender,
-                    LastLogin = lastLoginDate
+                    LastLogin = lastLoginDate,
+                    Bvn = user.Bvn
                 }
             };
             response.IsSuccessful = true;

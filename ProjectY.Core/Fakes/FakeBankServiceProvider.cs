@@ -12,7 +12,7 @@ namespace ProjectY.Middleware.Core.Fakes
     {
         private readonly IEnumerable<BankAccountDTO> _accounts;
         private readonly IDictionary<string, IEnumerable<BankAccountDTO>> _customerAccounts;
-
+        const string cif1 = "B001";
         public FakeBankServiceProvider()
         {
             _accounts = FakeAccounts();
@@ -20,7 +20,7 @@ namespace ProjectY.Middleware.Core.Fakes
             _customerAccounts = new Dictionary<string, IEnumerable<BankAccountDTO>>
             {
                 {
-                    "B001",
+                    cif1,
                    _accounts
                 }
             };
@@ -58,6 +58,34 @@ namespace ProjectY.Middleware.Core.Fakes
                                 PhoneNumber="09089403302",
                                 ProductCode="SB212", SolId = "230"
                             },
+                            new BankAccountDTO
+                            {
+                                Number = "0123456789",
+                                Description = "First Current",
+                                Currency = "NGN",
+                                Balance = new AccountBalanceDTO
+                                {
+                                    BookBalance = 30000,
+                                    AvailableBalance = 29950
+                                },
+                                Name= "Jane Doe" ,
+                                PhoneNumber="09089403302",
+                                ProductCode="SB212", SolId = "230"
+                            },
+                            new BankAccountDTO
+                            {
+                                Number = "2039829001",
+                                Description = "First Current",
+                                Currency = "NGN",
+                                Balance = new AccountBalanceDTO
+                                {
+                                    BookBalance = 500000,
+                                    AvailableBalance = 5000000
+                                },
+                                Name= "Jane Doe" ,
+                                PhoneNumber="09089403302",
+                                ProductCode="SB212", SolId = "230"
+                            },
                              new BankAccountDTO
                             {
                                 Number = "0016543872",
@@ -89,6 +117,7 @@ namespace ProjectY.Middleware.Core.Fakes
             var account = _accounts.FirstOrDefault(x => x.Number == accountNumber);
             if (account != null)
             {
+                account.Cif = cif1;
                 response.IsSuccessful = true;
                 response.SetPayload(account);
             }

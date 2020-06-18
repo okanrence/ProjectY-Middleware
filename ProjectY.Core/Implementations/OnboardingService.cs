@@ -58,7 +58,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<BasicResponse> CompleteOnboarding(CompleteOnboardingDTO request)
         {
-            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+            //_logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
             var response = new BasicResponse();
 
@@ -112,17 +112,19 @@ namespace ProjectY.Middleware.Core.Implementations
                 user.ProfileStatus = ProfileStatus.Active;
                 user.OnboardingStatus = OnboardingStatus.Completed;
 
-                var device = new Device
-                {
-                    DateCreated = DateTime.UtcNow,
-                    DeviceId = request.DeviceId,
-                    IsActive = true,
-                    UserId = user.Id,
-                    Model = request.DeviceModel
-                };
-                await _documentDAO.Add(signatureDocument);
+                //Commented out at the instance of the tester
+                //var device = new Device
+                //{
+                //    DateCreated = DateTime.UtcNow,
+                //    DeviceId = request.DeviceId,
+                //    IsActive = true,
+                //    UserId = user.Id,
+                //    Model = request.DeviceModel
+                //};
+               
 
-                await _deviceDAO.Add(device);
+                //await _deviceDAO.Add(device);
+                await _documentDAO.Add(signatureDocument);
                 await _userDAO.Update(user);
                 ticket.Commit();
                 response.IsSuccessful = true;
@@ -152,17 +154,17 @@ namespace ProjectY.Middleware.Core.Implementations
                         ResponseCodes.INVALID_INPUT_PARAMETER, $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            if (await _userDAO.BvnIsRegistered(request.Bvn))
+            if(!request.IsExistingCustomer && await _userDAO.BvnIsRegistered(request.Bvn))
             {
                 return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE,
                         ResponseCodes.BVN_ALREADY_REGISTERED, $"{_messageProvider.GetMessage(ResponseCodes.BVN_ALREADY_REGISTERED)} -{sourceModel}");
             }
 
-            if (!(await _deviceDAO.IsAvailable(request.DeviceId)))
-            {
-                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE,
-                    ResponseCodes.DEVICE_NOT_AVAILABLE, _messageProvider.GetMessage(ResponseCodes.DEVICE_NOT_AVAILABLE));
-            }
+            //if (!(await _deviceDAO.IsAvailable(request.DeviceId)))
+            //{
+            //    return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE,
+            //        ResponseCodes.DEVICE_NOT_AVAILABLE, _messageProvider.GetMessage(ResponseCodes.DEVICE_NOT_AVAILABLE));
+            //}
 
             if (!(await _userDAO.UsernameIsAvailable(request.Username)))
             {

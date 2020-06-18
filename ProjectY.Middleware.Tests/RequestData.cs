@@ -173,9 +173,9 @@ namespace ProjectY.Middleware.Tests
             return expiredOtp;
         }
 
-        public static TransferRequest selfTransfer()
+        public static TransferRequestDTO selfTransfer()
         {
-            var selfTransfer = new TransferRequest
+            var selfTransfer = new TransferRequestDTO
             {
                 SourceAccountId = "01232091827",
                 DestinationAccountId = "01232091828",

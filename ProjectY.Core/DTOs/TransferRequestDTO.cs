@@ -9,42 +9,51 @@ namespace ProjectY.Middleware.Core.DTOs
     {
         public string SourceAccountId { get; set; }
         public string DestinationAccountId { get; set; }
-        public string DestinationInstitutionId { get; set; }
-        public string Narration { get; set; }
+        public string DestinationAccountName { get; set; }
         public decimal Amount { get; set; }
-        public string DestinationBranchCode { get; set; }
-
+        public string Narration { get; set; }
+        public string ClientReference { get; set; }
+        public string DestinationBankCode { get; set; }
         public bool IsValid(out string problemSource)
         {
             problemSource = string.Empty;
-            if (string.IsNullOrEmpty(DestinationAccountId))
-            {
-                problemSource = "destination";
-                return false;
-            }
-            if (DestinationAccountId.Any(c => char.IsDigit(c) == false))
-            {
-                problemSource = "destination";
-                return false;
-            }
+
             if (string.IsNullOrEmpty(SourceAccountId))
             {
-                problemSource = "source";
+                problemSource = "Source account number";
                 return false;
+            }
+            if (string.IsNullOrEmpty(DestinationAccountId))
+            {
+                problemSource = "Destination account number";
             }
             if (Amount <= 0)
             {
-                problemSource = "amount";
+                problemSource = "Amount";
+            }
+            if (string.IsNullOrEmpty(Narration))
+            {
+                problemSource = "Narration";
+            }
+            if (Narration.Any(c => char.IsPunctuation(c)) || Narration.Any(c => char.IsSymbol(c)))
+            {
+                problemSource = "Narration: Special characters not allowed";
+            }
+            if (string.IsNullOrEmpty(ClientReference))
+            {
+                problemSource = "Client Reference";
+            }
+            if (string.IsNullOrEmpty(DestinationBankCode))
+            {
+                problemSource = "Destination Bank Code";
                 return false;
             }
-            if (String.Equals(DestinationAccountId, SourceAccountId))
+            if (string.Equals(DestinationAccountId, SourceAccountId))
             {
                 problemSource = "destination";
                 return false;
             }
-
             return true;
         }
-
     }
 }

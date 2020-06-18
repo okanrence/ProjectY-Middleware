@@ -169,7 +169,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
 
 
-        public async Task<BasicResponse> SelfTransfer(TransferRequest request, long userId)
+        public async Task<BasicResponse> SelfTransfer(TransferRequestDTO request, long userId)
         {
             var response = new BasicResponse(false);
 
@@ -262,34 +262,28 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<AccountResponseDTO>> GetAccountName(string accountNumber, string bankCode)
+        public async Task<PayloadResponse<NameEnquiryResponseDTO>> GetAccountName(string accountNumber, string bankCode)
         {
-            var response = new PayloadResponse<AccountResponseDTO>(false);
-
             if (string.IsNullOrEmpty(accountNumber) || string.IsNullOrEmpty(bankCode))
             {
-                return ErrorResponse.Create<PayloadResponse<AccountResponseDTO>>(
+                return ErrorResponse.Create<PayloadResponse<NameEnquiryResponseDTO>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER,
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - Account Number and Bank code required.");
             }
 
-            var result = await _bankServiceProvider.AccountEnquiry(accountNumber);
-            if (!result.IsSuccessful)
+            PayloadResponse<NameEnquiryResponseDTO> result;
+
+            if (bankCode.Equals(_settings.FbnBankCode))
             {
-                return ErrorResponse.Create<PayloadResponse<AccountResponseDTO>>(
-                        FaultMode.INVALID_OBJECT_STATE, result.Error.ErrorCode, _messageProvider.GetMessage(result.Error.ErrorCode));
+                result = await _bankServiceProvider.AccountEnquiry(accountNumber);
+            }
+            else
+            {
+                result = await _fipServiceProvider.NameEnquiry(accountNumber, bankCode);
             }
 
-            var accountDetails = new AccountResponseDTO
-            {
-                Name = result.GetPayload().Name
-            };
-
-            response.IsSuccessful = true;
-            response.SetPayload(accountDetails);
-
-            return response;
+            return result;
         }
 
         private long GenerateServerReference()
