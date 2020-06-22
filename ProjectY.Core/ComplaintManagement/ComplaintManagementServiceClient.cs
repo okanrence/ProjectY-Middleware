@@ -143,7 +143,7 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
             {
                 response.Error = new ErrorResponse
                 {
-                    ErrorCode = $"{_prefix}-{serviceResponse.StatusCode}"
+                    ErrorCode = $"{_prefix}-{serviceResponse.StatusCode}" //This is weird...hmmmm!
                 };
                 return response;
             }

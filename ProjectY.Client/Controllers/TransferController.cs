@@ -87,10 +87,10 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <param name="accountNumber"></param>
         /// <param name="bankCode"></param>
         /// <returns></returns>
-        [HttpGet("account/name")]
+        [HttpGet("enquiry/{accountNumber}/{bankCode}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> GetAccountName([FromBody] string accountNumber, string bankCode)
+        public async Task<IActionResult> GetAccountName([FromRoute]string accountNumber, [FromRoute]string bankCode)
         {
             var result = await _service.GetAccountName(accountNumber, bankCode);
             if (!result.IsSuccessful)

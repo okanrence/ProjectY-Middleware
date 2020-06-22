@@ -42,8 +42,6 @@ namespace ProjectY.Client
         {
             services.AddControllers();
            
-
-
             services.AddScoped<IOnboardingService, OnboardingService>();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<IUserService, UserService>();
@@ -51,8 +49,6 @@ namespace ProjectY.Client
             services.AddScoped<ITransferService, TransferService>();
             services.AddScoped<IBeneficiaryService, BeneficiaryService>();
             services.AddScoped<IComplaintManagementService, ComplaintManagementService>();
-
-
 
             // DAOs
             services.AddScoped<IUserDAO, UserDAO>();
@@ -75,28 +71,24 @@ namespace ProjectY.Client
             services.AddScoped<ICacheProvider, CacheProvider>();
             services.AddScoped<IComplaintManagementProvider, ComplaintManagementServiceClient>();
 
-
             //Filters
             services.AddScoped<AuthFilter>();
 
-
-
-
             //Fakes
             services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
-           // services.AddScoped<IPostBridgeProvider, FakePostBridgeProvider>();
+            services.AddScoped<IPostBridgeProvider, FakePostBridgeProvider>();
             services.AddScoped<INotifier, FakeNotifier>();
-            //services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
+            services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
             services.AddScoped<IBvnServiceProvider, FakeBvnServiceProvider>();
             services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
             services.AddScoped<IAccountOpeningProvider, FakeAccountOpeningProvider>();
             services.AddScoped<IFipServiceProvider, FakeFipServiceProvider>();
 
             //Concretes
-            services.AddScoped<IPostBridgeProvider, PostBridgeProvider>();
+            //services.AddScoped<IPostBridgeProvider, PostBridgeProvider>();
             //services.AddScoped<IMessagePackProvider, MessagePackProvider>();
             //services.AddScoped<IBvnServiceProvider, BvnServiceProvider>();
-            services.AddScoped<IBankServiceProvider, BankServiceClient>();
+            //services.AddScoped<IBankServiceProvider, BankServiceClient>();
             //services.AddScoped<ICodeGenerator, CodeGenerator>();
             //services.AddScoped<IAccountOpeningProvider, AccountOpeningProvider>();
             //services.AddScoped<INotifier, Notifier>();

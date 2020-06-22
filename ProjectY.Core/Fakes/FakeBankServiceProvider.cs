@@ -42,7 +42,8 @@ namespace ProjectY.Middleware.Core.Fakes
                                 },
                                 Name= "Olanrewaju Okanrende" ,
                                 PhoneNumber="09089403302",
-                                ProductCode="SB202", SolId = "230"
+                                ProductCode="SB202",
+                                SolId = "230"
                             },
                             new BankAccountDTO
                             {
@@ -56,7 +57,8 @@ namespace ProjectY.Middleware.Core.Fakes
                                 },
                                 Name= "Jane Doe" ,
                                 PhoneNumber="09089403302",
-                                ProductCode="SB212", SolId = "230"
+                                ProductCode="SB212",
+                                SolId = "230"
                             },
                             new BankAccountDTO
                             {
@@ -81,6 +83,20 @@ namespace ProjectY.Middleware.Core.Fakes
                                 {
                                     BookBalance = 500000,
                                     AvailableBalance = 5000000
+                                },
+                                Name= "Jane Doe" ,
+                                PhoneNumber="09089403302",
+                                ProductCode="SB212", SolId = "230"
+                            },
+                             new BankAccountDTO
+                            {
+                                Number = "2039829002",
+                                Description = "First Current",
+                                Currency = "NGN",
+                                Balance = new AccountBalanceDTO
+                                {
+                                    BookBalance = 50000,
+                                    AvailableBalance = 500000
                                 },
                                 Name= "Jane Doe" ,
                                 PhoneNumber="09089403302",
