@@ -6,6 +6,12 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
 {
     public class BaseResponse
     {
-        public int StatusCode { get; set; }
+        public string ResponseCode { get; set; }
+        public string ResponseDescription { get; set; }
+
+        public bool IsSuccessful()
+        {
+            return ResponseCode == "00";
+        }
     }
 }

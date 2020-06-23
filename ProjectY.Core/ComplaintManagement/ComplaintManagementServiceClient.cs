@@ -42,17 +42,19 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
             var rawResponse = await _client.PostAsync(path, message);
             var body = await rawResponse.Content.ReadAsStringAsync();
             _logger.LogInformation($"Complaint Management Response : {body}");
-            
-            if (!rawResponse.IsSuccessStatusCode)
+
+            try
             {
-                throw new Exception();
+                var result = Util.DeserializeFromJson<T>(body);
+            
+                return result;
+            }
+            catch (Exception)
+            {
+
+                throw new Exception("Complaint Management service invocation failed"); 
             }
 
-            var result = Util.DeserializeFromJson<T>(body);
-            result.StatusCode = (int)rawResponse.StatusCode;
-            
-
-            return result;
         }
 
         public async Task<PayloadResponse<ComplaintStatusResponse>> GetComplaintStatus(string trackingNumber)
@@ -63,11 +65,12 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
                 TrackingNumber = trackingNumber
             };
             var serviceResponse = await PostMessage<ComplaintStatusResponse, ComplaintStatusRequest>(request, _cmSettings.ComplaintStatusEndPoint);
-            if (!serviceResponse.IsSuccess)
+            if (!serviceResponse.IsSuccessful())
             {
                 response.Error = new ErrorResponse
                 {
-                    ErrorCode = $"{_prefix}-{serviceResponse.StatusCode}"
+                    ErrorCode = $"{_prefix}-{serviceResponse.ResponseCode}",
+                    Description = serviceResponse.ResponseDescription
                 };
                 return response;
             }
@@ -139,11 +142,12 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
             };
 
             var serviceResponse = await PostMessage<CreateComplaintResponse, CreateComplaintRequest>(complaintRequest, _cmSettings.CreateComplaintEndPoint);
-            if (!serviceResponse.Status)
+            if (!serviceResponse.IsSuccessful())
             {
                 response.Error = new ErrorResponse
                 {
-                    ErrorCode = $"{_prefix}-{serviceResponse.StatusCode}"
+                    ErrorCode = $"{_prefix}-{serviceResponse.ResponseCode}",
+                    Description = serviceResponse.ResponseDescription
                 };
                 return response;
             }

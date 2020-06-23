@@ -146,7 +146,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
                 return ErrorResponse.Create<PayloadResponse<CreateComplaintResponseDTO>>(
                         FaultMode.SERVER, serviceResponse.Error.ErrorCode,
-                        "Error creating Complaint");
+                        $"Error creating Complaint: {serviceResponse.Error.Description}");
             }
 
             var createdComplaint = serviceResponse.GetPayload();
@@ -209,7 +209,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 {
                     return ErrorResponse.Create<PayloadResponse<ComplaintStatusResponseDTO>>(
                             FaultMode.SERVER, serviceResponse.Error.ErrorCode,
-                            "Error getting Complaint status");
+                            $"Error getting Complaint status: {serviceResponse.Error.Description}");
                 }
 
                 var serviceResponseValue = serviceResponse.GetPayload();
