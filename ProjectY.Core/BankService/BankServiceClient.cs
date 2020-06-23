@@ -38,7 +38,7 @@ namespace ProjectY.Middleware.Core.BankService
 
         protected async Task<T> PostMessage<T, U>(U request, string path)
         {
-            var input = Util.SerializeAsJson<U>(request);
+            var input = Util.SerializeAsJson(request);
             _logger.LogInformation($"REQUEST: {input}");
             var message = new StringContent(input, Encoding.UTF8, "application/json");
             var rawResponse = await _client.PostAsync(path, message);
