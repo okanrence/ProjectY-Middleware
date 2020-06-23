@@ -20,7 +20,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _messageProvider = messageProvider;
         }
 
-        public async Task<BasicResponse> Deactivate(string reference)
+        public async Task<BasicResponse> DeactivateAsync(string reference)
         {
             var response  = new BasicResponse(false);
             if (string.IsNullOrEmpty(reference))
@@ -49,7 +49,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<IEnumerable<GetBeneficiariesResponseDTO>>> GetBeneficiaries(long userId)
+        public async Task<PayloadResponse<IEnumerable<GetBeneficiariesResponseDTO>>> GetBeneficiariesAsync(long userId)
         {
             var response = new PayloadResponse<IEnumerable<GetBeneficiariesResponseDTO>>(false);
             var beneficiaries = await _beneficiaryDAO.FindByUserId(userId);

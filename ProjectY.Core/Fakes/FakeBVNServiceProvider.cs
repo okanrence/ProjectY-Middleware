@@ -261,7 +261,7 @@ namespace ProjectY.Middleware.Core.Fakes
             };
         }
 
-        public Task<PayloadResponse<BvnDetailsDTO>> GetBVNDetails(string bvn)
+        public Task<PayloadResponse<BvnDetailsDTO>> GetBvnDetailsAsync(string bvn)
         {
             var result = new PayloadResponse<BvnDetailsDTO>();
             var bvnResult = _bvnDetails.FirstOrDefault(x => x.Bvn == bvn);

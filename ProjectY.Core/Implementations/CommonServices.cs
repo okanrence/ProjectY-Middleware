@@ -44,7 +44,7 @@ namespace ProjectY.Middleware.Core.Implementations
                        $"{_messageProvider.GetMessage(ResponseCodes.NO_QUESTIONS)}");
             }
 
-            var verifySecretQuestion = await _cryptoProvider.AreEqual(request.Answer.ToLower(),
+            var verifySecretQuestion = await _cryptoProvider.AreEqualAsync(request.Answer.ToLower(),
                 secretQuestion.Answer, secretQuestion.AnswerSalt);
             if (!verifySecretQuestion)
             {

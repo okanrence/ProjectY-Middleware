@@ -59,7 +59,7 @@ namespace ProjectY.Middleware.Client.Filters
             }
             try
             {
-                var response = await _service.ValidateSession(token);
+                var response = await _service.ValidateSessionAsync(token);
                 if (response.IsSuccessful)
                 {
                     var user = response.GetPayload();

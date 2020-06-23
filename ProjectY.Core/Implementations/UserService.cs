@@ -38,7 +38,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _deviceDAO = deviceDAO;
         }
 
-        public async Task<BasicResponse> AddPin(long userId, CreatePinDTO request)
+        public async Task<BasicResponse> AddPinAsync(long userId, CreatePinDTO request)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
@@ -52,7 +52,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{source}");
             };
 
-            var isValidPin = await _validators.IsValidPin(request.NewPin.Pin);
+            var isValidPin = await _validators.IsValidPinAsync(request.NewPin.Pin);
             if (!isValidPin)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -65,8 +65,8 @@ namespace ProjectY.Middleware.Core.Implementations
             var user = await _userDAO.Find(userId);
 
 
-            var pinSalt = await _cryptoProvider.GenerateSalt();
-            var pin = await _cryptoProvider.GenerateHash(request.NewPin.Pin, pinSalt);
+            var pinSalt = await _cryptoProvider.GenerateSaltAsync();
+            var pin = await _cryptoProvider.GenerateHashAsync(request.NewPin.Pin, pinSalt);
 
             user.Pin = pin;
             user.PinSalt = pinSalt;
@@ -77,7 +77,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<BasicResponse> ChangePassword(long userId, ChangePasswordDTO request)
+        public async Task<BasicResponse> ChangePasswordAsync(long userId, ChangePasswordDTO request)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
@@ -91,7 +91,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{source}");
             };
 
-            var isNewPasswordValid = await _validators.IsValidPasword(request.NewPassword.Password);
+            var isNewPasswordValid = await _validators.IsValidPaswordAsync(request.NewPassword.Password);
             if (!isNewPasswordValid)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -103,7 +103,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var user = await _userDAO.Find(userId);
 
-            var verifyOldPassword = await _cryptoProvider.AreEqual(request.OldPassword, user.Password, user.PasswordSalt);
+            var verifyOldPassword = await _cryptoProvider.AreEqualAsync(request.OldPassword, user.Password, user.PasswordSalt);
             if (!verifyOldPassword)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -112,7 +112,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_OLD_PASSWORD)}");
             }
 
-            var verifyNewPassword = await _cryptoProvider.AreEqual(request.NewPassword.Password, user.Password, user.PasswordSalt);
+            var verifyNewPassword = await _cryptoProvider.AreEqualAsync(request.NewPassword.Password, user.Password, user.PasswordSalt);
             if (verifyNewPassword)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -122,8 +122,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            var newPasswordSalt = await _cryptoProvider.GenerateSalt();
-            var newPasswordHash = await _cryptoProvider.GenerateHash(request.NewPassword.Password, newPasswordSalt);
+            var newPasswordSalt = await _cryptoProvider.GenerateSaltAsync();
+            var newPasswordHash = await _cryptoProvider.GenerateHashAsync(request.NewPassword.Password, newPasswordSalt);
 
             user.Password = newPasswordHash;
             user.PasswordSalt = newPasswordSalt;
@@ -134,7 +134,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<BasicResponse> ChangePin(long userId, ChangePinDTO request)
+        public async Task<BasicResponse> ChangePinAsync(long userId, ChangePinDTO request)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
@@ -148,7 +148,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{source}");
             };
 
-            var isValidPin = await _validators.IsValidPin(request.NewPin.Pin);
+            var isValidPin = await _validators.IsValidPinAsync(request.NewPin.Pin);
             if (!isValidPin)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -160,7 +160,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var user = await _userDAO.Find(userId);
 
-            var verifyOldPin = await _cryptoProvider.AreEqual(request.OldPin, user.Pin, user.PinSalt);
+            var verifyOldPin = await _cryptoProvider.AreEqualAsync(request.OldPin, user.Pin, user.PinSalt);
             if (!verifyOldPin)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -169,7 +169,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_OLD_PIN)}");
             }
 
-            var verifyNewPin = await _cryptoProvider.AreEqual(request.NewPin.Pin, user.Pin, user.PinSalt);
+            var verifyNewPin = await _cryptoProvider.AreEqualAsync(request.NewPin.Pin, user.Pin, user.PinSalt);
             if (verifyNewPin)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -179,8 +179,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            var newPinSalt = await _cryptoProvider.GenerateSalt();
-            var newPinHash = await _cryptoProvider.GenerateHash(request.NewPin.Pin, newPinSalt);
+            var newPinSalt = await _cryptoProvider.GenerateSaltAsync();
+            var newPinHash = await _cryptoProvider.GenerateHashAsync(request.NewPin.Pin, newPinSalt);
 
             user.Pin = newPinHash;
             user.PinSalt = newPinSalt;
@@ -191,7 +191,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<BasicResponse> GetPinStatus(long userId)
+        public async Task<BasicResponse> GetPinStatusAsync(long userId)
         {
             var response = new BasicResponse();
 
@@ -208,7 +208,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<InitiatePasswordResetResponseDTO>> InitiatePasswordReset(InitiatePasswordResetRequestDTO request)
+        public async Task<PayloadResponse<InitiatePasswordResetResponseDTO>> InitiatePasswordResetAsync(InitiatePasswordResetRequestDTO request)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
@@ -244,7 +244,7 @@ namespace ProjectY.Middleware.Core.Implementations
                     ResponseCodes.DEVICE_DISABLED, _messageProvider.GetMessage(ResponseCodes.DEVICE_DISABLED));
             }
 
-            await _otpService.SendOtp(user.PhoneNumber, OtpPurpose.PASSWORD_RESET);
+            await _otpService.SendOtpAsync(user.PhoneNumber, OtpPurpose.PASSWORD_RESET);
 
             var questions = await _secretQuestionDAO.FindByCustomerId(user.Id);
             var questionsList = questions.ToList();
@@ -268,7 +268,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<BasicResponse> CompletePasswordReset(CompletePasswordResetDTO request)
+        public async Task<BasicResponse> CompletePasswordResetAsync(CompletePasswordResetDTO request)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
@@ -282,7 +282,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{source}");
             };
 
-            var isNewPasswordValid = await _validators.IsValidPasword(request.NewPassword.Password);
+            var isNewPasswordValid = await _validators.IsValidPaswordAsync(request.NewPassword.Password);
             if (!isNewPasswordValid)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -316,7 +316,7 @@ namespace ProjectY.Middleware.Core.Implementations
             }
 
 
-            var validationResponse = await _otpService.ValidateOtp(user.PhoneNumber, request.OTP, OtpPurpose.PASSWORD_RESET);
+            var validationResponse = await _otpService.ValidateOtpAsync(user.PhoneNumber, request.OTP, OtpPurpose.PASSWORD_RESET);
 
             if (!validationResponse.IsSuccessful)
             {
@@ -329,8 +329,8 @@ namespace ProjectY.Middleware.Core.Implementations
                 return validateAnswerResponse;
             }
 
-            var newPasswordSalt = await _cryptoProvider.GenerateSalt();
-            var newPasswordHash = await _cryptoProvider.GenerateHash(request.NewPassword.Password, newPasswordSalt);
+            var newPasswordSalt = await _cryptoProvider.GenerateSaltAsync();
+            var newPasswordHash = await _cryptoProvider.GenerateHashAsync(request.NewPassword.Password, newPasswordSalt);
 
 
             user.Password = newPasswordHash;
@@ -343,7 +343,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<InitiatePinResetResponseDTO>> InitiatePinReset(long userId)
+        public async Task<PayloadResponse<InitiatePinResetResponseDTO>> InitiatePinResetAsync(long userId)
         {
 
             var response = new PayloadResponse<InitiatePinResetResponseDTO>();
@@ -371,7 +371,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<BasicResponse> CompletePinReset(long userId, CompletePinResetDTO request)
+        public async Task<BasicResponse> CompletePinResetAsync(long userId, CompletePinResetDTO request)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
@@ -385,7 +385,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            var isValidPin = await _validators.IsValidPin(request.NewPin.Pin);
+            var isValidPin = await _validators.IsValidPinAsync(request.NewPin.Pin);
             if (!isValidPin)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -404,8 +404,8 @@ namespace ProjectY.Middleware.Core.Implementations
             }
 
 
-            var newPinSalt = await _cryptoProvider.GenerateSalt();
-            var newPinHash = await _cryptoProvider.GenerateHash(request.NewPin.Pin, newPinSalt);
+            var newPinSalt = await _cryptoProvider.GenerateSaltAsync();
+            var newPinHash = await _cryptoProvider.GenerateHashAsync(request.NewPin.Pin, newPinSalt);
 
             user.Pin = newPinHash;
             user.PinSalt = newPinSalt;

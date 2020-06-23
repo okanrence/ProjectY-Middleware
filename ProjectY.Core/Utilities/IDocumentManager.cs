@@ -8,12 +8,12 @@ namespace ProjectY.Middleware.Core.Utilities
 {
     public interface IDocumentManager
     {
-        Task<string> SaveDocument(string filePath, string fileName, string rawData); 
-        Task<string> GetDocument(string file);
+        Task<string> SaveDocumentAsync(string filePath, string fileName, string rawData); 
+        Task<string> GetDocumentAsync(string file);
 
-        Task<string> UpdateDocument(string fileName, string rawImage);
+        Task<string> UpdateDocumentAsync(string fileName, string rawImage);
 
-        Task RemoveDocument(string reference);
+        Task RemoveDocumentAsync(string reference);
 
     }
 

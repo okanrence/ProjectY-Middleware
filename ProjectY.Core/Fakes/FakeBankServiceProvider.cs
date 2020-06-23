@@ -42,7 +42,8 @@ namespace ProjectY.Middleware.Core.Fakes
                                 },
                                 Name= "Olanrewaju Okanrende" ,
                                 PhoneNumber="09089403302",
-                                ProductCode="SB202", SolId = "230"
+                                ProductCode="SB202",
+                                SolId = "230"
                             },
                             new BankAccountDTO
                             {
@@ -56,7 +57,8 @@ namespace ProjectY.Middleware.Core.Fakes
                                 },
                                 Name= "Jane Doe" ,
                                 PhoneNumber="09089403302",
-                                ProductCode="SB212", SolId = "230"
+                                ProductCode="SB212",
+                                SolId = "230"
                             },
                             new BankAccountDTO
                             {
@@ -88,6 +90,20 @@ namespace ProjectY.Middleware.Core.Fakes
                             },
                              new BankAccountDTO
                             {
+                                Number = "2039829002",
+                                Description = "First Current",
+                                Currency = "NGN",
+                                Balance = new AccountBalanceDTO
+                                {
+                                    BookBalance = 50000,
+                                    AvailableBalance = 500000
+                                },
+                                Name= "Jane Doe" ,
+                                PhoneNumber="09089403302",
+                                ProductCode="SB212", SolId = "230"
+                            },
+                             new BankAccountDTO
+                            {
                                 Number = "0016543872",
                                 Description = "First Current",
                                 Currency = "USD",
@@ -103,14 +119,14 @@ namespace ProjectY.Middleware.Core.Fakes
                     };
         }
 
-        public Task<PayloadResponse<NameEnquiryResponseDTO>> AccountEnquiry(string accountNumber)
+        public Task<PayloadResponse<NameEnquiryResponseDTO>> AccountEnquiryAsync(string accountNumber)
         {
             var response = new PayloadResponse<NameEnquiryResponseDTO>(true);
             response.SetPayload(new NameEnquiryResponseDTO { Name = "John Doe" });
             return Task.FromResult(response);
         }
 
-        public Task<PayloadResponse<BankAccountDTO>> GetAccount(string accountNumber)
+        public Task<PayloadResponse<BankAccountDTO>> GetAccountAsync(string accountNumber)
         {
             var response = new PayloadResponse<BankAccountDTO>(false);
 
@@ -134,12 +150,12 @@ namespace ProjectY.Middleware.Core.Fakes
 
 
 
-        public Task<BasicResponse> Transfer(LocalTransferDTO request, long reference)
+        public Task<BasicResponse> TransferAsync(LocalTransferDTO request, long reference)
         {
             return Task.FromResult(new BasicResponse(true));
         }
 
-        public Task<PayloadResponse<CustomerDetailsDTO>> GetCustomer(string accountNumber)
+        public Task<PayloadResponse<CustomerDetailsDTO>> GetCustomerAsync(string accountNumber)
         {
             var payload = new CustomerDetailsDTO()
             {
@@ -156,7 +172,7 @@ namespace ProjectY.Middleware.Core.Fakes
             return Task.FromResult(response);
         }
 
-        public Task<PayloadResponse<IEnumerable<BankAccountDTO>>> GetAccounts(string customerID)
+        public Task<PayloadResponse<IEnumerable<BankAccountDTO>>> GetAccountsAsync(string customerID)
         {
             var response = new PayloadResponse<IEnumerable<BankAccountDTO>>(false);
             var test = _customerAccounts[customerID.Trim()];

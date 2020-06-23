@@ -31,7 +31,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> GetBeneficiaries([FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.GetBeneficiaries(user.UserId);
+            var result = await _service.GetBeneficiariesAsync(user.UserId);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -50,7 +50,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> DeactivateBeneficiary([FromBody] string beneficiaryReference)
         {
-            var result = await _service.Deactivate(beneficiaryReference);
+            var result = await _service.DeactivateAsync(beneficiaryReference);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);

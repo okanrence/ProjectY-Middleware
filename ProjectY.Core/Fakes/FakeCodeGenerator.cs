@@ -8,7 +8,7 @@ namespace ProjectY.Middleware.Core.Fakes
 {
     public class FakeCodeGenerator : ICodeGenerator
     {
-        public Task<string> Generate(int length)
+        public Task<string> GenerateAsync(int length)
         {
             return Task.FromResult("123456");
         }

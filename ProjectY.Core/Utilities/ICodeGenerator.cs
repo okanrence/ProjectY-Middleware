@@ -7,7 +7,7 @@ namespace ProjectY.Middleware.Core.Utilities
 {
     public interface ICodeGenerator
     {
-        Task<string> Generate(int length);
+        Task<string> GenerateAsync(int length);
 
     }
 }

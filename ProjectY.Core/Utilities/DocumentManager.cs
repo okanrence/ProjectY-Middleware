@@ -17,13 +17,13 @@ namespace ProjectY.Middleware.Core.Utilities
         {
             _settings = settings.Value;
         }
-        public async Task<string> GetDocument(string file)
+        public async Task<string> GetDocumentAsync(string file)
         {
             var image = await File.ReadAllBytesAsync(file);
             return Convert.ToBase64String(image, Base64FormattingOptions.None);
         }
 
-        public async Task RemoveDocument(string file)
+        public async Task RemoveDocumentAsync(string file)
         {
             if (File.Exists(file))
             {
@@ -31,7 +31,7 @@ namespace ProjectY.Middleware.Core.Utilities
             }
         }
 
-        public async Task<string> SaveDocument(string filePath, string fileName, string rawData)
+        public async Task<string> SaveDocumentAsync(string filePath, string fileName, string rawData)
         {
             if (string.IsNullOrEmpty(rawData))
             {
@@ -50,7 +50,7 @@ namespace ProjectY.Middleware.Core.Utilities
             return file;
         }
 
-        public async Task<string> UpdateDocument(string file, string rawData)
+        public async Task<string> UpdateDocumentAsync(string file, string rawData)
         {
             if (string.IsNullOrEmpty(rawData))
             {

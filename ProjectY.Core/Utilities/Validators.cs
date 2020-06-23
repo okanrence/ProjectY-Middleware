@@ -17,7 +17,7 @@ namespace ProjectY.Middleware.Core.Utilities
         {
             _settings = settingsProvider.Value;
         }
-        public async Task<bool> IsValidPasword(string password)
+        public async Task<bool> IsValidPaswordAsync(string password)
         {
             int _minimumLength = _settings.MinPasswordLength;
             int _maximumLength = int.MaxValue;
@@ -32,7 +32,7 @@ namespace ProjectY.Middleware.Core.Utilities
             return isValid;
         }
 
-        public async Task<bool> IsValidPin(string pin)
+        public async Task<bool> IsValidPinAsync(string pin)
         {
 
             string inputValue = pin;
@@ -77,7 +77,7 @@ namespace ProjectY.Middleware.Core.Utilities
             return false;
         }
 
-        public async Task<bool> IsValidDOB(DateTime? DOB)
+        public async Task<bool> IsValidDobAsync(DateTime? DOB)
         {
             var currentYear = DateTime.Now.Year;
             var DOBYear = DOB.Value.Year;

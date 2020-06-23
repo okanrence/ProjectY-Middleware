@@ -9,7 +9,7 @@ namespace ProjectY.Middleware.Core.Providers
 {
     public interface IPostBridgeProvider
     {
-        Task<PayloadResponse<IEnumerable<AccountCardsDTO>>> GetAccountCards(string accountNumber);
-        Task<BasicResponse> ValidateCard(string accountNumber, string panPrefix, string panSuffix, string pin);
+        Task<PayloadResponse<IEnumerable<AccountCardsDTO>>> GetAccountCardsAsync(string accountNumber);
+        Task<BasicResponse> ValidateCardAsync(string accountNumber, string panPrefix, string panSuffix, string pin);
     }
 }

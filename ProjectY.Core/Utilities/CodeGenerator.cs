@@ -8,7 +8,7 @@ namespace ProjectY.Middleware.Core.Utilities
 {
     public class CodeGenerator : ICodeGenerator
     {
-        public async Task<string> Generate(int length)
+        public async Task<string> GenerateAsync(int length)
         {
             var provider = new RNGCryptoServiceProvider();
 

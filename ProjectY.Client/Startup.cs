@@ -25,6 +25,7 @@ using ProjectY.Middleware.Core.SmsService;
 using Newtonsoft.Json.Converters;
 using ProjectY.Middleware.Core.FIP;
 using ProjectY.Middleware.Core.ComplaintManagement;
+using ProjectY.Middleware.Core.EmailServiceProvider;
 
 namespace ProjectY.Client
 {
@@ -42,8 +43,6 @@ namespace ProjectY.Client
         {
             services.AddControllers();
            
-
-
             services.AddScoped<IOnboardingService, OnboardingService>();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<IUserService, UserService>();
@@ -51,8 +50,6 @@ namespace ProjectY.Client
             services.AddScoped<ITransferService, TransferService>();
             services.AddScoped<IBeneficiaryService, BeneficiaryService>();
             services.AddScoped<IComplaintManagementService, ComplaintManagementService>();
-
-
 
             // DAOs
             services.AddScoped<IUserDAO, UserDAO>();
@@ -74,34 +71,33 @@ namespace ProjectY.Client
             services.AddScoped<IDocumentManager, DocumentManager>();
             services.AddScoped<ICacheProvider, CacheProvider>();
             services.AddScoped<IComplaintManagementProvider, ComplaintManagementServiceClient>();
-
+            services.AddScoped<INotifier, Notifier>();
 
             //Filters
             services.AddScoped<AuthFilter>();
 
-
-
-
             //Fakes
             services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
-           // services.AddScoped<IPostBridgeProvider, FakePostBridgeProvider>();
-            services.AddScoped<INotifier, FakeNotifier>();
-            //services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
+            services.AddScoped<IPostBridgeProvider, FakePostBridgeProvider>();
+            services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
             services.AddScoped<IBvnServiceProvider, FakeBvnServiceProvider>();
             services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
             services.AddScoped<IAccountOpeningProvider, FakeAccountOpeningProvider>();
             services.AddScoped<IFipServiceProvider, FakeFipServiceProvider>();
+            services.AddScoped<ISmsProvider, FakeSmsProvider>();
+           // services.AddScoped<IEmailSender, FakeEmailSender>();
 
             //Concretes
-            services.AddScoped<IPostBridgeProvider, PostBridgeProvider>();
+            //services.AddScoped<IPostBridgeProvider, PostBridgeProvider>();
             //services.AddScoped<IMessagePackProvider, MessagePackProvider>();
             //services.AddScoped<IBvnServiceProvider, BvnServiceProvider>();
-            services.AddScoped<IBankServiceProvider, BankServiceClient>();
+            //services.AddScoped<IBankServiceProvider, BankServiceClient>();
             //services.AddScoped<ICodeGenerator, CodeGenerator>();
             //services.AddScoped<IAccountOpeningProvider, AccountOpeningProvider>();
             //services.AddScoped<INotifier, Notifier>();
             //services.AddScoped<IFipServiceProvider, FipServiceProvider>();
-
+            //services.AddScoped<ISmsProvider, SmsService>();
+            services.AddScoped<IEmailSender, EmailSender>();
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");
             services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));
@@ -113,6 +109,7 @@ namespace ProjectY.Client
             services.Configure<SmsProviderSetting>(opt => Configuration.GetSection("SmsProvider").Bind(opt));
             services.Configure<FipServiceSettings>(opt => Configuration.GetSection("FIPServiceSettings").Bind(opt));
             services.Configure<ComplaintManagementServiceSettings>(opt => Configuration.GetSection("ComplaintManagementSettings").Bind(opt));
+            services.Configure<EmailSettings>(opt => Configuration.GetSection("EmailSettings").Bind(opt));
 
             services.AddMemoryCache();
 

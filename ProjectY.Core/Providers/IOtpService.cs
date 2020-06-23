@@ -9,7 +9,7 @@ namespace ProjectY.Middleware.Core.Providers
 {
     public interface IOtpService
     {
-        Task<BasicResponse> SendOtp(string phoneNumber, OtpPurpose otpPurpose);
-        Task<BasicResponse> ValidateOtp(string phoneNumber, string otp, OtpPurpose otpPurpose);
+        Task<BasicResponse> SendOtpAsync(string phoneNumber, OtpPurpose otpPurpose);
+        Task<BasicResponse> ValidateOtpAsync(string phoneNumber, string otp, OtpPurpose otpPurpose);
     }
 }

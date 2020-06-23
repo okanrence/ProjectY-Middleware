@@ -52,7 +52,7 @@ namespace ProjectY.Middleware.Core.PostBridge
             _client.BaseAddress = new Uri(_settings.CardVerifierUrl);
         }
 
-        public async Task<PayloadResponse<IEnumerable<AccountCardsDTO>>> GetAccountCards(string accountNumber)
+        public async Task<PayloadResponse<IEnumerable<AccountCardsDTO>>> GetAccountCardsAsync(string accountNumber)
         {
             try
             {
@@ -132,11 +132,11 @@ namespace ProjectY.Middleware.Core.PostBridge
 
         }
 
-        public async Task<BasicResponse> ValidateCard(string accountNumber, string panPrefix, string panSuffix, string pin)
+        public async Task<BasicResponse> ValidateCardAsync(string accountNumber, string panPrefix, string panSuffix, string pin)
         {
             var result = new BasicResponse(false);
 
-            var accountCardsResponse = await GetAccountCards(accountNumber);
+            var accountCardsResponse = await GetAccountCardsAsync(accountNumber);
             if (!accountCardsResponse.IsSuccessful)
             {
                 return accountCardsResponse;

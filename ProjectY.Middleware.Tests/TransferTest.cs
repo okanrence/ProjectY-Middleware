@@ -22,7 +22,7 @@ namespace ProjectY.Middleware.Tests
         [Fact]
         public async Task WhenRequestObjectIsInvalid_ShouldFail()
         {
-            var response = await _sut.GetAccountName("", "002Bank");
+            var response = await _sut.GetAccountNameAsync("", "002Bank");
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -32,7 +32,7 @@ namespace ProjectY.Middleware.Tests
         [Fact]
         public async Task WhenAccountNumberIsWrong_ShouldFail()
         {
-            var response = await _sut.GetAccountName("10000000002", "002Bank");
+            var response = await _sut.GetAccountNameAsync("10000000002", "002Bank");
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -42,7 +42,7 @@ namespace ProjectY.Middleware.Tests
         [Fact]
         public async Task WhenAccountNumberIsCorrect_ShouldSucceed()
         {
-            var response = await _sut.GetAccountName("0016543872", "002Bank");
+            var response = await _sut.GetAccountNameAsync("0016543872", "002Bank");
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeTrue();
             response.Error.Should().BeNull();
@@ -71,7 +71,7 @@ namespace ProjectY.Middleware.Tests
         public async Task WhenRequestObjectIsInvalid_ShouldFail()
         {
             _selfTransfer.SourceAccountId = "";
-            var response = await _sut.SelfTransfer(_selfTransfer, _userWithPinId);
+            var response = await _sut.SelfTransferAsync(_selfTransfer, _userWithPinId);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -82,7 +82,7 @@ namespace ProjectY.Middleware.Tests
         public async Task WhenSourceAndDestinationAccountMatch_ShouldFail()
         {
             _selfTransfer.DestinationAccountId = "01232091827";
-            var response = await _sut.SelfTransfer(_selfTransfer, _userWithPinId);
+            var response = await _sut.SelfTransferAsync(_selfTransfer, _userWithPinId);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -93,7 +93,7 @@ namespace ProjectY.Middleware.Tests
         public async Task WhenNarrationContainSpecialCharacter_ShouldFail()
         {
             _selfTransfer.Narration = "has special char test .";
-            var response = await _sut.SelfTransfer(_selfTransfer, _userWithPinId);
+            var response = await _sut.SelfTransferAsync(_selfTransfer, _userWithPinId);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -103,7 +103,7 @@ namespace ProjectY.Middleware.Tests
         [Fact]
         public async Task SelfTransfer_ShouldSucceed()
         {
-            var response = await _sut.SelfTransfer(_selfTransfer,_userWithPinId);
+            var response = await _sut.SelfTransferAsync(_selfTransfer,_userWithPinId);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeTrue();
             response.Error.Should().BeNull();
@@ -128,7 +128,7 @@ namespace ProjectY.Middleware.Tests
         public async Task WhenRequestObjectIsInvalid_ShouldFail()
         {
             _intrabankTransfer.SourceAccountId = "";
-            var response = await _sut.Transfer(_intrabankTransfer, _userWithPinId);
+            var response = await _sut.TransferAsync(_intrabankTransfer, _userWithPinId);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -139,7 +139,7 @@ namespace ProjectY.Middleware.Tests
         public async Task WhenPinIsWrong_ShouldFail()
         {
             _intrabankTransfer.Pin = "134256";
-            var response = await _sut.Transfer(_intrabankTransfer, _userWithPinId);
+            var response = await _sut.TransferAsync(_intrabankTransfer, _userWithPinId);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -149,7 +149,7 @@ namespace ProjectY.Middleware.Tests
         [Fact]
         public async Task IntrabankTransfer_ShouldSucceed()
         {
-            var response = await _sut.Transfer(_intrabankTransfer, _userWithPinId);
+            var response = await _sut.TransferAsync(_intrabankTransfer, _userWithPinId);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeTrue();
             response.Error.Should().BeNull();

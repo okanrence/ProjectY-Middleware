@@ -16,7 +16,7 @@ namespace ProjectY.Middleware.Core.Fakes
            
         }
 
-        public Task<PayloadResponse<IEnumerable<AccountCardsDTO>>> GetAccountCards(string accountNumber)
+        public Task<PayloadResponse<IEnumerable<AccountCardsDTO>>> GetAccountCardsAsync(string accountNumber)
         {
             var result = new List<AccountCardsDTO>
             {
@@ -29,7 +29,7 @@ namespace ProjectY.Middleware.Core.Fakes
             return Task.FromResult(response);
         }
 
-        public Task<BasicResponse> ValidateCard(string accountNumber, string prefix, string suffix, string pin)
+        public Task<BasicResponse> ValidateCardAsync(string accountNumber, string prefix, string suffix, string pin)
         {
             return Task.FromResult(new BasicResponse(true));
         }

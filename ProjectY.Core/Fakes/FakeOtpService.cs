@@ -19,12 +19,12 @@ namespace ProjectY.Middleware.Core.Fakes
             _logger = logger;
         }
 
-        public Task<BasicResponse> SendOtp(string phoneNumber, OtpPurpose otpPurpose)
+        public Task<BasicResponse> SendOtpAsync(string phoneNumber, OtpPurpose otpPurpose)
         {
             return Task.FromResult(new BasicResponse(true));
         }
 
-        public Task<BasicResponse> ValidateOtp(string phoneNumber, string otp, OtpPurpose otpPurpose)
+        public Task<BasicResponse> ValidateOtpAsync(string phoneNumber, string otp, OtpPurpose otpPurpose)
         {
             var result = new BasicResponse(false);
 

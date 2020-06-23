@@ -28,7 +28,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<IActionResult> SendOtp([FromBody] SendOtpDTO request)
         {
-            var result = await _service.SendOtp(request.PhoneNumber, request.OtpPurpose);
+            var result = await _service.SendOtpAsync(request.PhoneNumber, request.OtpPurpose);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -45,7 +45,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<IActionResult> ValidateOtp([FromBody] ValidateOtpDTO request)
         {
-            var result = await _service.ValidateOtp(request.PhoneNumber, request.Otp, request.OtpPurpose);
+            var result = await _service.ValidateOtpAsync(request.PhoneNumber, request.Otp, request.OtpPurpose);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);

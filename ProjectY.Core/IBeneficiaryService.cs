@@ -8,7 +8,7 @@ namespace ProjectY.Middleware.Core
 {
     public interface IBeneficiaryService
     {
-        Task<BasicResponse> Deactivate(string reference);
-        Task<PayloadResponse<IEnumerable<GetBeneficiariesResponseDTO>>> GetBeneficiaries(long userId);
+        Task<BasicResponse> DeactivateAsync(string reference);
+        Task<PayloadResponse<IEnumerable<GetBeneficiariesResponseDTO>>> GetBeneficiariesAsync(long userId);
     }
 }

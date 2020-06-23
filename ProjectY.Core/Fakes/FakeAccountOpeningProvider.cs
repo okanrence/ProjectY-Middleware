@@ -9,7 +9,7 @@ namespace ProjectY.Middleware.Core.Fakes
 {
     public class FakeAccountOpeningProvider : IAccountOpeningProvider
     {
-        public Task<PayloadResponse<NewAccountDTO>> CreateAccount(string bvn, string mobileNumber, string DateOfBirth)
+        public Task<PayloadResponse<NewAccountDTO>> CreateAccountAsync(string bvn, string mobileNumber, string DateOfBirth)
         {
             var payload = new NewAccountDTO()
             {

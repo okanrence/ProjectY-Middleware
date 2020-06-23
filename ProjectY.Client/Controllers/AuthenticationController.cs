@@ -29,7 +29,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(typeof(LoginResponseDTO), StatusCodes.Status200OK)]
         public async Task<IActionResult> Login([FromBody] LoginRequestDTO request)
         {
-            var response = await _customerAuthentication.Login(request);
+            var response = await _customerAuthentication.LoginAsync(request);
             if (!response.IsSuccessful)
             {
                 return CreateResponse(response.Error, response.FaultType);

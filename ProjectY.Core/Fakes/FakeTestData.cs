@@ -15,11 +15,11 @@ namespace ProjectY.Middleware.Core.Fakes
 
             var _cryptoProvider = new CryptoProvider();
 
-            var passwordSalt = await _cryptoProvider.GenerateSalt();
-            var password = await _cryptoProvider.GenerateHash("Maintester1@123", passwordSalt);
+            var passwordSalt = await _cryptoProvider.GenerateSaltAsync();
+            var password = await _cryptoProvider.GenerateHashAsync("Maintester1@123", passwordSalt);
 
-            var pinSalt = await _cryptoProvider.GenerateSalt();
-            var pin = await _cryptoProvider.GenerateHash("214365", pinSalt);
+            var pinSalt = await _cryptoProvider.GenerateSaltAsync();
+            var pin = await _cryptoProvider.GenerateHashAsync("214365", pinSalt);
 
             var newUser1 = new User
             {
@@ -100,8 +100,8 @@ namespace ProjectY.Middleware.Core.Fakes
             var _cryptoProvider = new CryptoProvider();
             var secreQuestions = new SecretQuestion[2];
 
-            var salt1 = await _cryptoProvider.GenerateSalt();
-            var hashedAnswer1 = await _cryptoProvider.GenerateHash("John".ToLower(), salt1);
+            var salt1 = await _cryptoProvider.GenerateSaltAsync();
+            var hashedAnswer1 = await _cryptoProvider.GenerateHashAsync("John".ToLower(), salt1);
             secreQuestions[0] = new SecretQuestion
             {
                 Question = "my name",
@@ -112,8 +112,8 @@ namespace ProjectY.Middleware.Core.Fakes
                 QuestionReference = Guid.NewGuid().ToString()
             };
 
-            var salt2 = await _cryptoProvider.GenerateSalt();
-            var hashedAnswer2 = await _cryptoProvider.GenerateHash("Team Leader".ToLower(), salt2);
+            var salt2 = await _cryptoProvider.GenerateSaltAsync();
+            var hashedAnswer2 = await _cryptoProvider.GenerateHashAsync("Team Leader".ToLower(), salt2);
             secreQuestions[1] = new SecretQuestion
             {
                 Question = "my position",
