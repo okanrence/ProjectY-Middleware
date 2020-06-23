@@ -40,7 +40,7 @@ namespace ProjectY.Middleware.Core.AccountOpening
             _logger = logger;
         }
 
-        public async Task<PayloadResponse<NewAccountDTO>> CreateAccount(string bvn, string mobileNumber, string DateOfBirth)
+        public async Task<PayloadResponse<NewAccountDTO>> CreateAccountAsync(string bvn, string mobileNumber, string DateOfBirth)
         {
             var result = new PayloadResponse<NewAccountDTO>(false);
             var response = await _serviceProxy.CreateAccountWithBVNAsync(mobileNumber, bvn, DateOfBirth);

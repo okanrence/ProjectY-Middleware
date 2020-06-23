@@ -8,8 +8,8 @@ namespace ProjectY.Middleware.Core.Utilities
 {
     public interface IValidators
     {
-        Task<bool> IsValidPasword(string password);
-        Task<bool> IsValidPin(string pin);
-        Task<bool> IsValidDOB(DateTime? DOB);
+        Task<bool> IsValidPaswordAsync(string password);
+        Task<bool> IsValidPinAsync(string pin);
+        Task<bool> IsValidDobAsync(DateTime? DOB);
     }
 }

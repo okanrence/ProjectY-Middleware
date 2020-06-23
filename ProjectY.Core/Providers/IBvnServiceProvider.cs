@@ -9,6 +9,6 @@ namespace ProjectY.Middleware.Core.Providers
 {
    public interface IBvnServiceProvider
     {
-        Task<PayloadResponse<BvnDetailsDTO>> GetBVNDetails(string bvn);
+        Task<PayloadResponse<BvnDetailsDTO>> GetBvnDetailsAsync(string bvn);
     }
 }

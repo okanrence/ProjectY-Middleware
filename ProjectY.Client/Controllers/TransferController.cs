@@ -34,7 +34,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> Transfer([FromBody] AuthenticatedTransferRequest request, [FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.Transfer(request, user.UserId);
+            var result = await _service.TransferAsync(request, user.UserId);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -53,7 +53,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> SelfTransfer([FromBody] TransferRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.SelfTransfer(request, user.UserId);
+            var result = await _service.SelfTransferAsync(request, user.UserId);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -73,7 +73,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> BeneficiaryTransfer([FromBody] BeneficiaryTransferRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.BeneficiaryTransfer(request, user.UserId);
+            var result = await _service.BeneficiaryTransferAsync(request, user.UserId);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -92,7 +92,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> GetAccountName([FromRoute]string accountNumber, [FromRoute]string bankCode)
         {
-            var result = await _service.GetAccountName(accountNumber, bankCode);
+            var result = await _service.GetAccountNameAsync(accountNumber, bankCode);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -108,7 +108,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<IActionResult> GetBanks()
         {
-            var result = await _service.GetBanks();
+            var result = await _service.GetBanksAsync();
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);

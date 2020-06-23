@@ -40,7 +40,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _settings = options.Value;
         }
 
-        public async Task<BasicResponse> Transfer(AuthenticatedTransferRequest request, long userId)
+        public async Task<BasicResponse> TransferAsync(AuthenticatedTransferRequest request, long userId)
         {
             var response = new BasicResponse(false);
 
@@ -71,7 +71,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             transfer.Id = await _transferDAO.Add(transfer);
 
-            var verifyPin = await _cryptoProvider.AreEqual(request.Pin, user.Pin, user.PinSalt);
+            var verifyPin = await _cryptoProvider.AreEqualAsync(request.Pin, user.Pin, user.PinSalt);
             if (verifyPin)
             {
                 transfer.TransferStatus = TransferStatus.Failed;
@@ -135,13 +135,13 @@ namespace ProjectY.Middleware.Core.Implementations
                     Narration = request.Narration
                 };
 
-                var transferResponse = await _bankServiceProvider.Transfer(tranferRequest, serveReference);
+                var transferResponse = await _bankServiceProvider.TransferAsync(tranferRequest, serveReference);
                 return transferResponse;
             }
 
             async Task<BasicResponse> ProcessExternalTransfer(AuthenticatedTransferRequest request, long serverReference)
             {
-                var sourceAccountDetailsResponse = await _bankServiceProvider.GetAccount(request.SourceAccountId);
+                var sourceAccountDetailsResponse = await _bankServiceProvider.GetAccountAsync(request.SourceAccountId);
 
                 if (!sourceAccountDetailsResponse.IsSuccessful)
                 {
@@ -162,14 +162,14 @@ namespace ProjectY.Middleware.Core.Implementations
                     Narration = request.Narration
                 };
 
-                var transferResponse = await _fipServiceProvider.Transfer(tranferRequest);
+                var transferResponse = await _fipServiceProvider.TransferAsync(tranferRequest);
                 return transferResponse;
             }
         }
 
 
 
-        public async Task<BasicResponse> SelfTransfer(TransferRequestDTO request, long userId)
+        public async Task<BasicResponse> SelfTransferAsync(TransferRequestDTO request, long userId)
         {
             var response = new BasicResponse(false);
 
@@ -206,7 +206,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 Narration = request.Narration
             };
 
-            var transferResponse = await _bankServiceProvider.Transfer(tranferRequest, transfer.ServerReference);
+            var transferResponse = await _bankServiceProvider.TransferAsync(tranferRequest, transfer.ServerReference);
 
             if (!transferResponse.IsSuccessful)
             {
@@ -224,7 +224,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<BasicResponse> BeneficiaryTransfer(BeneficiaryTransferRequestDTO request, long userId)
+        public async Task<BasicResponse> BeneficiaryTransferAsync(BeneficiaryTransferRequestDTO request, long userId)
         {
             BasicResponse response;
 
@@ -257,12 +257,12 @@ namespace ProjectY.Middleware.Core.Implementations
                 ClientReference = request.ClientReference
             };
 
-            response = await Transfer(transferRequest, userId);
+            response = await TransferAsync(transferRequest, userId);
 
             return response;
         }
 
-        public async Task<PayloadResponse<NameEnquiryResponseDTO>> GetAccountName(string accountNumber, string bankCode)
+        public async Task<PayloadResponse<NameEnquiryResponseDTO>> GetAccountNameAsync(string accountNumber, string bankCode)
         {
             if (string.IsNullOrEmpty(accountNumber) || string.IsNullOrEmpty(bankCode))
             {
@@ -276,11 +276,11 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (bankCode.Equals(_settings.FbnBankCode))
             {
-                result = await _bankServiceProvider.AccountEnquiry(accountNumber);
+                result = await _bankServiceProvider.AccountEnquiryAsync(accountNumber);
             }
             else
             {
-                result = await _fipServiceProvider.NameEnquiry(accountNumber, bankCode);
+                result = await _fipServiceProvider.NameEnquiryAsync(accountNumber, bankCode);
             }
 
             return result;
@@ -291,11 +291,11 @@ namespace ProjectY.Middleware.Core.Implementations
             return DateTime.Now.Ticks;
         }
 
-        public async Task<PayloadResponse<IEnumerable<OtherBankDTO>>> GetBanks()
+        public async Task<PayloadResponse<IEnumerable<OtherBankDTO>>> GetBanksAsync()
         {
-            async Task<IEnumerable<OtherBankDTO>> func() => await _fipServiceProvider.GetBanks();
+            async Task<IEnumerable<OtherBankDTO>> func() => await _fipServiceProvider.GetBanksAsync();
 
-            var banks = await _cacheProvider.GetOrCreate("banklist", func);
+            var banks = await _cacheProvider.GetOrCreateAsync("banklist", func);
 
             var response = new PayloadResponse<IEnumerable<OtherBankDTO>>(false);
 

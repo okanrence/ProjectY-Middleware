@@ -10,6 +10,6 @@ namespace ProjectY.Middleware.Core.Providers
 {
    public interface IAccountOpeningProvider
     {
-        Task<PayloadResponse<NewAccountDTO>> CreateAccount(string bvn, string mobileNumber, string DateOfBirth);
+        Task<PayloadResponse<NewAccountDTO>> CreateAccountAsync(string bvn, string mobileNumber, string DateOfBirth);
     }
 }

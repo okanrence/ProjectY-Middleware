@@ -28,7 +28,7 @@ namespace ProjectY.Middleware.Tests
         public async Task WhenRequestObjectIsInvalid_ShouldFail()
         {
             _initiateOnboardingRequestWithAccount.PhoneNumber = string.Empty;
-            var response = await _sut.InitiateOnboarding(_initiateOnboardingRequestWithAccount);
+            var response = await _sut.InitiateOnboardingAsync(_initiateOnboardingRequestWithAccount);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -39,7 +39,7 @@ namespace ProjectY.Middleware.Tests
         public async Task WhenBVNIsAlreadyTaken_ShouldFail()
         {
             _initiateOnboardingRequestWithoutAccount.Bvn = "22200000001";
-            var response = await _sut.InitiateOnboarding(_initiateOnboardingRequestWithoutAccount);
+            var response = await _sut.InitiateOnboardingAsync(_initiateOnboardingRequestWithoutAccount);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -51,7 +51,7 @@ namespace ProjectY.Middleware.Tests
         public async Task WhenUserNameIsAlreadyTaken_ShouldFail()
         {
             _initiateOnboardingRequestWithAccount.Username = "Maintester1";
-            var response = await _sut.InitiateOnboarding(_initiateOnboardingRequestWithAccount);
+            var response = await _sut.InitiateOnboardingAsync(_initiateOnboardingRequestWithAccount);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -63,7 +63,7 @@ namespace ProjectY.Middleware.Tests
         {
             _initiateOnboardingRequestWithAccount.NewPassword.Password = "password";
             _initiateOnboardingRequestWithAccount.NewPassword.ConfirmPassword = "password";
-            var response = await _sut.InitiateOnboarding(_initiateOnboardingRequestWithAccount);
+            var response = await _sut.InitiateOnboardingAsync(_initiateOnboardingRequestWithAccount);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -73,7 +73,7 @@ namespace ProjectY.Middleware.Tests
         [Fact]
         public async Task AddNewUserWithAccountNumber_ShouldSucceed()
         {
-            var response = await _sut.InitiateOnboarding(_initiateOnboardingRequestWithAccount);
+            var response = await _sut.InitiateOnboardingAsync(_initiateOnboardingRequestWithAccount);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeTrue();
             response.Error.Should().BeNull();      
@@ -82,7 +82,7 @@ namespace ProjectY.Middleware.Tests
         [Fact]
         public async Task AddNewUserWithoutAccountNumber_ShouldSucceed()
         {
-            var response = await _sut.InitiateOnboarding(_initiateOnboardingRequestWithoutAccount);
+            var response = await _sut.InitiateOnboardingAsync(_initiateOnboardingRequestWithoutAccount);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeTrue();
             response.Error.Should().BeNull();
@@ -105,7 +105,7 @@ namespace ProjectY.Middleware.Tests
         public async Task WhenRequestObjectIsInvalid_ShouldFail()
         {
             _completeOnboardingRequest.Username = string.Empty;
-            var response = await _sut.CompleteOnboarding(_completeOnboardingRequest);
+            var response = await _sut.CompleteOnboardingAsync(_completeOnboardingRequest);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -116,7 +116,7 @@ namespace ProjectY.Middleware.Tests
         public async Task WhenUsernameIsNOtValid_ShouldFail()
         {
             _completeOnboardingRequest.Username = "teslim";
-            var response = await _sut.CompleteOnboarding(_completeOnboardingRequest);
+            var response = await _sut.CompleteOnboardingAsync(_completeOnboardingRequest);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -126,7 +126,7 @@ namespace ProjectY.Middleware.Tests
         [Fact]
         public async Task AddNewDevice_ShouldSucceed()
         {
-            var response = await _sut.CompleteOnboarding(_completeOnboardingRequest);
+            var response = await _sut.CompleteOnboardingAsync(_completeOnboardingRequest);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeTrue();
             response.Error.Should().BeNull();

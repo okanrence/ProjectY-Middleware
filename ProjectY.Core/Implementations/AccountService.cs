@@ -39,7 +39,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _cryptoProvider = cryptoProvider;
         }
 
-        public async Task<BasicResponse> AddExclusion(AccountExclusionRequestDTO request, long userId)
+        public async Task<BasicResponse> AddExclusionAsync(AccountExclusionRequestDTO request, long userId)
         {
             var response = new BasicResponse(false);
 
@@ -77,7 +77,7 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 var user = await _userDAO.Find(userId);
 
-                var accountDetailsResponse = await _bankServiceProvider.GetAccount(request.AccountNumber);
+                var accountDetailsResponse = await _bankServiceProvider.GetAccountAsync(request.AccountNumber);
 
                 if (!accountDetailsResponse.IsSuccessful)
                 {
@@ -105,13 +105,13 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<IEnumerable<BankAccountDTO>>> GetUserAccounts(long userId)
+        public async Task<PayloadResponse<IEnumerable<BankAccountDTO>>> GetUserAccountsAsync(long userId)
         {
             var response = new PayloadResponse<IEnumerable<BankAccountDTO>>(false);
 
             var user = await _userDAO.Find(userId);
 
-            var accountsResponse = await _bankServiceProvider.GetAccounts(user.Cif);
+            var accountsResponse = await _bankServiceProvider.GetAccountsAsync(user.Cif);
             if (!accountsResponse.IsSuccessful)
             {
                 return ErrorResponse.Create<PayloadResponse<IEnumerable<BankAccountDTO>>>(FaultMode.INVALID_OBJECT_STATE, accountsResponse.Error.ErrorCode, _messageProvider.GetMessage(accountsResponse.Error.ErrorCode));
@@ -127,7 +127,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<BasicResponse> RemoveExclusion(AccountExclusionRequestDTO request, long userId)
+        public async Task<BasicResponse> RemoveExclusionAsync(AccountExclusionRequestDTO request, long userId)
         {
             var response = new BasicResponse(false);
 

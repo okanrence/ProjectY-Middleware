@@ -40,7 +40,7 @@ namespace ProjectY.Middleware.Core.FIP
 
         }
 
-        public async Task<PayloadResponse<NameEnquiryResponseDTO>> NameEnquiry(string accountNumber, string bankCode)
+        public async Task<PayloadResponse<NameEnquiryResponseDTO>> NameEnquiryAsync(string accountNumber, string bankCode)
         {
             var response = new PayloadResponse<NameEnquiryResponseDTO>(false);
             var header = new HeaderRequest();
@@ -73,7 +73,7 @@ namespace ProjectY.Middleware.Core.FIP
             return response;
         }
 
-        public async Task<BasicResponse> Transfer(ExternalTransferDTO request)
+        public async Task<BasicResponse> TransferAsync(ExternalTransferDTO request)
         {
             var response = new BasicResponse(false);
 
@@ -119,7 +119,7 @@ namespace ProjectY.Middleware.Core.FIP
             return response;
         }
 
-        public async Task<IEnumerable<OtherBankDTO>> GetBanks()
+        public async Task<IEnumerable<OtherBankDTO>> GetBanksAsync()
         {
             var response = new PayloadResponse<IEnumerable<OtherBankDTO>>(false);
             var header = new HeaderRequest();

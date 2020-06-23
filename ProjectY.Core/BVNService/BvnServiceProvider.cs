@@ -41,7 +41,7 @@ namespace ProjectY.Middleware.Core.BVNService
             _logger = logger;
         }
 
-        public async Task<PayloadResponse<BvnDetailsDTO>> GetBVNDetails(string bvn)
+        public async Task<PayloadResponse<BvnDetailsDTO>> GetBvnDetailsAsync(string bvn)
         {
             var result = new PayloadResponse<BvnDetailsDTO>(false);
 

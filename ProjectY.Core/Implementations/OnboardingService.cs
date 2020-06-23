@@ -56,7 +56,7 @@ namespace ProjectY.Middleware.Core.Implementations
         }
 
 
-        public async Task<BasicResponse> CompleteOnboarding(CompleteOnboardingDTO request)
+        public async Task<BasicResponse> CompleteOnboardingAsync(CompleteOnboardingDTO request)
         {
             //_logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
@@ -89,7 +89,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _documentDAO.Join(ticket);
             try
             {
-                var bankDetails = await _bankServiceProvider.GetAccount(user.AccountNumber);
+                var bankDetails = await _bankServiceProvider.GetAccountAsync(user.AccountNumber);
 
                 if (!bankDetails.IsSuccessful)
                 {
@@ -98,7 +98,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 }
                 user.Cif = bankDetails.GetPayload().Cif;
 
-                var file = await _documentManager.SaveDocument(filePath, fileName, request.Signature.RawData);
+                var file = await _documentManager.SaveDocumentAsync(filePath, fileName, request.Signature.RawData);
 
                 var signatureDocument = new Document
                 {
@@ -132,7 +132,7 @@ namespace ProjectY.Middleware.Core.Implementations
             catch (Exception e)
             {
                 _logger.LogError(e, "Error completing onboarding for {0}", new[] { request.Username });
-                _ = _documentManager.RemoveDocument($"{filePath}{Path.DirectorySeparatorChar}{fileName}");
+                _ = _documentManager.RemoveDocumentAsync($"{filePath}{Path.DirectorySeparatorChar}{fileName}");
                 ticket.Rollback();
 
                 return ErrorResponse.Create<BasicResponse>(FaultMode.SERVER,
@@ -142,7 +142,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<BasicResponse> InitiateOnboarding(InitiateOnboardingRequestDTO request)
+        public async Task<BasicResponse> InitiateOnboardingAsync(InitiateOnboardingRequestDTO request)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
@@ -174,15 +174,15 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.USERNAME_ALREADY_TAKEN)}");
             };
 
-            var IsValidPassword = await _validators.IsValidPasword(request.NewPassword.Password);
+            var IsValidPassword = await _validators.IsValidPaswordAsync(request.NewPassword.Password);
             if (!IsValidPassword)
             {
                 return ErrorResponse.Create<BasicResponse>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_PASSWORD_FORMAT,
                        _messageProvider.GetMessage(ResponseCodes.INVALID_PASSWORD_FORMAT));
             }
 
-            var passwordSalt = await _cryptoProvider.GenerateSalt();
-            var password = await _cryptoProvider.GenerateHash(request.NewPassword.Password, passwordSalt);
+            var passwordSalt = await _cryptoProvider.GenerateSaltAsync();
+            var password = await _cryptoProvider.GenerateHashAsync(request.NewPassword.Password, passwordSalt);
 
             var user = new User
             {
@@ -215,8 +215,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
                 foreach (var securityQuestion in request.SecretQuestions)
                 {
-                    var salt = await _cryptoProvider.GenerateSalt();
-                    var hashedAnswer = await _cryptoProvider.GenerateHash(securityQuestion.Answer.ToLower(), salt);
+                    var salt = await _cryptoProvider.GenerateSaltAsync();
+                    var hashedAnswer = await _cryptoProvider.GenerateHashAsync(securityQuestion.Answer.ToLower(), salt);
                     SecretQuestion newSecurityQuestion = new SecretQuestion
                     {
                         Question = securityQuestion.Question.ToLower(),
@@ -242,7 +242,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (!request.IsExistingCustomer)
             {
-                var accountOpeningResponse = await _accountOpeningProvider.CreateAccount(request.Bvn, request.PhoneNumber, request.DateOfBirth);
+                var accountOpeningResponse = await _accountOpeningProvider.CreateAccountAsync(request.Bvn, request.PhoneNumber, request.DateOfBirth);
                 user.OnboardingStatus = OnboardingStatus.AccountCreated;
                 user.AccountNumber = accountOpeningResponse.GetPayload().AccountNumber;
                await _userDAO.Update(user);
@@ -254,7 +254,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<BvnDetailsDTO>> ValidateBvn(string bvn, string dateOfBirth)
+        public async Task<PayloadResponse<BvnDetailsDTO>> ValidateBvnAsync(string bvn, string dateOfBirth)
         {
             _logger.LogInformation($"{nameof(bvn)} => {bvn}; {nameof(dateOfBirth)} => {dateOfBirth}");
 
@@ -266,7 +266,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.BVN_ALREADY_REGISTERED, _messageProvider.GetMessage(ResponseCodes.BVN_ALREADY_REGISTERED));
             }
 
-            var result = await _bvnServiceProvider.GetBVNDetails(bvn);
+            var result = await _bvnServiceProvider.GetBvnDetailsAsync(bvn);
 
             if (!result.IsSuccessful)
             {
@@ -286,14 +286,14 @@ namespace ProjectY.Middleware.Core.Implementations
                 return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.NO_PHONE_NUMBER_FOUND, _messageProvider.GetMessage(ResponseCodes.NO_PHONE_NUMBER_FOUND));
             }
 
-            await _otpService.SendOtp(payload.PhoneNumber, OtpPurpose.ONBOARDING);
+            await _otpService.SendOtpAsync(payload.PhoneNumber, OtpPurpose.ONBOARDING);
 
             response.IsSuccessful = true;
             response.SetPayload(payload);
             return response;
         }
 
-        public async Task<PayloadResponse<ValidateAccountResponseDTO>> ValidateAccount(ValidateAccountRequestDTO request)
+        public async Task<PayloadResponse<ValidateAccountResponseDTO>> ValidateAccountAsync(ValidateAccountRequestDTO request)
         {
             var response = new PayloadResponse<ValidateAccountResponseDTO>();
 
@@ -305,7 +305,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            var validateCardResult = await _postBridgeProvider.ValidateCard(
+            var validateCardResult = await _postBridgeProvider.ValidateCardAsync(
                                         request.AccountNumber, request.CardPanPrefix,
                                         request.CardPanSurfix, request.CardPin
                                         );
@@ -315,7 +315,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 return ErrorResponse.Create<PayloadResponse<ValidateAccountResponseDTO>>(validateCardResult.FaultType, validateCardResult.Error.ErrorCode, _messageProvider.GetMessage(validateCardResult.Error.ErrorCode));
             }
 
-            var customerDetailsResponse = await _bankServiceProvider.GetCustomer(request.AccountNumber);
+            var customerDetailsResponse = await _bankServiceProvider.GetCustomerAsync(request.AccountNumber);
             if (!customerDetailsResponse.IsSuccessful)
             {
                 return ErrorResponse.Create<PayloadResponse<ValidateAccountResponseDTO>>(customerDetailsResponse.FaultType, customerDetailsResponse.Error.ErrorCode, _messageProvider.GetMessage(customerDetailsResponse.Error.ErrorCode));
@@ -323,7 +323,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var payload = customerDetailsResponse.GetPayload();
 
-            await _otpService.SendOtp(payload.PhoneNumber, OtpPurpose.ONBOARDING);
+            await _otpService.SendOtpAsync(payload.PhoneNumber, OtpPurpose.ONBOARDING);
 
             var customerDetails = new ValidateAccountResponseDTO
             {
@@ -340,7 +340,7 @@ namespace ProjectY.Middleware.Core.Implementations
             response.IsSuccessful = true;
             return response;
         }
-        public async Task<BasicResponse> UsernameIsAvailable(string username)
+        public async Task<BasicResponse> UsernameIsAvailableAsync(string username)
         {
             var response = new BasicResponse();
             var usernameIsAvailable = await _userDAO.UsernameIsAvailable(username);

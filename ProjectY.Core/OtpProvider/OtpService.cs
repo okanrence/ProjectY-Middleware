@@ -30,12 +30,12 @@ namespace ProjectY.Middleware.Core.OtpProvider
             _messageProvider = messageProvider;
             _notifier = notifier;
         }
-        public async Task<BasicResponse> SendOtp(string phoneNumber, OtpPurpose otpPurpose)
+        public async Task<BasicResponse> SendOtpAsync(string phoneNumber, OtpPurpose otpPurpose)
         {
             var result = new BasicResponse(false);
             var otp = await _otpDAO.Find(phoneNumber, otpPurpose);
-            var code = await _codeGenerator.Generate(_settings.CodeLength);
-            var salt = await _cryptoProvider.GenerateSalt();
+            var code = await _codeGenerator.GenerateAsync(_settings.CodeLength);
+            var salt = await _cryptoProvider.GenerateSaltAsync();
             var message = GenerateMessage(code, otpPurpose);
             var ticket = _otpDAO.Begin();
           
@@ -43,7 +43,7 @@ namespace ProjectY.Middleware.Core.OtpProvider
             {
                 otp = new Otp
                 {
-                    Code = await _cryptoProvider.GenerateHash(code, salt),
+                    Code = await _cryptoProvider.GenerateHashAsync(code, salt),
                     Salt = salt,
                     Purpose = otpPurpose,
                     PhoneNumber = phoneNumber,
@@ -58,13 +58,13 @@ namespace ProjectY.Middleware.Core.OtpProvider
                 otp.IsActive = true;
                 otp.Salt = salt;
                 otp.DateCreated = DateTime.UtcNow;
-                otp.Code = await _cryptoProvider.GenerateHash(code, salt);
+                otp.Code = await _cryptoProvider.GenerateHashAsync(code, salt);
                 await _otpDAO.Update(otp);
             }
 
             ticket.Commit();
 
-            _ = _notifier.SendSMS(phoneNumber, message);
+            _ = _notifier.SendSMSAsync(phoneNumber, message);
             result.IsSuccessful = true;
             return result;
         }
@@ -75,7 +75,7 @@ namespace ProjectY.Middleware.Core.OtpProvider
             return string.Format(template, code);
         }
 
-        public async Task<BasicResponse> ValidateOtp(string phoneNumber, string otpValue, OtpPurpose otpPurpose)
+        public async Task<BasicResponse> ValidateOtpAsync(string phoneNumber, string otpValue, OtpPurpose otpPurpose)
         {
                 var otp = await _otpDAO.Find(phoneNumber, otpPurpose);
             if (otp == null)
@@ -90,7 +90,7 @@ namespace ProjectY.Middleware.Core.OtpProvider
                                                            _messageProvider.GetMessage(ResponseCodes.EXPIRED_OTP));
             }
 
-            if (!(await _cryptoProvider.AreEqual(otpValue, otp.Code, otp.Salt)))
+            if (!(await _cryptoProvider.AreEqualAsync(otpValue, otp.Code, otp.Salt)))
             {
                 return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.INVALID_OTP,
                     _messageProvider.GetMessage(ResponseCodes.INVALID_OTP));

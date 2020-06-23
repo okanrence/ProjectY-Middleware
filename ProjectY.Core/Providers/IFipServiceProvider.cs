@@ -9,8 +9,8 @@ namespace ProjectY.Middleware.Core.Providers
 {
     public interface IFipServiceProvider
     {
-        Task<PayloadResponse<NameEnquiryResponseDTO>> NameEnquiry(string accountNumber, string bankCode);
-        Task<BasicResponse> Transfer(ExternalTransferDTO request);
-        Task<IEnumerable<OtherBankDTO>> GetBanks();
+        Task<PayloadResponse<NameEnquiryResponseDTO>> NameEnquiryAsync(string accountNumber, string bankCode);
+        Task<BasicResponse> TransferAsync(ExternalTransferDTO request);
+        Task<IEnumerable<OtherBankDTO>> GetBanksAsync();
     }
 }

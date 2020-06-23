@@ -7,6 +7,7 @@ namespace ProjectY.Middleware.Core.Utilities
 {
     public interface ICacheProvider
     {
-        Task<IEnumerable<T>> GetOrCreate<T>(string key, Func<Task<IEnumerable<T>>> func);
+        Task<IEnumerable<T>> GetOrCreateAsync<T>(string key, Func<Task<IEnumerable<T>>> func);
+        Task<string> GetOrCreateAsync<T>(string key, Func<Task<string>> func);
     }
 }

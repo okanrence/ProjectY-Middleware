@@ -10,7 +10,7 @@ namespace ProjectY.Middleware.Core.Fakes
 {
     public class FakeFipServiceProvider : IFipServiceProvider
     {
-        public Task<IEnumerable<OtherBankDTO>> GetBanks()
+        public Task<IEnumerable<OtherBankDTO>> GetBanksAsync()
         {
             var otherBanks = new List<OtherBankDTO>()
             {
@@ -20,14 +20,14 @@ namespace ProjectY.Middleware.Core.Fakes
             return Task.FromResult(otherBanks);
         }
 
-        public Task<PayloadResponse<NameEnquiryResponseDTO>> NameEnquiry(string accountNumber, string bankCode)
+        public Task<PayloadResponse<NameEnquiryResponseDTO>> NameEnquiryAsync(string accountNumber, string bankCode)
         {
             var response = new PayloadResponse<NameEnquiryResponseDTO>(true);
             response.SetPayload(new NameEnquiryResponseDTO { Name = "JohnDoe At AnotherBank" });
             return Task.FromResult(response);
         }
 
-        public Task<BasicResponse> Transfer(ExternalTransferDTO request)
+        public Task<BasicResponse> TransferAsync(ExternalTransferDTO request)
         {
             return Task.FromResult(new BasicResponse(true));
         }

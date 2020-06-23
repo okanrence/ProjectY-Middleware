@@ -37,7 +37,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> GetPinStatus([FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.GetPinStatus(user.UserId);
+            var result = await _service.GetPinStatusAsync(user.UserId);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -56,7 +56,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> ChangePin([FromBody] ChangePinDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.ChangePin(user.UserId, request);
+            var result = await _service.ChangePinAsync(user.UserId, request);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -75,7 +75,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.ChangePassword(user.UserId, request);
+            var result = await _service.ChangePasswordAsync(user.UserId, request);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -92,7 +92,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(typeof(InitiatePasswordResetResponseDTO), StatusCodes.Status200OK)]
         public async Task<IActionResult> InitiatePasswordReset(InitiatePasswordResetRequestDTO request)
         {
-            var result = await _service.InitiatePasswordReset(request);
+            var result = await _service.InitiatePasswordResetAsync(request);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -109,7 +109,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<IActionResult> CompletePasswordReset(CompletePasswordResetDTO request)
         {
-            var result = await _service.CompletePasswordReset(request);
+            var result = await _service.CompletePasswordResetAsync(request);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -126,7 +126,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> InitiatePinReset([FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.InitiatePinReset(user.UserId);
+            var result = await _service.InitiatePinResetAsync(user.UserId);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -145,7 +145,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> CompletePinReset([FromBody] CompletePinResetDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.CompletePinReset(user.UserId, request);
+            var result = await _service.CompletePinResetAsync(user.UserId, request);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);

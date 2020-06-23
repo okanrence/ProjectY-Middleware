@@ -17,7 +17,7 @@ namespace ProjectY.Middleware.Core.Utilities
 
         }
 
-        public async Task<IEnumerable<T>> GetOrCreate<T>(string key, Func<Task<IEnumerable<T>>> createItem)
+        public async Task<IEnumerable<T>> GetOrCreateAsync<T>(string key, Func<Task<IEnumerable<T>>> createItem)
         {
             var cacheEntry = await
                _cache.GetOrCreateAsync(key, entry =>
@@ -29,5 +29,16 @@ namespace ProjectY.Middleware.Core.Utilities
             return cacheEntry;
         }
 
+        public async Task<string> GetOrCreateAsync<T>(string key, Func<Task<string>> func)
+        {
+            var cacheEntry = await
+               _cache.GetOrCreateAsync(key, entry =>
+               {
+                   entry.SlidingExpiration = TimeSpan.FromDays(30);
+                   return func();
+               });
+
+            return cacheEntry;
+        }
     }
 }

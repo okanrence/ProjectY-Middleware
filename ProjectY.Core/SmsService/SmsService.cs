@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.SmsService
 {
-    public class NotifierService : INotifier
+    public class SmsService : ISmsProvider
     {
         private readonly IOptions<SmsProviderSetting> _smsProviderSetting;
         static string _channelId;
@@ -23,7 +23,7 @@ namespace ProjectY.Middleware.Core.SmsService
         readonly ILogger _logger;
         private const string _successStatusCode = "00";
 
-        public NotifierService(IOptions<SmsProviderSetting> smsProviderSetting, ILogger<NotifierService> logger)
+        public SmsService(IOptions<SmsProviderSetting> smsProviderSetting, ILogger<SmsService> logger)
         {
             _smsProviderSetting = smsProviderSetting;
             _channelId = _smsProviderSetting.Value.ChannelId;
@@ -33,7 +33,7 @@ namespace ProjectY.Middleware.Core.SmsService
             _logger = logger;
         }
 
-        public async Task SendSMS(string phoneNumber, string message, string accountNumber)
+        public async Task SendSMSAsync(string phoneNumber, string message, string accountNumber)
         {
             var smsAccountNumber = accountNumber ?? _accountNumber;
 
@@ -93,10 +93,7 @@ namespace ProjectY.Middleware.Core.SmsService
         {
             return Guid.NewGuid().ToString();
         }
-        public Task SendEmail(string emailAddress, string message)
-        {
-            throw new NotImplementedException();
-        }
+       
 
     }
 }

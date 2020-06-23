@@ -51,7 +51,7 @@ namespace ProjectY.Middleware.Core.BankService
             return Util.DeserializeFromJson<T>(body);
         }
 
-        public async Task<PayloadResponse<BankAccountDTO>> GetAccount(string accountNumber)
+        public async Task<PayloadResponse<BankAccountDTO>> GetAccountAsync(string accountNumber)
         {
             var request = new AccountDetailsRequest(_settings.CountryId, accountNumber)
             {
@@ -95,7 +95,7 @@ namespace ProjectY.Middleware.Core.BankService
         {
             return Guid.NewGuid().ToString();
         }
-        public async Task<PayloadResponse<NameEnquiryResponseDTO>> AccountEnquiry(string accountNumber)
+        public async Task<PayloadResponse<NameEnquiryResponseDTO>> AccountEnquiryAsync(string accountNumber)
         {
             var response = new PayloadResponse<NameEnquiryResponseDTO>(false);
             var request = new NameEnquiryRequest(_settings.CountryId, accountNumber)
@@ -117,7 +117,7 @@ namespace ProjectY.Middleware.Core.BankService
             return response;
         }
 
-        public async Task<BasicResponse> Transfer(LocalTransferDTO request, long reference)
+        public async Task<BasicResponse> TransferAsync(LocalTransferDTO request, long reference)
         {
             var response = new BasicResponse(false);
             var payload = new IntraBankTransferRequest(_settings.CountryId)
@@ -156,7 +156,7 @@ namespace ProjectY.Middleware.Core.BankService
             }
         }
 
-        public async Task<PayloadResponse<CustomerDetailsDTO>> GetCustomer(string accountNumber)
+        public async Task<PayloadResponse<CustomerDetailsDTO>> GetCustomerAsync(string accountNumber)
         {
             var request = new CustomerDetailsRequest(_settings.CountryId, accountNumber)
             {
@@ -190,7 +190,7 @@ namespace ProjectY.Middleware.Core.BankService
             return response;
         }
 
-        public async Task<PayloadResponse<IEnumerable<BankAccountDTO>>> GetAccounts(string customerID)
+        public async Task<PayloadResponse<IEnumerable<BankAccountDTO>>> GetAccountsAsync(string customerID)
         {
             var request = new CustomerAccountsRequest(_settings.CountryId, customerID)
             {

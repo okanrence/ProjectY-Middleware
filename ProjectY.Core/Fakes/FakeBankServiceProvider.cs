@@ -119,14 +119,14 @@ namespace ProjectY.Middleware.Core.Fakes
                     };
         }
 
-        public Task<PayloadResponse<NameEnquiryResponseDTO>> AccountEnquiry(string accountNumber)
+        public Task<PayloadResponse<NameEnquiryResponseDTO>> AccountEnquiryAsync(string accountNumber)
         {
             var response = new PayloadResponse<NameEnquiryResponseDTO>(true);
             response.SetPayload(new NameEnquiryResponseDTO { Name = "John Doe" });
             return Task.FromResult(response);
         }
 
-        public Task<PayloadResponse<BankAccountDTO>> GetAccount(string accountNumber)
+        public Task<PayloadResponse<BankAccountDTO>> GetAccountAsync(string accountNumber)
         {
             var response = new PayloadResponse<BankAccountDTO>(false);
 
@@ -150,12 +150,12 @@ namespace ProjectY.Middleware.Core.Fakes
 
 
 
-        public Task<BasicResponse> Transfer(LocalTransferDTO request, long reference)
+        public Task<BasicResponse> TransferAsync(LocalTransferDTO request, long reference)
         {
             return Task.FromResult(new BasicResponse(true));
         }
 
-        public Task<PayloadResponse<CustomerDetailsDTO>> GetCustomer(string accountNumber)
+        public Task<PayloadResponse<CustomerDetailsDTO>> GetCustomerAsync(string accountNumber)
         {
             var payload = new CustomerDetailsDTO()
             {
@@ -172,7 +172,7 @@ namespace ProjectY.Middleware.Core.Fakes
             return Task.FromResult(response);
         }
 
-        public Task<PayloadResponse<IEnumerable<BankAccountDTO>>> GetAccounts(string customerID)
+        public Task<PayloadResponse<IEnumerable<BankAccountDTO>>> GetAccountsAsync(string customerID)
         {
             var response = new PayloadResponse<IEnumerable<BankAccountDTO>>(false);
             var test = _customerAccounts[customerID.Trim()];

@@ -9,10 +9,10 @@ namespace ProjectY.Middleware.Core
 {
     public interface IOnboardingService
     {
-        Task<BasicResponse> InitiateOnboarding(InitiateOnboardingRequestDTO request);
-        Task<PayloadResponse<BvnDetailsDTO>> ValidateBvn(string bvn, string dateOfBirth);
-        Task<BasicResponse> CompleteOnboarding(CompleteOnboardingDTO request);
-        Task<PayloadResponse<ValidateAccountResponseDTO>> ValidateAccount(ValidateAccountRequestDTO request);
-        Task<BasicResponse> UsernameIsAvailable(string username);
+        Task<BasicResponse> InitiateOnboardingAsync(InitiateOnboardingRequestDTO request);
+        Task<PayloadResponse<BvnDetailsDTO>> ValidateBvnAsync(string bvn, string dateOfBirth);
+        Task<BasicResponse> CompleteOnboardingAsync(CompleteOnboardingDTO request);
+        Task<PayloadResponse<ValidateAccountResponseDTO>> ValidateAccountAsync(ValidateAccountRequestDTO request);
+        Task<BasicResponse> UsernameIsAvailableAsync(string username);
     }
 }

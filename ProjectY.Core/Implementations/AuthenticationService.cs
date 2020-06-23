@@ -35,7 +35,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _settings = settingsProvider.Value;
             _logger = logger;
         }
-        public async Task<PayloadResponse<LoginResponseDTO>> Login(LoginRequestDTO request)
+        public async Task<PayloadResponse<LoginResponseDTO>> LoginAsync(LoginRequestDTO request)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
             var response = new PayloadResponse<LoginResponseDTO>();
@@ -73,7 +73,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         _messageProvider.GetMessage(ResponseCodes.ACCOUNT_DISABLED));
             }
 
-            var verifyPassword = await _cryptoProvider.AreEqual(request.Password, user.Password, user.PasswordSalt);
+            var verifyPassword = await _cryptoProvider.AreEqualAsync(request.Password, user.Password, user.PasswordSalt);
             if (!verifyPassword)
             {
                 user.FailedLoginCount += 1;
@@ -178,7 +178,7 @@ namespace ProjectY.Middleware.Core.Implementations
             await _sessionDAO.Delete(AuthToken);
         }
 
-        public async Task<PayloadResponse<AuthenticatedUserDTO>> ValidateSession(string AuthToken)
+        public async Task<PayloadResponse<AuthenticatedUserDTO>> ValidateSessionAsync(string AuthToken)
         {
             var response = new PayloadResponse<AuthenticatedUserDTO>();
             var session = await _sessionDAO.FindByAuthToken(AuthToken);

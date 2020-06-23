@@ -7,8 +7,8 @@ namespace ProjectY.Middleware.Core.Utilities
 {
     public interface ICryptoProvider
     {
-        Task<string> GenerateSalt();
-        Task<string> GenerateHash(string input, string salt);
-        Task<bool> AreEqual(string plainText, string hashedText, string salt);
+        Task<string> GenerateSaltAsync();
+        Task<string> GenerateHashAsync(string input, string salt);
+        Task<bool> AreEqualAsync(string plainText, string hashedText, string salt);
     }
 }

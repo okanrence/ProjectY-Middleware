@@ -32,7 +32,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<IActionResult> InitiateOnboarding([FromBody] InitiateOnboardingRequestDTO request)
         {
-            var result = await _service.InitiateOnboarding(request);
+            var result = await _service.InitiateOnboardingAsync(request);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -50,7 +50,7 @@ namespace ProjectY.Middleware.Client.Controllers
 
         public async Task<IActionResult> CompleteOnboarding([FromBody] CompleteOnboardingDTO request)
         {
-            var result = await _service.CompleteOnboarding(request);
+            var result = await _service.CompleteOnboardingAsync(request);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -68,7 +68,7 @@ namespace ProjectY.Middleware.Client.Controllers
 
         public async Task<IActionResult> ValidateBvn([FromBody] ValidateBvnDTO request)
         {
-            var result = await _service.ValidateBvn(request.Bvn, request.DateOfBirth);
+            var result = await _service.ValidateBvnAsync(request.Bvn, request.DateOfBirth);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -86,7 +86,7 @@ namespace ProjectY.Middleware.Client.Controllers
 
         public async Task<IActionResult> ValidateAccount([FromBody] ValidateAccountRequestDTO request)
         {
-            var result = await _service.ValidateAccount(request);
+            var result = await _service.ValidateAccountAsync(request);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -102,7 +102,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [HttpGet("username/status")]
         public async Task<IActionResult> UsernameIsAvailable([FromQuery] string username)
         {
-            var result = await _service.UsernameIsAvailable(username);
+            var result = await _service.UsernameIsAvailableAsync(username);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);

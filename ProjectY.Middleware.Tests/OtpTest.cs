@@ -28,7 +28,7 @@ namespace ProjectY.Middleware.Tests
         [Fact]
         public async Task ShouldSendOTP()
         {
-            var response = await _sut.SendOtp(_initiateOnboardingRequestWithAccount.PhoneNumber, OtpPurpose.ONBOARDING);
+            var response = await _sut.SendOtpAsync(_initiateOnboardingRequestWithAccount.PhoneNumber, OtpPurpose.ONBOARDING);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeTrue();
         }
@@ -56,7 +56,7 @@ namespace ProjectY.Middleware.Tests
         public async Task WhenPhoneNumberIsNotCorrect_ShouldFail()
         {
             var response = await 
-                _sut.ValidateOtp("01232123123", "000000", OtpPurpose.ONBOARDING);
+                _sut.ValidateOtpAsync("01232123123", "000000", OtpPurpose.ONBOARDING);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -68,7 +68,7 @@ namespace ProjectY.Middleware.Tests
         {
             await _otpDAO.Add(_expiredOtp);
             var response = await
-                _sut.ValidateOtp(_expiredOtp.PhoneNumber, "123456", OtpPurpose.ONBOARDING);
+                _sut.ValidateOtpAsync(_expiredOtp.PhoneNumber, "123456", OtpPurpose.ONBOARDING);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -78,9 +78,9 @@ namespace ProjectY.Middleware.Tests
         [Fact]
         public async Task WhenOtpIsNotCorrect_ShouldFail()
         {
-            await _sut.SendOtp(_initiateOnboardingRequestWithAccount.PhoneNumber, OtpPurpose.ONBOARDING);
+            await _sut.SendOtpAsync(_initiateOnboardingRequestWithAccount.PhoneNumber, OtpPurpose.ONBOARDING);
             var response = await
-                _sut.ValidateOtp(
+                _sut.ValidateOtpAsync(
                     _initiateOnboardingRequestWithAccount.PhoneNumber,
                     "000000", OtpPurpose.ONBOARDING);
             response.Should().NotBeNull();
@@ -92,9 +92,9 @@ namespace ProjectY.Middleware.Tests
         [Fact]
         public async Task WhenOTPIsValid_ShouldSucceed()
         {
-            await _sut.SendOtp(_initiateOnboardingRequestWithAccount.PhoneNumber, OtpPurpose.ONBOARDING);
+            await _sut.SendOtpAsync(_initiateOnboardingRequestWithAccount.PhoneNumber, OtpPurpose.ONBOARDING);
             var response = await
-                _sut.ValidateOtp(
+                _sut.ValidateOtpAsync(
                     _initiateOnboardingRequestWithAccount.PhoneNumber,
                     "123456", OtpPurpose.ONBOARDING);
             response.Should().NotBeNull();

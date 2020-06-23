@@ -30,7 +30,7 @@ namespace ProjectY.Middleware.Tests
         public async Task WhenRequestObjectIsInvalid_ShouldFail()
         {
             _newPin.NewPin.Pin = string.Empty;
-            var response = await _sut.AddPin(_userWithNoPinId, _newPin);
+            var response = await _sut.AddPinAsync(_userWithNoPinId, _newPin);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -42,7 +42,7 @@ namespace ProjectY.Middleware.Tests
         {
             _newPin.NewPin.Pin = "11122A";
             _newPin.NewPin.ConfirmPin = "11122A";
-            var response = await _sut.AddPin(_userWithNoPinId, _newPin);
+            var response = await _sut.AddPinAsync(_userWithNoPinId, _newPin);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -53,7 +53,7 @@ namespace ProjectY.Middleware.Tests
         [Fact]
         public async Task AddNewPin_ShouldSucceed()
         {
-            var response = await _sut.AddPin(_userWithNoPinId, _newPin);
+            var response = await _sut.AddPinAsync(_userWithNoPinId, _newPin);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeTrue();
             response.Error.Should().BeNull();
@@ -79,7 +79,7 @@ namespace ProjectY.Middleware.Tests
         public async Task WhenRequestObjectIsInvalid_ShouldFail()
         {
             _changePin.NewPin.Pin = string.Empty;
-            var response = await _sut.ChangePin(_userWithPinId, _changePin);
+            var response = await _sut.ChangePinAsync(_userWithPinId, _changePin);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -91,7 +91,7 @@ namespace ProjectY.Middleware.Tests
         {
             _changePin.NewPin.Pin = "11122A";
             _changePin.NewPin.ConfirmPin = "11122A";
-            var response = await _sut.ChangePin(_userWithPinId, _changePin);
+            var response = await _sut.ChangePinAsync(_userWithPinId, _changePin);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -103,7 +103,7 @@ namespace ProjectY.Middleware.Tests
         public async Task WhenOldPinIsWrong_ShouldFail()
         {
             _changePin.OldPin = "11122A";
-            var response = await _sut.ChangePin(_userWithPinId, _changePin);
+            var response = await _sut.ChangePinAsync(_userWithPinId, _changePin);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -116,7 +116,7 @@ namespace ProjectY.Middleware.Tests
         {
             _changePin.NewPin.Pin = "214365";
             _changePin.NewPin.ConfirmPin = "214365";
-            var response = await _sut.ChangePin(_userWithPinId, _changePin);
+            var response = await _sut.ChangePinAsync(_userWithPinId, _changePin);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -127,7 +127,7 @@ namespace ProjectY.Middleware.Tests
         [Fact]
         public async Task ChangeOldPin_ShouldSucceed()
         {
-            var response = await _sut.ChangePin(_userWithPinId, _changePin);
+            var response = await _sut.ChangePinAsync(_userWithPinId, _changePin);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeTrue();
             response.Error.Should().BeNull();
@@ -159,7 +159,7 @@ namespace ProjectY.Middleware.Tests
         public async Task WhenRequestObjectIsInvalid_ShouldFail()
         {
             _completePinReset.NewPin.Pin = string.Empty;
-            var response = await _sut.CompletePinReset(_userWithPinId, _completePinReset);
+            var response = await _sut.CompletePinResetAsync(_userWithPinId, _completePinReset);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -171,7 +171,7 @@ namespace ProjectY.Middleware.Tests
         {
             _completePinReset.NewPin.Pin = "11122A";
             _completePinReset.NewPin.ConfirmPin = "11122A";
-            var response = await _sut.CompletePinReset(_userWithPinId, _completePinReset);
+            var response = await _sut.CompletePinResetAsync(_userWithPinId, _completePinReset);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -183,7 +183,7 @@ namespace ProjectY.Middleware.Tests
         public async Task WhenQuestionReferenceIsInvalid_ShouldFail()
         {
             _completePinReset.Answer.QuestionReference = "11122A";
-            var response = await _sut.CompletePinReset(_userWithPinId, _completePinReset);
+            var response = await _sut.CompletePinResetAsync(_userWithPinId, _completePinReset);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -193,7 +193,7 @@ namespace ProjectY.Middleware.Tests
         [Fact]
         public async Task WhenAnswerIsIncorrect_ShouldFail()
         {
-            var question = (await _sut.InitiatePinReset(_userWithPinId)).GetPayload();
+            var question = (await _sut.InitiatePinResetAsync(_userWithPinId)).GetPayload();
             var secreteQuestion = await _secretQuestionDAO.FindByQuestionReference(question.Question.QuestionReference);
             var answer = await validateAnswer("John", "Team Leader", secreteQuestion);
 
@@ -201,7 +201,7 @@ namespace ProjectY.Middleware.Tests
             _completePinReset.Answer.QuestionReference = question.Question.QuestionReference;
 
 
-            var response = await _sut.CompletePinReset(_userWithPinId, _completePinReset);
+            var response = await _sut.CompletePinResetAsync(_userWithPinId, _completePinReset);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -211,14 +211,14 @@ namespace ProjectY.Middleware.Tests
         [Fact]
         public async Task ChangeOldPin_ShouldSucceed()
         {
-            var question = (await _sut.InitiatePinReset(_userWithPinId)).GetPayload();
+            var question = (await _sut.InitiatePinResetAsync(_userWithPinId)).GetPayload();
             var secreteQuestion = await _secretQuestionDAO.FindByQuestionReference(question.Question.QuestionReference);
             var answer = await validateAnswer("John", "Team Leader", secreteQuestion);
 
             _completePinReset.Answer.Answer = answer;
             _completePinReset.Answer.QuestionReference = question.Question.QuestionReference;
 
-            var response = await _sut.CompletePinReset(_userWithPinId, _completePinReset);
+            var response = await _sut.CompletePinResetAsync(_userWithPinId, _completePinReset);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeTrue();
             response.Error.Should().BeNull();
@@ -229,7 +229,7 @@ namespace ProjectY.Middleware.Tests
         {
             var answer = answer1;
 
-            var verifySecretQuestion = await _cryptoProvider.AreEqual(answer1.ToLower(),
+            var verifySecretQuestion = await _cryptoProvider.AreEqualAsync(answer1.ToLower(),
                                                 secretQuestion.Answer, secretQuestion.AnswerSalt);
 
             if (!verifySecretQuestion)
@@ -258,7 +258,7 @@ namespace ProjectY.Middleware.Tests
         public async Task WhenRequestObjectIsInvalid_ShouldFail()
         {
             _changePassword.NewPassword.Password = string.Empty;
-            var response = await _sut.ChangePassword(_userWithPinId, _changePassword);
+            var response = await _sut.ChangePasswordAsync(_userWithPinId, _changePassword);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -270,7 +270,7 @@ namespace ProjectY.Middleware.Tests
         {
             _changePassword.NewPassword.Password = "11122A";
             _changePassword.NewPassword.ConfirmPassword = "11122A";
-            var response = await _sut.ChangePassword(_userWithPinId, _changePassword);
+            var response = await _sut.ChangePasswordAsync(_userWithPinId, _changePassword);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -282,7 +282,7 @@ namespace ProjectY.Middleware.Tests
         public async Task WhenOldPasswordIsWrong_ShouldFail()
         {
             _changePassword.OldPassword = "11122A";
-            var response = await _sut.ChangePassword(_userWithPinId, _changePassword);
+            var response = await _sut.ChangePasswordAsync(_userWithPinId, _changePassword);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -295,7 +295,7 @@ namespace ProjectY.Middleware.Tests
         {
             _changePassword.NewPassword.Password = "Maintester1@123";
             _changePassword.NewPassword.ConfirmPassword = "Maintester1@123";
-            var response = await _sut.ChangePassword(_userWithPinId, _changePassword);
+            var response = await _sut.ChangePasswordAsync(_userWithPinId, _changePassword);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -306,7 +306,7 @@ namespace ProjectY.Middleware.Tests
         [Fact]
         public async Task ChangeOldPassword_ShouldSucceed()
         {
-            var response = await _sut.ChangePassword(_userWithPinId, _changePassword);
+            var response = await _sut.ChangePasswordAsync(_userWithPinId, _changePassword);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeTrue();
             response.Error.Should().BeNull();

@@ -1,13 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Client.Filters;
 using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Core.DTOs;
+using ProjectY.Middleware.Core.Utilities;
+using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Client.Controllers
 {
@@ -33,13 +30,14 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> GetUserAccounts([FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.GetUserAccounts(user.UserId);
+            var result = await _service.GetUserAccountsAsync(user.UserId);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
             }
             return Ok(result.GetPayload());
         }
+
 
         /// <summary>
         /// Create account exclusion
@@ -52,7 +50,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> AddExclusion([FromBody] AccountExclusionRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.AddExclusion(request, user.UserId);
+            var result = await _service.AddExclusionAsync(request, user.UserId);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -71,7 +69,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> RemoveExclusion([FromBody] AccountExclusionRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.RemoveExclusion(request, user.UserId);
+            var result = await _service.RemoveExclusionAsync(request, user.UserId);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);

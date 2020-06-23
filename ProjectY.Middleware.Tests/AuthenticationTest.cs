@@ -26,7 +26,7 @@ namespace ProjectY.Middleware.Tests
         public async Task WhenRequestObjectIsInvalid_ShouldFail()
         {
             _loginRequest.Username = string.Empty;
-            var response = await _sut.Login(_loginRequest);
+            var response = await _sut.LoginAsync(_loginRequest);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -37,7 +37,7 @@ namespace ProjectY.Middleware.Tests
         public async Task WhenLoginDataIsInvalid_ShouldFail()
         {
             _loginRequest.Username = "testtime";
-            var response = await _sut.Login(_loginRequest);
+            var response = await _sut.LoginAsync(_loginRequest);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -48,7 +48,7 @@ namespace ProjectY.Middleware.Tests
         public async Task WhenProfileIsLocked_ShouldFail()
         {
             _loginRequest.Username = "Maintester3";
-            var response = await _sut.Login(_loginRequest);
+            var response = await _sut.LoginAsync(_loginRequest);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -59,7 +59,7 @@ namespace ProjectY.Middleware.Tests
         public async Task WhenProfileIsDisable_ShouldFail()
         {
             _loginRequest.Username = "Maintester2";
-            var response = await _sut.Login(_loginRequest);
+            var response = await _sut.LoginAsync(_loginRequest);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeFalse();
             response.Error.ErrorCode.Should().NotBeNullOrEmpty()
@@ -69,7 +69,7 @@ namespace ProjectY.Middleware.Tests
         [Fact]
         public async Task ShouldLoginValidUser()
         {
-            var response = await _sut.Login(_loginRequest);
+            var response = await _sut.LoginAsync(_loginRequest);
             response.Should().NotBeNull();
             response.IsSuccessful.Should().BeTrue();
             response.Error.Should().BeNull();
