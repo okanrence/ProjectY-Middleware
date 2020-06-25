@@ -69,6 +69,7 @@ namespace ProjectY.Middleware.Core.Fakes
                     ["E038"] = "Account mismatch",
                     ["E039"] = "The beneficiary was not found",
                     ["E040"] = "The complaint was not found",
+                    ["E041"] = "This device is not allowed for this request.",
 
                     ["E099"] = "An error occured while processing this request",
                     

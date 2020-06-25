@@ -21,6 +21,7 @@ namespace ProjectY.Middleware.Core.Models
         DEVICE_SWITCH,
         QUESTIONS_RESET,
         PASSWORD_RESET,
-        ACCOUNT_LINKING
+        ACCOUNT_LINKING,
+        SECRET_QUESTIONS_RESET
     }
 }

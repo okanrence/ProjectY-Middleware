@@ -100,7 +100,7 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
                 CategoryName = request.CategoryName,
                 Channel = request.Channel,
                 ChannelName = request.ChannelName,
-                ComplaintOrigin = request.ComplaintOrigin,
+                ComplaintOrigin = _cmSettings.ComplaintOrigin,
                 ComplaintType = request.ComplaintType,
                 CountryId = request.CountryId,
                 Currency = request.Currency,

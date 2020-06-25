@@ -1,4 +1,6 @@
-﻿using ProjectY.Middleware.Core.DAO;
+﻿using Microsoft.Extensions.Options;
+using ProjectY.Middleware.Core.ComplaintManagement;
+using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Models;
 using ProjectY.Middleware.Core.Providers;
@@ -15,11 +17,14 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IComplaintManagementProvider _cmProvider;
         private readonly IMessageProvider _messageProvider;
         private readonly IComplaintDAO _complaint;
-        public ComplaintManagementService(IComplaintManagementProvider cmProvider, IMessageProvider messageProvider, IComplaintDAO complaint)
+        private readonly ComplaintManagementServiceSettings _cmSettings;
+        public ComplaintManagementService(IComplaintManagementProvider cmProvider, IMessageProvider messageProvider, 
+                                          IComplaintDAO complaint, IOptions<ComplaintManagementServiceSettings> cmSettings)
         {
             _cmProvider = cmProvider;
             _messageProvider = messageProvider;
             _complaint = complaint;
+            _cmSettings = cmSettings.Value;
         }
 
         public async Task<PayloadResponse<CreateComplaintResponseDTO>> CreateComplaint(CreateComplaintRequestDTO request, long userId)
@@ -44,7 +49,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 CategoryName = request.CategoryName,
                 Channel = request.Channel,
                 ChannelName = request.ChannelName,
-                ComplaintOrigin = request.ComplaintOrigin,
+                ComplaintOrigin = _cmSettings.ComplaintOrigin,
                 ComplaintType = request.ComplaintType,
                 CountryId = request.CountryId,
                 Currency = request.Currency,
@@ -97,7 +102,6 @@ namespace ProjectY.Middleware.Core.Implementations
                 CategoryName = request.CategoryName,
                 Channel = request.Channel,
                 ChannelName = request.ChannelName,
-                ComplaintOrigin = request.ComplaintOrigin,
                 ComplaintType = request.ComplaintType,
                 CountryId = request.CountryId,
                 Currency = request.Currency,

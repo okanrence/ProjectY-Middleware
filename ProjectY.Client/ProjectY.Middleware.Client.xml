@@ -208,5 +208,19 @@
             <param name="user"></param>
             <returns></returns>
         </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.InitiateSecretQuestionReset(ProjectY.Middleware.Core.DTOs.InitiateSecretQuestionResetRequestDTO)">
+            <summary>
+            Initiate Secret Question Reset
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.CompleteSecretQuestionReset(ProjectY.Middleware.Core.DTOs.CompleteSecretQuestionResetRequestDTO)">
+            <summary>
+            Complete Secret Question Reset
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
     </members>
 </doc>
