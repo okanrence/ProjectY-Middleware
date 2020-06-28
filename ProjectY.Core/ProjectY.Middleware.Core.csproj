@@ -15,7 +15,7 @@
     <Compile Remove="Models\AccountLinking.cs" />
     <Compile Remove="Models\Onboarding.cs" />
     <Compile Remove="PostBridge\ServiceClient.cs" />
-    <Compile Remove="Providers\IWalletServiceProvider.cs" />
+    <Compile Remove="Processors\IWalletServiceProvider.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Remove="DBScripts\AccountLinking.sql" />

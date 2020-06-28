@@ -7,7 +7,7 @@ using Microsoft.Extensions.Hosting;
 using ProjectY.Middleware.Core.BVNService;
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.Fakes;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Processors;
 using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Core.Implementations;
 using ProjectY.Middleware.Core.OtpProvider;
@@ -25,7 +25,7 @@ using ProjectY.Middleware.Core.SmsService;
 using Newtonsoft.Json.Converters;
 using ProjectY.Middleware.Core.FIP;
 using ProjectY.Middleware.Core.ComplaintManagement;
-using ProjectY.Middleware.Core.EmailServiceProvider;
+using ProjectY.Middleware.Core.EmailSender;
 
 namespace ProjectY.Client
 {
@@ -67,10 +67,10 @@ namespace ProjectY.Client
             services.AddScoped<ICryptoProvider, CryptoProvider>();
             services.AddScoped<IMessageProvider, MessageProvider>();
             services.AddScoped<IValidators, Validators>();
-            services.AddScoped<IOtpService, OtpService>();
+            services.AddScoped<IOtpProcessor, OtpProcessor>();
             services.AddScoped<IDocumentManager, DocumentManager>();
             services.AddScoped<ICacheProvider, CacheProvider>();
-            services.AddScoped<IComplaintManagementProvider, ComplaintManagementServiceClient>();
+            services.AddScoped<IComplaintsProcessor, ComplaintManagementServiceClient>();
             services.AddScoped<INotifier, Notifier>();
 
             //Filters
@@ -78,13 +78,13 @@ namespace ProjectY.Client
 
             //Fakes
             services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
-            services.AddScoped<IPostBridgeProvider, FakePostBridgeProvider>();
-            services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
-            services.AddScoped<IBvnServiceProvider, FakeBvnServiceProvider>();
+            services.AddScoped<IPostBridgeProcessor, FakePostBridgeProvider>();
+            services.AddScoped<IBankingServicesProcessor, FakeBankingServicesProcessor>();
+            services.AddScoped<IBvnProcessor, FakeBvnServiceProvider>();
             services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
-            services.AddScoped<IAccountOpeningProvider, FakeAccountOpeningProvider>();
-            services.AddScoped<IFipServiceProvider, FakeFipServiceProvider>();
-            services.AddScoped<ISmsProvider, FakeSmsProvider>();
+            services.AddScoped<IAccountOpeningProcessor, FakeAccountOpeningProvider>();
+            services.AddScoped<IFipProcessor, FakeFipProcessor>();
+            services.AddScoped<ISmsProcessor, FakeSmsSender>();
            // services.AddScoped<IEmailSender, FakeEmailSender>();
 
             //Concretes
@@ -97,7 +97,7 @@ namespace ProjectY.Client
             //services.AddScoped<INotifier, Notifier>();
             //services.AddScoped<IFipServiceProvider, FipServiceProvider>();
             //services.AddScoped<ISmsProvider, SmsService>();
-            services.AddScoped<IEmailSender, EmailSender>();
+            services.AddScoped<IEmailProcessor, EmailSender>();
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");
             services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));

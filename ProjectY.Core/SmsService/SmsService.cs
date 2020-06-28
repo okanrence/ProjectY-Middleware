@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Processors;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.SmsService
 {
-    public class SmsService : ISmsProvider
+    public class SmsSender : ISmsProcessor
     {
         private readonly IOptions<SmsProviderSetting> _smsProviderSetting;
         static string _channelId;
@@ -23,7 +23,7 @@ namespace ProjectY.Middleware.Core.SmsService
         readonly ILogger _logger;
         private const string _successStatusCode = "00";
 
-        public SmsService(IOptions<SmsProviderSetting> smsProviderSetting, ILogger<SmsService> logger)
+        public SmsSender(IOptions<SmsProviderSetting> smsProviderSetting, ILogger<SmsSender> logger)
         {
             _smsProviderSetting = smsProviderSetting;
             _channelId = _smsProviderSetting.Value.ChannelId;

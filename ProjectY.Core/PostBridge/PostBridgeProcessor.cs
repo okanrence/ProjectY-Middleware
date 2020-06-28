@@ -2,7 +2,7 @@
 using Microsoft.Extensions.Options;
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.PostBridge;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Processors;
 using ProjectY.Middleware.Core.Utilities;
 using System;
 using System.Collections.Generic;
@@ -16,14 +16,14 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.PostBridge
 {
-    public class PostBridgeProvider : IPostBridgeProvider
+    public class PostBridgeProcessor : IPostBridgeProcessor
     {
 
         private readonly ChannelFactory<IService> _factory;
         private readonly IService _serviceProxy;
         private readonly PostBridgeSettings _settings;
         private readonly IMessageProvider _messageProvider;
-        private readonly ILogger<PostBridgeProvider> _logger;
+        private readonly ILogger<PostBridgeProcessor> _logger;
         private const string POSITILION_SUCCESS_CODE = "00";
         private const string PANKEY = "CardPAN",
             PINKEY = "Pin",
@@ -32,7 +32,7 @@ namespace ProjectY.Middleware.Core.PostBridge
 
 
         private readonly HttpClient _client;
-        public PostBridgeProvider(IOptions<PostBridgeSettings> settings, IMessageProvider messageProvider, IHttpClientFactory factory, ILogger<PostBridgeProvider> logger)
+        public PostBridgeProcessor(IOptions<PostBridgeSettings> settings, IMessageProvider messageProvider, IHttpClientFactory factory, ILogger<PostBridgeProcessor> logger)
         {
 
             _settings = settings.Value;

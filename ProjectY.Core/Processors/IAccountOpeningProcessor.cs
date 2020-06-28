@@ -6,9 +6,9 @@ using System.Text;
 using System.Threading.Tasks;
 using USSDAccountOpening.Utilities;
 
-namespace ProjectY.Middleware.Core.Providers
+namespace ProjectY.Middleware.Core.Processors
 {
-   public interface IAccountOpeningProvider
+   public interface IAccountOpeningProcessor
     {
         Task<PayloadResponse<NewAccountDTO>> CreateAccountAsync(string bvn, string mobileNumber, string DateOfBirth);
     }

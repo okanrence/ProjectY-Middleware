@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Org.BouncyCastle.Ocsp;
 using ProjectY.Middleware.Client.Filters;
 using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Utilities;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Client.Controllers
@@ -26,7 +28,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <param name="user"></param>
         /// <returns></returns>
         [HttpGet]
-        [ProducesResponseType(typeof(object), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(IEnumerable<BankAccountDTO>), StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> GetUserAccounts([FromQuery] AuthenticatedUserDTO user)
         {
@@ -38,6 +40,65 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok(result.GetPayload());
         }
 
+
+        /// <summary>
+        /// Get recent transaction history on account
+        /// </summary>
+        /// <param name="accountNumber"></param>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        [HttpGet("{accountNumber}/transactions/recent")]
+        [ProducesResponseType(typeof(IEnumerable<StatementRecordDTO>), StatusCodes.Status200OK)]
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> GetRecentTransactions([FromRoute] string accountNumber, [FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.GetStatement(user.UserId, accountNumber);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+        }
+
+        /// <summary>
+        /// Get transaction history with date-range
+        /// </summary>
+        /// <param name="accountNumber"></param>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        [HttpGet("{accountNumber}/transactions")]
+        [ProducesResponseType(typeof(IEnumerable<StatementRecordDTO>), StatusCodes.Status200OK)]
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> GetTransactions([FromRoute] string accountNumber, [FromQuery] string startDate, [FromQuery] string endDate,  [FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.GetStatement(user.UserId, accountNumber, startDate, endDate);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+        }
+
+        /// <summary>
+        /// Send transactions history to customer
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        [HttpPost("/transactions/send")]
+        [ProducesResponseType(typeof(IEnumerable<StatementRecordDTO>), StatusCodes.Status200OK)]
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> SendTransactions([FromBody] SendStatementRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.SendStatement(user.UserId, request);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok();
+        }
 
         /// <summary>
         /// Create account exclusion

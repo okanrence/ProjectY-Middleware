@@ -9,7 +9,7 @@ using ProjectY.Middleware.Core.Fakes;
 using ProjectY.Middleware.Core.Implementations;
 using ProjectY.Middleware.Core.Models;
 using ProjectY.Middleware.Core.OtpProvider;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Processors;
 using ProjectY.Middleware.Core.Utilities;
 using System;
 using System.Collections.Generic;
@@ -31,7 +31,7 @@ namespace ProjectY.Middleware.Tests
         public IComplaintDAO ComplaintDAO { get; }
         public IOnboardingService OnboardingService { get; }
         public IAuthenticationService AuthenticationService { get; }
-        public IOtpService OtpService { get; }
+        public IOtpProcessor OtpService { get; }
         public IUserService UserService { get; }
         public ITransferService TransferService { get; }
         public IBeneficiaryService BeneficiaryService { get; }
@@ -55,7 +55,7 @@ namespace ProjectY.Middleware.Tests
             ComplaintDAO = provider.GetRequiredService<IComplaintDAO>();
             OnboardingService = provider.GetRequiredService<IOnboardingService>();
             AuthenticationService = provider.GetRequiredService<IAuthenticationService>();
-            OtpService = provider.GetRequiredService<IOtpService>();
+            OtpService = provider.GetRequiredService<IOtpProcessor>();
             UserService = provider.GetRequiredService<IUserService>();
             TransferService = provider.GetRequiredService<ITransferService>();
             BeneficiaryService = provider.GetRequiredService<IBeneficiaryService>();
@@ -79,7 +79,7 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IAccountService, AccountService>();
-            services.AddScoped<IOtpService, OtpService>();
+            services.AddScoped<IOtpProcessor, OtpProcessor>();
             services.AddScoped<ITransferService, TransferService>();
             services.AddScoped<IBeneficiaryService, BeneficiaryService>();
             services.AddScoped<IComplaintManagementService, ComplaintManagementService>();
@@ -108,16 +108,16 @@ namespace ProjectY.Middleware.Tests
 
             //Fakes
             services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
-            services.AddScoped<IBvnServiceProvider, FakeBvnServiceProvider>();
-            services.AddScoped<IPostBridgeProvider, FakePostBridgeProvider>();
-            services.AddScoped<IBankServiceProvider, FakeBankServiceProvider>();
+            services.AddScoped<IBvnProcessor, FakeBvnServiceProvider>();
+            services.AddScoped<IPostBridgeProcessor, FakePostBridgeProvider>();
+            services.AddScoped<IBankingServicesProcessor, FakeBankingServicesProcessor>();
             services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
-            services.AddScoped<IAccountOpeningProvider, FakeAccountOpeningProvider>();
-            services.AddScoped<IFipServiceProvider, FakeFipServiceProvider>();
+            services.AddScoped<IAccountOpeningProcessor, FakeAccountOpeningProvider>();
+            services.AddScoped<IFipProcessor, FakeFipProcessor>();
 
             //Concrete
-            services.AddScoped<IOtpService, OtpService>();
-            services.AddScoped<IComplaintManagementProvider, ComplaintManagementServiceClient>();
+            services.AddScoped<IOtpProcessor, OtpProcessor>();
+            services.AddScoped<IComplaintsProcessor, ComplaintManagementServiceClient>();
 
             var connection = config.GetConnectionString("ApplicationConnection");
             services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));

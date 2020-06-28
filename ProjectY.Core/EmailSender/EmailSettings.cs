@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace ProjectY.Middleware.Core.EmailServiceProvider
+namespace ProjectY.Middleware.Core.EmailSender
 {
   public  class EmailSettings
     {

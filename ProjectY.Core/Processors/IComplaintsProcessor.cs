@@ -5,9 +5,9 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ProjectY.Middleware.Core.Providers
+namespace ProjectY.Middleware.Core.Processors
 {
-    public interface IComplaintManagementProvider
+    public interface IComplaintsProcessor
     {
         Task<PayloadResponse<ComplaintStatusResponse>> GetComplaintStatus(string trackingNumber);
         Task<PayloadResponse<CreateComplaintResponse>> CreateComplaint(CreateComplaintRequestDTO request);

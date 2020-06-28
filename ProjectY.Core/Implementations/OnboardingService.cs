@@ -9,34 +9,34 @@ using Microsoft.Extensions.Options;
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Models;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Processors;
 using ProjectY.Middleware.Core.Utilities;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
     public class OnboardingService : IOnboardingService
     {
-        private readonly IBvnServiceProvider _bvnServiceProvider;
+        private readonly IBvnProcessor _bvnServiceProvider;
         private readonly ILogger<OnboardingService> _logger;
         private readonly IUserDAO _userDAO;
-        private readonly IOtpService _otpService;
+        private readonly IOtpProcessor _otpService;
         private readonly ISecretQuestionDAO _secretQuestionDAO;
         private readonly IDeviceDAO _deviceDAO;
         private readonly IMessageProvider _messageProvider;
         private readonly IValidators _validators;
-        private readonly IAccountOpeningProvider _accountOpeningProvider;
+        private readonly IAccountOpeningProcessor _accountOpeningProvider;
         private readonly ICryptoProvider _cryptoProvider;
-        private readonly IBankServiceProvider _bankServiceProvider;
-        private readonly IPostBridgeProvider _postBridgeProvider;
+        private readonly IBankingServicesProcessor _bankServiceProccessor;
+        private readonly IPostBridgeProcessor _postBridgeProvider;
         private readonly IDocumentDAO _documentDAO;
         private readonly SystemSettings _settings;
         private readonly IDocumentManager _documentManager;
 
         public OnboardingService(
-            IBvnServiceProvider bvnServiceProvider, ILogger<OnboardingService> logger,
-            IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO, IDocumentManager documentManager, IDocumentDAO documentDAO, IOptions<SystemSettings> settings,
-            IMessageProvider messageProvider, IUserDAO userDAO, IValidators validators, IAccountOpeningProvider accountOpeningProvider,
-            ICryptoProvider cryptoProvider, IPostBridgeProvider postBridgeProvider, IBankServiceProvider bankServiceProvider)
+            IBvnProcessor bvnServiceProvider, ILogger<OnboardingService> logger,
+            IOtpProcessor otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO, IDocumentManager documentManager, IDocumentDAO documentDAO, IOptions<SystemSettings> settings,
+            IMessageProvider messageProvider, IUserDAO userDAO, IValidators validators, IAccountOpeningProcessor accountOpeningProvider,
+            ICryptoProvider cryptoProvider, IPostBridgeProcessor postBridgeProvider, IBankingServicesProcessor bankServiceProvider)
         {
             _otpService = otpService;
             _secretQuestionDAO = secretQuestionDAO;
@@ -49,7 +49,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _accountOpeningProvider = accountOpeningProvider;
             _cryptoProvider = cryptoProvider;
             _postBridgeProvider = postBridgeProvider;
-            _bankServiceProvider = bankServiceProvider;
+            _bankServiceProccessor = bankServiceProvider;
             _documentDAO = documentDAO;
             _settings = settings.Value;
             _documentManager = documentManager;
@@ -89,7 +89,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _documentDAO.Join(ticket);
             try
             {
-                var bankDetails = await _bankServiceProvider.GetAccountAsync(user.AccountNumber);
+                var bankDetails = await _bankServiceProccessor.GetAccountAsync(user.AccountNumber);
 
                 if (!bankDetails.IsSuccessful)
                 {
@@ -260,6 +260,12 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var response = new PayloadResponse<BvnDetailsDTO>(false);
 
+            var isValidDob = DateTime.TryParse(dateOfBirth, out var dtDob);
+            if(string.IsNullOrEmpty(bvn) || !isValidDob)
+            {
+                return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_INPUT_PARAMETER, _messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER));
+            }
+
             var bvnIsRegistered = await _userDAO.BvnIsRegistered(bvn);
             if (bvnIsRegistered)
             {
@@ -274,9 +280,8 @@ namespace ProjectY.Middleware.Core.Implementations
             }
 
             var payload = result.GetPayload();
-            DateTime dob = Convert.ToDateTime(dateOfBirth);
             DateTime bvnDob = Convert.ToDateTime(payload.DateOfBirth);
-            if (!dob.Equals(bvnDob))
+            if (!dtDob.Equals(bvnDob))
             {
                 return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_BVN, _messageProvider.GetMessage(ResponseCodes.INVALID_BVN));
             }
@@ -315,7 +320,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 return ErrorResponse.Create<PayloadResponse<ValidateAccountResponseDTO>>(validateCardResult.FaultType, validateCardResult.Error.ErrorCode, _messageProvider.GetMessage(validateCardResult.Error.ErrorCode));
             }
 
-            var customerDetailsResponse = await _bankServiceProvider.GetCustomerAsync(request.AccountNumber);
+            var customerDetailsResponse = await _bankServiceProccessor.GetCustomerAsync(request.AccountNumber);
             if (!customerDetailsResponse.IsSuccessful)
             {
                 return ErrorResponse.Create<PayloadResponse<ValidateAccountResponseDTO>>(customerDetailsResponse.FaultType, customerDetailsResponse.Error.ErrorCode, _messageProvider.GetMessage(customerDetailsResponse.Error.ErrorCode));

@@ -1,6 +1,4 @@
 ﻿using Microsoft.Extensions.Options;
-using ProjectY.Middleware.Core.Models;
-using ProjectY.Middleware.Core.Providers;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -37,8 +35,6 @@ namespace ProjectY.Middleware.Core.Utilities
             {
                 throw new Exception("No Data Supplied");
             }
-
-            //string filePath = documentType == DocumentType.PICTURE ? _settings.SelfieDirectory : $"{_settings.DocumentDirectory}{Path.DirectorySeparatorChar}{userId}";
 
 
             if (!Directory.Exists(filePath))

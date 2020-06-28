@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProjectY.Middleware.Core.DTOs;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Processors;
 using ProjectY.Middleware.Core.Utilities;
 using System;
 using System.Collections.Generic;
@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.ComplaintManagement
 {
-    public class ComplaintManagementServiceClient : IComplaintManagementProvider
+    public class ComplaintManagementServiceClient : IComplaintsProcessor
     {
         private readonly HttpClient _client;
         private readonly ComplaintManagementServiceSettings _cmSettings;

@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProjectY.Middleware.Core.DTOs;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Processors;
 using ProjectY.Middleware.Core.Utilities;
 using System;
 using System.Collections.Generic;
@@ -15,7 +15,7 @@ using USSDAccountOpening.Utilities;
 
 namespace ProjectY.Middleware.Core.AccountOpening
 {
-    public class AccountOpeningProvider : IAccountOpeningProvider
+    public class AccountOpeningProvider : IAccountOpeningProcessor
     {
 
         private readonly ChannelFactory<IAccountOpening> _factory;

@@ -13,8 +13,7 @@
 *.sln.docstates
 
 #Development files
-appsettings.Development.json
-
+[Aa]pp[Ss]ettings.[Dd]evelopment.json
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs

@@ -8,7 +8,6 @@ using Microsoft.Extensions.Options;
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Models;
-using ProjectY.Middleware.Core.Providers;
 using ProjectY.Middleware.Core.Utilities;
 
 namespace ProjectY.Middleware.Core.Implementations

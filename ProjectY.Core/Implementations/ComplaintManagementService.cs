@@ -1,7 +1,7 @@
 ﻿using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Models;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Processors;
 using ProjectY.Middleware.Core.Utilities;
 using System;
 using System.Collections.Generic;
@@ -12,10 +12,10 @@ namespace ProjectY.Middleware.Core.Implementations
 {
     public class ComplaintManagementService : IComplaintManagementService
     {
-        private readonly IComplaintManagementProvider _cmProvider;
+        private readonly IComplaintsProcessor _cmProvider;
         private readonly IMessageProvider _messageProvider;
         private readonly IComplaintDAO _complaint;
-        public ComplaintManagementService(IComplaintManagementProvider cmProvider, IMessageProvider messageProvider, IComplaintDAO complaint)
+        public ComplaintManagementService(IComplaintsProcessor cmProvider, IMessageProvider messageProvider, IComplaintDAO complaint)
         {
             _cmProvider = cmProvider;
             _messageProvider = messageProvider;

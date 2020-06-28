@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProjectY.Middleware.Core.DTOs;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Processors;
 using ProjectY.Middleware.Core.Utilities;
 using System;
 using System.Collections.Generic;
@@ -17,7 +17,7 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.FIP
 {
-    public class FipServiceProvider : IFipServiceProvider
+    public class FipServiceProvider : IFipProcessor
     {
         private readonly FipServiceSettings _fipSettings;
         private readonly ChannelFactory<IService> _factory;

@@ -2,7 +2,7 @@
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Models;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Processors;
 using ProjectY.Middleware.Core.Utilities;
 using System;
 using System.Collections.Generic;
@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.OtpProvider
 {
-    public class OtpService : IOtpService
+    public class OtpProcessor : IOtpProcessor
     {
         private readonly IOtpDAO _otpDAO;
         private readonly ICodeGenerator _codeGenerator;
@@ -20,7 +20,7 @@ namespace ProjectY.Middleware.Core.OtpProvider
         private readonly IMessageProvider _messageProvider;
         private readonly INotifier _notifier;
 
-        public OtpService(IOtpDAO otpDAO, ICodeGenerator codeGenerator, ICryptoProvider cryptoService,
+        public OtpProcessor(IOtpDAO otpDAO, ICodeGenerator codeGenerator, ICryptoProvider cryptoService,
             IOptions<SystemSettings> settingsProvider, IMessageProvider messageProvider, INotifier notifier)
         {
             _otpDAO = otpDAO;

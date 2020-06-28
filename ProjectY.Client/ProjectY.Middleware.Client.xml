@@ -11,6 +11,32 @@
             <param name="user"></param>
             <returns></returns>
         </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.GetRecentTransactions(System.String,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Get recent transaction history on account
+            </summary>
+            <param name="accountNumber"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.GetTransactions(System.String,System.String,System.String,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Get transaction history by date-range
+            </summary>
+            <param name="accountNumber"></param>
+            <param name="startDate"></param>
+            <param name="endDate"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.SendTransactions(ProjectY.Middleware.Core.DTOs.SendStatementRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Send transactions history by date-range
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.AddExclusion(ProjectY.Middleware.Core.DTOs.AccountExclusionRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
             <summary>
             Create account exclusion

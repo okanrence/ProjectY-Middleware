@@ -3,7 +3,7 @@ using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Models;
 using ProjectY.Middleware.Core.OtpProvider;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Processors;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -15,7 +15,7 @@ namespace ProjectY.Middleware.Tests
 {
     public class SendOtpTest
     {
-        readonly IOtpService _sut;
+        readonly IOtpProcessor _sut;
         readonly Startup _testStartup;
         private static InitiateOnboardingRequestDTO _initiateOnboardingRequestWithAccount;
         public SendOtpTest()
@@ -36,7 +36,7 @@ namespace ProjectY.Middleware.Tests
 
     public class ValidateOtpTest
     {
-        readonly IOtpService _sut;
+        readonly IOtpProcessor _sut;
         readonly Startup _testStartup;
         private static InitiateOnboardingRequestDTO _initiateOnboardingRequestWithAccount;
 

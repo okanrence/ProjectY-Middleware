@@ -1,6 +1,6 @@
 ﻿using ProjectY.Middleware.Core.BVNService;
 using ProjectY.Middleware.Core.DTOs;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Processors;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.Fakes
 {
-    public class FakeBvnServiceProvider : IBvnServiceProvider
+    public class FakeBvnServiceProvider : IBvnProcessor
     {
         private static ICollection<BvnDetailsDTO> _bvnDetails;
         public FakeBvnServiceProvider()

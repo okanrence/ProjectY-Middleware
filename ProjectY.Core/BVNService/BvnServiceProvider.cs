@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProjectY.Middleware.Core.DTOs;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Processors;
 using ProjectY.Middleware.Core.Utilities;
 using System;
 using System.Collections.Generic;
@@ -13,16 +13,16 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.BVNService
 {
-    public class BvnServiceProvider : IBvnServiceProvider
+    public class BvnProcessor : IBvnProcessor
     {
 
         private readonly ChannelFactory<IService> _factory;
         private readonly IService _serviceProxy;
         private readonly BVNProviderSettings _bnvSettings;
         private readonly IMessageProvider _messageProvider;
-        private readonly ILogger<BvnServiceProvider> _logger;
+        private readonly ILogger<BvnProcessor> _logger;
 
-        public BvnServiceProvider(IOptions<BVNProviderSettings> bnvSettings, IMessageProvider messageProvider,ILogger<BvnServiceProvider> logger)
+        public BvnProcessor(IOptions<BVNProviderSettings> bnvSettings, IMessageProvider messageProvider,ILogger<BvnProcessor> logger)
         {
            
             _bnvSettings = bnvSettings.Value;

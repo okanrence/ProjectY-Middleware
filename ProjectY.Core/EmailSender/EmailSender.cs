@@ -2,7 +2,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MimeKit;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Processors;
 using ProjectY.Middleware.Core.Utilities;
 using System;
 using System.Collections.Generic;
@@ -10,9 +10,9 @@ using System.IO;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ProjectY.Middleware.Core.EmailServiceProvider
+namespace ProjectY.Middleware.Core.EmailSender
 {
-    public class EmailSender : IEmailSender
+    public class EmailSender : IEmailProcessor
     {
         private readonly EmailSettings _emailSettings;
         private readonly ILogger<EmailSender> _logger;

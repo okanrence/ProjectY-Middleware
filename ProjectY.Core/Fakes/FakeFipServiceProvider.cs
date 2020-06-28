@@ -1,5 +1,5 @@
 ﻿using ProjectY.Middleware.Core.DTOs;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Processors;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.Fakes
 {
-    public class FakeFipServiceProvider : IFipServiceProvider
+    public class FakeFipProcessor : IFipProcessor
     {
         public Task<IEnumerable<OtherBankDTO>> GetBanksAsync()
         {

@@ -1,10 +1,11 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProjectY.Middleware.Core.DTOs;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Processors;
 using ProjectY.Middleware.Core.Utilities;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
@@ -12,7 +13,7 @@ using System.Threading.Tasks;
 namespace ProjectY.Middleware.Core.BankService
 {
 
-    public class BankServiceClient : IBankServiceProvider
+    public class BankingServicesProcessor : IBankingServicesProcessor
     {
         private readonly HttpClient _client;
         private readonly BankServiceSettings _fiSettings;
@@ -20,7 +21,7 @@ namespace ProjectY.Middleware.Core.BankService
         readonly ILogger _logger;
         internal const string _prefix = "FI";
 
-        public BankServiceClient(IOptions<BankServiceSettings> fiSettingProvider, IHttpClientFactory factory, ILogger<BankServiceClient> logger, IOptions<SystemSettings> settingsProvider)
+        public BankingServicesProcessor(IOptions<BankServiceSettings> fiSettingProvider, IHttpClientFactory factory, ILogger<BankingServicesProcessor> logger, IOptions<SystemSettings> settingsProvider)
         {
             _fiSettings = fiSettingProvider.Value;
             _client = factory.CreateClient("HttpMessageHandler");
@@ -227,6 +228,49 @@ namespace ProjectY.Middleware.Core.BankService
             }
             response.IsSuccessful = true;
             response.SetPayload(result);
+            return response;
+        }
+
+        public async Task<BasicResponse> AccountsBelongsToCustomer(string customerID, string accountNumber)
+        {
+            var request = new AccountDetailsRequest(_settings.CountryId, accountNumber)
+            {
+                RequestId = GenerateReference()
+            };
+            var response = new BasicResponse(false);
+            var serviceResponse = await PostMessage<AccountDetailsResponse, AccountDetailsRequest>(request, _fiSettings.AccountDetailsPath);
+            if (!serviceResponse.IsSuccessful())
+            {
+                response.Error = new ErrorResponse
+                {
+                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
+                };
+                return response;
+            }
+          
+            response.IsSuccessful = serviceResponse.Account?.CustomerId == customerID;
+            return response;
+        }
+
+        public async Task<BasicResponse> AccountsBelongsToCustomer(string customerID, string sourceAccount, string destinationAccount)
+        {
+            var request = new CustomerAccountsRequest(_settings.CountryId, customerID)
+            {
+                RequestId = GenerateReference()
+            };
+            var response = new BasicResponse(false);
+            var serviceResponse = await PostMessage<CustomerAccountsResponse, CustomerAccountsRequest>(request, _fiSettings.CustomerAccountsPath);
+            if (!serviceResponse.IsSuccessful())
+            {
+                response.Error = new ErrorResponse
+                {
+                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
+                };
+                return response;
+            }
+            var exists = serviceResponse.Accounts.Any(a => a.AccountNumber == sourceAccount) &&
+                serviceResponse.Accounts.Any(a => a.AccountNumber == destinationAccount);
+            response.IsSuccessful = exists;
             return response;
         }
     }

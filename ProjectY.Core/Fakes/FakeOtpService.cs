@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Models;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Processors;
 using ProjectY.Middleware.Core.Utilities;
 using System;
 using System.Collections.Generic;
@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.Fakes
 {
-    public class FakeOtpService : IOtpService
+    public class FakeOtpService : IOtpProcessor
     {
         private readonly ILogger _logger;
 

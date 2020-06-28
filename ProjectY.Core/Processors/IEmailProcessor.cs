@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ProjectY.Middleware.Core.Providers
+namespace ProjectY.Middleware.Core.Processors
 {
 
-    public interface IEmailSender
+    public interface IEmailProcessor
     {
         Task SendEmailAsync(string email, string subject, string htmlMessage);
     }

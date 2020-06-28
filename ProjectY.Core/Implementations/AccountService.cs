@@ -1,22 +1,22 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Models;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Processors;
 using ProjectY.Middleware.Core.Utilities;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
     public class AccountService : CommonServices, IAccountService
     {
-        private readonly IBankServiceProvider _bankServiceProvider;
+        private readonly IBankingServicesProcessor _bankServiceProvider;
         private readonly IAccountExclusionDAO _accountExclusionDAO;
+        private readonly IStatementProcessor _statementProcessor;
         private readonly SystemSettings _settings;
         private readonly IMessageProvider _messageProvider;
         private readonly ILogger<AccountService> _logger;
@@ -25,12 +25,13 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ICryptoProvider _cryptoProvider;
 
         public AccountService(
-            IBankServiceProvider bankServiceProvider, IOptions<SystemSettings> settingsProvider, IAccountExclusionDAO accountExclusionDAO,
+            IBankingServicesProcessor bankServiceProvider, IOptions<SystemSettings> settingsProvider, IAccountExclusionDAO accountExclusionDAO, IStatementProcessor statementProcessor,
             IMessageProvider messageProvider, ILogger<AccountService> logger, IUserDAO userDAO, ISecretQuestionDAO secretQuestionDAO, ICryptoProvider cryptoProvider
-            ) : base(secretQuestionDAO, messageProvider,logger, cryptoProvider)
+            ) : base(secretQuestionDAO, messageProvider, logger, cryptoProvider)
         {
             _bankServiceProvider = bankServiceProvider;
             _accountExclusionDAO = accountExclusionDAO;
+            _statementProcessor = statementProcessor;
             _settings = settingsProvider.Value;
             _messageProvider = messageProvider;
             _logger = logger;
@@ -105,6 +106,8 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
+
+
         public async Task<PayloadResponse<IEnumerable<BankAccountDTO>>> GetUserAccountsAsync(long userId)
         {
             var response = new PayloadResponse<IEnumerable<BankAccountDTO>>(false);
@@ -157,6 +160,88 @@ namespace ProjectY.Middleware.Core.Implementations
             existingExclusion.IsActive = false;
             existingExclusion.DateUpdated = DateTime.Now;
             response.IsSuccessful = true;
+            return response;
+        }
+
+        public async Task<BasicResponse> SendStatement(long userId, SendStatementRequestDTO request)
+        {
+            var isValidStartDate = DateTime.TryParse(request.StartDate, out var dtStartDate);
+            var isValidEndDate = DateTime.TryParse(request.EndDate, out var dtEndDate);
+
+            if (!(isValidStartDate && isValidEndDate))
+            {
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<StatementRecordDTO>>>(FaultMode.CLIENT_INVALID_ARGUMENT,
+                       ResponseCodes.INVALID_INPUT_PARAMETER, $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - Date");
+
+            }
+            var user = await _userDAO.Find(userId);
+
+            if (!(await _bankServiceProvider.AccountsBelongsToCustomer(user.Cif, request.AccountNumber)).IsSuccessful)
+            {
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<StatementRecordDTO>>>(FaultMode.INVALID_OBJECT_STATE,
+                       ResponseCodes.ACCOUNT_CUSTOMER_MISMATCH, _messageProvider.GetMessage(ResponseCodes.ACCOUNT_CUSTOMER_MISMATCH));
+            }
+
+            var response = await _statementProcessor.SendStatement(request.AccountNumber, dtStartDate, dtEndDate);
+
+            if (!response.IsSuccessful)
+            {
+                response.Error.Description = _messageProvider.GetMessage(response.Error.ErrorCode);
+            }
+            return response;
+        }
+
+        public async Task<PayloadResponse<IEnumerable<StatementRecordDTO>>> GetStatement(long userId, string accountNumber, string startDate, string endDate)
+        {
+
+            var isValidStartDate = DateTime.TryParse(startDate, out var dtStartDate);
+            var isValidEndDate = DateTime.TryParse(startDate, out var dtEndDate);
+
+            if (!(isValidStartDate && isValidEndDate))
+            {
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<StatementRecordDTO>>>(FaultMode.CLIENT_INVALID_ARGUMENT,
+                       ResponseCodes.INVALID_INPUT_PARAMETER, $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - Date");
+
+            }
+            var user = await _userDAO.Find(userId);
+
+            if (!(await _bankServiceProvider.AccountsBelongsToCustomer(user.Cif, accountNumber)).IsSuccessful)
+            {
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<StatementRecordDTO>>>(FaultMode.INVALID_OBJECT_STATE,
+                       ResponseCodes.ACCOUNT_CUSTOMER_MISMATCH, _messageProvider.GetMessage(ResponseCodes.ACCOUNT_CUSTOMER_MISMATCH));
+            }
+
+            var response = await _statementProcessor.GetStatement(accountNumber, dtStartDate, dtEndDate);
+
+            if (!response.IsSuccessful)
+            {
+                response.Error.Description = _messageProvider.GetMessage(response.Error.ErrorCode);
+            }
+            return response;
+
+        }
+
+
+
+        public async Task<PayloadResponse<IEnumerable<StatementRecordDTO>>> GetStatement(long userId, string accountNumber)
+        {
+            var user = await _userDAO.Find(userId);
+
+            if (!(await _bankServiceProvider.AccountsBelongsToCustomer(user.Cif, accountNumber)).IsSuccessful)
+            {
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<StatementRecordDTO>>>(FaultMode.INVALID_OBJECT_STATE,
+                       ResponseCodes.ACCOUNT_CUSTOMER_MISMATCH, $"{_messageProvider.GetMessage(ResponseCodes.ACCOUNT_CUSTOMER_MISMATCH)} - Date");
+            }
+
+            var endDate = DateTime.UtcNow;
+            var startDate = endDate.AddDays(_settings.StatementOffset);
+
+            var response = await _statementProcessor.GetStatement(accountNumber, startDate, endDate);
+
+            if (!response.IsSuccessful)
+            {
+                response.Error.Description = _messageProvider.GetMessage(response.Error.ErrorCode);
+            }
             return response;
         }
     }

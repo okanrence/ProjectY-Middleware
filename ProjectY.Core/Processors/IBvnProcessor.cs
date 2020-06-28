@@ -5,9 +5,9 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ProjectY.Middleware.Core.Providers
+namespace ProjectY.Middleware.Core.Processors
 {
-   public interface IBvnServiceProvider
+   public interface IBvnProcessor
     {
         Task<PayloadResponse<BvnDetailsDTO>> GetBvnDetailsAsync(string bvn);
     }

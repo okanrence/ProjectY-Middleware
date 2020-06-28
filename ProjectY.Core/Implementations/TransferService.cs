@@ -3,7 +3,7 @@ using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.FIP;
 using ProjectY.Middleware.Core.Models;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Processors;
 using ProjectY.Middleware.Core.Utilities;
 using System;
 using System.Collections.Generic;
@@ -16,21 +16,21 @@ namespace ProjectY.Middleware.Core.Implementations
     public class TransferService : ITransferService
     {
         private readonly IMessageProvider _messageProvider;
-        private readonly IBankServiceProvider _bankServiceProvider;
+        private readonly IBankingServicesProcessor _bankProcessor;
         private readonly ICryptoProvider _cryptoProvider;
         private readonly IUserDAO _userDAO;
         private readonly ITransferDAO _transferDAO;
         private readonly IBeneficiaryDAO _beneficiaryDAO;
-        private readonly IFipServiceProvider _fipServiceProvider;
+        private readonly IFipProcessor _fipServiceProvider;
         private readonly ICacheProvider _cacheProvider;
         private readonly SystemSettings _settings;
 
-        public TransferService(IMessageProvider messageProvider, IBankServiceProvider bankServiceProvider,
+        public TransferService(IMessageProvider messageProvider, IBankingServicesProcessor bankServiceProvider,
                                ICryptoProvider cryptoProvider, IUserDAO userDAO, ITransferDAO transferDAO, IBeneficiaryDAO beneficiaryDAO, 
-                               IFipServiceProvider fipServiceProvider, IOptions<SystemSettings> options, ICacheProvider cacheProvider)
+                               IFipProcessor fipServiceProvider, IOptions<SystemSettings> options, ICacheProvider cacheProvider)
         {
             _messageProvider = messageProvider;
-            _bankServiceProvider = bankServiceProvider;
+            _bankProcessor = bankServiceProvider;
             _cryptoProvider = cryptoProvider;
             _userDAO = userDAO;
             _transferDAO = transferDAO;
@@ -135,13 +135,13 @@ namespace ProjectY.Middleware.Core.Implementations
                     Narration = request.Narration
                 };
 
-                var transferResponse = await _bankServiceProvider.TransferAsync(tranferRequest, serveReference);
+                var transferResponse = await _bankProcessor.TransferAsync(tranferRequest, serveReference);
                 return transferResponse;
             }
 
             async Task<BasicResponse> ProcessExternalTransfer(AuthenticatedTransferRequest request, long serverReference)
             {
-                var sourceAccountDetailsResponse = await _bankServiceProvider.GetAccountAsync(request.SourceAccountId);
+                var sourceAccountDetailsResponse = await _bankProcessor.GetAccountAsync(request.SourceAccountId);
 
                 if (!sourceAccountDetailsResponse.IsSuccessful)
                 {
@@ -206,7 +206,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 Narration = request.Narration
             };
 
-            var transferResponse = await _bankServiceProvider.TransferAsync(tranferRequest, transfer.ServerReference);
+            var transferResponse = await _bankProcessor.TransferAsync(tranferRequest, transfer.ServerReference);
 
             if (!transferResponse.IsSuccessful)
             {
@@ -276,7 +276,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (bankCode.Equals(_settings.FbnBankCode))
             {
-                result = await _bankServiceProvider.AccountEnquiryAsync(accountNumber);
+                result = await _bankProcessor.AccountEnquiryAsync(accountNumber);
             }
             else
             {

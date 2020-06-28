@@ -1,5 +1,5 @@
 ﻿using ProjectY.Middleware.Core.DTOs;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Processors;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,12 +8,12 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.Fakes
 {
-    public class FakeBankServiceProvider : IBankServiceProvider
+    public class FakeBankingServicesProcessor : IBankingServicesProcessor
     {
         private readonly IEnumerable<BankAccountDTO> _accounts;
         private readonly IDictionary<string, IEnumerable<BankAccountDTO>> _customerAccounts;
         const string cif1 = "B001";
-        public FakeBankServiceProvider()
+        public FakeBankingServicesProcessor()
         {
             _accounts = FakeAccounts();
 
@@ -190,6 +190,17 @@ namespace ProjectY.Middleware.Core.Fakes
             }
 
             return Task.FromResult(response);
+        }
+
+        public Task<BasicResponse> AccountsBelongsToCustomer(string customerID, string sourceAccountNumber)
+        {
+            return Task.FromResult(new BasicResponse(true));
+        }
+
+        public Task<BasicResponse> AccountsBelongsToCustomer(string customerID, string sourceAccount, string destinationAccount)
+        {
+            return Task.FromResult(new BasicResponse(true));
+
         }
     }
 }

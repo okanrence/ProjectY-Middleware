@@ -6,7 +6,7 @@ using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Core.BVNService;
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.DTOs;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Processors;
 
 namespace ProjectY.Middleware.Client.Controllers
 {
@@ -14,8 +14,8 @@ namespace ProjectY.Middleware.Client.Controllers
     [Route("api/v1/otp")]
     public class OtpController : RootController
     {
-        private readonly IOtpService _service;
-        public OtpController(IOtpService service)
+        private readonly IOtpProcessor _service;
+        public OtpController(IOtpProcessor service)
         {
             _service = service;
         }

@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Core.DTOs;
-using ProjectY.Middleware.Core.Providers;
+using ProjectY.Middleware.Core.Processors;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.Fakes
 {
-    public class FakePostBridgeProvider : IPostBridgeProvider
+    public class FakePostBridgeProvider : IPostBridgeProcessor
     {
 
         public FakePostBridgeProvider()

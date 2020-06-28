@@ -1,4 +1,4 @@
-﻿using ProjectY.Middleware.Core.Providers;
+﻿using ProjectY.Middleware.Core.Processors;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -8,10 +8,10 @@ namespace ProjectY.Middleware.Core.Utilities
 {
     public class Notifier : INotifier
     {
-        private readonly ISmsProvider _smsProvider;
-        private readonly IEmailSender _emailSender;
+        private readonly ISmsProcessor _smsProvider;
+        private readonly IEmailProcessor _emailSender;
 
-        public Notifier(ISmsProvider smsProvider, IEmailSender emailSender)
+        public Notifier(ISmsProcessor smsProvider, IEmailProcessor emailSender)
         {
             _smsProvider = smsProvider;
             _emailSender = emailSender;
