@@ -4,37 +4,19 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
-    public class ValidateAccountRequestDTO
+    public class ValidateAccountRequestDTO : BaseCardDTO
     {
         public string AccountNumber { get; set; }
-        public string CardPanPrefix { get; set; }
-        public string CardPanSurfix { get; set; }
-        public string CardPin { get; set; }
 
-        public bool IsValid(out string sourceModel)
+        public new bool IsValid(out string sourceModel)
         {
-            sourceModel = string.Empty;
-            if (string.IsNullOrEmpty(AccountNumber))
+            if (string.IsNullOrEmpty(AccountNumber) || !IsNumber(AccountNumber))
             {
                 sourceModel = "Account Number";
                 return false;
             }
-            if (string.IsNullOrEmpty(CardPanPrefix) || CardPanPrefix.Length != 6 || !IsNumber(CardPanPrefix))
-            {
-                sourceModel = "Card PanPrefix";
-                return false;
-            }
-            if (string.IsNullOrEmpty(CardPanSurfix) || CardPanSurfix.Length != 4 || !IsNumber(CardPanSurfix))
-            {
-                sourceModel = "Card PanSurfix";
-                return false;
-            }
-            if (string.IsNullOrEmpty(CardPin))
-            {
-                sourceModel = "Card Pin";
-                return false;
-            }
-            return true;
+
+            return base.IsValid(out sourceModel);
         }
 
         public bool IsNumber(string stringNumber)

@@ -5,7 +5,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
-    public class CreateComplaintRequestDTO : CreateComplaintRequest
+    public class CreateComplaintRequestDTO : CreateComplaintBaseRequest
     {
         public bool IsValid(out string problemSource)
         {
@@ -28,11 +28,6 @@ namespace ProjectY.Middleware.Core.DTOs
             if (string.IsNullOrEmpty(Channel))
             {
                 problemSource = "Channel";
-                return false;
-            }
-            if (string.IsNullOrEmpty(ComplaintOrigin))
-            {
-                problemSource = "Complaint Origin";
                 return false;
             }
             if (string.IsNullOrEmpty(ComplaintType))
@@ -65,11 +60,6 @@ namespace ProjectY.Middleware.Core.DTOs
                 problemSource = "Petitioners Prayer";
                 return false;
             }
-            if (string.IsNullOrEmpty(PhoneNumber))
-            {
-                problemSource = "Phone Number";
-                return false;
-            }
             if (string.IsNullOrEmpty(PreferredCommChannel))
             {
                 problemSource = "Preferred Communication Channel";
@@ -80,12 +70,6 @@ namespace ProjectY.Middleware.Core.DTOs
                 problemSource = "Priority";
                 return false;
             }
-            if (string.IsNullOrEmpty(Title))
-            {
-                problemSource = "Title";
-                return false;
-            }
-
             if (string.IsNullOrEmpty(SourceChannel))
             {
                 problemSource = "Source Channel";
@@ -163,13 +147,6 @@ namespace ProjectY.Middleware.Core.DTOs
         DispenseError,
         Cards,
         Services
-    }
-
-    public enum ComplaintOriginEnum 
-    {
-        ComplaintPortal = 6,
-        FirstMobile,
-        OnlineBanking
     }
 
     public enum ComplaintTypeEnum

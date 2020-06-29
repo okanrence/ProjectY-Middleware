@@ -22,6 +22,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IOtpProcessor _otpService;
         private readonly ISecretQuestionDAO _secretQuestionDAO;
         private readonly IDeviceDAO _deviceDAO;
+        private readonly IPostBridgeProvider _postBridgeProvider;
 
         public UserService(
                     IMessageProvider messageProvider, IValidators validators, ILogger<UserService> logger,
@@ -36,6 +37,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _otpService = otpService;
             _secretQuestionDAO = secretQuestionDAO;
             _deviceDAO = deviceDAO;
+            _postBridgeProvider = postBridgeProvider;
         }
 
         public async Task<BasicResponse> AddPinAsync(long userId, CreatePinDTO request)
@@ -414,6 +416,121 @@ namespace ProjectY.Middleware.Core.Implementations
 
             response.IsSuccessful = true;
 
+            return response;
+        }
+
+        public async Task<BasicResponse> InitiateSecreteQuestionResetAsync(InitiateSecretQuestionResetRequestDTO request)
+        {
+            var response = new BasicResponse(false);
+
+            if (request.IsValid(out var sourceModel) == false)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+            };
+
+            var device = await _deviceDAO.Find(request.DeviceId);
+            if (device?.User == null)
+            {
+                //If the device is not tied to any user it cant be used to change secrete question.
+                return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(FaultMode.UNAUTHORIZED,
+                                 ResponseCodes.DEVICE_MISMATCH, _messageProvider.GetMessage(ResponseCodes.DEVICE_MISMATCH));
+            }
+
+            if (!device.IsActive)
+            {
+                return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(FaultMode.UNAUTHORIZED,
+                    ResponseCodes.DEVICE_DISABLED, _messageProvider.GetMessage(ResponseCodes.DEVICE_DISABLED));
+            }
+
+            var validateCardResult = await _postBridgeProvider.ValidateCardAsync(
+                                        device.User.AccountNumber, request.CardPanPrefix,
+                                        request.CardPanSuffix, request.CardPin
+                                        );
+            if (!validateCardResult.IsSuccessful)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        validateCardResult.FaultType,
+                        validateCardResult.Error.ErrorCode,
+                        _messageProvider.GetMessage(validateCardResult.Error.ErrorCode));
+            }
+
+            await _otpService.SendOtpAsync(device.User.PhoneNumber, OtpPurpose.QUESTIONS_RESET);
+
+            response.IsSuccessful = true;
+            return response;
+        }
+
+        public async Task<BasicResponse> CompleteSecreteQuestionResetAsync(CompleteSecretQuestionResetRequestDTO request)
+        {
+            var response = new BasicResponse(false);
+
+
+            if (request.IsValid(out var sourceModel) == false)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+            };
+
+            var device = await _deviceDAO.Find(request.DeviceId);
+            if (device?.User == null)
+            {
+                //If the device is not tied to any user it cant be used to change secrete question.
+                return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(FaultMode.UNAUTHORIZED,
+                                 ResponseCodes.DEVICE_MISMATCH, _messageProvider.GetMessage(ResponseCodes.DEVICE_MISMATCH));
+            }
+
+            if (!device.IsActive)
+            {
+                return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(FaultMode.UNAUTHORIZED,
+                    ResponseCodes.DEVICE_DISABLED, _messageProvider.GetMessage(ResponseCodes.DEVICE_DISABLED));
+            }
+
+            var validationResponse = await _otpService.ValidateOtpAsync(device.User.PhoneNumber, request.OTP, OtpPurpose.QUESTIONS_RESET);
+            if (!validationResponse.IsSuccessful)
+            {
+                return validationResponse;
+            };
+
+            var ticket = _secretQuestionDAO.Begin();
+
+            try
+            {
+                await _secretQuestionDAO.Delete(device.User.Id);
+
+                var securityQuestions = new List<SecretQuestion>();
+
+                foreach (var securityQuestion in request.SecretQuestions)
+                {
+                    var salt = await _cryptoProvider.GenerateSaltAsync();
+                    var hashedAnswer = await _cryptoProvider.GenerateHashAsync(securityQuestion.Answer.ToLower(), salt);
+                    SecretQuestion newSecurityQuestion = new SecretQuestion
+                    {
+                        Question = securityQuestion.Question.ToLower(),
+                        Answer = hashedAnswer,
+                        AnswerSalt = salt,
+                        UserId = device.User.Id,
+                        DateCreated = DateTime.Now,
+                        QuestionReference = Guid.NewGuid().ToString()
+                    };
+                    securityQuestions.Add(newSecurityQuestion);
+                }
+
+                await _secretQuestionDAO.AddMany(securityQuestions);
+            }
+            catch (Exception e)
+            {
+                _logger.LogError("Error resetting secret questions: {0}", e );
+                ticket.Rollback();
+                return ErrorResponse.Create<BasicResponse>(FaultMode.SERVER,
+                        ResponseCodes.GENERAL_ERROR, _messageProvider.GetMessage(ResponseCodes.GENERAL_ERROR));
+            }
+
+            response.IsSuccessful = true;
             return response;
         }
     }

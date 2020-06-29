@@ -10,5 +10,7 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
         public string CreateComplaintEndPoint { get; set; }
         public string ComplaintStatusEndPoint { get; set; }
         public string Token { get; set; }
+        public string ComplaintOrigin { get; set; }
+        public string CountryId { get; set; }
     }
 }

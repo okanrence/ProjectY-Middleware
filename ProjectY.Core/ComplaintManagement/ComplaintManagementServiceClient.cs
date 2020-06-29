@@ -42,17 +42,19 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
             var rawResponse = await _client.PostAsync(path, message);
             var body = await rawResponse.Content.ReadAsStringAsync();
             _logger.LogInformation($"Complaint Management Response : {body}");
-            
-            if (!rawResponse.IsSuccessStatusCode)
+
+            try
             {
-                throw new Exception();
+                var result = Util.DeserializeFromJson<T>(body);
+            
+                return result;
+            }
+            catch (Exception e)
+            {
+                _logger.LogInformation($"Error deserializing complaint management response: {e}");
+                throw new Exception("Failed to deserialize complaint management response."); 
             }
 
-            var result = Util.DeserializeFromJson<T>(body);
-            result.StatusCode = (int)rawResponse.StatusCode;
-            
-
-            return result;
         }
 
         public async Task<PayloadResponse<ComplaintStatusResponse>> GetComplaintStatus(string trackingNumber)
@@ -63,11 +65,12 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
                 TrackingNumber = trackingNumber
             };
             var serviceResponse = await PostMessage<ComplaintStatusResponse, ComplaintStatusRequest>(request, _cmSettings.ComplaintStatusEndPoint);
-            if (!serviceResponse.IsSuccess)
+            if (!serviceResponse.IsSuccessful())
             {
                 response.Error = new ErrorResponse
                 {
-                    ErrorCode = $"{_prefix}-{serviceResponse.StatusCode}"
+                    ErrorCode = $"{_prefix}-{serviceResponse.ResponseCode}",
+                    Description = serviceResponse.ResponseDescription
                 };
                 return response;
             }
@@ -84,7 +87,7 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
             return response;
         }
 
-        public async Task<PayloadResponse<CreateComplaintResponse>> CreateComplaint(CreateComplaintRequestDTO request)
+        public async Task<PayloadResponse<CreateComplaintResponse>> CreateComplaint(CreateComplaintRequest request)
         {
 
             var response = new PayloadResponse<CreateComplaintResponse>(false);
@@ -97,9 +100,9 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
                 CategoryName = request.CategoryName,
                 Channel = request.Channel,
                 ChannelName = request.ChannelName,
-                ComplaintOrigin = request.ComplaintOrigin,
+                ComplaintOrigin = _cmSettings.ComplaintOrigin,
                 ComplaintType = request.ComplaintType,
-                CountryId = request.CountryId,
+                CountryId = _cmSettings.CountryId,
                 Currency = request.Currency,
                 CustomerCIF = request.CustomerCIF,
                 CustomerName = request.CustomerName,
@@ -139,11 +142,12 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
             };
 
             var serviceResponse = await PostMessage<CreateComplaintResponse, CreateComplaintRequest>(complaintRequest, _cmSettings.CreateComplaintEndPoint);
-            if (!serviceResponse.Status)
+            if (!serviceResponse.IsSuccessful())
             {
                 response.Error = new ErrorResponse
                 {
-                    ErrorCode = $"{_prefix}-{serviceResponse.StatusCode}" //This is weird...hmmmm!
+                    ErrorCode = $"{_prefix}-{serviceResponse.ResponseCode}",
+                    Description = serviceResponse.ResponseDescription
                 };
                 return response;
             }

@@ -10,7 +10,7 @@ namespace ProjectY.Middleware.Core.Processors
     public interface IComplaintsProcessor
     {
         Task<PayloadResponse<ComplaintStatusResponse>> GetComplaintStatus(string trackingNumber);
-        Task<PayloadResponse<CreateComplaintResponse>> CreateComplaint(CreateComplaintRequestDTO request);
+        Task<PayloadResponse<CreateComplaintResponse>> CreateComplaint(CreateComplaintRequest request);
 
     }
 }

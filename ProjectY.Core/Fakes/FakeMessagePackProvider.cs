@@ -86,8 +86,7 @@ namespace ProjectY.Middleware.Core.Fakes
                 [OtpPurpose.ONBOARDING] = "Please use {0} to complete your onboarding.",
                 [OtpPurpose.DEVICE_SWITCH] = "Please use {0} to complete your device switching.",
                 [OtpPurpose.PASSWORD_RESET] = "Please use {0} to complete your password reset.",
-                [OtpPurpose.QUESTIONS_RESET] = "Please use {0} to complete your secret questions reset.",
-                [OtpPurpose.ACCOUNT_LINKING] = "Please use {0} to complete your account linking."
+                [OtpPurpose.QUESTIONS_RESET] = "Please use {0} to complete your secret questions reset."
             };
             pack.NotificationMessages = messages;
             return pack;

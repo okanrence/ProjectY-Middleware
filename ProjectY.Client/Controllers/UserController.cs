@@ -84,7 +84,7 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         /// <summary>
-        /// Initiate Pin Reset
+        /// Initiate Password Reset
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
@@ -146,6 +146,42 @@ namespace ProjectY.Middleware.Client.Controllers
         public async Task<IActionResult> CompletePinReset([FromBody] CompletePinResetDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.CompletePinResetAsync(user.UserId, request);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok();
+        }
+
+        /// <summary>
+        /// Initiate Secret Question Reset
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPost("questions/reset")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> InitiateSecretQuestionReset(InitiateSecretQuestionResetRequestDTO request)
+        {
+            var result = await _service.InitiateSecreteQuestionResetAsync(request);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok();
+        }
+
+        /// <summary>
+        /// Complete Secret Question Reset
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPut("questions/reset")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> CompleteSecretQuestionReset(CompleteSecretQuestionResetRequestDTO request)
+        {
+            var result = await _service.CompleteSecreteQuestionResetAsync(request);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
