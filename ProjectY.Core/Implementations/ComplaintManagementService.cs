@@ -46,6 +46,8 @@ namespace ProjectY.Middleware.Core.Implementations
             var user = await _userDAO.Find(userId);
             var customerName = $"{user.FirstName} {user.MiddleName} {user.LastName}";
 
+            var highPriority = (int)PriorityEnum.High;
+
             var complaint = new Complaint
             {
                 UserId = userId,
@@ -63,7 +65,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 CustomerName = customerName,
                 Description = request.Description,
                 EChannelMedium = request.EChannelMedium,
-                Email = request.Email,
+                Email = user.EmailAddress,
                 FirstBankBranchCode = request.FirstBankBranchCode,
                 FirstBankBranchName = request.FirstBankBranchName,
                 FirstMobileNumber = request.FirstMobileNumber,
@@ -75,7 +77,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 PetitionersPrayer = request.PetitionersPrayer,
                 PhoneNumber = user.PhoneNumber,
                 PreferredCommChannel = request.PreferredCommChannel,
-                Priority = request.Priority,
+                Priority = highPriority.ToString(),
                 ReceiversAccountNumber = request.ReceiversAccountNumber,
                 ReceiversName = request.ReceiversName,
                 RecipientBank = request.RecipientBank,
@@ -114,7 +116,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 CustomerName = customerName,
                 Description = request.Description,
                 EChannelMedium = request.EChannelMedium,
-                Email = request.Email,
+                Email = user.EmailAddress,
                 FirstBankBranchCode = request.FirstBankBranchCode,
                 FirstBankBranchName = request.FirstBankBranchName,
                 FirstMobileNumber = request.FirstMobileNumber,
@@ -126,7 +128,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 PetitionersPrayer = request.PetitionersPrayer,
                 PhoneNumber = user.PhoneNumber,
                 PreferredCommChannel = request.PreferredCommChannel,
-                Priority = request.Priority,
+                Priority = highPriority.ToString(),
                 ReceiversAccountNumber = request.ReceiversAccountNumber,
                 ReceiversName = request.ReceiversName,
                 RecipientBank = request.RecipientBank,

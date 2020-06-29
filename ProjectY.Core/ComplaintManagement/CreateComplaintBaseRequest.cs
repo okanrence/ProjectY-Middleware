@@ -16,7 +16,6 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
         public string Currency { get; set; }
         public string Description { get; set; }
         public string EChannelMedium { get; set; }
-        public string Email { get; set; }
         public string FirstBankBranchCode { get; set; }
         public string FirstBankBranchName { get; set; }
         public string FirstMobileNumber { get; set; }
@@ -26,7 +25,6 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
         public string PayCategory { get; set; }
         public string PetitionersPrayer { get; set; }
         public string PreferredCommChannel { get; set; }
-        public string Priority { get; set; }
         public string ReceiversAccountNumber { get; set; }
         public string ReceiversName { get; set; }
         public string RecipientBank { get; set; }

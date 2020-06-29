@@ -50,11 +50,6 @@ namespace ProjectY.Middleware.Core.DTOs
                 problemSource = "E-Channel-Medium";
                 return false;
             }
-            if (string.IsNullOrEmpty(Email))
-            {
-                problemSource = "Email";
-                return false;
-            }
             if (string.IsNullOrEmpty(PetitionersPrayer))
             {
                 problemSource = "Petitioners Prayer";
@@ -63,11 +58,6 @@ namespace ProjectY.Middleware.Core.DTOs
             if (string.IsNullOrEmpty(PreferredCommChannel))
             {
                 problemSource = "Preferred Communication Channel";
-                return false;
-            }
-            if (string.IsNullOrEmpty(Priority))
-            {
-                problemSource = "Priority";
                 return false;
             }
             if (string.IsNullOrEmpty(SourceChannel))
