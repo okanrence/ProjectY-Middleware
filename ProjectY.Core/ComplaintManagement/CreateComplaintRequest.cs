@@ -6,6 +6,7 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
 {
     public class CreateComplaintRequest : CreateComplaintBaseRequest
     {
+        public string CountryId { get; set; }
         public string ComplaintOrigin { get; set; }
     }
 }

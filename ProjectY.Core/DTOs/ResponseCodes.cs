@@ -47,7 +47,6 @@ namespace ProjectY.Middleware.Core.DTOs
         public const string ACCOUNT_MISMATCH = "E038";
         public const string BENEFICIARY_NOT_FOUND = "E039";
         public const string COMPLAINT_NOT_FOUND = "E040";
-        public const string DEVICE_NOT_ALLOWED = "E041";
 
 
 

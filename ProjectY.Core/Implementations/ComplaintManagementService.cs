@@ -51,7 +51,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 ChannelName = request.ChannelName,
                 ComplaintOrigin = _cmSettings.ComplaintOrigin,
                 ComplaintType = request.ComplaintType,
-                CountryId = request.CountryId,
+                CountryId = _cmSettings.CountryId,
                 Currency = request.Currency,
                 CustomerCIF = request.CustomerCIF,
                 CustomerName = request.CustomerName,
@@ -103,7 +103,6 @@ namespace ProjectY.Middleware.Core.Implementations
                 Channel = request.Channel,
                 ChannelName = request.ChannelName,
                 ComplaintType = request.ComplaintType,
-                CountryId = request.CountryId,
                 Currency = request.Currency,
                 CustomerCIF = request.CustomerCIF,
                 CustomerName = request.CustomerName,
@@ -150,7 +149,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
                 return ErrorResponse.Create<PayloadResponse<CreateComplaintResponseDTO>>(
                         FaultMode.SERVER, serviceResponse.Error.ErrorCode,
-                        $"Error creating Complaint: {serviceResponse.Error.Description}");
+                        serviceResponse.Error.Description);
             }
 
             var createdComplaint = serviceResponse.GetPayload();
@@ -213,7 +212,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 {
                     return ErrorResponse.Create<PayloadResponse<ComplaintStatusResponseDTO>>(
                             FaultMode.SERVER, serviceResponse.Error.ErrorCode,
-                            $"Error getting Complaint status: {serviceResponse.Error.Description}");
+                            serviceResponse.Error.Description);
                 }
 
                 var serviceResponseValue = serviceResponse.GetPayload();

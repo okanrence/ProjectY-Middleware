@@ -84,7 +84,7 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         /// <summary>
-        /// Initiate Pin Reset
+        /// Initiate Password Reset
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>

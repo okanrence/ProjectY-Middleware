@@ -437,7 +437,7 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 //If the device is not tied to any user it cant be used to change secrete question.
                 return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(FaultMode.UNAUTHORIZED,
-                                 ResponseCodes.DEVICE_NOT_ALLOWED, _messageProvider.GetMessage(ResponseCodes.DEVICE_NOT_ALLOWED));
+                                 ResponseCodes.DEVICE_MISMATCH, _messageProvider.GetMessage(ResponseCodes.DEVICE_MISMATCH));
             }
 
             if (!device.IsActive)
@@ -458,7 +458,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         _messageProvider.GetMessage(validateCardResult.Error.ErrorCode));
             }
 
-            await _otpService.SendOtpAsync(device.User.PhoneNumber, OtpPurpose.SECRET_QUESTIONS_RESET);
+            await _otpService.SendOtpAsync(device.User.PhoneNumber, OtpPurpose.QUESTIONS_RESET);
 
             response.IsSuccessful = true;
             return response;
@@ -482,7 +482,7 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 //If the device is not tied to any user it cant be used to change secrete question.
                 return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(FaultMode.UNAUTHORIZED,
-                                 ResponseCodes.DEVICE_NOT_ALLOWED, _messageProvider.GetMessage(ResponseCodes.DEVICE_NOT_ALLOWED));
+                                 ResponseCodes.DEVICE_MISMATCH, _messageProvider.GetMessage(ResponseCodes.DEVICE_MISMATCH));
             }
 
             if (!device.IsActive)
@@ -491,7 +491,7 @@ namespace ProjectY.Middleware.Core.Implementations
                     ResponseCodes.DEVICE_DISABLED, _messageProvider.GetMessage(ResponseCodes.DEVICE_DISABLED));
             }
 
-            var validationResponse = await _otpService.ValidateOtpAsync(device.User.PhoneNumber, request.OTP, OtpPurpose.SECRET_QUESTIONS_RESET);
+            var validationResponse = await _otpService.ValidateOtpAsync(device.User.PhoneNumber, request.OTP, OtpPurpose.QUESTIONS_RESET);
             if (!validationResponse.IsSuccessful)
             {
                 return validationResponse;

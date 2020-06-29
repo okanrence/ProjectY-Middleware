@@ -182,7 +182,7 @@
         </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.UserController.InitiatePasswordReset(ProjectY.Middleware.Core.DTOs.InitiatePasswordResetRequestDTO)">
             <summary>
-            Initiate Pin Reset
+            Initiate Password Reset
             </summary>
             <param name="request"></param>
             <returns></returns>

@@ -13,7 +13,6 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
         public string Channel { get; set; }
         public string ChannelName { get; set; }
         public string ComplaintType { get; set; }
-        public string CountryId { get; set; }
         public string Currency { get; set; }
         public string CustomerCIF { get; set; }
         public string CustomerName { get; set; }

@@ -49,10 +49,10 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
             
                 return result;
             }
-            catch (Exception)
+            catch (Exception e)
             {
-
-                throw new Exception("Complaint Management service invocation failed"); 
+                _logger.LogInformation($"Error deserializing complaint management response: {e}");
+                throw new Exception("Failed to deserialize complaint management response."); 
             }
 
         }
@@ -102,7 +102,7 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
                 ChannelName = request.ChannelName,
                 ComplaintOrigin = _cmSettings.ComplaintOrigin,
                 ComplaintType = request.ComplaintType,
-                CountryId = request.CountryId,
+                CountryId = _cmSettings.CountryId,
                 Currency = request.Currency,
                 CustomerCIF = request.CustomerCIF,
                 CustomerName = request.CustomerName,
