@@ -11,7 +11,7 @@ namespace ProjectY.Middleware.Core.DTOs
         public string CardPanSuffix { get; set; }
         public string CardPin { get; set; }
 
-        public bool BaseIsValid(out string sourceModel)
+        public bool IsValid(out string sourceModel)
         {
             sourceModel = string.Empty;
 

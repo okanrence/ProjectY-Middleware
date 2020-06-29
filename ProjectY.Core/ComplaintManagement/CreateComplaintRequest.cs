@@ -8,5 +8,10 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
     {
         public string CountryId { get; set; }
         public string ComplaintOrigin { get; set; }
+        public string CustomerCIF { get; set; }
+        public string CustomerName { get; set; }
+        public string Title { get; set; }
+        public string MobileNumber { get; set; }
+        public string PhoneNumber { get; set; }
     }
 }

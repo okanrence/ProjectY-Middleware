@@ -16,15 +16,18 @@ namespace ProjectY.Middleware.Core.Implementations
     {
         private readonly IComplaintManagementProvider _cmProvider;
         private readonly IMessageProvider _messageProvider;
-        private readonly IComplaintDAO _complaint;
+        private readonly IComplaintDAO _complaintDAO;
         private readonly ComplaintManagementServiceSettings _cmSettings;
+        private readonly IUserDAO _userDAO;
         public ComplaintManagementService(IComplaintManagementProvider cmProvider, IMessageProvider messageProvider, 
-                                          IComplaintDAO complaint, IOptions<ComplaintManagementServiceSettings> cmSettings)
+                                          IComplaintDAO complaintDAO, IOptions<ComplaintManagementServiceSettings> cmSettings,
+                                          IUserDAO userDAO)
         {
             _cmProvider = cmProvider;
             _messageProvider = messageProvider;
-            _complaint = complaint;
+            _complaintDAO = complaintDAO;
             _cmSettings = cmSettings.Value;
+            _userDAO = userDAO;
         }
 
         public async Task<PayloadResponse<CreateComplaintResponseDTO>> CreateComplaint(CreateComplaintRequestDTO request, long userId)
@@ -40,6 +43,9 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
+            var user = await _userDAO.Find(userId);
+            var customerName = $"{user.FirstName} {user.MiddleName} {user.LastName}";
+
             var complaint = new Complaint
             {
                 UserId = userId,
@@ -53,8 +59,8 @@ namespace ProjectY.Middleware.Core.Implementations
                 ComplaintType = request.ComplaintType,
                 CountryId = _cmSettings.CountryId,
                 Currency = request.Currency,
-                CustomerCIF = request.CustomerCIF,
-                CustomerName = request.CustomerName,
+                CustomerCIF = user.Cif,
+                CustomerName = customerName,
                 Description = request.Description,
                 EChannelMedium = request.EChannelMedium,
                 Email = request.Email,
@@ -63,11 +69,11 @@ namespace ProjectY.Middleware.Core.Implementations
                 FirstMobileNumber = request.FirstMobileNumber,
                 HasFinancialImplication = request.HasFinancialImplication,
                 Pan = request.Pan,
-                MobileNumber = request.MobileNumber,
+                MobileNumber = user.PhoneNumber,
                 OtherBankName = request.OtherBankName,
                 PayCategory = request.PayCategory,
                 PetitionersPrayer = request.PetitionersPrayer,
-                PhoneNumber = request.PhoneNumber,
+                PhoneNumber = user.PhoneNumber,
                 PreferredCommChannel = request.PreferredCommChannel,
                 Priority = request.Priority,
                 ReceiversAccountNumber = request.ReceiversAccountNumber,
@@ -80,7 +86,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 SourceChannel = request.SourceChannel,
                 SourceEmail = request.SourceEmail,
                 SourceMobile = request.SourceMobile,
-                Title = request.Title,
+                Title = user.Title,
                 MultipleTransactions = request.MultipleTransactions,
                 TransactionAmount = request.TransactionAmount,
                 TransactionAmount1 = request.TransactionAmount1,
@@ -92,9 +98,9 @@ namespace ProjectY.Middleware.Core.Implementations
                 DateCreated = DateTime.Now
             };
 
-            complaint.Id = await _complaint.Add(complaint);
+            complaint.Id = await _complaintDAO.Add(complaint);
 
-            var createComplaint = new CreateComplaintRequestDTO
+            var createComplaint = new CreateComplaintRequest
             {
                 AccountNumber = request.AccountNumber,
                 BankUsed = request.BankUsed,
@@ -104,8 +110,8 @@ namespace ProjectY.Middleware.Core.Implementations
                 ChannelName = request.ChannelName,
                 ComplaintType = request.ComplaintType,
                 Currency = request.Currency,
-                CustomerCIF = request.CustomerCIF,
-                CustomerName = request.CustomerName,
+                CustomerCIF = user.Cif,
+                CustomerName = customerName,
                 Description = request.Description,
                 EChannelMedium = request.EChannelMedium,
                 Email = request.Email,
@@ -114,11 +120,11 @@ namespace ProjectY.Middleware.Core.Implementations
                 FirstMobileNumber = request.FirstMobileNumber,
                 HasFinancialImplication = request.HasFinancialImplication,
                 Pan = request.Pan,
-                MobileNumber = request.MobileNumber,
+                MobileNumber = user.PhoneNumber,
                 OtherBankName = request.OtherBankName,
                 PayCategory = request.PayCategory,
                 PetitionersPrayer = request.PetitionersPrayer,
-                PhoneNumber = request.PhoneNumber,
+                PhoneNumber = user.PhoneNumber,
                 PreferredCommChannel = request.PreferredCommChannel,
                 Priority = request.Priority,
                 ReceiversAccountNumber = request.ReceiversAccountNumber,
@@ -131,7 +137,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 SourceChannel = request.SourceChannel,
                 SourceEmail = request.SourceEmail,
                 SourceMobile = request.SourceMobile,
-                Title = request.Title,
+                Title = user.Title,
                 MultipleTransactions = request.MultipleTransactions,
                 TransactionAmount = request.TransactionAmount,
                 TransactionAmount1 = request.TransactionAmount1,
@@ -145,7 +151,7 @@ namespace ProjectY.Middleware.Core.Implementations
             if (!serviceResponse.IsSuccessful)
             {
                 complaint.CreationStatus = ComplaintIsActive.Failed.ToString();
-                await _complaint.Update(complaint);
+                await _complaintDAO.Update(complaint);
 
                 return ErrorResponse.Create<PayloadResponse<CreateComplaintResponseDTO>>(
                         FaultMode.SERVER, serviceResponse.Error.ErrorCode,
@@ -159,7 +165,7 @@ namespace ProjectY.Middleware.Core.Implementations
             complaint.RealTimeStatusReason = "In Progress";
             complaint.StatusDescription = createdComplaint.StatusDescription;
             complaint.TrackingNumber = createdComplaint.TrackingNumber;
-            await _complaint.Update(complaint);
+            await _complaintDAO.Update(complaint);
 
             var createComplaintResponse = new CreateComplaintResponseDTO
             {
@@ -191,7 +197,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 TrackingNumber = request.TrackingNumber
             };
 
-            var localComplaint = await _complaint.Find(complaint);
+            var localComplaint = await _complaintDAO.Find(complaint);
             if (localComplaint == null)
             {
                 return ErrorResponse.Create<PayloadResponse<ComplaintStatusResponseDTO>>(
@@ -219,7 +225,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
                 complaint.RealTimeStatus = serviceResponseValue.Status;
                 complaint.RealTimeStatusReason = serviceResponseValue.StatusReason;
-                await _complaint.Update(complaint);
+                await _complaintDAO.Update(complaint);
 
                 complaintResult.StatusReason = serviceResponseValue.StatusReason;
             }

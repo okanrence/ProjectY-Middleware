@@ -9,22 +9,16 @@ namespace ProjectY.Middleware.Core.DTOs
     {
         public string DeviceId { get; set; }
 
-        public bool IsValid(out string sourceModel)
+        public new bool IsValid(out string sourceModel)
         {
-            sourceModel = string.Empty;
-
-            if (!BaseIsValid(out sourceModel)) 
-            {
-                return false;
-            }
-
+            
             if (string.IsNullOrEmpty(DeviceId))
             {
                 sourceModel = "Device Id";
                 return false;
             }
 
-            return true;
+            return base.IsValid(out sourceModel);
         }
     }
 }

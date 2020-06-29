@@ -87,7 +87,7 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
             return response;
         }
 
-        public async Task<PayloadResponse<CreateComplaintResponse>> CreateComplaint(CreateComplaintRequestDTO request)
+        public async Task<PayloadResponse<CreateComplaintResponse>> CreateComplaint(CreateComplaintRequest request)
         {
 
             var response = new PayloadResponse<CreateComplaintResponse>(false);

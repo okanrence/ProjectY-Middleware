@@ -14,8 +14,6 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
         public string ChannelName { get; set; }
         public string ComplaintType { get; set; }
         public string Currency { get; set; }
-        public string CustomerCIF { get; set; }
-        public string CustomerName { get; set; }
         public string Description { get; set; }
         public string EChannelMedium { get; set; }
         public string Email { get; set; }
@@ -24,11 +22,9 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
         public string FirstMobileNumber { get; set; }
         public bool HasFinancialImplication { get; set; }
         public string Pan { get; set; }
-        public string MobileNumber { get; set; }
         public string OtherBankName { get; set; }
         public string PayCategory { get; set; }
         public string PetitionersPrayer { get; set; }
-        public string PhoneNumber { get; set; }
         public string PreferredCommChannel { get; set; }
         public string Priority { get; set; }
         public string ReceiversAccountNumber { get; set; }
@@ -41,7 +37,6 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
         public string SourceChannel { get; set; }
         public string SourceEmail { get; set; }
         public string SourceMobile { get; set; }
-        public string Title { get; set; }
         public bool MultipleTransactions { get; set; }
         public decimal TransactionAmount { get; set; }
         public decimal TransactionAmount1 { get; set; }

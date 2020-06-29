@@ -8,20 +8,15 @@ namespace ProjectY.Middleware.Core.DTOs
     {
         public string AccountNumber { get; set; }
 
-        public bool IsValid(out string sourceModel)
+        public new bool IsValid(out string sourceModel)
         {
-            sourceModel = string.Empty;
-
-            if (!BaseIsValid(out sourceModel))
-            {
-                return false;
-            }
-            if (string.IsNullOrEmpty(AccountNumber))
+            if (string.IsNullOrEmpty(AccountNumber) || !IsNumber(AccountNumber))
             {
                 sourceModel = "Account Number";
                 return false;
             }
-            return true;
+
+            return base.IsValid(out sourceModel);
         }
 
         public bool IsNumber(string stringNumber)
