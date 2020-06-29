@@ -4,7 +4,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.StatementProcesor
 {
-    public class BaseRequest
+    public abstract class BaseRequest
     {
         public string CountryId { get; set; }
         public string RequestId { get; set; }

@@ -21,7 +21,7 @@ namespace ProjectY.Middleware.Core.StatementProcessor
         private readonly StatementServiceSettings _statementSettings;
         private const string DATE_FORMAT = "yyyy-MM-dd";
         internal const string _prefix = "ST";
-
+        private const int STATEMENT_FORMAT = 1; //PDF
         public StatementProcessor(IOptions<StatementServiceSettings> statementSettingsProvider,
             IHttpClientFactory factory, ILogger<StatementProcessor> logger, IOptions<SystemSettings> settings)
         {
@@ -41,7 +41,7 @@ namespace ProjectY.Middleware.Core.StatementProcessor
         }
         public async Task<PayloadResponse<IEnumerable<StatementRecordDTO>>> GetStatement(string accountNumber, DateTime start, DateTime end)
         {
-            var request = new StatementRequest(_settings.CountryId)
+            var request = new GetStatementRequest(_settings.CountryId)
             {
                 AccountNumber = accountNumber,
                 StartDate = start.ToString(DATE_FORMAT),
@@ -49,13 +49,13 @@ namespace ProjectY.Middleware.Core.StatementProcessor
                 RequestId = GenerateReference()
             };
             var response = new PayloadResponse<IEnumerable<StatementRecordDTO>>(false);
-            var serviceResponse = await PostMessage<StatementResponse, StatementRequest>(request, _statementSettings.GetStatementPath, _client);
+            var serviceResponse = await PostMessage<StatementResponse, GetStatementRequest>(request, _statementSettings.GetStatementPath, _client);
 
             if (!serviceResponse.IsSuccessful())
             {
                 response.Error = new ErrorResponse
                 {
-                     ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
+                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
                 };
                 return response;
             }
@@ -99,9 +99,32 @@ namespace ProjectY.Middleware.Core.StatementProcessor
             return Guid.NewGuid().ToString();
         }
 
-        public Task<BasicResponse> SendStatement(string accountNumber, DateTime start, DateTime end)
+        public async Task<BasicResponse> SendStatement(string accountNumber, string emailAddress, DateTime start, DateTime end)
         {
-            throw new NotImplementedException();
+            var request = new SendStatementRequest(_settings.CountryId)
+            {
+                AccountNumber = accountNumber,
+                StartDate = start.ToString(DATE_FORMAT),
+                EndDate = end.ToString(DATE_FORMAT),
+                RequestId = GenerateReference(),
+                Email = emailAddress,
+                Requester = accountNumber,
+                FormatTypeId = STATEMENT_FORMAT
+            };
+            var response = new BasicResponse(false);
+            var serviceResponse = await PostMessage<BaseResponse, SendStatementRequest>(request, _statementSettings.SendStatementPath, _client);
+
+            if (!serviceResponse.IsSuccessful())
+            {
+                response.Error = new ErrorResponse
+                {
+                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
+                };
+                return response;
+            }
+
+            response.IsSuccessful = true;
+            return response;
         }
     }
 }

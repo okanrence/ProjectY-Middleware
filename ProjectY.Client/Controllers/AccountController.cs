@@ -47,7 +47,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <param name="accountNumber"></param>
         /// <param name="user"></param>
         /// <returns></returns>
-        [HttpGet("{accountNumber}/transactions/recent")]
+        [HttpGet("{accountNumber}/transactions")]
         [ProducesResponseType(typeof(IEnumerable<StatementRecordDTO>), StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> GetRecentTransactions([FromRoute] string accountNumber, [FromQuery] AuthenticatedUserDTO user)
@@ -63,17 +63,15 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <summary>
         /// Get transaction history with date-range
         /// </summary>
-        /// <param name="accountNumber"></param>
-        /// <param name="startDate"></param>
-        /// <param name="endDate"></param>
+        /// <param name="request"></param>
         /// <param name="user"></param>
         /// <returns></returns>
-        [HttpGet("{accountNumber}/transactions")]
+        [HttpPost("/transactions")]
         [ProducesResponseType(typeof(IEnumerable<StatementRecordDTO>), StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> GetTransactions([FromRoute] string accountNumber, [FromQuery] string startDate, [FromQuery] string endDate,  [FromQuery] AuthenticatedUserDTO user)
+        public async Task<IActionResult> GetTransactions([FromBody] SendStatementRequestDTO request,  [FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.GetStatement(user.UserId, accountNumber, startDate, endDate);
+            var result = await _service.GetStatement(user.UserId, request);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -87,10 +85,10 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <param name="request"></param>
         /// <param name="user"></param>
         /// <returns></returns>
-        [HttpPost("/transactions/send")]
+        [HttpPost("/statement")]
         [ProducesResponseType(typeof(IEnumerable<StatementRecordDTO>), StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> SendTransactions([FromBody] SendStatementRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
+        public async Task<IActionResult> SendStatement([FromBody] SendStatementRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.SendStatement(user.UserId, request);
             if (!result.IsSuccessful)

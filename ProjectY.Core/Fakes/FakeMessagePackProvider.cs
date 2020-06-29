@@ -70,8 +70,12 @@ namespace ProjectY.Middleware.Core.Fakes
                     ["E039"] = "The beneficiary was not found",
                     ["E040"] = "The complaint was not found",
                     ["E041"] = "Account does not belong to this customer",
+                    ["E042"] = "No email profiled for user",
 
-                    ["E099"] = "An error occured while processing this request",
+
+
+
+                    ["E999"] = "An error occured while processing this request",
                     
                 },
 

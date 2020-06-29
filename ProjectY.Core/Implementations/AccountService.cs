@@ -176,13 +176,18 @@ namespace ProjectY.Middleware.Core.Implementations
             }
             var user = await _userDAO.Find(userId);
 
+            if (string.IsNullOrEmpty(user.EmailAddress))
+            {
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<StatementRecordDTO>>>(FaultMode.INVALID_OBJECT_STATE,
+                      ResponseCodes.NO_EMAIL, _messageProvider.GetMessage(ResponseCodes.NO_EMAIL));
+            }
             if (!(await _bankServiceProvider.AccountsBelongsToCustomer(user.Cif, request.AccountNumber)).IsSuccessful)
             {
                 return ErrorResponse.Create<PayloadResponse<IEnumerable<StatementRecordDTO>>>(FaultMode.INVALID_OBJECT_STATE,
                        ResponseCodes.ACCOUNT_CUSTOMER_MISMATCH, _messageProvider.GetMessage(ResponseCodes.ACCOUNT_CUSTOMER_MISMATCH));
             }
 
-            var response = await _statementProcessor.SendStatement(request.AccountNumber, dtStartDate, dtEndDate);
+            var response = await _statementProcessor.SendStatement(request.AccountNumber, user.EmailAddress, dtStartDate, dtEndDate);
 
             if (!response.IsSuccessful)
             {
@@ -191,11 +196,11 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<IEnumerable<StatementRecordDTO>>> GetStatement(long userId, string accountNumber, string startDate, string endDate)
+        public async Task<PayloadResponse<IEnumerable<StatementRecordDTO>>> GetStatement(long userId, SendStatementRequestDTO request)
         {
 
-            var isValidStartDate = DateTime.TryParse(startDate, out var dtStartDate);
-            var isValidEndDate = DateTime.TryParse(startDate, out var dtEndDate);
+            var isValidStartDate = DateTime.TryParse(request.StartDate, out var dtStartDate);
+            var isValidEndDate = DateTime.TryParse(request.EndDate, out var dtEndDate);
 
             if (!(isValidStartDate && isValidEndDate))
             {
@@ -205,13 +210,13 @@ namespace ProjectY.Middleware.Core.Implementations
             }
             var user = await _userDAO.Find(userId);
 
-            if (!(await _bankServiceProvider.AccountsBelongsToCustomer(user.Cif, accountNumber)).IsSuccessful)
+            if (!(await _bankServiceProvider.AccountsBelongsToCustomer(user.Cif, request.AccountNumber)).IsSuccessful)
             {
                 return ErrorResponse.Create<PayloadResponse<IEnumerable<StatementRecordDTO>>>(FaultMode.INVALID_OBJECT_STATE,
                        ResponseCodes.ACCOUNT_CUSTOMER_MISMATCH, _messageProvider.GetMessage(ResponseCodes.ACCOUNT_CUSTOMER_MISMATCH));
             }
 
-            var response = await _statementProcessor.GetStatement(accountNumber, dtStartDate, dtEndDate);
+            var response = await _statementProcessor.GetStatement(request.AccountNumber, dtStartDate, dtEndDate);
 
             if (!response.IsSuccessful)
             {
@@ -244,5 +249,7 @@ namespace ProjectY.Middleware.Core.Implementations
             }
             return response;
         }
+
+     
     }
 }

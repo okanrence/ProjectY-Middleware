@@ -9,7 +9,7 @@ namespace ProjectY.Middleware.Core.Fakes
 {
     public class FakeStatementProcessor : IStatementProcessor
     {
-        public Task<PayloadResponse<IEnumerable<StatementRecordDTO>>> GetStatement(string accountNumber, DateTime start, DateTime end)
+        public Task<PayloadResponse<IEnumerable<StatementRecordDTO>>> GetStatement(string accountNumber,  DateTime start, DateTime end)
         {
             var response = new PayloadResponse<IEnumerable<StatementRecordDTO>>(true);
             var transactions = new List<StatementRecordDTO>() {
@@ -49,7 +49,7 @@ namespace ProjectY.Middleware.Core.Fakes
             return Task.FromResult(response);
         }
 
-        public Task<BasicResponse> SendStatement(string accountNumber, DateTime start, DateTime end)
+        public Task<BasicResponse> SendStatement(string accountNumber, string emailAddress, DateTime start, DateTime end)
         {
             return Task.FromResult(new BasicResponse(true));
         }

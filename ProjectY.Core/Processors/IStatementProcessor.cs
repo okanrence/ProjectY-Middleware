@@ -9,7 +9,7 @@ namespace ProjectY.Middleware.Core.Processors
     public interface IStatementProcessor
     {
         Task<PayloadResponse<IEnumerable<StatementRecordDTO>>> GetStatement(string accountNumber, DateTime start, DateTime end);
-        Task<BasicResponse> SendStatement(string accountNumber, DateTime start, DateTime end);
+        Task<BasicResponse> SendStatement(string accountNumber, string emailAddress, DateTime start, DateTime end);
     }
 }
 

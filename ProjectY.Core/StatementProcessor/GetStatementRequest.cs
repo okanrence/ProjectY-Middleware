@@ -1,9 +1,9 @@
 ﻿using System;
 namespace ProjectY.Middleware.Core.StatementProcesor
 {
-    public class StatementRequest : BaseRequest
+    public class GetStatementRequest : BaseRequest
     {
-        public StatementRequest(string countryID) : base(countryID)
+        public GetStatementRequest(string countryID) : base(countryID)
         {
         }
 
