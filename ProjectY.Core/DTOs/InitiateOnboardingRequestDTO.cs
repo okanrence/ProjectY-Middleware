@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
@@ -48,6 +49,11 @@ namespace ProjectY.Middleware.Core.DTOs
                 sourceModel = "FirstName";
                 return false;
             }
+            if (string.IsNullOrEmpty(EmailAddress) || !IsEmailPatternMatched(EmailAddress))
+            {
+                sourceModel = "Email Address";
+                return false;
+            }
             if (!IsExistingCustomer && string.IsNullOrEmpty(Bvn))
             {
                 sourceModel = "BVN";
@@ -83,6 +89,14 @@ namespace ProjectY.Middleware.Core.DTOs
                 }
             }
             return true;
+        }
+
+        public bool IsEmailPatternMatched(string email)
+        {
+            //var pattern = @"/^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/";
+            var pattern = @"^((\w+([-+.]\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*)\s*[,]{0,1}\s*)+$";
+            var regex = new Regex(pattern, RegexOptions.IgnoreCase);
+            return regex.IsMatch(email);
         }
     }
 }
