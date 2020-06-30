@@ -19,7 +19,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IComplaintDAO _complaintDAO;
         private readonly ComplaintManagementServiceSettings _cmSettings;
         private readonly IUserDAO _userDAO;
-        public ComplaintManagementService(IComplaintManagementProvider cmProvider, IMessageProvider messageProvider, 
+        public ComplaintManagementService(IComplaintsProcessor cmProvider, IMessageProvider messageProvider, 
                                           IComplaintDAO complaintDAO, IOptions<ComplaintManagementServiceSettings> cmSettings,
                                           IUserDAO userDAO)
         {

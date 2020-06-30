@@ -22,11 +22,11 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IOtpProcessor _otpService;
         private readonly ISecretQuestionDAO _secretQuestionDAO;
         private readonly IDeviceDAO _deviceDAO;
-        private readonly IPostBridgeProvider _postBridgeProvider;
+        private readonly IPostBridgeProcessor _postBridgeProvider;
 
         public UserService(
                     IMessageProvider messageProvider, IValidators validators, ILogger<UserService> logger,
-                   IUserDAO userDAO, ICryptoProvider cryptoProvider,
+                   IUserDAO userDAO, ICryptoProvider cryptoProvider, IPostBridgeProcessor postBridgeProcessor,
                     IOtpProcessor otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO) : base(secretQuestionDAO,messageProvider,logger,cryptoProvider)
         {
             _userDAO = userDAO;
@@ -37,7 +37,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _otpService = otpService;
             _secretQuestionDAO = secretQuestionDAO;
             _deviceDAO = deviceDAO;
-            _postBridgeProvider = postBridgeProvider;
+            _postBridgeProvider = postBridgeProcessor;
         }
 
         public async Task<BasicResponse> AddPinAsync(long userId, CreatePinDTO request)
