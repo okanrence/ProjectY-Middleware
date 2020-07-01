@@ -9,7 +9,7 @@ CREATE TABLE [dbo].[Session](
 	[Id] [bigint] IDENTITY(1,1) NOT NULL,
 	[UserId] [bigint] NOT NULL,
 	[AuthToken] [nvarchar](500) NOT NULL,
-	[DeviceId] [nvarchar](50) NOT NULL,
+	[DeviceId] [nvarchar](100) NOT NULL,
 	[DateCreated] [datetime] NOT NULL
  CONSTRAINT [PK_Session] PRIMARY KEY CLUSTERED 
 (

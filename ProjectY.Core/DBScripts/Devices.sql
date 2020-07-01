@@ -8,7 +8,7 @@ GO
 
 CREATE TABLE [dbo].[Devices](
 	[Id] [bigint] IDENTITY(1,1) NOT NULL,
-	[deviceId] [nvarchar](50) NOT NULL,
+	[deviceId] [nvarchar](100) NOT NULL,
 	[model] [nvarchar](50) NULL,
 	[isactive] [bit] NOT NULL,
 	[UserId] [bigint] NULL,
