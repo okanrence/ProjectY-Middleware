@@ -1,0 +1,12 @@
+﻿
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace ProjectY.Middleware.Core.DTOs
+{
+    public class GetDevicesResponseDTO
+    {
+        public string DeviceModel { get; set; }
+    }
+}

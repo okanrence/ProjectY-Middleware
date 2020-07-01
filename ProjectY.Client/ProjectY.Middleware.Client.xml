@@ -246,5 +246,26 @@
             <param name="request"></param>
             <returns></returns>
         </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.GetDevices(ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Get the list of devices profiled to a user
+            </summary>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.InitiateActivateDevice(ProjectY.Middleware.Core.DTOs.InitiateActivateDeviceRequestDTO)">
+            <summary>
+            Initiate Device Activation
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.CompleteActivateDevice(ProjectY.Middleware.Core.DTOs.CompleteActivateDeviceRequestDTO)">
+            <summary>
+            Complete Device Activation
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
     </members>
 </doc>

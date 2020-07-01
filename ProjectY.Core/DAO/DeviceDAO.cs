@@ -63,7 +63,7 @@ namespace ProjectY.Middleware.Core.DAO
 
         public async Task<int> CountAssignedDevices(long userId)
         {
-            var query = "SELECT COUNT(id) FROM Devices WHERE UserId = @userId";
+            var query = "SELECT COUNT(id) FROM Devices WHERE UserId = @userId and IsActive = 1";
             return await _dbConnection.ExecuteScalarAsync<int>(query, new { userId });
         }
     }

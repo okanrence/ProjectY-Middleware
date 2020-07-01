@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using System.Linq;
 using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Core.Processors;
+using Microsoft.Extensions.Options;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -27,7 +28,8 @@ namespace ProjectY.Middleware.Core.Implementations
         public UserService(
                     IMessageProvider messageProvider, IValidators validators, ILogger<UserService> logger,
                    IUserDAO userDAO, ICryptoProvider cryptoProvider, IPostBridgeProcessor postBridgeProcessor,
-                    IOtpProcessor otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO) : base(secretQuestionDAO,messageProvider,logger,cryptoProvider)
+                    IOtpProcessor otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO,
+                    IOptions<SystemSettings> settings) : base(secretQuestionDAO,messageProvider,logger,cryptoProvider, userDAO, deviceDAO, settings)
         {
             _userDAO = userDAO;
             _cryptoProvider = cryptoProvider;
@@ -246,8 +248,6 @@ namespace ProjectY.Middleware.Core.Implementations
                     ResponseCodes.DEVICE_DISABLED, _messageProvider.GetMessage(ResponseCodes.DEVICE_DISABLED));
             }
 
-            await _otpService.SendOtpAsync(user.PhoneNumber, OtpPurpose.PASSWORD_RESET);
-
             var questions = await _secretQuestionDAO.FindByCustomerId(user.Id);
             var questionsList = questions.ToList();
 
@@ -264,6 +264,8 @@ namespace ProjectY.Middleware.Core.Implementations
                     Question = questionsList[questionNumber].Question,
                 }
             };
+
+            await _otpService.SendOtpAsync(user.PhoneNumber, OtpPurpose.PASSWORD_RESET);
 
             response.SetPayload(result);
             response.IsSuccessful = true;
@@ -533,5 +535,104 @@ namespace ProjectY.Middleware.Core.Implementations
             response.IsSuccessful = true;
             return response;
         }
+
+        public async Task<PayloadResponse<IEnumerable<GetDevicesResponseDTO>>> GetDevicesAsync(long userId)
+        {
+            var response = new PayloadResponse<IEnumerable<GetDevicesResponseDTO>>(false);
+
+            var devices = await _deviceDAO.FindByUserId(userId);
+
+            List<GetDevicesResponseDTO> getDevicesResponseDTO = new List<GetDevicesResponseDTO>();
+            var deviceResponse = new GetDevicesResponseDTO();
+            
+            foreach (var device in devices)
+            {
+                deviceResponse.DeviceModel = device.Model;
+                getDevicesResponseDTO.Add(deviceResponse);
+            }
+
+            response.IsSuccessful = true;
+            response.SetPayload(getDevicesResponseDTO);
+            return response;
+        }
+
+        public async Task<PayloadResponse<InitiateActivateDeviceResponseDTO>> InitiateActivateDeviceAsync(InitiateActivateDeviceRequestDTO request)
+        {
+            var response = new PayloadResponse<InitiateActivateDeviceResponseDTO>(false);
+
+            //var activateDeviceValidation = await ActivateDeviceCommonValidation<InitiateActivateDeviceRequestDTO>(request);
+            var activateDeviceValidation = await ActivateDeviceCommonValidation(request);
+
+            if (!activateDeviceValidation.IsSuccessful)
+            {
+                return ErrorResponse.Create<PayloadResponse<InitiateActivateDeviceResponseDTO>>(
+                        activateDeviceValidation.FaultType, activateDeviceValidation.Error.ErrorCode, activateDeviceValidation.Error.Description);
+            }
+
+            var validationResult = activateDeviceValidation.GetPayload();
+            var questions = await _secretQuestionDAO.FindByCustomerId(validationResult.user.Id);
+            var questionsList = questions.ToList();
+
+            Random random = new Random();
+            var questionIndex = (random.Next(1, questionsList.Count)) - 1;
+
+            var initiateActivateDeviceResponseDTO = new InitiateActivateDeviceResponseDTO
+            {
+                    QuestionReference = questionsList[questionIndex].QuestionReference,
+                    Question = questionsList[questionIndex].Question
+                
+            };
+
+            await _otpService.SendOtpAsync(validationResult.user.PhoneNumber, OtpPurpose.ADD_DEVICE);
+
+            response.SetPayload(initiateActivateDeviceResponseDTO);
+            response.IsSuccessful = true;
+
+            return response;
+        }
+
+        public async Task<BasicResponse> CompleteActivateDeviceAsync(CompleteActivateDeviceRequestDTO request)
+        {
+            var response = new BasicResponse(false);
+
+            //var activateDeviceValidation = await ActivateDeviceCommonValidation<CompleteActivateDeviceRequestDTO>(request);
+            var activateDeviceValidation = await ActivateDeviceCommonValidation(request);
+
+            if (!activateDeviceValidation.IsSuccessful)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        activateDeviceValidation.FaultType, activateDeviceValidation.Error.ErrorCode, activateDeviceValidation.Error.Description);
+            }
+
+            var validationResult = activateDeviceValidation.GetPayload();
+
+            var validateOTPResponse = await _otpService.ValidateOtpAsync(validationResult.user.PhoneNumber, request.OTP, OtpPurpose.ADD_DEVICE);
+            if (!validateOTPResponse.IsSuccessful)
+            {
+                return validateOTPResponse;
+            };
+
+            var validateAnswerResponse = await ValidateAnswer(request.Answer);
+            if (!validateAnswerResponse.IsSuccessful)
+            {
+                return validateAnswerResponse;
+            }
+
+            var device = new Device
+            {
+                DateCreated = DateTime.UtcNow,
+                DeviceId = request.DeviceId,
+                IsActive = true,
+                UserId = validationResult.user.Id,
+                Model = request.DeviceModel
+            };
+
+            await _deviceDAO.Add(device);
+
+            response.IsSuccessful = true;
+            return response;
+        }
+
+        
     }
 }
