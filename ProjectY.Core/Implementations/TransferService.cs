@@ -71,6 +71,13 @@ namespace ProjectY.Middleware.Core.Implementations
 
             transfer.Id = await _transferDAO.Add(transfer);
 
+            if (string.IsNullOrEmpty(user.Pin))
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                       FaultMode.INVALID_OBJECT_STATE,
+                       ResponseCodes.NO_PIN,
+                       _messageProvider.GetMessage(ResponseCodes.NO_PIN));
+            }
             var verifyPin = await _cryptoProvider.AreEqualAsync(request.Pin, user.Pin, user.PinSalt);
             if (verifyPin)
             {
