@@ -15,5 +15,6 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
         public string MobileNumber { get; set; }
         public string PhoneNumber { get; set; }
         public string Priority { get; set; }
+        public string SourceChannel { get; set; }
     }
 }

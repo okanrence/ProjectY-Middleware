@@ -128,7 +128,7 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
                 RequestedClosureDate = request.RequestedClosureDate,
                 RequestedService = request.RequestedService,
                 SmartCardNumber = request.SmartCardNumber,
-                SourceChannel = request.SourceChannel,
+                SourceChannel = _cmSettings.ComplaintOrigin,
                 SourceEmail = request.SourceEmail,
                 SourceMobile = request.SourceMobile,
                 Title = request.Title,

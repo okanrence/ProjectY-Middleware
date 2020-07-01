@@ -32,7 +32,6 @@ namespace ProjectY.Middleware.Core.ComplaintManagement
         public string RequestedClosureDate { get; set; }
         public string RequestedService { get; set; }
         public string SmartCardNumber { get; set; }
-        public string SourceChannel { get; set; }
         public string SourceEmail { get; set; }
         public string SourceMobile { get; set; }
         public bool MultipleTransactions { get; set; }

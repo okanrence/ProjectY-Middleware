@@ -60,11 +60,6 @@ namespace ProjectY.Middleware.Core.DTOs
                 problemSource = "Preferred Communication Channel";
                 return false;
             }
-            if (string.IsNullOrEmpty(SourceChannel))
-            {
-                problemSource = "Source Channel";
-                return false;
-            }
             if (!string.IsNullOrEmpty(BankUsed) && BankUsed.ToLower() == "firstbank" && string.IsNullOrEmpty(FirstBankBranchCode))
             {
                 problemSource = "First bank branch code";
@@ -153,12 +148,6 @@ namespace ProjectY.Middleware.Core.DTOs
         High = 1,
         Normal,
         Low
-    }
-
-    public enum SourceChannelEnum
-    {
-        ATM = 1,
-        POS, BRANCH, ONLINEBANKING,MOBILEBANKING, EMAIL, PHONEALL, SMS, CONTACTCENTER, LIVECHAT, USSD, QRCODE, FIRSTMONIE, KIOSK
     }
 
     public enum RequestedServiceEnum
