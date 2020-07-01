@@ -53,7 +53,7 @@ namespace ProjectY.Middleware.Core.DTOs
 
 
 
-        public const string GENERAL_ERROR = "E099";
+        public const string GENERAL_ERROR = "E999";
 
 
     }

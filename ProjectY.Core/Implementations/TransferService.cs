@@ -75,8 +75,8 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 return ErrorResponse.Create<BasicResponse>(
                        FaultMode.INVALID_OBJECT_STATE,
-                       ResponseCodes.INCORRECT_TRANSACTION_PIN,
-                       _messageProvider.GetMessage(ResponseCodes.INCORRECT_TRANSACTION_PIN));
+                       ResponseCodes.NO_PIN,
+                       _messageProvider.GetMessage(ResponseCodes.NO_PIN));
             }
             var verifyPin = await _cryptoProvider.AreEqualAsync(request.Pin, user.Pin, user.PinSalt);
             if (verifyPin)

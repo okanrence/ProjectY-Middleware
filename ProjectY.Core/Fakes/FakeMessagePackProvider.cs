@@ -47,8 +47,8 @@ namespace ProjectY.Middleware.Core.Fakes
                     ["E016"] = "Profile is locked. Please call contact center",
                     ["E017"] = "Profile is disabled, Please call contact center",
                     ["E018"] = "New device detected. Please register device to continue",
-                    ["E019"] = "Device limit has been reached for this user",
-                    ["E020"] = "This device has not been registered to this user",
+                    ["E019"] = "Device limit has been reached for your profile",
+                    ["E020"] = "This device has not been registered to your profile",
                     ["E021"] = "This device is has been disabled",
                     ["E022"] = "This device is already registered to another user",
                     ["E023"] = "Answer is incorrect",
@@ -57,7 +57,7 @@ namespace ProjectY.Middleware.Core.Fakes
                     ["E026"] = "No matching cards.",
                     ["E027"] = "Seems this account is invalid. Please check and try again.",
                     ["E028"] = "We love you, but this account is not allowed",
-                    ["E029"] = "Sorry we could not locate this reques",
+                    ["E029"] = "Sorry we could not locate this request",
                     ["E030"] = "This request is status inconsistent",
                     ["E031"] = "User profile not found",
                     ["E032"] = "This request is mismatched",
@@ -70,12 +70,13 @@ namespace ProjectY.Middleware.Core.Fakes
                     ["E039"] = "The beneficiary was not found",
                     ["E040"] = "The complaint was not found",
                     ["E041"] = "Account does not belong to this customer",
-                    ["E042"] = "No email profiled for user",
+                    ["E042"] = "No email profiled for you",
+                    ["E043"] = "No pin configured for your profile yet.",
 
 
 
 
-                    ["E999"] = "An error occured while processing this request",
+                    ["E999"] = "Opps, something went wrong. This is on us, please try again",
                     
                 },
 
