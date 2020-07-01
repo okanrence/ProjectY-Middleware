@@ -26,6 +26,7 @@ using Newtonsoft.Json.Converters;
 using ProjectY.Middleware.Core.FIP;
 using ProjectY.Middleware.Core.ComplaintManagement;
 using ProjectY.Middleware.Core.EmailSender;
+using ProjectY.Middleware.Core.StatementProcessor;
 
 namespace ProjectY.Client
 {
@@ -85,19 +86,20 @@ namespace ProjectY.Client
             services.AddScoped<IAccountOpeningProcessor, FakeAccountOpeningProvider>();
             services.AddScoped<IFipProcessor, FakeFipProcessor>();
             services.AddScoped<ISmsProcessor, FakeSmsSender>();
-           // services.AddScoped<IEmailSender, FakeEmailSender>();
+          //  services.AddScoped<IEmailProcessor, FakeEmailSender>();
+            services.AddScoped<IStatementProcessor, FakeStatementProcessor>();
 
             //Concretes
-            //services.AddScoped<IPostBridgeProvider, PostBridgeProvider>();
+            //services.AddScoped<IPostBridgeProcessor, PostBridgeProvider>();
             //services.AddScoped<IMessagePackProvider, MessagePackProvider>();
-            //services.AddScoped<IBvnServiceProvider, BvnServiceProvider>();
-            //services.AddScoped<IBankServiceProvider, BankServiceClient>();
+            //services.AddScoped<IBvnProcessor, BvnServiceProvider>();
+            //services.AddScoped<IBankingServicesProcessor, BankServiceClient>();
             //services.AddScoped<ICodeGenerator, CodeGenerator>();
-            //services.AddScoped<IAccountOpeningProvider, AccountOpeningProvider>();
-            //services.AddScoped<INotifier, Notifier>();
-            //services.AddScoped<IFipServiceProvider, FipServiceProvider>();
-            //services.AddScoped<ISmsProvider, SmsService>();
+            //services.AddScoped<IAccountOpeningProcessor, AccountOpeningProvider>();
+            //services.AddScoped<IFipProcessor, FipServiceProvider>();
+            //services.AddScoped<ISmsProcessor, SmsService>();
             services.AddScoped<IEmailProcessor, EmailSender>();
+            //services.AddScoped<IStatementProcessor, StatementProcessor>();
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");
             services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));

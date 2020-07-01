@@ -49,6 +49,7 @@ namespace ProjectY.Middleware.Core.DTOs
         public const string COMPLAINT_NOT_FOUND = "E040";
         public const string ACCOUNT_CUSTOMER_MISMATCH = "E041";
         public const string NO_EMAIL = "E042";
+        public const string NO_PIN = "E043";
 
 
 
