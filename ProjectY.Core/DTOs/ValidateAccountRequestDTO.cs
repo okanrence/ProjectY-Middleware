@@ -4,7 +4,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
-    public class ValidateAccountRequestDTO : BaseCardDTO
+    public class ValidateAccountRequestDTO : CardValidationDTO
     {
         public string AccountNumber { get; set; }
 

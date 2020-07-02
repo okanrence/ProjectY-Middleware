@@ -17,23 +17,16 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ILogger<CommonServices> _logger;
         private readonly ICryptoProvider _cryptoProvider;
         private readonly ISecretQuestionDAO _secretQuestionDAO;
-        private readonly IUserDAO _userDAO;
-        private readonly IDeviceDAO _deviceDAO;
-        private readonly SystemSettings _settings;
         IMessageProvider _messageProvider;
 
         public CommonServices(ISecretQuestionDAO secretQuestionDAO, IMessageProvider messageProvider, 
-                ILogger<CommonServices> logger, ICryptoProvider cryptoProvider, IUserDAO userDAO, IDeviceDAO deviceDAO,
-                IOptions<SystemSettings> settings
+                ILogger<CommonServices> logger, ICryptoProvider cryptoProvider
             )
         {
             _secretQuestionDAO = secretQuestionDAO;
             _messageProvider = messageProvider;
             _logger = logger;
             _cryptoProvider = cryptoProvider;
-            _userDAO = userDAO;
-            _deviceDAO = deviceDAO;
-            _settings = settings.Value;
         }
 
         public async Task<BasicResponse> ValidateAnswer(AnswerDTO request)
@@ -64,44 +57,22 @@ namespace ProjectY.Middleware.Core.Implementations
 
         }
 
-        public async Task<PayloadResponse<BaseActivateDeviceResponseDTO>> ActivateDeviceCommonValidation<U>(U request) where U : BaseActivateDeviceRequestDTO
+        public async Task<QuestionDTO> GetSecretQuestion(long userId)
         {
-            var response = new PayloadResponse<BaseActivateDeviceResponseDTO>(false);
-            if (!request.IsValid(out var sourceModel))
+            var questions = await _secretQuestionDAO.FindByCustomerId(userId);
+            var questionsList = questions.ToList();
+
+            Random random = new Random();
+            var questionIndex = (random.Next(1, questionsList.Count)) - 1;
+
+            var questionDTO = new QuestionDTO
             {
-                return ErrorResponse.Create<PayloadResponse<BaseActivateDeviceResponseDTO>>(
-                        FaultMode.CLIENT_INVALID_ARGUMENT,
-                        ResponseCodes.INVALID_INPUT_PARAMETER,
-                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+                QuestionReference = questionsList[questionIndex].QuestionReference,
+                Question = questionsList[questionIndex].Question
+
             };
 
-            var user = await _userDAO.FindByUsername(request.UserName);
-            if (user == null)
-            {
-                return ErrorResponse.Create<PayloadResponse<BaseActivateDeviceResponseDTO>>(
-                        FaultMode.REQUESTED_ENTITY_NOT_FOUND,
-                        ResponseCodes.USER_NOT_FOUND,
-                        $"{_messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND)}");
-            }
-
-            var device = await _deviceDAO.Find(request.DeviceId);
-            if (device?.User?.Username == request.UserName)
-            {
-                return ErrorResponse.Create<PayloadResponse<BaseActivateDeviceResponseDTO>>(FaultMode.INVALID_OBJECT_STATE,
-                ResponseCodes.USER_DEVICE_ALREADY, _messageProvider.GetMessage(ResponseCodes.USER_DEVICE_ALREADY));
-            }
-
-            var numberOfDeviceAdded = await _deviceDAO.CountAssignedDevices(user.Id);
-            if (numberOfDeviceAdded! < _settings.DeviceCount)
-            {
-                return ErrorResponse.Create<PayloadResponse<BaseActivateDeviceResponseDTO>>(FaultMode.LIMIT_EXCEEDED,
-                ResponseCodes.DEVICE_LIMIT_REACHED, _messageProvider.GetMessage(ResponseCodes.DEVICE_LIMIT_REACHED));
-            }
-
-            var payload = new BaseActivateDeviceResponseDTO { user = user, device = device };
-            response.IsSuccessful = true;
-            response.SetPayload(payload);
-            return response;
+            return questionDTO;
         }
     }
 }

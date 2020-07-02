@@ -4,7 +4,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
-    public class InitiateActivateDeviceResponseDTO : QuestionDTO
+    public class InitiateDeviceActivationResponseDTO : QuestionDTO
     {
     }
 }

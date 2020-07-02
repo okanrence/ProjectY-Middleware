@@ -5,7 +5,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
-    public class BaseCardDTO
+    public class CardValidationDTO
     {
         public string CardPanPrefix { get; set; }
         public string CardPanSuffix { get; set; }

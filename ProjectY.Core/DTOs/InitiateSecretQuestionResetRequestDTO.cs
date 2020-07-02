@@ -5,20 +5,26 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
-    public class InitiateSecretQuestionResetRequestDTO : BaseCardDTO
+    public class InitiateSecretQuestionResetRequestDTO : CardValidationDTO
     {
+        public string UserName { get; set; }
         public string DeviceId { get; set; }
 
-        public new bool IsValid(out string sourceModel)
+        public new bool IsValid(out string problemSource)
         {
-            
-            if (string.IsNullOrEmpty(DeviceId))
+            problemSource = string.Empty;
+
+            if (string.IsNullOrEmpty(UserName))
             {
-                sourceModel = "Device Id";
+                problemSource = "User Name";
                 return false;
             }
-
-            return base.IsValid(out sourceModel);
+            if (string.IsNullOrEmpty(DeviceId))
+            {
+                problemSource = "Device Id";
+                return false;
+            }
+            return base.IsValid(out problemSource);
         }
     }
 }

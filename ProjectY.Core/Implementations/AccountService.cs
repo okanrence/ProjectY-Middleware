@@ -21,14 +21,12 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IMessageProvider _messageProvider;
         private readonly ILogger<AccountService> _logger;
         private readonly IUserDAO _userDAO;
-        private readonly ISecretQuestionDAO _secretQuestionDAO;
-        private readonly ICryptoProvider _cryptoProvider;
 
         public AccountService(
             IBankingServicesProcessor bankServiceProvider, IOptions<SystemSettings> settingsProvider, IAccountExclusionDAO accountExclusionDAO, 
             IStatementProcessor statementProcessor, IMessageProvider messageProvider, ILogger<AccountService> logger, IUserDAO userDAO, 
-            ISecretQuestionDAO secretQuestionDAO, ICryptoProvider cryptoProvider, IDeviceDAO deviceDAO, IOptions<SystemSettings> settings
-            ) : base(secretQuestionDAO, messageProvider, logger, cryptoProvider, userDAO, deviceDAO, settings)
+            ISecretQuestionDAO secretQuestionDAO, ICryptoProvider cryptoProvider
+            ) : base(secretQuestionDAO, messageProvider, logger, cryptoProvider)
         {
             _bankServiceProvider = bankServiceProvider;
             _accountExclusionDAO = accountExclusionDAO;
@@ -37,8 +35,6 @@ namespace ProjectY.Middleware.Core.Implementations
             _messageProvider = messageProvider;
             _logger = logger;
             _userDAO = userDAO;
-            _secretQuestionDAO = secretQuestionDAO;
-            _cryptoProvider = cryptoProvider;
         }
 
         public async Task<BasicResponse> AddExclusionAsync(AccountExclusionRequestDTO request, long userId)

@@ -218,7 +218,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> InitiateActivateDevice([FromBody] InitiateActivateDeviceRequestDTO request)
+        public async Task<IActionResult> InitiateActivateDevice([FromBody] InitiateDeviceActivationRequestDTO request)
         {
             var result = await _service.InitiateActivateDeviceAsync(request);
             if (!result.IsSuccessful)
@@ -238,7 +238,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> CompleteActivateDevice([FromBody] CompleteActivateDeviceRequestDTO request)
+        public async Task<IActionResult> CompleteActivateDevice([FromBody] CompleteDeviceActivationRequestDTO request)
         {
             var result = await _service.CompleteActivateDeviceAsync(request);
             if (!result.IsSuccessful)

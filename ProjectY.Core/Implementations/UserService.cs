@@ -24,12 +24,13 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ISecretQuestionDAO _secretQuestionDAO;
         private readonly IDeviceDAO _deviceDAO;
         private readonly IPostBridgeProcessor _postBridgeProvider;
+        private readonly SystemSettings _settings;
 
         public UserService(
                     IMessageProvider messageProvider, IValidators validators, ILogger<UserService> logger,
                    IUserDAO userDAO, ICryptoProvider cryptoProvider, IPostBridgeProcessor postBridgeProcessor,
                     IOtpProcessor otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO,
-                    IOptions<SystemSettings> settings) : base(secretQuestionDAO,messageProvider,logger,cryptoProvider, userDAO, deviceDAO, settings)
+                    IOptions<SystemSettings> settings) : base(secretQuestionDAO, messageProvider, logger, cryptoProvider)
         {
             _userDAO = userDAO;
             _cryptoProvider = cryptoProvider;
@@ -40,6 +41,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _secretQuestionDAO = secretQuestionDAO;
             _deviceDAO = deviceDAO;
             _postBridgeProvider = postBridgeProcessor;
+            _settings = settings.Value;
         }
 
         public async Task<BasicResponse> AddPinAsync(long userId, CreatePinDTO request)
@@ -248,20 +250,15 @@ namespace ProjectY.Middleware.Core.Implementations
                     ResponseCodes.DEVICE_DISABLED, _messageProvider.GetMessage(ResponseCodes.DEVICE_DISABLED));
             }
 
-            var questions = await _secretQuestionDAO.FindByCustomerId(user.Id);
-            var questionsList = questions.ToList();
-
-            Random random = new Random();
-            var questionNumber = (random.Next(1, questionsList.Count)) - 1;
-
-
+            var question = await GetSecretQuestion(user.Id);
+           
             var result = new InitiatePasswordResetResponseDTO
             {
                 PhoneNumber = user.PhoneNumber,
                 Question = new QuestionDTO()
                 {
-                    QuestionReference = questionsList[questionNumber].QuestionReference,
-                    Question = questionsList[questionNumber].Question,
+                    QuestionReference = question.QuestionReference,
+                    Question = question.Question,
                 }
             };
 
@@ -354,18 +351,14 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var user = await _userDAO.Find(userId);
 
-            var questions = await _secretQuestionDAO.FindByCustomerId(user.Id);
-            var questionsList = questions.ToList();
-
-            Random random = new Random();
-            var questionIndex = (random.Next(1, questionsList.Count)) - 1;
+            var question = await GetSecretQuestion(user.Id);
 
             var initiatePinResetResponseDTO = new InitiatePinResetResponseDTO
             {
                 Question = new QuestionDTO()
                 {
-                    QuestionReference = questionsList[questionIndex].QuestionReference,
-                    Question = questionsList[questionIndex].Question
+                    QuestionReference = question.QuestionReference,
+                    Question = question.Question
                 }
             };
 
@@ -433,14 +426,22 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            var device = await _deviceDAO.Find(request.DeviceId);
-            if (device?.User == null)
+            var user = await _userDAO.FindByUsername(request.UserName);
+            if (user == null)
             {
-                //If the device is not tied to any user it cant be used to change secrete question.
+                return ErrorResponse.Create<PayloadResponse<InitiateDeviceActivationResponseDTO>>(
+                        FaultMode.REQUESTED_ENTITY_NOT_FOUND,
+                        ResponseCodes.USER_NOT_FOUND,
+                        $"{_messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND)}");
+            }
+
+            var device = await _deviceDAO.Find(request.DeviceId);
+            if (device?.User == null || device.UserId != user.Id)
+            {
+                //If the device is not tied to any user it cant be used to change secret question.
                 return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(FaultMode.UNAUTHORIZED,
                                  ResponseCodes.DEVICE_MISMATCH, _messageProvider.GetMessage(ResponseCodes.DEVICE_MISMATCH));
             }
-
             if (!device.IsActive)
             {
                 return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(FaultMode.UNAUTHORIZED,
@@ -556,34 +557,44 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<InitiateActivateDeviceResponseDTO>> InitiateActivateDeviceAsync(InitiateActivateDeviceRequestDTO request)
+        public async Task<PayloadResponse<InitiateDeviceActivationResponseDTO>> InitiateDeviceActivationAsync(InitiateDeviceActivationRequestDTO request)
         {
-            var response = new PayloadResponse<InitiateActivateDeviceResponseDTO>(false);
+            var response = new PayloadResponse<InitiateDeviceActivationResponseDTO>(false);
 
-            //var activateDeviceValidation = await ActivateDeviceCommonValidation<InitiateActivateDeviceRequestDTO>(request);
-            var activateDeviceValidation = await ActivateDeviceCommonValidation(request);
-
-            if (!activateDeviceValidation.IsSuccessful)
+            if (!request.IsValid(out var sourceModel))
             {
-                return ErrorResponse.Create<PayloadResponse<InitiateActivateDeviceResponseDTO>>(
-                        activateDeviceValidation.FaultType, activateDeviceValidation.Error.ErrorCode, activateDeviceValidation.Error.Description);
-            }
-
-            var validationResult = activateDeviceValidation.GetPayload();
-            var questions = await _secretQuestionDAO.FindByCustomerId(validationResult.user.Id);
-            var questionsList = questions.ToList();
-
-            Random random = new Random();
-            var questionIndex = (random.Next(1, questionsList.Count)) - 1;
-
-            var initiateActivateDeviceResponseDTO = new InitiateActivateDeviceResponseDTO
-            {
-                    QuestionReference = questionsList[questionIndex].QuestionReference,
-                    Question = questionsList[questionIndex].Question
-                
+                return ErrorResponse.Create<PayloadResponse<InitiateDeviceActivationResponseDTO>>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            await _otpService.SendOtpAsync(validationResult.user.PhoneNumber, OtpPurpose.ADD_DEVICE);
+            var user = await _userDAO.FindByUsername(request.UserName);
+            if (user == null)
+            {
+                return ErrorResponse.Create<PayloadResponse<InitiateDeviceActivationResponseDTO>>(
+                        FaultMode.REQUESTED_ENTITY_NOT_FOUND,
+                        ResponseCodes.USER_NOT_FOUND,
+                        $"{_messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND)}");
+            }
+
+            var deviceActivationValidation = await DeviceActivationCommonValidation(request.DeviceId, user.Id);
+
+            if (!deviceActivationValidation.IsSuccessful)
+            {
+                return ErrorResponse.Create<PayloadResponse<InitiateDeviceActivationResponseDTO>>(
+                        deviceActivationValidation.FaultType, deviceActivationValidation.Error.ErrorCode, deviceActivationValidation.Error.Description);
+            }
+
+            var question = await GetSecretQuestion(user.Id);
+
+            var initiateActivateDeviceResponseDTO = new InitiateDeviceActivationResponseDTO
+            {
+                    QuestionReference = question.QuestionReference,
+                    Question = question.Question               
+            };
+
+            await _otpService.SendOtpAsync(user.PhoneNumber, OtpPurpose.ADD_DEVICE);
 
             response.SetPayload(initiateActivateDeviceResponseDTO);
             response.IsSuccessful = true;
@@ -591,22 +602,36 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<BasicResponse> CompleteActivateDeviceAsync(CompleteActivateDeviceRequestDTO request)
+        public async Task<BasicResponse> CompleteDeviceActivationAsync(CompleteDeviceActivationRequestDTO request)
         {
             var response = new BasicResponse(false);
 
-            //var activateDeviceValidation = await ActivateDeviceCommonValidation<CompleteActivateDeviceRequestDTO>(request);
-            var activateDeviceValidation = await ActivateDeviceCommonValidation(request);
-
-            if (!activateDeviceValidation.IsSuccessful)
+            if (!request.IsValid(out var sourceModel))
             {
                 return ErrorResponse.Create<BasicResponse>(
-                        activateDeviceValidation.FaultType, activateDeviceValidation.Error.ErrorCode, activateDeviceValidation.Error.Description);
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+            };
+
+            var user = await _userDAO.FindByUsername(request.UserName);
+            if (user == null)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.REQUESTED_ENTITY_NOT_FOUND,
+                        ResponseCodes.USER_NOT_FOUND,
+                        $"{_messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND)}");
             }
 
-            var validationResult = activateDeviceValidation.GetPayload();
+            var deviceActivationValidation = await DeviceActivationCommonValidation(request.DeviceId, user.Id);
 
-            var validateOTPResponse = await _otpService.ValidateOtpAsync(validationResult.user.PhoneNumber, request.OTP, OtpPurpose.ADD_DEVICE);
+            if (!deviceActivationValidation.IsSuccessful)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        deviceActivationValidation.FaultType, deviceActivationValidation.Error.ErrorCode, deviceActivationValidation.Error.Description);
+            }
+
+            var validateOTPResponse = await _otpService.ValidateOtpAsync(user.PhoneNumber, request.OTP, OtpPurpose.ADD_DEVICE);
             if (!validateOTPResponse.IsSuccessful)
             {
                 return validateOTPResponse;
@@ -623,7 +648,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 DateCreated = DateTime.UtcNow,
                 DeviceId = request.DeviceId,
                 IsActive = true,
-                UserId = validationResult.user.Id,
+                UserId = user.Id,
                 Model = request.DeviceModel
             };
 
@@ -633,6 +658,26 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        
+        private async Task<BasicResponse> DeviceActivationCommonValidation(string deviceId, long userId)
+        {
+            var response = new BasicResponse(false);
+
+            var device = await _deviceDAO.Find(deviceId);
+            if (device?.UserId == userId)
+            {
+                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE,
+                ResponseCodes.USER_DEVICE_ALREADY, _messageProvider.GetMessage(ResponseCodes.USER_DEVICE_ALREADY));
+            }
+
+            var numberOfDeviceAdded = await _deviceDAO.CountAssignedDevices(userId);
+            if (numberOfDeviceAdded! < _settings.DeviceCount)
+            {
+                return ErrorResponse.Create<BasicResponse>(FaultMode.LIMIT_EXCEEDED,
+                ResponseCodes.DEVICE_LIMIT_REACHED, _messageProvider.GetMessage(ResponseCodes.DEVICE_LIMIT_REACHED));
+            }
+
+            response.IsSuccessful = true;
+            return response;
+        }
     }
 }

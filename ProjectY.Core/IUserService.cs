@@ -19,7 +19,7 @@ namespace ProjectY.Middleware.Core
         Task<BasicResponse> InitiateSecreteQuestionResetAsync(InitiateSecretQuestionResetRequestDTO request);
         Task<BasicResponse> CompleteSecreteQuestionResetAsync(CompleteSecretQuestionResetRequestDTO request);
         Task<PayloadResponse<IEnumerable<GetDevicesResponseDTO>>> GetDevicesAsync(long userId);
-        Task<PayloadResponse<InitiateActivateDeviceResponseDTO>> InitiateActivateDeviceAsync(InitiateActivateDeviceRequestDTO request);
-        Task<BasicResponse> CompleteActivateDeviceAsync(CompleteActivateDeviceRequestDTO request);
+        Task<PayloadResponse<InitiateDeviceActivationResponseDTO>> InitiateDeviceActivationAsync(InitiateDeviceActivationRequestDTO request);
+        Task<BasicResponse> CompleteDeviceActivationAsync(CompleteDeviceActivationRequestDTO request);
     }
 }

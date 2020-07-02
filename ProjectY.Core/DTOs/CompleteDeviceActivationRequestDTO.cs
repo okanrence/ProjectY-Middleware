@@ -4,13 +4,27 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
-    public class CompleteActivateDeviceRequestDTO : BaseActivateDeviceRequestDTO
+    public class CompleteDeviceActivationRequestDTO
     {
+        public string UserName { get; set; }
+        public string DeviceId { get; set; }
         public string DeviceModel { get; set; }
         public AnswerDTO Answer { get; set; }
         public string OTP { get; set; }
-        public new bool IsValid(out string sourceModel)
+        public bool IsValid(out string sourceModel)
         {
+            sourceModel = string.Empty;
+
+            if (string.IsNullOrEmpty(UserName))
+            {
+                sourceModel = "User Name";
+                return false;
+            }
+            if (string.IsNullOrEmpty(DeviceId))
+            {
+                sourceModel = "Device Id";
+                return false;
+            }
             if (string.IsNullOrEmpty(DeviceModel))
             {
                 sourceModel = "Device Model";
@@ -26,7 +40,7 @@ namespace ProjectY.Middleware.Core.DTOs
                 return false;
             }
 
-            return base.IsValid(out sourceModel);
+            return true;
         }
     }
 }
