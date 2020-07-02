@@ -537,7 +537,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<IEnumerable<GetDevicesResponseDTO>>> GetDevicesAsync(long userId)
+        public async Task<PayloadResponse<IEnumerable<GetDevicesResponseDTO>>> GetDevicesAsync(long userId, string deviceId)
         {
             var response = new PayloadResponse<IEnumerable<GetDevicesResponseDTO>>(false);
 
@@ -549,6 +549,9 @@ namespace ProjectY.Middleware.Core.Implementations
             foreach (var device in devices)
             {
                 deviceResponse.DeviceModel = device.Model;
+                deviceResponse.DeviceId = device.DeviceId;
+                deviceResponse.IsCurrentlyLoggedIn = device.DeviceId == deviceId ? true : false;
+
                 getDevicesResponseDTO.Add(deviceResponse);
             }
 

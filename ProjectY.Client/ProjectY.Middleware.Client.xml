@@ -253,14 +253,14 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.InitiateActivateDevice(ProjectY.Middleware.Core.DTOs.InitiateActivateDeviceRequestDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.InitiateActivateDevice(ProjectY.Middleware.Core.DTOs.InitiateDeviceActivationRequestDTO)">
             <summary>
             Initiate Device Activation
             </summary>
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.CompleteActivateDevice(ProjectY.Middleware.Core.DTOs.CompleteActivateDeviceRequestDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.CompleteActivateDevice(ProjectY.Middleware.Core.DTOs.CompleteDeviceActivationRequestDTO)">
             <summary>
             Complete Device Activation
             </summary>

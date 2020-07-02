@@ -200,7 +200,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> GetDevices([FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.GetDevicesAsync(user.UserId);
+            var result = await _service.GetDevicesAsync(user.UserId, user.DeviceId);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -220,7 +220,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> InitiateActivateDevice([FromBody] InitiateDeviceActivationRequestDTO request)
         {
-            var result = await _service.InitiateActivateDeviceAsync(request);
+            var result = await _service.InitiateDeviceActivationAsync(request);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -240,7 +240,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> CompleteActivateDevice([FromBody] CompleteDeviceActivationRequestDTO request)
         {
-            var result = await _service.CompleteActivateDeviceAsync(request);
+            var result = await _service.CompleteDeviceActivationAsync(request);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);

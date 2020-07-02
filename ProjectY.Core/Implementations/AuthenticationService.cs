@@ -193,7 +193,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             response.IsSuccessful = true;
 
-            response.SetPayload(new AuthenticatedUserDTO() { UserId = session.UserId });
+            response.SetPayload(new AuthenticatedUserDTO() { UserId = session.UserId, DeviceId = session.DeviceId });
             return response;
         }
     }
