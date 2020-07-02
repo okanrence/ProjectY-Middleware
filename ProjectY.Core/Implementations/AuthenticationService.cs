@@ -20,7 +20,6 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ISessionDAO _sessionDAO;
         private readonly SystemSettings _settings;
         private readonly ILogger<AuthenticationService> _logger;
-        private const int DEVICE_COUNT = 2;//TODO: Move to external source
 
         public AuthenticationService(IUserDAO userDAO,
                                       ICryptoProvider cryptoProvider, ILogger<AuthenticationService> logger,
@@ -90,6 +89,7 @@ namespace ProjectY.Middleware.Core.Implementations
                     ResponseCodes.INVALID_LOGIN_DETAILS,
                     $"{_messageProvider.GetMessage(ResponseCodes.INVALID_LOGIN_DETAILS)}");
             }
+
             //Commented on request of the tester.
             //var device = await _deviceDAO.Find(request.DeviceId);
             //if (device != null)
@@ -122,6 +122,7 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 UserId = user.Id,
                 AuthToken = Guid.NewGuid().ToString(),
+                DeviceId = request.DeviceId,
                 DateCreated = DateTime.Now
             };
             var lastLoginDate = user.LastLogin;
@@ -161,9 +162,9 @@ namespace ProjectY.Middleware.Core.Implementations
         private async Task<PayloadResponse<LoginResponseDTO>> AddDeviceIfAllowed(long userId)
         {
             var deviceCount = await _deviceDAO.CountAssignedDevices(userId);
-            if (deviceCount < DEVICE_COUNT)
+            if (deviceCount < _settings.DeviceCount)
             {
-                return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(FaultMode.INVALID_OBJECT_STATE,
+                return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(FaultMode.UNAUTHORIZED,
                     ResponseCodes.NEW_DEVICE_DETECTED, _messageProvider.GetMessage(ResponseCodes.NEW_DEVICE_DETECTED));
             }
             else

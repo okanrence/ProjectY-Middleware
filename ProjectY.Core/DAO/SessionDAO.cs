@@ -21,12 +21,14 @@ namespace ProjectY.Middleware.Core.DAO
                             (
                              UserId,
                              AuthToken,
+                             DeviceId,
                              DateCreated
                             )
                             VALUES
                              (
                               @UserId,
                               @AuthToken,
+                              @DeviceId,
                               @DateCreated
                              );
                              SELECT SCOPE_IDENTITY()";

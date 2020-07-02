@@ -188,5 +188,64 @@ namespace ProjectY.Middleware.Client.Controllers
             }
             return Ok();
         }
+
+        /// <summary>
+        /// Get the list of devices profiled to a user
+        /// </summary>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        [HttpGet("devices")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> GetDevices([FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.GetDevicesAsync(user.UserId);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+        }
+
+        /// <summary>
+        /// Initiate Device Activation
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPost("device/activate")]
+        [ProducesResponseType(typeof(InitiatePinResetResponseDTO), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> InitiateActivateDevice([FromBody] InitiateActivateDeviceRequestDTO request)
+        {
+            var result = await _service.InitiateActivateDeviceAsync(request);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+        }
+
+        /// <summary>
+        /// Complete Device Activation
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPut("device/activate")]
+        [ProducesResponseType(typeof(InitiatePinResetResponseDTO), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> CompleteActivateDevice([FromBody] CompleteActivateDeviceRequestDTO request)
+        {
+            var result = await _service.CompleteActivateDeviceAsync(request);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok();
+        }
     }
 }

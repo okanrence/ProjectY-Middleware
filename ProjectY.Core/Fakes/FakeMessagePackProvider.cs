@@ -47,7 +47,7 @@ namespace ProjectY.Middleware.Core.Fakes
                     ["E016"] = "Profile is locked. Please call contact center",
                     ["E017"] = "Profile is disabled, Please call contact center",
                     ["E018"] = "New device detected. Please register device to continue",
-                    ["E019"] = "Device limit has been reached for this user",
+                    ["E019"] = "Sorry your allowable device limit has been reached.",
                     ["E020"] = "This device has not been registered to this user",
                     ["E021"] = "This device is has been disabled",
                     ["E022"] = "This device is already registered to another user",
@@ -71,6 +71,7 @@ namespace ProjectY.Middleware.Core.Fakes
                     ["E040"] = "The complaint was not found",
                     ["E041"] = "Account does not belong to this customer",
                     ["E042"] = "No email profiled for user",
+                    ["E043"] = "This device already belongs to this user.",
 
 
 
