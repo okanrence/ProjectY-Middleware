@@ -14,5 +14,6 @@ namespace ProjectY.Middleware.Core.DAO
         Task<IEnumerable<Device>> FindByUserId(long userId);
         Task<bool> IsAvailable(string deviceID);
         Task<int> CountAssignedDevices(long userId);
+        Task Delete(string deviceId);
     }
 }

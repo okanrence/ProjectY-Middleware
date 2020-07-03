@@ -18,9 +18,9 @@ namespace ProjectY.Middleware.Core.DAO
 
         public async Task Add(Device device)
         {
-            string sql = @"INSERT INTO Devices (UserId, DeviceId, Model, IsActive, DateCreated) 
+            string sql = @"INSERT INTO Devices (UserId, DeviceId, Model, DateCreated) 
                         Values 
-                            (@UserId, @DeviceId, @Model, @IsActive, @DateCreated)";
+                            (@UserId, @DeviceId, @Model, @DateCreated)";
          
             await _dbConnection.ExecuteAsync(sql, device, UnitOfWorkSession?.GetDbTransaction());
         }
@@ -43,7 +43,6 @@ namespace ProjectY.Middleware.Core.DAO
             string sql = @"UPDATE Devices SET 
                             UserId = @UserId,
                             Model = @Model, 
-                            IsActive = @IsActive
                            WHERE ID = @ID";
             await _dbConnection.ExecuteAsync(sql, device, UnitOfWorkSession?.GetDbTransaction());
         }
@@ -52,6 +51,12 @@ namespace ProjectY.Middleware.Core.DAO
         {
             return await _dbConnection.QueryAsync<Device>("Select * from Devices where UserId = @UserId",
                                                                     new Device { UserId = userId });
+        }
+
+        public async Task Delete(string deviceId)
+        {
+            var sql = "Delete from Devices where DeviceId = @DeviceId";
+            await _dbConnection.ExecuteAsync(sql, new Device { DeviceId = deviceId}, UnitOfWorkSession?.GetDbTransaction());
         }
 
         public async Task<bool> IsAvailable(string deviceID)
@@ -63,7 +68,7 @@ namespace ProjectY.Middleware.Core.DAO
 
         public async Task<int> CountAssignedDevices(long userId)
         {
-            var query = "SELECT COUNT(id) FROM Devices WHERE UserId = @userId and IsActive = 1";
+            var query = "SELECT COUNT(id) FROM Devices WHERE UserId = @userId";
             return await _dbConnection.ExecuteScalarAsync<int>(query, new { userId });
         }
     }

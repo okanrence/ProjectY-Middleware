@@ -21,5 +21,7 @@ namespace ProjectY.Middleware.Core
         Task<PayloadResponse<IEnumerable<GetDevicesResponseDTO>>> GetDevicesAsync(long userId, string deviceId);
         Task<PayloadResponse<InitiateDeviceActivationResponseDTO>> InitiateDeviceActivationAsync(InitiateDeviceActivationRequestDTO request);
         Task<BasicResponse> CompleteDeviceActivationAsync(CompleteDeviceActivationRequestDTO request);
+        Task<PayloadResponse<InitiateDeviceReleaseResponseDTO>> InitiateDeviceReleaseAsync(InitiateDeviceReleaseRequestDTO request, AuthenticatedUserDTO user);
+        Task<BasicResponse> CompleteDeviceReleaseAsync(CompleteDeviceReleaseRequestDTO request, AuthenticatedUserDTO user);
     }
 }
