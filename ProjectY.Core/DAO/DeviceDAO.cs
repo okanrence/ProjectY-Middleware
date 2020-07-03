@@ -42,7 +42,7 @@ namespace ProjectY.Middleware.Core.DAO
         {
             string sql = @"UPDATE Devices SET 
                             UserId = @UserId,
-                            Model = @Model, 
+                            Model = @Model
                            WHERE ID = @ID";
             await _dbConnection.ExecuteAsync(sql, device, UnitOfWorkSession?.GetDbTransaction());
         }
