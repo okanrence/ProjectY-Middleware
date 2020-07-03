@@ -10,7 +10,6 @@ CREATE TABLE [dbo].[Devices](
 	[Id] [bigint] IDENTITY(1,1) NOT NULL,
 	[deviceId] [nvarchar](100) NOT NULL,
 	[model] [nvarchar](50) NULL,
-	[isactive] [bit] NOT NULL,
 	[UserId] [bigint] NULL,
 	[datecreated] [datetime] NOT NULL,
 PRIMARY KEY CLUSTERED 
@@ -20,5 +19,3 @@ PRIMARY KEY CLUSTERED
 ) ON [PRIMARY]
 GO
 
-
-GO

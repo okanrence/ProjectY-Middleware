@@ -134,7 +134,6 @@ namespace ProjectY.Middleware.Core.Fakes
             {
                 DateCreated = DateTime.UtcNow,
                 DeviceId = "ABCD123456",
-                IsActive = true,
                 UserId = 1,
                 Model = "Nokia"
             };

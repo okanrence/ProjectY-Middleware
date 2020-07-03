@@ -51,6 +51,9 @@ namespace ProjectY.Middleware.Core.DTOs
         public const string NO_EMAIL = "E042";
         public const string NO_PIN = "E043";
         public const string USER_DEVICE_ALREADY = "E044";
+        public const string CANNOT_REMOVE_LOGGED_IN_DEVICE = "E045";
+        public const string DEVICE_NOT_FOUND = "E046";
+        public const string RELEASE_DEVICE_NOT_STARTED = "E047";
 
         public const string GENERAL_ERROR = "E999";
 

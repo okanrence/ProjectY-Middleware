@@ -73,7 +73,9 @@ namespace ProjectY.Middleware.Core.Fakes
                     ["E042"] = "No email profiled for you",
                     ["E043"] = "No pin configured for your profile yet.",
                     ["E044"] = "This device already belongs to this user.",
-
+                    ["E045"] = "Sorry you can not release the device you are currently logged in with.",
+                    ["E046"] = "Device was not found",
+                    ["E047"] = "The process to release a device have not been initiated for this device",
 
 
 

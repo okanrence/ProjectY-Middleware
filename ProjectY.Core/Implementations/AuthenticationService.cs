@@ -103,11 +103,6 @@ namespace ProjectY.Middleware.Core.Implementations
             //        return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(FaultMode.UNAUTHORIZED,
             //           ResponseCodes.DEVICE_MISMATCH, _messageProvider.GetMessage(ResponseCodes.DEVICE_MISMATCH));
             //    }
-            //    if (!device.IsActive)
-            //    {
-            //        return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(FaultMode.UNAUTHORIZED,
-            //            ResponseCodes.DEVICE_DISABLED, _messageProvider.GetMessage(ResponseCodes.DEVICE_DISABLED));
-            //    }
             //}
             //else
             //{
