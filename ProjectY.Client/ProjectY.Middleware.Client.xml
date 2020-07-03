@@ -267,5 +267,21 @@
             <param name="request"></param>
             <returns></returns>
         </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.InitiateDeviceRelease(ProjectY.Middleware.Core.DTOs.InitiateDeviceReleaseRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Initiate Device Release
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.CompleteDeviceRelease(ProjectY.Middleware.Core.DTOs.CompleteDeviceReleaseRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Complete Device Release
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
     </members>
 </doc>

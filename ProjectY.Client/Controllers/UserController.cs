@@ -259,7 +259,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> InitiateDeviceRelease([FromBody] InitiateDeviceReleaseRequestDTO request, AuthenticatedUserDTO user)
+        public async Task<IActionResult> InitiateDeviceRelease([FromBody] InitiateDeviceReleaseRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.InitiateDeviceReleaseAsync(request, user);
             if (!result.IsSuccessful)
@@ -275,12 +275,12 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <param name="request"></param>
         /// <param name="user"></param>
         /// <returns></returns>
-        [HttpPut("device/activate")]
+        [HttpPut("device/release")]
         [ProducesResponseType(typeof(InitiatePinResetResponseDTO), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> CompleteDeviceRelease([FromBody] CompleteDeviceReleaseRequestDTO request, AuthenticatedUserDTO user)
+        public async Task<IActionResult> CompleteDeviceRelease([FromBody] CompleteDeviceReleaseRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.CompleteDeviceReleaseAsync(request, user);
             if (!result.IsSuccessful)
