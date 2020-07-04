@@ -1,6 +1,7 @@
 ﻿using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -37,6 +38,24 @@ namespace ProjectY.Middleware.Core.Utilities
         {
 
             return JsonConvert.DeserializeObject<T>(input, settings);
+        }
+
+        public static string SerializeAsXml<T>(T item)
+        {
+            if (item == null) return string.Empty;
+            System.Xml.Serialization.XmlSerializer xsSubmit = new System.Xml.Serialization.XmlSerializer(typeof(T));
+
+            using var sw = new StringWriter();
+            using System.Xml.XmlWriter writer = System.Xml.XmlWriter.Create(sw);
+            xsSubmit.Serialize(writer, item);
+            return sw.ToString();
+        }
+
+        public static T DeserializeAsXml<T>(string input)
+        {
+            System.Xml.Serialization.XmlSerializer serializer = new System.Xml.Serialization.XmlSerializer(typeof(T));
+            using TextReader reader = new StringReader(input);
+            return (T)serializer.Deserialize(reader);
         }
     }
 }
