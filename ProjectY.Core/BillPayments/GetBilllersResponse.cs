@@ -11,6 +11,10 @@ namespace ProjectY.Middleware.Core.BillPayments.Billers
     [XmlRoot(ElementName ="Response", Namespace = "", IsNullable = false)]
     public class BillersResponse
     {
+        public bool IsSuccessful()
+        {
+            return ResponseCode == 9000;
+        }
         public int ResponseCode { get; set; }
         public BillerList BillerList { get; set; }
     }

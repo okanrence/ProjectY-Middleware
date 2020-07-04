@@ -2,11 +2,12 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.Processors
 {
     public interface IBillPaymentsProcessor
     {
-        PayloadResponse<IEnumerable<BillerCategoryDTO>> GetBillerCategories();
+        Task<PayloadResponse<IEnumerable<BillerCategoryDTO>>> GetBillerCategories();
     }
 }

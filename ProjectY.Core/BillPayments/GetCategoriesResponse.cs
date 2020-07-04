@@ -4,13 +4,18 @@ using System.Text;
 using System.Xml.Serialization;
 
 namespace ProjectY.Middleware.Core.BillPayments.Categories
-{
+{ 
 
     [Serializable()]
     [XmlType(AnonymousType = true)]
     [XmlRoot(ElementName = "Response", Namespace = "", IsNullable = false)]
     public class GetCategoriesResponse
     {
+        
+        public bool IsSuccessful()
+        {
+            return ResponseCode == 9000;
+        }
         public int ResponseCode { get; set; }
         public CategoryList CategoryList { get; set; }
     }
@@ -19,7 +24,9 @@ namespace ProjectY.Middleware.Core.BillPayments.Categories
     [XmlType(AnonymousType = true)]
     public class CategoryList
     {
-        public Category[] Category { get; set; }
+        [XmlElement("Category")]
+        [XmlArray]
+        public Category[] Categories { get; set; }
 
         [XmlAttribute]
         public int TotalAvailable { get; set; }

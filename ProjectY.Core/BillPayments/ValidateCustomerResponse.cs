@@ -11,6 +11,10 @@ namespace ProjectY.Middleware.Core.BillPayments.ValidateCustomer
     [XmlRoot(ElementName ="Response", Namespace = "", IsNullable = false)]
     public class ValidateCustomerResponse
     {
+        public bool IsSuccessful()
+        {
+            return ResponseCode == 9000;
+        }
         public int ResponseCode { get; set; }
         public string ResponseMessage { get; set; }
         public Customer Customer { get; set; }

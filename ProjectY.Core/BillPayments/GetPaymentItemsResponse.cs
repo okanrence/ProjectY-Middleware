@@ -10,7 +10,11 @@ namespace ProjectY.Middleware.Core.BillPayments.PaymentItems
     [XmlType(AnonymousType = true)]
     [XmlRoot(ElementName = "Response", Namespace = "", IsNullable = false)]
     public  class GetPaymentItemsResponse
-    {  
+    {
+        public bool IsSuccessful()
+        {
+            return ResponseCode == 9000;
+        }
         public int ResponseCode { get; set; }
         public PaymentItemList PaymentItemList { get; set; }
     }
