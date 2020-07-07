@@ -12,6 +12,7 @@ namespace ProjectY.Middleware.Core.DTOs
         public bool IsValid(out string problemSource)
         {
             problemSource = string.Empty;
+            var source = string.Empty;
 
             if (string.IsNullOrEmpty(Pin))
             {
@@ -30,8 +31,9 @@ namespace ProjectY.Middleware.Core.DTOs
             }
             foreach (var transfer in TransfersList)
             {
-                if (!transfer.IsValid(out problemSource))
+                if (!transfer.IsValid(out source))
                 {
+                    problemSource = $"Transfer to account number {transfer.DestinationAccountId}: {source}";
                     return false;
                 }
             }

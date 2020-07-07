@@ -26,32 +26,37 @@ namespace ProjectY.Middleware.Core.DTOs
             if (string.IsNullOrEmpty(DestinationAccountId))
             {
                 problemSource = "Destination account number";
+                return false;
             }
             if (SourceAccountId.Any(c => !char.IsDigit(c)))
             {
-                problemSource = "All Source account number characters must be numeric";
+                problemSource = "Source account number must be numeric";
                 return false;
             }
             if (DestinationAccountId.Any(c => !char.IsDigit(c)))
             {
-                problemSource = "All Destination account number characters must be numeric";
+                problemSource = "Destination account number must be numeric";
                 return false;
             }
             if (Amount <= 0)
             {
                 problemSource = "Amount";
+                return false;
             }
             if (string.IsNullOrEmpty(Narration))
             {
                 problemSource = "Narration";
+                return false;
             }
             if (Narration.Any(c => char.IsPunctuation(c)) || Narration.Any(c => char.IsSymbol(c)))
             {
                 problemSource = "Narration: Special characters not allowed";
+                return false;
             }
             if (string.IsNullOrEmpty(ClientReference))
             {
                 problemSource = "Client Reference";
+                return false;
             }
             if (string.IsNullOrEmpty(DestinationBankCode))
             {
