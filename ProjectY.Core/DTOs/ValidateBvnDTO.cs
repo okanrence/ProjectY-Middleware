@@ -4,7 +4,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
-  public  class ValidateBvnDTO
+    public class ValidateBvnDTO
     {
         public string Bvn { get; set; }
         public string DateOfBirth { get; set; }

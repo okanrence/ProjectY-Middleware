@@ -9,13 +9,8 @@ namespace ProjectY.Middleware.Core.BillPayments.Billers
     [Serializable()]
     [XmlType(AnonymousType = true)]
     [XmlRoot(ElementName ="Response", Namespace = "", IsNullable = false)]
-    public class BillersResponse
+    public class GetBillersResponse : BaseResponse
     {
-        public bool IsSuccessful()
-        {
-            return ResponseCode == 9000;
-        }
-        public int ResponseCode { get; set; }
         public BillerList BillerList { get; set; }
     }
 

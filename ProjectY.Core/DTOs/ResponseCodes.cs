@@ -55,6 +55,8 @@ namespace ProjectY.Middleware.Core.DTOs
         public const string DEVICE_NOT_FOUND = "E046";
         public const string RELEASE_DEVICE_NOT_STARTED = "E047";
 
+
+
         public const string GENERAL_ERROR = "E999";
 
 

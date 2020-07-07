@@ -13,7 +13,7 @@ namespace ProjectY.Middleware.Core.BillPayments.ValidateCustomer
     {
         public string PaymentCode { get; set; }
         public string TerminalId { get; set; }
-        public byte CustomerId { get; set; }
+        public string CustomerId { get; set; }
         public bool WithDetails { get; set; }
     }
 

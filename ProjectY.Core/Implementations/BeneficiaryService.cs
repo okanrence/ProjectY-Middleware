@@ -11,10 +11,10 @@ namespace ProjectY.Middleware.Core.Implementations
 {
     public class BeneficiaryService : IBeneficiaryService
     {
-        private readonly IBeneficiaryDAO _beneficiaryDAO;
+        private readonly ITransferBeneficiaryDAO _beneficiaryDAO;
         private readonly IMessageProvider _messageProvider;
 
-        public BeneficiaryService(IBeneficiaryDAO beneficiaryDAO, IMessageProvider messageProvider)
+        public BeneficiaryService(ITransferBeneficiaryDAO beneficiaryDAO, IMessageProvider messageProvider)
         {
             _beneficiaryDAO = beneficiaryDAO;
             _messageProvider = messageProvider;

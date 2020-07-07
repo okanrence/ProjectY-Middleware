@@ -23,7 +23,7 @@ namespace ProjectY.Middleware.Core.Utilities
             var cacheEntry = await
                _cache.GetOrCreateAsync(key, entry =>
                {
-                   entry.SlidingExpiration = TimeSpan.FromDays(cacheExpiration ?? _systemSettings.DefaultCaheExpiry);
+                   entry.SlidingExpiration = TimeSpan.FromDays(cacheExpiration ?? _systemSettings.DefaultCacheExpiry);
                    return  createItem();
                });
 
@@ -35,7 +35,7 @@ namespace ProjectY.Middleware.Core.Utilities
             var cacheEntry = await
                _cache.GetOrCreateAsync(key, entry =>
                {
-                   entry.SlidingExpiration = TimeSpan.FromDays(cacheExpiration ?? _systemSettings.DefaultCaheExpiry);
+                   entry.SlidingExpiration = TimeSpan.FromDays(cacheExpiration ?? _systemSettings.DefaultCacheExpiry);
                    return func();
                });
 

@@ -22,7 +22,7 @@ namespace ProjectY.Middleware.Core.Models
         public DateTime DateCreated { get; set; }
     }
 
-    public enum TransferStatus 
+    public enum TransferStatus
     {
         Started = 1,
         Successful,
@@ -32,6 +32,7 @@ namespace ProjectY.Middleware.Core.Models
     public enum TransferType
     {
         IntraBankTransfer = 1,
+        InterBankTransfer,
         SelfTransfer
     }
 }

@@ -11,6 +11,7 @@ using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 
+
 namespace ProjectY.Middleware.Core.BillPayments
 {
     public class BillPaymentsProcessor : IBillPaymentsProcessor
@@ -41,7 +42,7 @@ namespace ProjectY.Middleware.Core.BillPayments
             _logger.LogInformation($"BMS Response : {body}");
             if (!rawResponse.IsSuccessStatusCode)
             {
-                throw new Exception("Service invocation failure"); //TODO: Replace with gateway error
+                throw new Exception("Service invocation failure");
             }
             return Util.DeserializeAsXml<T>(body);
         }
@@ -54,7 +55,7 @@ namespace ProjectY.Middleware.Core.BillPayments
             _logger.LogInformation($"BMS Response : {body}");
             if (!rawResponse.IsSuccessStatusCode)
             {
-                throw new Exception("Service invocation failure"); //TODO: Replace with gateway error
+                throw new Exception("Service invocation failure");
             }
             return Util.DeserializeAsXml<T>(body);
         }
@@ -62,7 +63,7 @@ namespace ProjectY.Middleware.Core.BillPayments
         public async Task<PayloadResponse<IEnumerable<BillerCategoryDTO>>> GetBillerCategories()
         {
             var response = new PayloadResponse<IEnumerable<BillerCategoryDTO>>(false);
-            var serviceResponse = await PostMessage<GetCategoriesResponse>("billsPayment/GetRevision");
+            var serviceResponse = await PostMessage<Categories.GetCategoriesResponse>("billsPayment/GetBillerCategories");
             if (!serviceResponse.IsSuccessful())
             {
                 response.Error = new ErrorResponse
@@ -77,6 +78,153 @@ namespace ProjectY.Middleware.Core.BillPayments
             response.SetPayload(payload);
             return response;
         }
+
+        public async Task<PayloadResponse<IEnumerable<BillerDTO>>> GetBillers(int categoryId)
+        {
+            var request = new Billers.GetBillersRequest()
+            {
+                CategoryId = categoryId
+            };
+
+            var response = new PayloadResponse<IEnumerable<BillerDTO>>(false);
+            var serviceResponse = await PostMessage<Billers.GetBillersResponse, Billers.GetBillersRequest>(request, "billsPayment/GetBillers");
+            if (!serviceResponse.IsSuccessful())
+            {
+                response.Error = new ErrorResponse
+                {
+                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
+                };
+                return response;
+            }
+
+            var payload = serviceResponse.BillerList?.Category?.FirstOrDefault()?.Biller?.Select(x => new BillerDTO() { Id = x.Id, CurrencySymbol = x.CurrencySymbol, CustomerField1 = x.CustomerField1, CustomerField2 = x.CustomerField2, CustomSectionUrl = x.CustomSectionUrl, LogoUrl = x.LogoUrl, Narration = x.Narration, QuickTellerSiteUrlName = x.QuickTellerSiteUrlName, CurrencyCode = x.CurrencyCode, Name = x.Name, ShortName = x.ShortName, SupportEmail = x.SupportEmail, Surcharge = x.Surcharge, CategoryId= categoryId });
+
+            response.IsSuccessful = true;
+            response.SetPayload(payload);
+            return response;
+        }
+
+        public async Task<PayloadResponse<IEnumerable<BillerProductsDTO>>> GetPaymentItems(int billerId)
+        {
+            var request = new PaymentItems.GetPaymentItemsRequest()
+            {
+                BillerId = billerId
+            };
+
+            var response = new PayloadResponse<IEnumerable<BillerProductsDTO>>(false);
+            var serviceResponse = await PostMessage<PaymentItems.GetPaymentItemsResponse, PaymentItems.GetPaymentItemsRequest>(request, "billsPayment/GetBillerPaymentItems");
+            if (!serviceResponse.IsSuccessful())
+            {
+                response.Error = new ErrorResponse
+                {
+                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
+                };
+                return response;
+            }
+
+            var payload = serviceResponse.PaymentItemList?.PaymentItems?.Select(x => new BillerProductsDTO() { Id = x.Id, CurrencySymbol = x.CurrencySymbol, BillerId = x.BillerId, Amount = x.Amount, AmountType = x.AmountType, BillerCategoryId = x.BillerCategoryId, BillerName = x.BillerName, BillerType = x.BillerType, Code = x.Code, ConsumerIdField = x.ConsumerIdField, CurrencyCode = x.CurrencyCode, FormBuilder = x.FormBuilder, IsAmountFixed = x.IsAmountFixed, ItemCurrencyCode = x.ItemCurrencyCode, ItemCurrencySymbol = x.ItemCurrencySymbol, ItemFee = x.ItemFee, Name = x.Name, PaymentCode = x.PaymentCode, PictureGuid = x.PictureGuid, PictureId = x.PictureId, SortOrder = x.SortOrder });
+
+            response.IsSuccessful = true;
+            response.SetPayload(payload);
+            return response;
+        }
+
+        public async Task<PayloadResponse<CustomerValidationDTO>> ValidateCustomer(string customerId)
+        {
+            var request = new ValidateCustomer.ValidateCustomerRequest()
+            {
+                CustomerId = customerId
+            };
+
+            var response = new PayloadResponse<CustomerValidationDTO>(false);
+            var serviceResponse = await PostMessage<ValidateCustomer.ValidateCustomerResponse, ValidateCustomer.ValidateCustomerRequest>(request, "billsPayment/ValidateCustomer");
+            if (!serviceResponse.IsSuccessful())
+            {
+                response.Error = new ErrorResponse
+                {
+                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
+                };
+                return response;
+            }
+
+            var customer = serviceResponse.Customer;
+
+            var payload = new CustomerValidationDTO()
+            {
+                Address = customer.Details?.Address,
+                BasketId = customer.Details?.BasketId,
+                CustomerName = customer.Details.CustomerName,
+                Amount = customer.Amount,
+                AmountType = customer.AmountType,
+                AmountTypeDescription = customer.AmountTypeDescription,
+                CustomerId = customer.CustomerId,
+                FullName = customer.FullName,
+                IsAmountFixed = customer.IsAmountFixed,
+                PaymentCode = customer.PaymentCode
+            };
+
+            response.IsSuccessful = true;
+            response.SetPayload(payload);
+            return response;
+        }
+
+        public async Task<PayloadResponse<BillPaymentResponseDTO>> SendPaymentAdvice(BillPaymentRequestDTO billPaymentRequest)
+        {
+            var request = new PaymentAdvice.SendPaymentAdvice
+            {
+                CustomerId = billPaymentRequest.CustomerId,
+                Amount = billPaymentRequest.Amount,
+                CustomerAccountNumber = billPaymentRequest.SourceAccountNumber,
+                CustomerEmail = billPaymentRequest.CustomerEmail,
+                CustomerMobile = billPaymentRequest.CustomerMobile,
+                PaymentCode = billPaymentRequest.PaymentCode,
+                Narration = billPaymentRequest.Narration,
+                RequestReference = billPaymentRequest.Reference
+            };
+
+            var response = new PayloadResponse<BillPaymentResponseDTO>(false);
+            var serviceResponse = await PostMessage<PaymentAdvice.BillPaymentResponse, PaymentAdvice.SendPaymentAdvice>(request, "billsPayment/SendBillPaymentAdvice");
+            if (!serviceResponse.IsSuccessful())
+            {
+                response.Error = new ErrorResponse
+                {
+                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
+                };
+                return response;
+            }
+
+            var payload = new BillPaymentResponseDTO()
+            {
+                PaymentMethodReference = serviceResponse.PaymentMethodReference,
+                PaymentReference = serviceResponse.PaymentReference,
+                Status = serviceResponse.Status,
+                StatusDescription = serviceResponse.StatusDescription,
+                StatusMessage = serviceResponse.StatusMessage,
+                TransactionRef = serviceResponse.TransactionRef
+            };
+
+            response.IsSuccessful = true;
+            response.SetPayload(payload);
+            return response;
+        }
+
+        public async Task<PayloadResponse<string>> GetBillerRevision()
+        {
+            var response = new PayloadResponse<string>(false);
+            var serviceResponse = await PostMessage<GetRevisionsResponse>("billsPayment/GetRevision");
+            if (!serviceResponse.IsSuccessful())
+            {
+                response.Error = new ErrorResponse
+                {
+                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
+                };
+                return response;
+            }
+
+            response.IsSuccessful = true;
+            response.SetPayload(serviceResponse.Revision);
+            return response;
+        }
     }
-}
+
 }

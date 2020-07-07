@@ -115,7 +115,7 @@ namespace ProjectY.Middleware.Tests
         readonly ITransferService _sut;
         readonly Startup _testStartup;
         readonly long _userWithPinId;
-        private static AuthenticatedTransferRequest _intrabankTransfer;
+        private static AuthenticatedTransfer _intrabankTransfer;
         public IntrabankTransferTest()
         {
             _testStartup = Startup.Create();

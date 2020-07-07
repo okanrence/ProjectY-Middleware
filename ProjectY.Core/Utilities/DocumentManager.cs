@@ -9,11 +9,8 @@ namespace ProjectY.Middleware.Core.Utilities
 {
     public class DocumentManager : IDocumentManager
     {
-        private readonly SystemSettings _settings;
-
-        public DocumentManager(IOptions<SystemSettings> settings)
+        public DocumentManager()
         {
-            _settings = settings.Value;
         }
         public async Task<string> GetDocumentAsync(string file)
         {

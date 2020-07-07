@@ -9,14 +9,8 @@ namespace ProjectY.Middleware.Core.BillPayments.Categories
     [Serializable()]
     [XmlType(AnonymousType = true)]
     [XmlRoot(ElementName = "Response", Namespace = "", IsNullable = false)]
-    public class GetCategoriesResponse
+    public class GetCategoriesResponse : BaseResponse
     {
-        
-        public bool IsSuccessful()
-        {
-            return ResponseCode == 9000;
-        }
-        public int ResponseCode { get; set; }
         public CategoryList CategoryList { get; set; }
     }
 

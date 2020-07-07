@@ -144,7 +144,7 @@
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.Transfer(ProjectY.Middleware.Core.DTOs.AuthenticatedTransferRequest,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.Transfer(ProjectY.Middleware.Core.DTOs.AuthenticatedTransfer,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
             <summary>
             Perform bank transfers
             </summary>

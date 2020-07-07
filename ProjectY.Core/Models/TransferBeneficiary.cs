@@ -4,7 +4,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.Models
 {
-    public class Beneficiary
+    public class TransferBeneficiary
     {
 
         public long Id { get; set; }

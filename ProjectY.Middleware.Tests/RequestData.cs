@@ -188,9 +188,9 @@ namespace ProjectY.Middleware.Tests
             return selfTransfer;
         }
 
-        public static AuthenticatedTransferRequest intrabankTransfer()
+        public static AuthenticatedTransfer intrabankTransfer()
         {
-            var intrabankTransfer = new AuthenticatedTransferRequest
+            var intrabankTransfer = new AuthenticatedTransfer
             {
                 SourceAccountId = "01232091827",
                 DestinationAccountId = "01232091828",

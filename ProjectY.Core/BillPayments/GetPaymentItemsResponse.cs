@@ -9,22 +9,19 @@ namespace ProjectY.Middleware.Core.BillPayments.PaymentItems
     [Serializable()]
     [XmlType(AnonymousType = true)]
     [XmlRoot(ElementName = "Response", Namespace = "", IsNullable = false)]
-    public  class GetPaymentItemsResponse
+    public class GetPaymentItemsResponse :BaseResponse
     {
-        public bool IsSuccessful()
-        {
-            return ResponseCode == 9000;
-        }
-        public int ResponseCode { get; set; }
         public PaymentItemList PaymentItemList { get; set; }
     }
 
     
     [Serializable()]
     [XmlType(AnonymousType = true)]
-    public partial class PaymentItemList
+    public class PaymentItemList
     {
-        public PaymentItem[] PaymentItem { get; set; }
+        [XmlArray]
+        [XmlElement("PaymentItem")]
+        public PaymentItem[] PaymentItems { get; set; }
 
         [XmlAttribute]
         public int TotalAvailable { get; set; }
@@ -34,7 +31,7 @@ namespace ProjectY.Middleware.Core.BillPayments.PaymentItems
     
     [Serializable()]
     [XmlType(AnonymousType = true)]
-    public partial class PaymentItem
+    public class PaymentItem
     {
         public string Id { get; set; }
         public string Name { get; set; }
@@ -44,7 +41,7 @@ namespace ProjectY.Middleware.Core.BillPayments.PaymentItems
         public int BillerType { get; set; }
         public decimal ItemFee { get; set; }
         public decimal Amount { get; set; }
-        public string BillerId { get; set; }
+        public int BillerId { get; set; }
         public int BillerCategoryId { get; set; }
         public int CurrencyCode { get; set; }
         public string CurrencySymbol { get; set; }

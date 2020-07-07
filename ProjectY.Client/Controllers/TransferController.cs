@@ -32,7 +32,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> Transfer([FromBody] AuthenticatedTransferRequest request, [FromQuery] AuthenticatedUserDTO user)
+        public async Task<IActionResult> Transfer([FromBody] AuthenticatedTransfer request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.TransferAsync(request, user.UserId);
             if (!result.IsSuccessful)

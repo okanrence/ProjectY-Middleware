@@ -9,13 +9,8 @@ namespace ProjectY.Middleware.Core.BillPayments.ValidateCustomer
     [Serializable()]
     [XmlType(AnonymousType = true)]
     [XmlRoot(ElementName ="Response", Namespace = "", IsNullable = false)]
-    public class ValidateCustomerResponse
+    public class ValidateCustomerResponse : BaseResponse
     {
-        public bool IsSuccessful()
-        {
-            return ResponseCode == 9000;
-        }
-        public int ResponseCode { get; set; }
         public string ResponseMessage { get; set; }
         public Customer Customer { get; set; }
        
@@ -43,7 +38,7 @@ namespace ProjectY.Middleware.Core.BillPayments.ValidateCustomer
     public class Details
     {
         public string CustomerName { get; set; }
-        public uint BasketId { get; set; }
+        public int BasketId { get; set; }
         public string Address { get; set; }
        
     }

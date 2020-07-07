@@ -4,6 +4,8 @@
     <TargetFramework>netcoreapp3.1</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="BillPayments\ConfirmCustomerRequest.cs" />
+    <Compile Remove="BillPayments\ConfirmCustomerResponse.cs" />
     <Compile Remove="DAO\AccountLinkingDAO.cs" />
     <Compile Remove="DAO\IAccountLinkingDAO.cs" />
     <Compile Remove="DAO\IOnboardingDAO.cs" />

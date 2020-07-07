@@ -20,13 +20,13 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ICryptoProvider _cryptoProvider;
         private readonly IUserDAO _userDAO;
         private readonly ITransferDAO _transferDAO;
-        private readonly IBeneficiaryDAO _beneficiaryDAO;
+        private readonly ITransferBeneficiaryDAO _beneficiaryDAO;
         private readonly IFipProcessor _fipServiceProvider;
         private readonly ICacheProvider _cacheProvider;
         private readonly SystemSettings _settings;
 
         public TransferService(IMessageProvider messageProvider, IBankingServicesProcessor bankServiceProvider,
-                               ICryptoProvider cryptoProvider, IUserDAO userDAO, ITransferDAO transferDAO, IBeneficiaryDAO beneficiaryDAO, 
+                               ICryptoProvider cryptoProvider, IUserDAO userDAO, ITransferDAO transferDAO, ITransferBeneficiaryDAO beneficiaryDAO, 
                                IFipProcessor fipServiceProvider, IOptions<SystemSettings> options, ICacheProvider cacheProvider)
         {
             _messageProvider = messageProvider;
@@ -40,7 +40,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _settings = options.Value;
         }
 
-        public async Task<BasicResponse> TransferAsync(AuthenticatedTransferRequest request, long userId)
+        public async Task<BasicResponse> TransferAsync(AuthenticatedTransfer request, long userId)
         {
             var response = new BasicResponse(false);
 
@@ -64,7 +64,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 Narration = request.Narration,
                 ClientReference = request.ClientReference,
                 TransferStatus = TransferStatus.Started,
-                TransferType = TransferType.IntraBankTransfer,
+                TransferType = request.DestinationBankCode == _settings.FbnBankCode ? TransferType.IntraBankTransfer : TransferType.InterBankTransfer,
                 DateCreated = DateTime.Now,
                 ServerReference = GenerateServerReference()
             };
@@ -112,7 +112,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (request.SaveBeneficiary)
             {
-                var beneficiary = new Beneficiary
+                var beneficiary = new TransferBeneficiary
                 {
                     UserId = userId,
                     AccountId = request.DestinationAccountId,
@@ -132,7 +132,7 @@ namespace ProjectY.Middleware.Core.Implementations
             response.IsSuccessful = true;
             return response;
 
-            async Task<BasicResponse> ProcessLocalTransfer(AuthenticatedTransferRequest request, long serveReference)
+            async Task<BasicResponse> ProcessLocalTransfer(AuthenticatedTransfer request, long serveReference)
             {
                 var tranferRequest = new LocalTransferDTO
                 {
@@ -146,7 +146,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 return transferResponse;
             }
 
-            async Task<BasicResponse> ProcessExternalTransfer(AuthenticatedTransferRequest request, long serverReference)
+            async Task<BasicResponse> ProcessExternalTransfer(AuthenticatedTransfer request, long serverReference)
             {
                 var sourceAccountDetailsResponse = await _bankProcessor.GetAccountAsync(request.SourceAccountId);
 
@@ -188,7 +188,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            var transfer = new Transfer
+            var selfTransfer = new Transfer
             {
                 UserId = userId,
                 SourceAccountNumber = request.SourceAccountId,
@@ -203,7 +203,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 ServerReference = GenerateServerReference()
             };
 
-            transfer.Id = await _transferDAO.Add(transfer);
+            selfTransfer.Id = await _transferDAO.Add(selfTransfer);
 
             var tranferRequest = new LocalTransferDTO
             {
@@ -213,19 +213,19 @@ namespace ProjectY.Middleware.Core.Implementations
                 Narration = request.Narration
             };
 
-            var transferResponse = await _bankProcessor.TransferAsync(tranferRequest, transfer.ServerReference);
+            var transferResponse = await _bankProcessor.TransferAsync(tranferRequest, selfTransfer.ServerReference);
 
             if (!transferResponse.IsSuccessful)
             {
-                transfer.TransferStatus = TransferStatus.Failed;
-                transfer.ErrorCode = transferResponse.Error.ErrorCode;
-                await _transferDAO.Update(transfer);
+                selfTransfer.TransferStatus = TransferStatus.Failed;
+                selfTransfer.ErrorCode = transferResponse.Error.ErrorCode;
+                await _transferDAO.Update(selfTransfer);
 
                 return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, transferResponse.Error.ErrorCode, _messageProvider.GetMessage(transferResponse.Error.ErrorCode));
             }
 
-            transfer.TransferStatus = TransferStatus.Successful;
-            await _transferDAO.Update(transfer);
+            selfTransfer.TransferStatus = TransferStatus.Successful;
+            await _transferDAO.Update(selfTransfer);
 
             response.IsSuccessful = true;
             return response;
@@ -252,7 +252,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         _messageProvider.GetMessage(ResponseCodes.BENEFICIARY_NOT_FOUND));
             }
 
-            var transferRequest = new AuthenticatedTransferRequest
+            var transferRequest = new AuthenticatedTransfer
             {
                 Amount = request.Amount,
                 SourceAccountId = request.SourceAccountId,
