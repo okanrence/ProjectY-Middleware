@@ -71,7 +71,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> BeneficiaryTransfer([FromBody] BeneficiaryTransferRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
+        public async Task<IActionResult> BeneficiaryTransfer([FromBody] BeneficiaryTransfer request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.BeneficiaryTransferAsync(request, user.UserId);
             if (!result.IsSuccessful)

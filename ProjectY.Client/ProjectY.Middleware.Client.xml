@@ -79,6 +79,55 @@
             <param name="beneficiaryReference"></param>
             <returns></returns>
         </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.PayBills(ProjectY.Middleware.Core.DTOs.AuthenticatedBillPayment,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Perform bill payment
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.PayBeneficiary(ProjectY.Middleware.Core.DTOs.BeneficiaryBillPayment,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Perform Bill Payment to a beneficiary
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.GetCategories">
+            <summary>
+            Get biller categories
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.GetAirtimeBillers">
+            <summary>
+            Get Airtime billers
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.GetBillers(System.Int32)">
+            <summary>
+            Get billers by category
+            </summary>
+            <param name="categoryId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.GetBillerProducts(System.Int32)">
+            <summary>
+            Get billers products by biller
+            </summary>
+            <param name="billerId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.GetBillerProducts(System.String)">
+            <summary>
+            Get billers products by biller
+            </summary>
+            <param name="customerId"></param>
+            <returns></returns>
+        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.ComplaintController.GetComplaintStatus(ProjectY.Middleware.Core.DTOs.ComplaintStatusRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
             <summary>
             Get the status of a complaint
@@ -160,7 +209,7 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.BeneficiaryTransfer(ProjectY.Middleware.Core.DTOs.BeneficiaryTransferRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.BeneficiaryTransfer(ProjectY.Middleware.Core.DTOs.BeneficiaryTransfer,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
             <summary>
             Handles request to transfer to a beneficiary
             </summary>

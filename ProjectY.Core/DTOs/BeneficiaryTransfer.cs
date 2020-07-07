@@ -5,9 +5,9 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
-    public class BeneficiaryTransferRequestDTO
+    public class BeneficiaryTransfer
     {
-        public string SourceAccountId { get; set; }
+        public string SourceAccountNumber { get; set; }
         public string BeneficiaryReference { get; set; }
         public decimal Amount { get; set; }
         public string Narration { get; set; }
@@ -17,7 +17,7 @@ namespace ProjectY.Middleware.Core.DTOs
         {
             problemSource = string.Empty;
 
-            if (string.IsNullOrEmpty(SourceAccountId))
+            if (string.IsNullOrEmpty(SourceAccountNumber))
             {
                 problemSource = "Source account number";
                 return false;

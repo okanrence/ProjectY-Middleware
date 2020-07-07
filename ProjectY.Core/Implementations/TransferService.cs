@@ -231,9 +231,8 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<BasicResponse> BeneficiaryTransferAsync(BeneficiaryTransferRequestDTO request, long userId)
+        public async Task<BasicResponse> BeneficiaryTransferAsync(BeneficiaryTransfer request, long userId)
         {
-            BasicResponse response;
 
             if (request.IsValid(out var sourceModel) == false)
             {
@@ -255,7 +254,7 @@ namespace ProjectY.Middleware.Core.Implementations
             var transferRequest = new AuthenticatedTransfer
             {
                 Amount = request.Amount,
-                SourceAccountId = request.SourceAccountId,
+                SourceAccountId = request.SourceAccountNumber,
                 DestinationAccountId = beneficiary.AccountId,
                 DestinationAccountName = beneficiary.AccountName,
                 DestinationBankCode = beneficiary.BankCode,
@@ -264,9 +263,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 ClientReference = request.ClientReference
             };
 
-            response = await TransferAsync(transferRequest, userId);
-
-            return response;
+            return await TransferAsync(transferRequest, userId);
         }
 
         public async Task<PayloadResponse<NameEnquiryResponseDTO>> GetAccountNameAsync(string accountNumber, string bankCode)

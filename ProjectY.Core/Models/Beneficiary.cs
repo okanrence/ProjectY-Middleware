@@ -13,6 +13,8 @@ namespace ProjectY.Middleware.Core.Models
         public string BankCode { get; set; }
         public string ProductName { get; set; }
         public string BillerName { get; set; }
+        public string Email { get; set; }
+        public string PhoneNumber { get; set; }
         public long BillerId { get; set; }
         public string ProductCode { get; set; }
         public BeneficiaryType BeneficiaryType { get; set; }

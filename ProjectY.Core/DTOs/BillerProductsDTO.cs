@@ -4,7 +4,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
-    public class BillerProductsDTO
+    public class BillerProductDTO
     {
         public string Id { get; set; }
         public string Name { get; set; }

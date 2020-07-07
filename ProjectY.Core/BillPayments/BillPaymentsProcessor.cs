@@ -104,14 +104,14 @@ namespace ProjectY.Middleware.Core.BillPayments
             return response;
         }
 
-        public async Task<PayloadResponse<IEnumerable<BillerProductsDTO>>> GetPaymentItems(int billerId)
+        public async Task<PayloadResponse<IEnumerable<BillerProductDTO>>> GetPaymentItems(int billerId)
         {
             var request = new PaymentItems.GetPaymentItemsRequest()
             {
                 BillerId = billerId
             };
 
-            var response = new PayloadResponse<IEnumerable<BillerProductsDTO>>(false);
+            var response = new PayloadResponse<IEnumerable<BillerProductDTO>>(false);
             var serviceResponse = await PostMessage<PaymentItems.GetPaymentItemsResponse, PaymentItems.GetPaymentItemsRequest>(request, "billsPayment/GetBillerPaymentItems");
             if (!serviceResponse.IsSuccessful())
             {
@@ -122,7 +122,7 @@ namespace ProjectY.Middleware.Core.BillPayments
                 return response;
             }
 
-            var payload = serviceResponse.PaymentItemList?.PaymentItems?.Select(x => new BillerProductsDTO() { Id = x.Id, CurrencySymbol = x.CurrencySymbol, BillerId = x.BillerId, Amount = x.Amount, AmountType = x.AmountType, BillerCategoryId = x.BillerCategoryId, BillerName = x.BillerName, BillerType = x.BillerType, Code = x.Code, ConsumerIdField = x.ConsumerIdField, CurrencyCode = x.CurrencyCode, FormBuilder = x.FormBuilder, IsAmountFixed = x.IsAmountFixed, ItemCurrencyCode = x.ItemCurrencyCode, ItemCurrencySymbol = x.ItemCurrencySymbol, ItemFee = x.ItemFee, Name = x.Name, ProductCode = x.PaymentCode, PictureGuid = x.PictureGuid, PictureId = x.PictureId, SortOrder = x.SortOrder });
+            var payload = serviceResponse.PaymentItemList?.PaymentItems?.Select(x => new BillerProductDTO() { Id = x.Id, CurrencySymbol = x.CurrencySymbol, BillerId = x.BillerId, Amount = x.Amount, AmountType = x.AmountType, BillerCategoryId = x.BillerCategoryId, BillerName = x.BillerName, BillerType = x.BillerType, Code = x.Code, ConsumerIdField = x.ConsumerIdField, CurrencyCode = x.CurrencyCode, FormBuilder = x.FormBuilder, IsAmountFixed = x.IsAmountFixed, ItemCurrencyCode = x.ItemCurrencyCode, ItemCurrencySymbol = x.ItemCurrencySymbol, ItemFee = x.ItemFee, Name = x.Name, ProductCode = x.PaymentCode, PictureGuid = x.PictureGuid, PictureId = x.PictureId, SortOrder = x.SortOrder });
 
             response.IsSuccessful = true;
             response.SetPayload(payload);

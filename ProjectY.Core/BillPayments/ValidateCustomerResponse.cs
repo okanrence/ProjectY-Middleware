@@ -22,7 +22,7 @@ namespace ProjectY.Middleware.Core.BillPayments.ValidateCustomer
     public class Customer
     {
         public string PaymentCode { get; set; }
-        public int CustomerId { get; set; }
+        public string CustomerId { get; set; }
         public string FullName { get; set; }
         public int Amount { get; set; }
         public bool IsAmountFixed { get; set; }

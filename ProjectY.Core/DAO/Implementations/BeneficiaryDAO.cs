@@ -16,9 +16,9 @@ namespace ProjectY.Middleware.Core.DAO
         }
         public async Task Add(Beneficiary beneficiary)
         {
-            string sql = @"INSERT INTO Beneficiaries (UserId, AccountId, AccountName, BankCode, ProductName, ProductCode, BillerId, BillerName, BeneficiaryType, IsActive, DateCreated, Reference) 
+            string sql = @"INSERT INTO Beneficiaries (UserId, AccountId, AccountName, BankCode, ProductName, ProductCode, BillerId, BillerName, BeneficiaryType, Email, PhoneNumber, IsActive, DateCreated, Reference) 
                         Values 
-                            (@UserId, @AccountId, @AccountName, @BankCode, @ProductName, @ProductCode, @BillerId, @BillerName, @BeneficiaryType, @IsActive, @DateCreated, @Reference)";
+                            (@UserId, @AccountId, @AccountName, @BankCode, @ProductName, @ProductCode, @BillerId, @BillerName, @BeneficiaryType, @Email, @PhoneNumber, @IsActive, @DateCreated, @Reference)";
 
             await _dbConnection.ExecuteAsync(sql, beneficiary, UnitOfWorkSession?.GetDbTransaction());
         }

@@ -12,7 +12,7 @@ namespace ProjectY.Middleware.Core
         Task<BasicResponse> TransferAsync(AuthenticatedTransfer request, long userId);
         Task<BasicResponse> SelfTransferAsync(TransferRequestDTO request, long userId);
         Task<PayloadResponse<NameEnquiryResponseDTO>> GetAccountNameAsync(string accountNumber, string bankCode);
-        Task<BasicResponse> BeneficiaryTransferAsync(BeneficiaryTransferRequestDTO request, long userId);
+        Task<BasicResponse> BeneficiaryTransferAsync(BeneficiaryTransfer request, long userId);
 
     }
 }

@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Org.BouncyCastle.Ocsp;
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Models;
@@ -23,14 +24,14 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ICryptoProvider _cryptoProvider;
         private readonly SystemSettings _settings;
         private readonly IMessageProvider _messageProvider;
-        private readonly ILogger<AccountService> _logger;
+        private readonly ILogger<BillPaymentServices> _logger;
         private readonly IUserDAO _userDAO;
         private readonly IPaymentDAO _paymentDAO;
         private const int AIRTIME_CATERGORY = 3;
 
         public BillPaymentServices(IBillPaymentsProcessor billPaymentsProcessor, IBillerCategoryDAO billerCategoryDAO, IBeneficiaryDAO paymentBeneficiaryDAO,
             IBillerProductDAO billerProductDAO, IBillerDAO billerDAO, IOptions<SystemSettings> settingsProvider, ICryptoProvider cryptoProvider,
-          IMessageProvider messageProvider, ILogger<AccountService> logger, IUserDAO userDAO, IPaymentDAO paymentDAO)
+          IMessageProvider messageProvider, ILogger<BillPaymentServices> logger, IUserDAO userDAO, IPaymentDAO paymentDAO)
         {
             _billPaymentsProcessor = billPaymentsProcessor;
             _billerCategoryDAO = billerCategoryDAO;
@@ -44,7 +45,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _userDAO = userDAO;
             _paymentDAO = paymentDAO;
         }
-        public async Task<PayloadResponse<IEnumerable<BillerDTO>>> GetAirtimeBillers()
+        public async Task<PayloadResponse<IEnumerable<BillerDTO>>> GetAirtimeBillersAsync()
         {
             var response = new PayloadResponse<IEnumerable<BillerDTO>>();
             if (_settings.UseLocalBillersProvider)
@@ -72,7 +73,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<IEnumerable<BillerCategoryDTO>>> GetBillerCategories()
+        public async Task<PayloadResponse<IEnumerable<BillerCategoryDTO>>> GetBillerCategoriesAsync()
         {
             var response = new PayloadResponse<IEnumerable<BillerCategoryDTO>>();
             if (_settings.UseLocalBillersProvider)
@@ -100,20 +101,20 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<IEnumerable<BillerProductsDTO>>> GetBillerProducts(int billerId)
+        public async Task<PayloadResponse<IEnumerable<BillerProductDTO>>> GetBillerProductsAsync(int billerId)
         {
-            var response = new PayloadResponse<IEnumerable<BillerProductsDTO>>();
+            var response = new PayloadResponse<IEnumerable<BillerProductDTO>>();
             if (_settings.UseLocalBillersProvider)
             {
                 var localBillers = await _billerProductDAO.FindByBiller(billerId);
 
                 if (!localBillers.Any())
                 {
-                    return ErrorResponse.Create<PayloadResponse<IEnumerable<BillerProductsDTO>>>(FaultMode.REQUESTED_ENTITY_NOT_FOUND, ResponseCodes.REQUEST_NOT_FOUND, _messageProvider.GetMessage(ResponseCodes.REQUEST_NOT_FOUND));
+                    return ErrorResponse.Create<PayloadResponse<IEnumerable<BillerProductDTO>>>(FaultMode.REQUESTED_ENTITY_NOT_FOUND, ResponseCodes.REQUEST_NOT_FOUND, _messageProvider.GetMessage(ResponseCodes.REQUEST_NOT_FOUND));
                 }
 
                 response.IsSuccessful = true;
-                var payload = localBillers.Select(x => new BillerProductsDTO() { Id = x.Id, BillerId = x.BillerId, Amount = x.Amount, AmountType = x.AmountType, BillerCategoryId = x.BillerCategoryId, BillerName = x.BillerName, BillerType = x.BillerType, Code = x.Code, ConsumerIdField = x.ConsumerIdField, CurrencyCode = x.CurrencyCode, IsAmountFixed = x.IsAmountFixed, ItemFee = x.ItemFee, Name = x.Name, ProductCode = x.PaymentCode });
+                var payload = localBillers.Select(x => new BillerProductDTO() { Id = x.Id, BillerId = x.BillerId, Amount = x.Amount, AmountType = x.AmountType, BillerCategoryId = x.BillerCategoryId, BillerName = x.BillerName, BillerType = x.BillerType, Code = x.Code, ConsumerIdField = x.ConsumerIdField, CurrencyCode = x.CurrencyCode, IsAmountFixed = x.IsAmountFixed, ItemFee = x.ItemFee, Name = x.Name, ProductCode = x.PaymentCode });
                 response.SetPayload(payload);
 
                 return response;
@@ -122,13 +123,13 @@ namespace ProjectY.Middleware.Core.Implementations
             response = await _billPaymentsProcessor.GetPaymentItems(billerId);
             if (!response.IsSuccessful)
             {
-                return ErrorResponse.Create<PayloadResponse<IEnumerable<BillerProductsDTO>>>(FaultMode.INVALID_OBJECT_STATE, response.Error.ErrorCode, _messageProvider.GetMessage(response.Error.ErrorCode));
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<BillerProductDTO>>>(FaultMode.INVALID_OBJECT_STATE, response.Error.ErrorCode, _messageProvider.GetMessage(response.Error.ErrorCode));
             }
 
             return response;
         }
 
-        public async Task<PayloadResponse<IEnumerable<BillerDTO>>> GetBillers(int categoryId)
+        public async Task<PayloadResponse<IEnumerable<BillerDTO>>> GetBillersAsync(int categoryId)
         {
             var response = new PayloadResponse<IEnumerable<BillerDTO>>();
             if (_settings.UseLocalBillersProvider)
@@ -156,12 +157,12 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public Task<PayloadResponse<IEnumerable<BillerProductsDTO>>> GetRecentBillerProducts(int billerId, long userId)
+        public Task<PayloadResponse<IEnumerable<BillerProductDTO>>> GetRecentBillerProductsAsync(int billerId, long userId)
         {
             throw new NotImplementedException();
         }
 
-        public async Task<BasicResponse> PayBill(AuthenticatedBillPayment request, long userId)
+        public async Task<BasicResponse> PayBillAsync(AuthenticatedBillPayment request, long userId)
         {
             var response = new BasicResponse(false);
 
@@ -273,7 +274,7 @@ namespace ProjectY.Middleware.Core.Implementations
             throw new NotImplementedException();
         }
 
-        public async Task<PayloadResponse<CustomerValidationDTO>> ValidateCustomer(string customerId)
+        public async Task<PayloadResponse<CustomerValidationDTO>> ValidateCustomerAsync(string customerId)
         {
             if (string.IsNullOrEmpty(customerId))
             {
@@ -290,6 +291,47 @@ namespace ProjectY.Middleware.Core.Implementations
             }
 
             return response;
+        }
+
+        public async Task<BasicResponse> PayBillAsync(BeneficiaryBillPayment request, long userId)
+        {
+           
+
+            if (request.IsValid(out var sourceModel) == false)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+            };
+
+            var beneficiary = await _paymentBeneficiaryDAO.FindByReference(request.BenefciaryReference);
+
+            if (beneficiary == null)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.INVALID_OBJECT_STATE,
+                        ResponseCodes.BENEFICIARY_NOT_FOUND,
+                        _messageProvider.GetMessage(ResponseCodes.BENEFICIARY_NOT_FOUND));
+            }
+
+            var payment = new AuthenticatedBillPayment
+            {
+                Amount = request.Amount,
+                BillerId = beneficiary.BillerId,
+                BillerName = beneficiary.BillerName,
+                ClientReference = request.ClientReference,
+                CustomerEmail = beneficiary.Email,
+                CustomerId = beneficiary.AccountId,
+                CustomerMobile = beneficiary.PhoneNumber,
+                PaymentCode = beneficiary.ProductCode,
+                ProductName = beneficiary.ProductName,
+                SourceAccountNumber = request.SourceAccountNumber,
+                Pin = request.Pin
+            };
+
+          return await PayBillAsync(payment, userId);
+
         }
     }
 }

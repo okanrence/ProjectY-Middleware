@@ -10,12 +10,13 @@ namespace ProjectY.Middleware.Core
     public interface IBillPaymentServices
     {
         Task<BasicResponse> RefreshLocalCache();
-        Task<PayloadResponse<IEnumerable<BillerCategoryDTO>>> GetBillerCategories();
-        Task<PayloadResponse<IEnumerable<BillerDTO>>> GetAirtimeBillers();
-        Task<PayloadResponse<IEnumerable<BillerDTO>>> GetBillers(int categoryId);
-        Task<PayloadResponse<IEnumerable<BillerProductsDTO>>> GetBillerProducts(int billerId);
-        Task<PayloadResponse<IEnumerable<BillerProductsDTO>>> GetRecentBillerProducts(int billerId, long userId);
-        Task<PayloadResponse<CustomerValidationDTO>> ValidateCustomer(string customerId);
-        Task<BasicResponse> PayBill(AuthenticatedBillPayment request, long userId);
+        Task<PayloadResponse<IEnumerable<BillerCategoryDTO>>> GetBillerCategoriesAsync();
+        Task<PayloadResponse<IEnumerable<BillerDTO>>> GetAirtimeBillersAsync();
+        Task<PayloadResponse<IEnumerable<BillerDTO>>> GetBillersAsync(int categoryId);
+        Task<PayloadResponse<IEnumerable<BillerProductDTO>>> GetBillerProductsAsync(int billerId);
+        Task<PayloadResponse<IEnumerable<BillerProductDTO>>> GetRecentBillerProductsAsync(int billerId, long userId);
+        Task<PayloadResponse<CustomerValidationDTO>> ValidateCustomerAsync(string customerId);
+        Task<BasicResponse> PayBillAsync(AuthenticatedBillPayment request, long userId);
+        Task<BasicResponse> PayBillAsync(BeneficiaryBillPayment request, long userId);
     }
 }

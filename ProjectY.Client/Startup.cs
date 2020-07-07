@@ -27,6 +27,7 @@ using ProjectY.Middleware.Core.FIP;
 using ProjectY.Middleware.Core.ComplaintManagement;
 using ProjectY.Middleware.Core.EmailSender;
 using ProjectY.Middleware.Core.StatementProcessor;
+using ProjectY.Middleware.Core.BillPayments;
 
 namespace ProjectY.Client
 {
@@ -51,6 +52,7 @@ namespace ProjectY.Client
             services.AddScoped<ITransferService, TransferService>();
             services.AddScoped<IBeneficiaryService, BeneficiaryService>();
             services.AddScoped<IComplaintManagementService, ComplaintManagementService>();
+            services.AddScoped<IBillPaymentServices, BillPaymentServices>();
 
             // DAOs
             services.AddScoped<IUserDAO, UserDAO>();
@@ -63,6 +65,11 @@ namespace ProjectY.Client
             services.AddScoped<IAccountExclusionDAO, AccountExclusionDAO>();
             services.AddScoped<IBeneficiaryDAO, BeneficiaryDAO>();
             services.AddScoped<IComplaintDAO, ComplaintDAO>();
+            services.AddScoped<IBillerCategoryDAO, BillerCategoryDAO>();
+            services.AddScoped<IBillerDAO, BillerDAO>();
+            services.AddScoped<IBillerProductDAO, BillerProductDAO>();
+            services.AddScoped<IBillerRevisionDAO, BillerRevisionDAO>();
+            services.AddScoped<IPaymentDAO, PaymentDAO>();
 
             // Utilities
             services.AddScoped<ICryptoProvider, CryptoProvider>();
@@ -88,6 +95,7 @@ namespace ProjectY.Client
             services.AddScoped<ISmsProcessor, FakeSmsSender>();
           //  services.AddScoped<IEmailProcessor, FakeEmailSender>();
             services.AddScoped<IStatementProcessor, FakeStatementProcessor>();
+            services.AddScoped<IBillPaymentsProcessor, FakeBillsPaymentProcessor>();
 
             //Concretes
             //services.AddScoped<IPostBridgeProcessor, PostBridgeProvider>();
@@ -100,6 +108,7 @@ namespace ProjectY.Client
             //services.AddScoped<ISmsProcessor, SmsService>();
             services.AddScoped<IEmailProcessor, EmailSender>();
             //services.AddScoped<IStatementProcessor, StatementProcessor>();
+           // services.AddScoped<IBillPaymentsProcessor, BillPaymentsProcessor>();
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");
             services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));
