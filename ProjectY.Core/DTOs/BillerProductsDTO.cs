@@ -24,7 +24,7 @@ namespace ProjectY.Middleware.Core.DTOs
         public int SortOrder { get; set; }
         public int PictureId { get; set; }
         public string PictureGuid { get; set; }
-        public string PaymentCode { get; set; }
+        public string ProductCode { get; set; }
         public int AmountType { get; set; }
         public string FormBuilder { get; set; }
 

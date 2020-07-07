@@ -1,5 +1,4 @@
 ﻿using Microsoft.Extensions.Options;
-using ProjectY.Middleware.Core.DTOs;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -34,13 +33,15 @@ namespace ProjectY.Middleware.Core.Utilities
 
         public async Task<bool> IsValidPinAsync(string pin)
         {
+            var isValid = true;
+            await Task.Run(() =>
+            {
 
-            string inputValue = pin;
-            if (!(inputValue.All(char.IsDigit)) || IsSameDigit(inputValue) || IsSequentialDigit(inputValue) || (inputValue.Length != _maxPinLength))
-                return false;
+                if (!(pin.All(char.IsDigit)) || IsSameDigit(pin) || IsSequentialDigit(pin) || (pin.Length != _maxPinLength))
+                    isValid = false;
+            });
 
-            return true;
-
+            return isValid;
         }
 
         private bool IsSameDigit(string numbers)
@@ -55,7 +56,7 @@ namespace ProjectY.Middleware.Core.Utilities
                 }
             }
 
-            return sameDigitCounter == 4 ? true : false;
+            return sameDigitCounter == 4;
         }
 
         private bool IsSequentialDigit(string numbers)
@@ -81,14 +82,17 @@ namespace ProjectY.Middleware.Core.Utilities
         {
             var currentYear = DateTime.Now.Year;
             var DOBYear = DOB.Value.Year;
-            
-            var minYear = currentYear - _settings.MinimumAgeLimit;
-            if (!(minYear >= DOBYear))
+            var isValid = true;
+            await Task.Run(() =>
             {
-                return false;
-            }
 
-            return true;
+                var minYear = currentYear - _settings.MinimumAgeLimit;
+                if (!(minYear >= DOBYear))
+                {
+                    isValid = false;
+                }
+            });
+            return isValid;
         }
     }
 }

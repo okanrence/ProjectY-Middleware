@@ -61,7 +61,7 @@ namespace ProjectY.Client
             services.AddScoped<IDocumentDAO, DocumentDAO>();
             services.AddScoped<IPaymentDAO, PaymentDAO>();
             services.AddScoped<IAccountExclusionDAO, AccountExclusionDAO>();
-            services.AddScoped<ITransferBeneficiaryDAO, TransferBeneficiaryDAO>();
+            services.AddScoped<IBeneficiaryDAO, BeneficiaryDAO>();
             services.AddScoped<IComplaintDAO, ComplaintDAO>();
 
             // Utilities

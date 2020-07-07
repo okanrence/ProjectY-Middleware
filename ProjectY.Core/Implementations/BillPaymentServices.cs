@@ -17,7 +17,7 @@ namespace ProjectY.Middleware.Core.Implementations
     {
         private readonly IBillPaymentsProcessor _billPaymentsProcessor;
         private readonly IBillerCategoryDAO _billerCategoryDAO;
-        private readonly IPaymentBeneficiaryDAO _paymentBeneficiaryDAO;
+        private readonly IBeneficiaryDAO _paymentBeneficiaryDAO;
         private readonly IBillerProductDAO _billerProductDAO;
         private readonly IBillerDAO _billerDAO;
         private readonly ICryptoProvider _cryptoProvider;
@@ -28,7 +28,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IPaymentDAO _paymentDAO;
         private const int AIRTIME_CATERGORY = 3;
 
-        public BillPaymentServices(IBillPaymentsProcessor billPaymentsProcessor, IBillerCategoryDAO billerCategoryDAO, IPaymentBeneficiaryDAO paymentBeneficiaryDAO,
+        public BillPaymentServices(IBillPaymentsProcessor billPaymentsProcessor, IBillerCategoryDAO billerCategoryDAO, IBeneficiaryDAO paymentBeneficiaryDAO,
             IBillerProductDAO billerProductDAO, IBillerDAO billerDAO, IOptions<SystemSettings> settingsProvider, ICryptoProvider cryptoProvider,
           IMessageProvider messageProvider, ILogger<AccountService> logger, IUserDAO userDAO, IPaymentDAO paymentDAO)
         {
@@ -113,7 +113,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 }
 
                 response.IsSuccessful = true;
-                var payload = localBillers.Select(x => new BillerProductsDTO() { Id = x.Id, BillerId = x.BillerId, Amount = x.Amount, AmountType = x.AmountType, BillerCategoryId = x.BillerCategoryId, BillerName = x.BillerName, BillerType = x.BillerType, Code = x.Code, ConsumerIdField = x.ConsumerIdField, CurrencyCode = x.CurrencyCode, IsAmountFixed = x.IsAmountFixed, ItemFee = x.ItemFee, Name = x.Name, PaymentCode = x.PaymentCode });
+                var payload = localBillers.Select(x => new BillerProductsDTO() { Id = x.Id, BillerId = x.BillerId, Amount = x.Amount, AmountType = x.AmountType, BillerCategoryId = x.BillerCategoryId, BillerName = x.BillerName, BillerType = x.BillerType, Code = x.Code, ConsumerIdField = x.ConsumerIdField, CurrencyCode = x.CurrencyCode, IsAmountFixed = x.IsAmountFixed, ItemFee = x.ItemFee, Name = x.Name, ProductCode = x.PaymentCode });
                 response.SetPayload(payload);
 
                 return response;
@@ -240,7 +240,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (request.SaveBeneficiary)
             {
-                var beneficiary = new PaymentBeneficiary
+                var beneficiary = new Beneficiary
                 {
                     UserId = userId,
                     AccountId = request.CustomerId,
@@ -250,7 +250,8 @@ namespace ProjectY.Middleware.Core.Implementations
                     ProductName = request.ProductName,
                     IsActive = true,
                     DateCreated = DateTime.Now,
-                    Reference = Guid.NewGuid().ToString()
+                    Reference = Guid.NewGuid().ToString(),
+                    BeneficiaryType = BeneficiaryType.BillPayments
                 };
 
                 await _paymentBeneficiaryDAO.Add(beneficiary);

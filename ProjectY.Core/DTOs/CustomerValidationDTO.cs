@@ -7,7 +7,7 @@ namespace ProjectY.Middleware.Core.DTOs
 
     public class CustomerValidationDTO
     {
-        public string PaymentCode { get; set; }
+        public string ProductCode { get; set; }
         public int CustomerId { get; set; }
         public string FullName { get; set; }
         public int Amount { get; set; }

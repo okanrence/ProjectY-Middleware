@@ -11,10 +11,10 @@ namespace ProjectY.Middleware.Core.Implementations
 {
     public class BeneficiaryService : IBeneficiaryService
     {
-        private readonly ITransferBeneficiaryDAO _beneficiaryDAO;
+        private readonly IBeneficiaryDAO _beneficiaryDAO;
         private readonly IMessageProvider _messageProvider;
 
-        public BeneficiaryService(ITransferBeneficiaryDAO beneficiaryDAO, IMessageProvider messageProvider)
+        public BeneficiaryService(IBeneficiaryDAO beneficiaryDAO, IMessageProvider messageProvider)
         {
             _beneficiaryDAO = beneficiaryDAO;
             _messageProvider = messageProvider;
@@ -22,7 +22,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<BasicResponse> DeactivateAsync(string reference)
         {
-            var response  = new BasicResponse(false);
+            var response = new BasicResponse(false);
             if (string.IsNullOrEmpty(reference))
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -49,35 +49,23 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<IEnumerable<GetBeneficiariesResponseDTO>>> GetBeneficiariesAsync(long userId)
+        public async Task<PayloadResponse<IEnumerable<BeneficiariesDTO>>> GetBeneficiariesAsync(long userId)
         {
-            var response = new PayloadResponse<IEnumerable<GetBeneficiariesResponseDTO>>(false);
+            var response = new PayloadResponse<IEnumerable<BeneficiariesDTO>>(false);
             var beneficiaries = await _beneficiaryDAO.FindByUserId(userId);
 
             if (beneficiaries.Count() <= 0)
             {
-                return ErrorResponse.Create<PayloadResponse<IEnumerable<GetBeneficiariesResponseDTO>>>(
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<BeneficiariesDTO>>>(
                         FaultMode.INVALID_OBJECT_STATE,
                         ResponseCodes.BENEFICIARY_NOT_FOUND,
                         _messageProvider.GetMessage(ResponseCodes.BENEFICIARY_NOT_FOUND));
             }
 
-            List<GetBeneficiariesResponseDTO> beneficiariesList = new List<GetBeneficiariesResponseDTO>();
-
-            foreach (var beneficiary in beneficiaries)
-            {
-                var eachBeneficiary = new GetBeneficiariesResponseDTO
-                {
-                    BeneficiaryAccountName = beneficiary.AccountName,
-                    BeneficiaryAccountId = beneficiary.AccountId,
-                    BeneficiaryReference = beneficiary.Reference
-                };
-
-                beneficiariesList.Add(eachBeneficiary);
-            }
+            var payload = beneficiaries.Select(x => new BeneficiariesDTO() { AccountId = x.AccountId, BeneficiaryType = x.BeneficiaryType, AccountName = x.AccountName, BillerId = x.BillerId, BillerName = x.BillerName, ProductCode = x.ProductCode, ProductName = x.ProductName, Reference = x.Reference });
 
             response.IsSuccessful = true;
-            response.SetPayload(beneficiariesList);
+            response.SetPayload(payload);
             return response;
         }
     }

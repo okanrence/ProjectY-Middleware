@@ -20,13 +20,13 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ICryptoProvider _cryptoProvider;
         private readonly IUserDAO _userDAO;
         private readonly ITransferDAO _transferDAO;
-        private readonly ITransferBeneficiaryDAO _beneficiaryDAO;
+        private readonly IBeneficiaryDAO _beneficiaryDAO;
         private readonly IFipProcessor _fipServiceProvider;
         private readonly ICacheProvider _cacheProvider;
         private readonly SystemSettings _settings;
 
         public TransferService(IMessageProvider messageProvider, IBankingServicesProcessor bankServiceProvider,
-                               ICryptoProvider cryptoProvider, IUserDAO userDAO, ITransferDAO transferDAO, ITransferBeneficiaryDAO beneficiaryDAO, 
+                               ICryptoProvider cryptoProvider, IUserDAO userDAO, ITransferDAO transferDAO, IBeneficiaryDAO beneficiaryDAO,
                                IFipProcessor fipServiceProvider, IOptions<SystemSettings> options, ICacheProvider cacheProvider)
         {
             _messageProvider = messageProvider;
@@ -112,7 +112,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (request.SaveBeneficiary)
             {
-                var beneficiary = new TransferBeneficiary
+                var beneficiary = new Beneficiary
                 {
                     UserId = userId,
                     AccountId = request.DestinationAccountId,
@@ -120,7 +120,8 @@ namespace ProjectY.Middleware.Core.Implementations
                     BankCode = request.DestinationBankCode,
                     IsActive = true,
                     DateCreated = DateTime.Now,
-                    Reference = Guid.NewGuid().ToString()
+                    Reference = Guid.NewGuid().ToString(),
+                    BeneficiaryType = BeneficiaryType.Transfers
                 };
 
                 await _beneficiaryDAO.Add(beneficiary);
@@ -141,7 +142,6 @@ namespace ProjectY.Middleware.Core.Implementations
                     DestinationAccountId = request.DestinationAccountId,
                     Narration = request.Narration
                 };
-
                 var transferResponse = await _bankProcessor.TransferAsync(tranferRequest, serveReference);
                 return transferResponse;
             }

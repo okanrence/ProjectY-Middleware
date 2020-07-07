@@ -5,7 +5,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE TABLE [dbo].[TransferBeneficiaries](
+CREATE TABLE [dbo].[Beneficiaries](
 	[Id] [bigint] IDENTITY(1,1) NOT NULL,
 	[UserId] [bigint] NOT NULL,
 	[AccountId] [nvarchar](50) NOT NULL,
@@ -15,9 +15,9 @@ CREATE TABLE [dbo].[TransferBeneficiaries](
 	[DateCreated] [datetime] NOT NULL,
 	[DateUpdated] [datetime] NULL,
 	[Reference] [nvarchar](max) NOT NULL,
- CONSTRAINT [PK_TransfersBeneficiaries] PRIMARY KEY CLUSTERED 
+ CONSTRAINT [PK_Beneficiaries] PRIMARY KEY CLUSTERED 
 (
 	[Id] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
 ) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
 GO

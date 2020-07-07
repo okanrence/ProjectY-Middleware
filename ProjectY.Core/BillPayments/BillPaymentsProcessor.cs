@@ -122,7 +122,7 @@ namespace ProjectY.Middleware.Core.BillPayments
                 return response;
             }
 
-            var payload = serviceResponse.PaymentItemList?.PaymentItems?.Select(x => new BillerProductsDTO() { Id = x.Id, CurrencySymbol = x.CurrencySymbol, BillerId = x.BillerId, Amount = x.Amount, AmountType = x.AmountType, BillerCategoryId = x.BillerCategoryId, BillerName = x.BillerName, BillerType = x.BillerType, Code = x.Code, ConsumerIdField = x.ConsumerIdField, CurrencyCode = x.CurrencyCode, FormBuilder = x.FormBuilder, IsAmountFixed = x.IsAmountFixed, ItemCurrencyCode = x.ItemCurrencyCode, ItemCurrencySymbol = x.ItemCurrencySymbol, ItemFee = x.ItemFee, Name = x.Name, PaymentCode = x.PaymentCode, PictureGuid = x.PictureGuid, PictureId = x.PictureId, SortOrder = x.SortOrder });
+            var payload = serviceResponse.PaymentItemList?.PaymentItems?.Select(x => new BillerProductsDTO() { Id = x.Id, CurrencySymbol = x.CurrencySymbol, BillerId = x.BillerId, Amount = x.Amount, AmountType = x.AmountType, BillerCategoryId = x.BillerCategoryId, BillerName = x.BillerName, BillerType = x.BillerType, Code = x.Code, ConsumerIdField = x.ConsumerIdField, CurrencyCode = x.CurrencyCode, FormBuilder = x.FormBuilder, IsAmountFixed = x.IsAmountFixed, ItemCurrencyCode = x.ItemCurrencyCode, ItemCurrencySymbol = x.ItemCurrencySymbol, ItemFee = x.ItemFee, Name = x.Name, ProductCode = x.PaymentCode, PictureGuid = x.PictureGuid, PictureId = x.PictureId, SortOrder = x.SortOrder });
 
             response.IsSuccessful = true;
             response.SetPayload(payload);
@@ -160,7 +160,7 @@ namespace ProjectY.Middleware.Core.BillPayments
                 CustomerId = customer.CustomerId,
                 FullName = customer.FullName,
                 IsAmountFixed = customer.IsAmountFixed,
-                PaymentCode = customer.PaymentCode
+                ProductCode = customer.PaymentCode
             };
 
             response.IsSuccessful = true;

@@ -27,7 +27,7 @@ namespace ProjectY.Middleware.Tests
         public IUserDAO UserDAO { get; }
         public IOtpDAO OtpDAO { get; }
         public ISecretQuestionDAO SecretQuestionDAO { get; }
-        public ITransferBeneficiaryDAO BeneficiaryDAO { get; }
+        public IBeneficiaryDAO BeneficiaryDAO { get; }
         public IComplaintDAO ComplaintDAO { get; }
         public IOnboardingService OnboardingService { get; }
         public IAuthenticationService AuthenticationService { get; }
@@ -51,7 +51,7 @@ namespace ProjectY.Middleware.Tests
             UserDAO = provider.GetRequiredService<IUserDAO>();
             OtpDAO = provider.GetRequiredService<IOtpDAO>();
             SecretQuestionDAO = provider.GetRequiredService<ISecretQuestionDAO>();
-            BeneficiaryDAO = provider.GetRequiredService<ITransferBeneficiaryDAO>();
+            BeneficiaryDAO = provider.GetRequiredService<IBeneficiaryDAO>();
             ComplaintDAO = provider.GetRequiredService<IComplaintDAO>();
             OnboardingService = provider.GetRequiredService<IOnboardingService>();
             AuthenticationService = provider.GetRequiredService<IAuthenticationService>();
@@ -93,7 +93,7 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<IDocumentDAO, DocumentDAO>();
             services.AddScoped<IOtpDAO, OtpDAO>();
             services.AddScoped<IPaymentDAO, PaymentDAO>();
-            services.AddScoped<ITransferBeneficiaryDAO, TransferBeneficiaryDAO>();
+            services.AddScoped<IBeneficiaryDAO, BeneficiaryDAO>();
             services.AddScoped<IComplaintDAO, ComplaintDAO>();
             services.AddScoped<IDbInitializer, DbInitializer>();
 
