@@ -27,6 +27,16 @@ namespace ProjectY.Middleware.Core.DTOs
             {
                 problemSource = "Destination account number";
             }
+            if (SourceAccountId.Any(c => !char.IsDigit(c)))
+            {
+                problemSource = "All Source account number characters must be numeric";
+                return false;
+            }
+            if (DestinationAccountId.Any(c => !char.IsDigit(c)))
+            {
+                problemSource = "All Destination account number characters must be numeric";
+                return false;
+            }
             if (Amount <= 0)
             {
                 problemSource = "Amount";
