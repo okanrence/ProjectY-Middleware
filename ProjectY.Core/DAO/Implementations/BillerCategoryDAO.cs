@@ -31,7 +31,7 @@ namespace ProjectY.Middleware.Core.DAO
             });
             var token = base.UnitOfWorkSession?.GetDbTransaction();
             await _dbConnection.ExecuteAsync(
-                   @"INSERT INTO [dbo].[Billers]
+                   @"INSERT INTO [dbo].[BillerCategories]
                    ([Id]
                    ,[Name]
                    ,[Description]
@@ -46,7 +46,7 @@ namespace ProjectY.Middleware.Core.DAO
 
         public async Task<IEnumerable<BillerCategory>> GetAll()
         {
-            return await _dbConnection.QueryAsync<BillerCategory>("Select * from [dbo].[BillersCategories]");
+            return await _dbConnection.QueryAsync<BillerCategory>("Select * from [dbo].[BillerCategories]");
         }
 
     }
