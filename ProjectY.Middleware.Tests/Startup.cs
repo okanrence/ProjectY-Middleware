@@ -96,6 +96,7 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<IBeneficiaryDAO, BeneficiaryDAO>();
             services.AddScoped<IComplaintDAO, ComplaintDAO>();
             services.AddScoped<IDbInitializer, DbInitializer>();
+            services.AddScoped<IJobDAO, JobDAO>();
 
             //Utilities
             services.AddScoped<ICodeGenerator, CodeGenerator>();
@@ -114,6 +115,7 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
             services.AddScoped<IAccountOpeningProcessor, FakeAccountOpeningProvider>();
             services.AddScoped<IFipProcessor, FakeFipProcessor>();
+            services.AddScoped<IComplaintsProcessor, FakeComplaintManagementProcessor>();
 
             //Concrete
             services.AddScoped<IOtpProcessor, OtpProcessor>();

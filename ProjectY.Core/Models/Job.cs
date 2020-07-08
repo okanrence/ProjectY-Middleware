@@ -16,10 +16,10 @@ namespace ProjectY.Middleware.Core.Models
         public string LastKnownStatusMessage { get; set; }
         public int PreferredDayOfTheWeek { get; set; }
         public int PreferredDayOfTheMonth { get; set; }
-        public DateTime PreferredExecutionDate { get; set; }
+        public DateTime? PreferredExecutionDate { get; set; }
         public string CheckSum { get; set; }
         public string CheckSumSalt { get; set; }
         public DateTime DateCreated { get; set; }
-        public DateTime DateUpdated { get; set; }
+        public DateTime? DateUpdated { get; set; }
     }
 }

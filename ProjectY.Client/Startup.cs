@@ -27,6 +27,7 @@ using ProjectY.Middleware.Core.FIP;
 using ProjectY.Middleware.Core.ComplaintManagement;
 using ProjectY.Middleware.Core.EmailSender;
 using ProjectY.Middleware.Core.StatementProcessor;
+using ProjectY.Middleware.Core.Models;
 
 namespace ProjectY.Client
 {
@@ -63,6 +64,7 @@ namespace ProjectY.Client
             services.AddScoped<IAccountExclusionDAO, AccountExclusionDAO>();
             services.AddScoped<IBeneficiaryDAO, BeneficiaryDAO>();
             services.AddScoped<IComplaintDAO, ComplaintDAO>();
+            services.AddScoped<IJobDAO, JobDAO>();
 
             // Utilities
             services.AddScoped<ICryptoProvider, CryptoProvider>();
@@ -71,7 +73,6 @@ namespace ProjectY.Client
             services.AddScoped<IOtpProcessor, OtpProcessor>();
             services.AddScoped<IDocumentManager, DocumentManager>();
             services.AddScoped<ICacheProvider, CacheProvider>();
-            services.AddScoped<IComplaintsProcessor, ComplaintManagementServiceClient>();
             services.AddScoped<INotifier, Notifier>();
 
             //Filters
@@ -88,6 +89,7 @@ namespace ProjectY.Client
             services.AddScoped<ISmsProcessor, FakeSmsSender>();
           //  services.AddScoped<IEmailProcessor, FakeEmailSender>();
             services.AddScoped<IStatementProcessor, FakeStatementProcessor>();
+            services.AddScoped<IComplaintsProcessor, FakeComplaintManagementProcessor>();
 
             //Concretes
             //services.AddScoped<IPostBridgeProcessor, PostBridgeProvider>();
@@ -100,6 +102,7 @@ namespace ProjectY.Client
             //services.AddScoped<ISmsProcessor, SmsService>();
             services.AddScoped<IEmailProcessor, EmailSender>();
             //services.AddScoped<IStatementProcessor, StatementProcessor>();
+            //services.AddScoped<IComplaintsProcessor, ComplaintManagementServiceClient>();
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");
             services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));
