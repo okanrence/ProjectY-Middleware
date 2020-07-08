@@ -17,6 +17,7 @@ namespace ProjectY.Middleware.Core
         Task<PayloadResponse<IEnumerable<BillerProductDTO>>> GetRecentBillerProductsAsync(int billerId, long userId);
         Task<PayloadResponse<CustomerValidationDTO>> ValidateCustomerAsync(string customerId);
         Task<BasicResponse> PayBillAsync(AuthenticatedBillPayment request, long userId);
-        Task<BasicResponse> PayBillAsync(BeneficiaryBillPayment request, long userId);
+        Task<BasicResponse> PaySelfAsync(BillPaymentRequest request, long userId);
+        Task<BasicResponse> PayBeneficiaryAsync(BeneficiaryBillPayment request, long userId);
     }
 }

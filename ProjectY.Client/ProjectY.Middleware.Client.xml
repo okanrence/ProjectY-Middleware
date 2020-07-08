@@ -95,6 +95,14 @@
             <param name="user"></param>
             <returns></returns>
         </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.PayBeneficiary(ProjectY.Middleware.Core.DTOs.BillPaymentRequest,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Perform Bill Payment to a self
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.GetCategories">
             <summary>
             Get biller categories

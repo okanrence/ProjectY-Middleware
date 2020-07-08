@@ -200,8 +200,8 @@ namespace ProjectY.Middleware.Core.Implementations
                        ResponseCodes.NO_PIN,
                        _messageProvider.GetMessage(ResponseCodes.NO_PIN));
             }
-            var verifyPin = await _cryptoProvider.AreEqualAsync(request.Pin, user.Pin, user.PinSalt);
-            if (verifyPin)
+            var isValidPin = await _cryptoProvider.AreEqualAsync(request.Pin, user.Pin, user.PinSalt);
+            if (isValidPin)
             {
                 payment.PaymentStatus = PaymentStatus.Failed;
                 payment.ErrorCode = ResponseCodes.INCORRECT_TRANSACTION_PIN;
@@ -293,7 +293,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<BasicResponse> PayBillAsync(BeneficiaryBillPayment request, long userId)
+        public async Task<BasicResponse> PayBeneficiaryAsync(BeneficiaryBillPayment request, long userId)
         {
            
 
@@ -333,5 +333,78 @@ namespace ProjectY.Middleware.Core.Implementations
           return await PayBillAsync(payment, userId);
 
         }
+
+        public async Task<BasicResponse> PaySelfAsync(BillPaymentRequest request, long userId)
+        {
+            var response = new BasicResponse(false);
+
+            if (request.IsValid(out var sourceModel) == false)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+            };
+
+            var user = await _userDAO.Find(userId);
+
+            var payment = new Payment
+            {
+                UserId = userId,
+                SourceAccountNumber = request.SourceAccountNumber,
+                BillerId = request.BillerId,
+                PaymentCode = request.PaymentCode,
+                Amount = request.Amount,
+                Narration = "Sample Narration", //get narratiuon format
+                ClientReference = request.ClientReference,
+                PaymentStatus = PaymentStatus.Pending,
+                PaymentType = PaymentType.BillPayment,
+                DateCreated = DateTime.Now,
+                ServerReference = GenerateServerReference()
+            };
+
+            payment.Id = await _paymentDAO.Add(payment);
+
+            if (string.IsNullOrEmpty(user.Pin))
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                       FaultMode.INVALID_OBJECT_STATE,
+                       ResponseCodes.NO_PIN,
+                       _messageProvider.GetMessage(ResponseCodes.NO_PIN));
+            }
+
+            var billPaymentDTO = new BillPaymentRequestDTO()
+            {
+                Amount = request.Amount,
+                CustomerEmail = request.CustomerEmail,
+                CustomerId = request.CustomerId,
+                CustomerMobile = request.CustomerMobile,
+                PaymentCode = request.PaymentCode,
+                Reference = payment.ServerReference.ToString(),
+                SourceAccountNumber = request.SourceAccountNumber,
+                Narration = payment.Narration
+            };
+
+            var paymentResponse = await _billPaymentsProcessor.SendPaymentAdvice(billPaymentDTO);
+
+
+            if (!paymentResponse.IsSuccessful)
+            {
+                payment.PaymentStatus = PaymentStatus.Failed;
+                payment.ErrorCode = paymentResponse.Error.ErrorCode;
+                await _paymentDAO.Update(payment);
+
+                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, paymentResponse.Error.ErrorCode, _messageProvider.GetMessage(paymentResponse.Error.ErrorCode));
+            }
+
+            var payload = paymentResponse.GetPayload();
+            payment.PaymentStatus = (PaymentStatus)payload.Status; 
+            await _paymentDAO.Update(payment);
+
+            response.IsSuccessful = true;
+            return response;
+
+        }
+
     }
 }

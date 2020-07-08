@@ -56,13 +56,34 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> PayBeneficiary([FromBody] BeneficiaryBillPayment request, [FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.PayBillAsync(request, user.UserId);
+            var result = await _service.PayBeneficiaryAsync(request, user.UserId);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
             }
             return Ok();
         }
+
+        /// <summary>
+        /// Perform Bill Payment to a self
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        [HttpPost("pay/self")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> PayBeneficiary([FromBody] BillPaymentRequest request, [FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.PaySelfAsync(request, user.UserId);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok();
+        }
+
 
         /// <summary>
         /// Get biller categories

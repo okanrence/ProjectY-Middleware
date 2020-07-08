@@ -87,17 +87,17 @@ namespace ProjectY.Middleware.Core.Implementations
             var ticket = _userDAO.Begin();
             _deviceDAO.Join(ticket);
             _documentDAO.Join(ticket);
+
+            var bankDetails = await _bankServiceProccessor.GetAccountAsync(user.AccountNumber);
+
+            if (!bankDetails.IsSuccessful)
+            {
+                return ErrorResponse.Create<BasicResponse>(FaultMode.SERVER,
+                  ResponseCodes.ACCOUNT_NOT_FOUND, _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_FOUND));
+            }
+            user.Cif = bankDetails.GetPayload().Cif;
             try
             {
-                var bankDetails = await _bankServiceProccessor.GetAccountAsync(user.AccountNumber);
-
-                if (!bankDetails.IsSuccessful)
-                {
-                    return ErrorResponse.Create<BasicResponse>(FaultMode.SERVER,
-                      ResponseCodes.ACCOUNT_NOT_FOUND, _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_FOUND));
-                }
-                user.Cif = bankDetails.GetPayload().Cif;
-
                 var file = await _documentManager.SaveDocumentAsync(filePath, fileName, request.Signature.RawData);
 
                 var signatureDocument = new Document
@@ -121,7 +121,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 //    UserId = user.Id,
                 //    Model = request.DeviceModel
                 //};
-               
+
 
                 //await _deviceDAO.Add(device);
                 await _documentDAO.Add(signatureDocument);
@@ -138,7 +138,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 return ErrorResponse.Create<BasicResponse>(FaultMode.SERVER,
                         ResponseCodes.GENERAL_ERROR, _messageProvider.GetMessage(ResponseCodes.GENERAL_ERROR));
             }
-          
+
             return response;
         }
 
@@ -154,7 +154,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         ResponseCodes.INVALID_INPUT_PARAMETER, $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            if(!request.IsExistingCustomer && await _userDAO.BvnIsRegistered(request.Bvn))
+            if (!request.IsExistingCustomer && await _userDAO.BvnIsRegistered(request.Bvn))
             {
                 return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE,
                         ResponseCodes.BVN_ALREADY_REGISTERED, $"{_messageProvider.GetMessage(ResponseCodes.BVN_ALREADY_REGISTERED)} -{sourceModel}");
@@ -245,7 +245,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 var accountOpeningResponse = await _accountOpeningProvider.CreateAccountAsync(request.Bvn, request.PhoneNumber, request.DateOfBirth);
                 user.OnboardingStatus = OnboardingStatus.AccountCreated;
                 user.AccountNumber = accountOpeningResponse.GetPayload().AccountNumber;
-               await _userDAO.Update(user);
+                await _userDAO.Update(user);
 
             }
 
@@ -261,7 +261,7 @@ namespace ProjectY.Middleware.Core.Implementations
             var response = new PayloadResponse<BvnDetailsDTO>(false);
 
             var isValidDob = DateTime.TryParse(dateOfBirth, out var dtDob);
-            if(string.IsNullOrEmpty(bvn) || !isValidDob)
+            if (string.IsNullOrEmpty(bvn) || !isValidDob)
             {
                 return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_INPUT_PARAMETER, _messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER));
             }
@@ -326,22 +326,22 @@ namespace ProjectY.Middleware.Core.Implementations
                 return ErrorResponse.Create<PayloadResponse<ValidateAccountResponseDTO>>(customerDetailsResponse.FaultType, customerDetailsResponse.Error.ErrorCode, _messageProvider.GetMessage(customerDetailsResponse.Error.ErrorCode));
             }
 
-            var payload = customerDetailsResponse.GetPayload();
+            var customerDetails = customerDetailsResponse.GetPayload();
 
-            await _otpService.SendOtpAsync(payload.PhoneNumber, OtpPurpose.ONBOARDING);
+            await _otpService.SendOtpAsync(customerDetails.PhoneNumber, OtpPurpose.ONBOARDING);
 
-            var customerDetails = new ValidateAccountResponseDTO
+            var payload = new ValidateAccountResponseDTO
             {
-                FirstName = payload.FirstName,
-                MiddleName = payload.MiddleName,
-                LastName = payload.LastName,
-                EmailAddress = payload.EmailAddress,
-                PhoneNumber = payload.PhoneNumber,
-                Gender = payload.Gender,
-                DateOfBirth = payload.DateOfBirth
+                FirstName = customerDetails.FirstName,
+                MiddleName = customerDetails.MiddleName,
+                LastName = customerDetails.LastName,
+                EmailAddress = customerDetails.EmailAddress,
+                PhoneNumber = customerDetails.PhoneNumber,
+                Gender = customerDetails.Gender,
+                DateOfBirth = customerDetails.DateOfBirth
             };
 
-            response.SetPayload(customerDetails);
+            response.SetPayload(payload);
             response.IsSuccessful = true;
             return response;
         }
