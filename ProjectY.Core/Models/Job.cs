@@ -9,10 +9,10 @@ namespace ProjectY.Middleware.Core.Models
         public long Id { get; set; }
         public long UserId { get; set; }
         public string Data { get; set; }
-        public int Frequency { get; set; }
-        public int Type { get; set; }
-        public int Status { get; set; }
-        public int LastKnownStatus { get; set; }
+        public JobFrequency Frequency { get; set; }
+        public JobType Type { get; set; }
+        public JobStatus Status { get; set; }
+        public JobLastKnownStatus LastKnownStatus { get; set; }
         public string LastKnownStatusMessage { get; set; }
         public int PreferredDayOfTheWeek { get; set; }
         public int PreferredDayOfTheMonth { get; set; }
