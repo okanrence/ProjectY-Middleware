@@ -119,7 +119,7 @@ namespace ProjectY.Middleware.Tests
 
             //Concrete
             services.AddScoped<IOtpProcessor, OtpProcessor>();
-            services.AddScoped<IComplaintsProcessor, ComplaintManagementServiceClient>();
+            //services.AddScoped<IComplaintsProcessor, ComplaintManagementServiceClient>();
 
             var connection = config.GetConnectionString("ApplicationConnection");
             services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));

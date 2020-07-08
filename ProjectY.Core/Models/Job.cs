@@ -22,4 +22,21 @@ namespace ProjectY.Middleware.Core.Models
         public DateTime DateCreated { get; set; }
         public DateTime? DateUpdated { get; set; }
     }
+
+    public enum JobFrequency
+    {
+        OneOf =1, Weekly, Monthly
+    }
+    public enum JobType
+    {
+        Transfer = 1, BillsPayment
+    }
+    public enum JobStatus
+    {
+        Active = 1, Completed
+    }
+    public enum JobLastKnownStatus
+    {
+        Successful = 1, Failed
+    }
 }
