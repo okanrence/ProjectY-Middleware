@@ -79,14 +79,14 @@ namespace ProjectY.Middleware.Core.Implementations
                        _messageProvider.GetMessage(ResponseCodes.NO_PIN));
             }
             var verifyPin = await _cryptoProvider.AreEqualAsync(request.Pin, user.Pin, user.PinSalt);
-            if (verifyPin)
+            if (!verifyPin)
             {
                 transfer.TransferStatus = TransferStatus.Failed;
                 transfer.ErrorCode = ResponseCodes.INCORRECT_TRANSACTION_PIN;
                 await _transferDAO.Update(transfer);
 
                 return ErrorResponse.Create<BasicResponse>(
-                        FaultMode.INVALID_OBJECT_STATE,
+                        FaultMode.UNAUTHORIZED,
                         ResponseCodes.INCORRECT_TRANSACTION_PIN,
                         _messageProvider.GetMessage(ResponseCodes.INCORRECT_TRANSACTION_PIN));
 
@@ -173,8 +173,6 @@ namespace ProjectY.Middleware.Core.Implementations
                 return transferResponse;
             }
         }
-
-
 
         public async Task<BasicResponse> SelfTransferAsync(TransferRequestDTO request, long userId)
         {
@@ -269,6 +267,66 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
+        public async Task<PayloadResponse<MultipleTransferResponseDTO>> MultipleTransferAsync(MultipleTransferRequestDTO request, long userId)
+        {
+            var response = new PayloadResponse<MultipleTransferResponseDTO>(false);
+
+            if (request.IsValid(out var sourceModel) == false)
+            {
+                return ErrorResponse.Create<PayloadResponse<MultipleTransferResponseDTO>>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+            };
+
+            var user = await _userDAO.Find(userId);
+
+            List<Transfer> transferList = new List<Transfer>();
+
+            foreach (var eachTransfer in request.TransfersList)
+            {
+                var transfer = new Transfer
+                {
+                    UserId = userId,
+                    SourceAccountNumber = eachTransfer.SourceAccountId,
+                    DestinationAccountNumber = eachTransfer.DestinationAccountId,
+                    DestinationBankCode = eachTransfer.DestinationBankCode,
+                    Amount = eachTransfer.Amount,
+                    Narration = eachTransfer.Narration,
+                    ClientReference = eachTransfer.ClientReference,
+                    TransferStatus = TransferStatus.Started,
+                    TransferType = TransferType.IntraBankTransfer,
+                    DateCreated = DateTime.Now,
+                    ServerReference = GenerateServerReference()
+                };
+
+                transferList.Add(transfer);
+            }
+            await _transferDAO.AddMany(transferList);
+
+            var verifyPin = await _cryptoProvider.AreEqualAsync(request.Pin, user.Pin, user.PinSalt);
+            if (!verifyPin)
+            {
+                foreach (var transfer in transferList)
+                {
+                    transfer.TransferStatus = TransferStatus.Failed;
+                    transfer.ErrorCode = ResponseCodes.INCORRECT_TRANSACTION_PIN;
+                }
+
+                await _transferDAO.UpdateMany(transferList);
+                return ErrorResponse.Create<PayloadResponse<MultipleTransferResponseDTO>>(
+                        FaultMode.UNAUTHORIZED,
+                        ResponseCodes.INCORRECT_TRANSACTION_PIN,
+                        _messageProvider.GetMessage(ResponseCodes.INCORRECT_TRANSACTION_PIN));
+
+            }
+
+            var message = new MultipleTransferResponseDTO { Message = "Transfers In Progress" };
+            response.SetPayload(message);
+            response.IsSuccessful = true;
+            return response;
+        }
+
         public async Task<PayloadResponse<NameEnquiryResponseDTO>> GetAccountNameAsync(string accountNumber, string bankCode)
         {
             if (string.IsNullOrEmpty(accountNumber) || string.IsNullOrEmpty(bankCode))
@@ -296,7 +354,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private long GenerateServerReference()
         {
             return DateTime.Now.Ticks;
-        }
+        }       
 
         public async Task<PayloadResponse<IEnumerable<OtherBankDTO>>> GetBanksAsync()
         {

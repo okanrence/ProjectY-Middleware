@@ -7,7 +7,6 @@ namespace ProjectY.Middleware.Core.DTOs
 {
     public class AuthenticatedTransferRequest : TransferRequestDTO
     {
-        
         public bool SaveBeneficiary { get; set; }
         public string Pin { get; set; }
 

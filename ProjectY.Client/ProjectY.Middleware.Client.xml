@@ -168,6 +168,14 @@
             <param name="user"></param>
             <returns></returns>
         </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.MultiTransfer(ProjectY.Middleware.Core.DTOs.MultipleTransferRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Perform Multiple transfers
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.GetAccountName(System.String,System.String)">
             <summary>
             Get the name of an account number
