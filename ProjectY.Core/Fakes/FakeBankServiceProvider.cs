@@ -175,7 +175,6 @@ namespace ProjectY.Middleware.Core.Fakes
         public Task<PayloadResponse<IEnumerable<BankAccountDTO>>> GetAccountsAsync(string customerID)
         {
             var response = new PayloadResponse<IEnumerable<BankAccountDTO>>(false);
-            var test = _customerAccounts[customerID.Trim()];
             if (_customerAccounts.TryGetValue(customerID, out var accounts))
             {
                 response.IsSuccessful = true;
@@ -201,6 +200,14 @@ namespace ProjectY.Middleware.Core.Fakes
         {
             return Task.FromResult(new BasicResponse(true));
 
+        }
+
+        public Task<PayloadResponse<string>> GetBvn(string accountNumber)
+        {
+            var response = new PayloadResponse<string>(true);
+            response.SetPayload("22141234567");
+
+            return Task.FromResult(response);
         }
     }
 }

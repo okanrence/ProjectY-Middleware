@@ -96,6 +96,16 @@ namespace ProjectY.Middleware.Core.Implementations
                     return ErrorResponse.Create<BasicResponse>(FaultMode.SERVER,
                       ResponseCodes.ACCOUNT_NOT_FOUND, _messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_FOUND));
                 }
+
+                if (string.IsNullOrEmpty(user.Bvn))
+                {
+                   var bvnResponse = await _bankServiceProccessor.GetBvn(user.AccountNumber);
+                    if (bvnResponse.IsSuccessful)
+                    {
+                        user.Bvn = bvnResponse.GetPayload();
+                    }
+
+                }
                 user.Cif = bankDetails.GetPayload().Cif;
 
                 var file = await _documentManager.SaveDocumentAsync(filePath, fileName, request.Signature.RawData);
@@ -111,7 +121,6 @@ namespace ProjectY.Middleware.Core.Implementations
 
                 user.ProfileStatus = ProfileStatus.Active;
                 user.OnboardingStatus = OnboardingStatus.Completed;
-
                 //Commented out at the instance of the tester
                 //var device = new Device
                 //{
