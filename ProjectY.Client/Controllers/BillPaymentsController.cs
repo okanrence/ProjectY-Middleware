@@ -125,7 +125,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpGet("{categoryId}/billers")]
         [ProducesResponseType(typeof(IEnumerable<BillerDTO>), StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetBillers([FromRoute] int categoryId)
+        public async Task<IActionResult> GetBillers([FromRoute] string categoryId)
         {
             var result = await _service.GetBillersAsync(categoryId);
             if (!result.IsSuccessful)
@@ -142,7 +142,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpGet("{billerId}/products")]
         [ProducesResponseType(typeof(IEnumerable<BillerProductDTO>), StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetBillerProducts([FromRoute] int billerId)
+        public async Task<IActionResult> GetBillerProducts([FromRoute] string billerId)
         {
             var result = await _service.GetBillerProductsAsync(billerId);
             if (!result.IsSuccessful)
@@ -160,7 +160,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [HttpGet("{customerId}/validate")]
         [ServiceFilter(typeof(AuthFilter))]
         [ProducesResponseType(typeof(IEnumerable<CustomerValidationDTO>), StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetBillerProducts([FromRoute] string customerId)
+        public async Task<IActionResult> ValidateCustomer([FromRoute] string customerId)
         {
             var result = await _service.ValidateCustomerAsync(customerId);
             if (!result.IsSuccessful)

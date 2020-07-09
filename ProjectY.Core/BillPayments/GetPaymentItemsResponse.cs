@@ -41,8 +41,8 @@ namespace ProjectY.Middleware.Core.BillPayments.PaymentItems
         public int BillerType { get; set; }
         public decimal ItemFee { get; set; }
         public decimal Amount { get; set; }
-        public int BillerId { get; set; }
-        public int BillerCategoryId { get; set; }
+        public string BillerId { get; set; }
+        public string BillerCategoryId { get; set; }
         public int CurrencyCode { get; set; }
         public string CurrencySymbol { get; set; }
         public int ItemCurrencyCode { get; set; }

@@ -79,7 +79,7 @@ namespace ProjectY.Middleware.Core.BillPayments
             return response;
         }
 
-        public async Task<PayloadResponse<IEnumerable<BillerDTO>>> GetBillers(int categoryId)
+        public async Task<PayloadResponse<IEnumerable<BillerDTO>>> GetBillers(string categoryId)
         {
             var request = new Billers.GetBillersRequest()
             {
@@ -104,7 +104,7 @@ namespace ProjectY.Middleware.Core.BillPayments
             return response;
         }
 
-        public async Task<PayloadResponse<IEnumerable<BillerProductDTO>>> GetPaymentItems(int billerId)
+        public async Task<PayloadResponse<IEnumerable<BillerProductDTO>>> GetPaymentItems(string billerId)
         {
             var request = new PaymentItems.GetPaymentItemsRequest()
             {

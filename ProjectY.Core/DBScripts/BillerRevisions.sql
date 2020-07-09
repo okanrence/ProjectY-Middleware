@@ -6,7 +6,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE TABLE [dbo].[BillerRevisions](
-	[Id] [bigint] IDENTITY(1,1) NOT NULL,
+	[RowId] [bigint] IDENTITY(1,1) NOT NULL,
 	[Revision] [nvarchar](200) NULL,
 	[DateCreated] [datetime] NULL,
  CONSTRAINT [PK_BillerRevisions] PRIMARY KEY CLUSTERED 

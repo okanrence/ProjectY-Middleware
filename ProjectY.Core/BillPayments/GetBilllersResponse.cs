@@ -41,7 +41,7 @@ namespace ProjectY.Middleware.Core.BillPayments.Billers
     [XmlType(AnonymousType = true)]
     public class Biller
     {
-        public int Id { get; set; }
+        public string Id { get; set; }
         public string Name { get; set; }
         public string ShortName { get; set; }
         public string Narration { get; set; }

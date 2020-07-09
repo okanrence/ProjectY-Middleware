@@ -7,8 +7,8 @@ namespace ProjectY.Middleware.Core.DTOs
     public class BillerDTO
     {
 
-        public long Id { get; set; }
-        public long CategoryId { get; set; }
+        public string Id { get; set; }
+        public string CategoryId { get; set; }
         public string Name { get; set; }
         public string ShortName { get; set; }
         public string Narration { get; set; }

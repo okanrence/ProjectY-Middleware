@@ -6,7 +6,8 @@ namespace ProjectY.Middleware.Core.Models
 {
     public class BillerCategory
     {
-        public int Id { get; set; }
+        public int RowId { get; set; }
+        public string Id { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }
         public DateTime DateCreated { get; set; }

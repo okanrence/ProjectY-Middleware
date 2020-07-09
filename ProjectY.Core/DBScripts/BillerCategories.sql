@@ -6,7 +6,8 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE TABLE [dbo].[BillerCategories](
-	[Id] [bigint] NOT NULL,
+	[RowId] [bigint] NOT NULL,
+	[Id] [nvarchar](50) NOT NULL,
 	[Name] [nvarchar](50) NULL,
 	[Description] [nvarchar](100) NULL,
 	[DateCreated] [datetime] NULL,

@@ -12,10 +12,10 @@ namespace ProjectY.Middleware.Core.Models
         public string ConsumerIdField { get; set; }
         public string Code { get; set; }
         public int BillerType { get; set; }
-        public long BillerId { get; set; }
+        public string BillerId { get; set; }
         public decimal ItemFee { get; set; }
         public decimal Amount { get; set; }
-        public int BillerCategoryId { get; set; }
+        public string BillerCategoryId { get; set; }
         public int CurrencyCode { get; set; }
         public bool IsAmountFixed { get; set; }
         public string PaymentCode { get; set; }

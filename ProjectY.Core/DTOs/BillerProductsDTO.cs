@@ -14,8 +14,8 @@ namespace ProjectY.Middleware.Core.DTOs
         public int BillerType { get; set; }
         public decimal ItemFee { get; set; }
         public decimal Amount { get; set; }
-        public long BillerId { get; set; }
-        public int BillerCategoryId { get; set; }
+        public string BillerId { get; set; }
+        public string BillerCategoryId { get; set; }
         public int CurrencyCode { get; set; }
         public string CurrencySymbol { get; set; }
         public int ItemCurrencyCode { get; set; }

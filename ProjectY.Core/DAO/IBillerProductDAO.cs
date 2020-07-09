@@ -9,6 +9,6 @@ namespace ProjectY.Middleware.Core.DAO
     public interface IBillerProductDAO
     {
         Task AddMany(IEnumerable<BillerProduct> products);
-        Task<IEnumerable<BillerProduct>> FindByBiller(long billerId);
+        Task<IEnumerable<BillerProduct>> FindByBiller(string billerId);
     }
 }

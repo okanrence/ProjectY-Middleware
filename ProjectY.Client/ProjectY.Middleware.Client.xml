@@ -115,21 +115,21 @@
             </summary>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.GetBillers(System.Int32)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.GetBillers(System.String)">
             <summary>
             Get billers by category
             </summary>
             <param name="categoryId"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.GetBillerProducts(System.Int32)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.GetBillerProducts(System.String)">
             <summary>
             Get billers products by biller
             </summary>
             <param name="billerId"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.GetBillerProducts(System.String)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.ValidateCustomer(System.String)">
             <summary>
             Get billers products by biller
             </summary>

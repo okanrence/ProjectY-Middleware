@@ -6,7 +6,8 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE TABLE [dbo].[BillerProducts](
-	[Id] [bigint] NOT NULL,
+	[RowId] [bigint] NOT NULL,
+	[Id] [nvarchar](50) NOT NULL,
 	[Name] [nvarchar](50) NULL,
 	[BillerName] [nvarchar](50) NULL,
 	[ConsumerIdField] [nvarchar](50) NULL,
@@ -14,8 +15,8 @@ CREATE TABLE [dbo].[BillerProducts](
 	[BillerType] [int] NULL,
 	[ItemFee] [decimal](18, 2) NULL,
 	[Amount] [decimal](18, 2) NULL,
-	[BillerId] [bigint] NULL,
-	[BillerCategoryId] [bigint] NULL,
+	[BillerId] [nvarchar](50) NULL,
+	[BillerCategoryId] [nvarchar](50) NULL,
 	[CurrencyCode] [int] NULL,
 	[IsAmountFixed] [bit] NULL,
 	[PaymentCode] [nvarchar](50) NULL,

@@ -23,7 +23,7 @@ namespace ProjectY.Middleware.Core.DAO
             {
                 var tempParams = new DynamicParameters();
                 tempParams.Add("@DateCreated", u.DateCreated, DbType.DateTime2, ParameterDirection.Input);
-                tempParams.Add("@Id", u.Id, DbType.Int64, ParameterDirection.Input);
+                tempParams.Add("@Id", u.Id, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@Name", u.Name, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@BillerName", u.BillerName, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@ConsumerIdField", u.ConsumerIdField, DbType.String, ParameterDirection.Input);
@@ -31,12 +31,12 @@ namespace ProjectY.Middleware.Core.DAO
                 tempParams.Add("@BillerType", u.BillerType, DbType.Int32, ParameterDirection.Input);
                 tempParams.Add("@ItemFee", u.ItemFee, DbType.Decimal, ParameterDirection.Input);
                 tempParams.Add("@Amount", u.Amount, DbType.Decimal, ParameterDirection.Input);
-                tempParams.Add("@BillerCategoryId", u.BillerCategoryId, DbType.Int32, ParameterDirection.Input);
+                tempParams.Add("@BillerCategoryId", u.BillerCategoryId, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@CurrencyCode", u.CurrencyCode, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@IsAmountFixed", u.IsAmountFixed, DbType.Boolean, ParameterDirection.Input);
                 tempParams.Add("@PaymentCode", u.PaymentCode, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@AmountType", u.AmountType, DbType.Int32, ParameterDirection.Input);
-                tempParams.Add("@BillerId", u.AmountType, DbType.Int32, ParameterDirection.Input);
+                tempParams.Add("@BillerId", u.AmountType, DbType.String, ParameterDirection.Input);
 
                 return tempParams;
             });
@@ -79,7 +79,7 @@ namespace ProjectY.Middleware.Core.DAO
 
     
 
-        public async Task<IEnumerable<BillerProduct>> FindByBiller(long billerId)
+        public async Task<IEnumerable<BillerProduct>> FindByBiller(string billerId)
         {
             return await _dbConnection.QueryAsync<BillerProduct>("Select * from [dbo].[BillerProducts] where BillerId = @BillerId",
                                                                    new BillerProduct {   BillerId = billerId });

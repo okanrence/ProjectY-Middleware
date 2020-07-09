@@ -11,7 +11,7 @@ namespace ProjectY.Middleware.Core.BillPayments.PaymentItems
     [XmlRoot(ElementName = "SearchCriteria", Namespace = "", IsNullable = false)]
     public  class GetPaymentItemsRequest : BaseRequest
     {
-        public int BillerId { get; set; }
+        public string BillerId { get; set; }
     }
 
 }

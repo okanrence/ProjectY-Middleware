@@ -27,7 +27,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ILogger<BillPaymentServices> _logger;
         private readonly IUserDAO _userDAO;
         private readonly IPaymentDAO _paymentDAO;
-        private const int AIRTIME_CATERGORY = 3;
+        private const string AIRTIME_CATERGORY = "1-B";
 
         public BillPaymentServices(IBillPaymentsProcessor billPaymentsProcessor, IBillerCategoryDAO billerCategoryDAO, IBeneficiaryDAO paymentBeneficiaryDAO,
             IBillerProductDAO billerProductDAO, IBillerDAO billerDAO, IOptions<SystemSettings> settingsProvider, ICryptoProvider cryptoProvider,
@@ -101,7 +101,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<IEnumerable<BillerProductDTO>>> GetBillerProductsAsync(int billerId)
+        public async Task<PayloadResponse<IEnumerable<BillerProductDTO>>> GetBillerProductsAsync(string billerId)
         {
             var response = new PayloadResponse<IEnumerable<BillerProductDTO>>();
             if (_settings.UseLocalBillersProvider)
@@ -129,7 +129,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<IEnumerable<BillerDTO>>> GetBillersAsync(int categoryId)
+        public async Task<PayloadResponse<IEnumerable<BillerDTO>>> GetBillersAsync(string categoryId)
         {
             var response = new PayloadResponse<IEnumerable<BillerDTO>>();
             if (_settings.UseLocalBillersProvider)
@@ -157,7 +157,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public Task<PayloadResponse<IEnumerable<BillerProductDTO>>> GetRecentBillerProductsAsync(int billerId, long userId)
+        public Task<PayloadResponse<IEnumerable<BillerProductDTO>>> GetRecentBillerProductsAsync(string billerId, long userId)
         {
             throw new NotImplementedException();
         }

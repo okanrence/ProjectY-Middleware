@@ -20,7 +20,7 @@ namespace ProjectY.Middleware.Core.DAO
             var parameters = billers.Select(u =>
             {
                 var tempParams = new DynamicParameters();
-                tempParams.Add("@CategoryId", u.CategoryId, DbType.Int64, ParameterDirection.Input);
+                tempParams.Add("@CategoryId", u.CategoryId, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@CurrencyCode", u.CurrencyCode, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@CurrencySymbol", u.CurrencySymbol, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@CustomerField1", u.CustomerField1, DbType.String, ParameterDirection.Input);
@@ -71,7 +71,7 @@ namespace ProjectY.Middleware.Core.DAO
                     parameters, token).ConfigureAwait(false);
         }
 
-        public async Task<IEnumerable<Biller>> FindByCategory(long categoryId)
+        public async Task<IEnumerable<Biller>> FindByCategory(string categoryId)
         {
             return await _dbConnection.QueryAsync<Biller>("Select * from [dbo].[Billers] where CategoryId = @CategoryId",
                                                                    new Biller { CategoryId = categoryId });
