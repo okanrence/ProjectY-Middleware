@@ -82,7 +82,7 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<IOtpProcessor, OtpProcessor>();
             services.AddScoped<ITransferService, TransferService>();
             services.AddScoped<IBeneficiaryService, BeneficiaryService>();
-            services.AddScoped<IComplaintManagementService, ComplaintManagementService>();
+            services.AddScoped<IComplaintService, ComplaintService>();
 
             //DAOs
             services.AddScoped<IUserDAO, UserDAO>();

@@ -14,8 +14,8 @@ namespace ProjectY.Middleware.Client.Controllers
     [Route("api/complaint")]
     public class ComplaintController : RootController
     {
-        private readonly IComplaintManagementService _service;
-        public ComplaintController(IComplaintManagementService service)
+        private readonly IComplaintService _service;
+        public ComplaintController(IComplaintService service)
         {
             _service = service;
         }

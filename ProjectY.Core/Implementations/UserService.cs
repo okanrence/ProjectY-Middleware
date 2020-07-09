@@ -420,7 +420,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            var user = await _userDAO.FindByUsername(request.UserName);
+            var user = await _userDAO.FindByUsername(request.Username);
             if (user == null)
             {
                 return ErrorResponse.Create<PayloadResponse<InitiateDeviceActivationResponseDTO>>(

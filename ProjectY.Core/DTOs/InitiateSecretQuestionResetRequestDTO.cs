@@ -7,16 +7,16 @@ namespace ProjectY.Middleware.Core.DTOs
 {
     public class InitiateSecretQuestionResetRequestDTO : CardValidationDTO
     {
-        public string UserName { get; set; }
+        public string Username { get; set; }
         public string DeviceId { get; set; }
 
         public new bool IsValid(out string problemSource)
         {
             problemSource = string.Empty;
 
-            if (string.IsNullOrEmpty(UserName))
+            if (string.IsNullOrEmpty(Username))
             {
-                problemSource = "User Name";
+                problemSource = "Username";
                 return false;
             }
             if (string.IsNullOrEmpty(DeviceId))

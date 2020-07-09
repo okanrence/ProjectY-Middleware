@@ -12,14 +12,14 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
-    public class ComplaintManagementService : IComplaintManagementService
+    public class ComplaintService : IComplaintService
     {
         private readonly IComplaintsProcessor _cmProvider;
         private readonly IMessageProvider _messageProvider;
         private readonly IComplaintDAO _complaintDAO;
         private readonly ComplaintManagementServiceSettings _cmSettings;
         private readonly IUserDAO _userDAO;
-        public ComplaintManagementService(IComplaintsProcessor cmProvider, IMessageProvider messageProvider, 
+        public ComplaintService(IComplaintsProcessor cmProvider, IMessageProvider messageProvider, 
                                           IComplaintDAO complaintDAO, IOptions<ComplaintManagementServiceSettings> cmSettings,
                                           IUserDAO userDAO)
         {
