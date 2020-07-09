@@ -39,6 +39,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<BasicResponse> AddExclusionAsync(AccountExclusionRequestDTO request, long userId)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var response = new BasicResponse(false);
 
             if (!request.IsValid(out var sourceModel))
@@ -107,10 +109,16 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<IEnumerable<BankAccountDTO>>> GetUserAccountsAsync(long userId)
         {
+            _logger.LogInformation($"{nameof(userId)} => {userId}");
+
             var response = new PayloadResponse<IEnumerable<BankAccountDTO>>(false);
 
             var user = await _userDAO.Find(userId);
 
+            if(user == null)
+            {
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<BankAccountDTO>>>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.USER_NOT_FOUND, _messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND));
+            }
             var accountsResponse = await _bankServiceProvider.GetAccountsAsync(user.Cif);
             if (!accountsResponse.IsSuccessful)
             {
@@ -129,6 +137,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<BasicResponse> RemoveExclusionAsync(AccountExclusionRequestDTO request, long userId)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var response = new BasicResponse(false);
 
             if (!request.IsValid(out var sourceModel))
@@ -162,6 +172,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<BasicResponse> SendStatement(long userId, SendStatementRequestDTO request)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var isValidStartDate = DateTime.TryParse(request.StartDate, out var dtStartDate);
             var isValidEndDate = DateTime.TryParse(request.EndDate, out var dtEndDate);
 
@@ -195,6 +207,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<IEnumerable<StatementRecordDTO>>> GetStatement(long userId, SendStatementRequestDTO request)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
             var isValidStartDate = DateTime.TryParse(request.StartDate, out var dtStartDate);
             var isValidEndDate = DateTime.TryParse(request.EndDate, out var dtEndDate);
