@@ -31,6 +31,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<BasicResponse> ValidateAnswer(AnswerDTO request)
         {
+
             var secretQuestion = await
                 _secretQuestionDAO.FindByQuestionReference(request.QuestionReference);
 

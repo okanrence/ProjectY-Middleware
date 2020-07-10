@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.FIP;
@@ -17,6 +18,7 @@ namespace ProjectY.Middleware.Core.Implementations
     {
         private readonly IMessageProvider _messageProvider;
         private readonly IBankingServicesProcessor _bankProcessor;
+        private readonly ILogger<TransferService> _logger;
         private readonly ICryptoProvider _cryptoProvider;
         private readonly IUserDAO _userDAO;
         private readonly ITransferDAO _transferDAO;
@@ -25,12 +27,13 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ICacheProvider _cacheProvider;
         private readonly SystemSettings _settings;
 
-        public TransferService(IMessageProvider messageProvider, IBankingServicesProcessor bankServiceProvider,
+        public TransferService(IMessageProvider messageProvider, IBankingServicesProcessor bankServiceProvider, ILogger<TransferService> logger,
                                ICryptoProvider cryptoProvider, IUserDAO userDAO, ITransferDAO transferDAO, IBeneficiaryDAO beneficiaryDAO,
                                IFipProcessor fipServiceProvider, IOptions<SystemSettings> options, ICacheProvider cacheProvider)
         {
             _messageProvider = messageProvider;
             _bankProcessor = bankServiceProvider;
+            _logger = logger;
             _cryptoProvider = cryptoProvider;
             _userDAO = userDAO;
             _transferDAO = transferDAO;
@@ -42,6 +45,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<BasicResponse> TransferAsync(AuthenticatedTransfer request, long userId)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var response = new BasicResponse(false);
 
             if (request.IsValid(out var sourceModel) == false)
@@ -174,6 +179,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<BasicResponse> SelfTransferAsync(TransferRequestDTO request, long userId)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var response = new BasicResponse(false);
 
             if (request.IsValid(out var sourceModel) == false)
@@ -228,6 +235,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<BasicResponse> BeneficiaryTransferAsync(BeneficiaryTransfer request, long userId)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
             if (request.IsValid(out var sourceModel) == false)
             {
@@ -263,6 +271,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<MultipleTransferResponseDTO>> MultipleTransferAsync(MultipleTransferRequestDTO request, long userId)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var response = new PayloadResponse<MultipleTransferResponseDTO>(false);
 
             if (request.IsValid(out var sourceModel) == false)
@@ -290,7 +300,6 @@ namespace ProjectY.Middleware.Core.Implementations
                     ClientReference = eachTransfer.ClientReference,
                     TransferStatus = TransferStatus.Started,
                     TransferType = TransferType.IntraBankTransfer,
-                    DateCreated = DateTime.Now,
                     ServerReference = GenerateServerReference()
                 };
 
@@ -315,7 +324,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            var message = new MultipleTransferResponseDTO { Message = "Transfers In Progress" };
+            var message = new MultipleTransferResponseDTO { Message = "Transfers In Progress..." };
             response.SetPayload(message);
             response.IsSuccessful = true;
             return response;

@@ -29,6 +29,7 @@ using ProjectY.Middleware.Core.EmailSender;
 using ProjectY.Middleware.Core.StatementProcessor;
 using ProjectY.Middleware.Core.Models;
 using ProjectY.Middleware.Core.BillPayments;
+using System.Net;
 
 namespace ProjectY.Client
 {
@@ -45,7 +46,7 @@ namespace ProjectY.Client
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddControllers();
-           
+
             services.AddScoped<IOnboardingService, OnboardingService>();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<IUserService, UserService>();
@@ -66,6 +67,7 @@ namespace ProjectY.Client
             services.AddScoped<IAccountExclusionDAO, AccountExclusionDAO>();
             services.AddScoped<IBeneficiaryDAO, BeneficiaryDAO>();
             services.AddScoped<IComplaintDAO, ComplaintDAO>();
+            services.AddScoped<ITransferDAO, TransferDAO>();
             services.AddScoped<IBillerCategoryDAO, BillerCategoryDAO>();
             services.AddScoped<IBillerDAO, BillerDAO>();
             services.AddScoped<IBillerProductDAO, BillerProductDAO>();
@@ -95,10 +97,10 @@ namespace ProjectY.Client
             services.AddScoped<IAccountOpeningProcessor, FakeAccountOpeningProvider>();
             services.AddScoped<IFipProcessor, FakeFipProcessor>();
             services.AddScoped<ISmsProcessor, FakeSmsSender>();
-          //  services.AddScoped<IEmailProcessor, FakeEmailSender>();
+            //  services.AddScoped<IEmailProcessor, FakeEmailSender>();
             services.AddScoped<IStatementProcessor, FakeStatementProcessor>();
             services.AddScoped<IComplaintsProcessor, FakeComplaintManagementProcessor>();
-            services.AddScoped<IBillPaymentsProcessor, FakeBillsPaymentProcessor>();
+            //  services.AddScoped<IBillPaymentsProcessor, FakeBillsPaymentProcessor>();
 
             //Concretes
             //services.AddScoped<IPostBridgeProcessor, PostBridgeProvider>();
@@ -112,7 +114,7 @@ namespace ProjectY.Client
             services.AddScoped<IEmailProcessor, EmailSender>();
             //services.AddScoped<IStatementProcessor, StatementProcessor>();
             //services.AddScoped<IComplaintsProcessor, ComplaintManagementServiceClient>();
-           // services.AddScoped<IBillPaymentsProcessor, BillPaymentsProcessor>();
+            services.AddScoped<IBillPaymentsProcessor, BillPaymentsProcessor>();
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");
             services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));
@@ -125,6 +127,7 @@ namespace ProjectY.Client
             services.Configure<FipServiceSettings>(opt => Configuration.GetSection("FIPServiceSettings").Bind(opt));
             services.Configure<ComplaintManagementServiceSettings>(opt => Configuration.GetSection("ComplaintManagementSettings").Bind(opt));
             services.Configure<EmailSettings>(opt => Configuration.GetSection("EmailSettings").Bind(opt));
+            services.Configure<BillPaymentSettings>(opt => Configuration.GetSection("BillPaymentSettings").Bind(opt));
 
             services.AddMemoryCache();
 
@@ -135,6 +138,7 @@ namespace ProjectY.Client
                     AllowAutoRedirect = false,
                     UseDefaultCredentials = true,
                     ClientCertificateOptions = ClientCertificateOption.Manual,
+                    SslProtocols = System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls11 | System.Security.Authentication.SslProtocols.Tls,
                     ServerCertificateCustomValidationCallback = (message, cert, chain, policy) =>
                     {
                         return true;

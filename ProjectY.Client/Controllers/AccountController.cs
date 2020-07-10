@@ -66,7 +66,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <param name="request"></param>
         /// <param name="user"></param>
         /// <returns></returns>
-        [HttpPost("/transactions")]
+        [HttpPost("transactions")]
         [ProducesResponseType(typeof(IEnumerable<StatementRecordDTO>), StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> GetTransactions([FromBody] SendStatementRequestDTO request,  [FromQuery] AuthenticatedUserDTO user)
@@ -85,7 +85,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <param name="request"></param>
         /// <param name="user"></param>
         /// <returns></returns>
-        [HttpPost("/statement")]
+        [HttpPost("statement")]
         [ProducesResponseType(typeof(IEnumerable<StatementRecordDTO>), StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> SendStatement([FromBody] SendStatementRequestDTO request, [FromQuery] AuthenticatedUserDTO user)

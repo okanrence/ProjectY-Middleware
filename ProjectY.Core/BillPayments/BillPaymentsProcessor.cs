@@ -6,7 +6,9 @@ using ProjectY.Middleware.Core.Processors;
 using ProjectY.Middleware.Core.Utilities;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
@@ -28,6 +30,8 @@ namespace ProjectY.Middleware.Core.BillPayments
             _client = factory.CreateClient("HttpMessageHandler");
             _client.BaseAddress = new Uri(_billPaymentsSettings.BaseUrl);
             _client.DefaultRequestHeaders.Add("Api-Key", _billPaymentsSettings.ApiKey);
+            _client.DefaultRequestHeaders.Add("connection", "keep-alive");
+            _client.Timeout = new TimeSpan(0, 0, 90);
             _logger = logger;
         }
 
@@ -36,7 +40,7 @@ namespace ProjectY.Middleware.Core.BillPayments
         {
             var input = Util.SerializeAsXml(request);
             _logger.LogInformation($"REQUEST: {input}");
-            var message = new StringContent(input, Encoding.UTF8, "application/xml");
+            var message = new StringContent(input, Encoding.UTF8, "text/xml");
             var rawResponse = await _client.PostAsync(path, message);
             var body = await rawResponse.Content.ReadAsStringAsync();
             _logger.LogInformation($"BMS Response : {body}");
@@ -49,15 +53,21 @@ namespace ProjectY.Middleware.Core.BillPayments
 
         protected async Task<T> PostMessage<T>(string path)
         {
-
-            var rawResponse = await _client.PostAsync(path, null);
-            var body = await rawResponse.Content.ReadAsStringAsync();
+            string body;
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
+            var message = new StringContent("", Encoding.UTF8, "text/xml");
+            var rawResponse = await _client.PostAsync(path, message);
+            // var rawResponse = await _client.SendAsync(new HttpRequestMessage(HttpMethod.Post, path));
+            var stream = await rawResponse.Content.ReadAsStreamAsync();
+            using var reader = new StreamReader(stream);
+            body = await reader.ReadToEndAsync();
             _logger.LogInformation($"BMS Response : {body}");
             if (!rawResponse.IsSuccessStatusCode)
             {
                 throw new Exception("Service invocation failure");
             }
             return Util.DeserializeAsXml<T>(body);
+
         }
 
         public async Task<PayloadResponse<IEnumerable<BillerCategoryDTO>>> GetBillerCategories()
@@ -97,7 +107,7 @@ namespace ProjectY.Middleware.Core.BillPayments
                 return response;
             }
 
-            var payload = serviceResponse.BillerList?.Category?.FirstOrDefault()?.Biller?.Select(x => new BillerDTO() { Id = x.Id, CurrencySymbol = x.CurrencySymbol, CustomerField1 = x.CustomerField1, CustomerField2 = x.CustomerField2, CustomSectionUrl = x.CustomSectionUrl, LogoUrl = x.LogoUrl, Narration = x.Narration, QuickTellerSiteUrlName = x.QuickTellerSiteUrlName, CurrencyCode = x.CurrencyCode, Name = x.Name, ShortName = x.ShortName, SupportEmail = x.SupportEmail, Surcharge = x.Surcharge, CategoryId= categoryId });
+            var payload = serviceResponse.BillerList?.Category?.FirstOrDefault()?.Biller?.Select(x => new BillerDTO() { Id = x.Id, CurrencySymbol = x.CurrencySymbol, CustomerField1 = x.CustomerField1, CustomerField2 = x.CustomerField2, CustomSectionUrl = x.CustomSectionUrl, LogoUrl = x.LogoUrl, Narration = x.Narration, QuickTellerSiteUrlName = x.QuickTellerSiteUrlName, CurrencyCode = x.CurrencyCode, Name = x.Name, ShortName = x.ShortName, SupportEmail = x.SupportEmail, Surcharge = x.Surcharge, CategoryId = categoryId });
 
             response.IsSuccessful = true;
             response.SetPayload(payload);

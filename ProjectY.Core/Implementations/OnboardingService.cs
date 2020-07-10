@@ -87,8 +87,9 @@ namespace ProjectY.Middleware.Core.Implementations
             var ticket = _userDAO.Begin();
             _deviceDAO.Join(ticket);
             _documentDAO.Join(ticket);
-
-            var bankDetails = await _bankServiceProccessor.GetAccountAsync(user.AccountNumber);
+            try
+            {
+                var bankDetails = await _bankServiceProccessor.GetAccountAsync(user.AccountNumber);
 
                 if (!bankDetails.IsSuccessful)
                 {
@@ -98,7 +99,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
                 if (string.IsNullOrEmpty(user.Bvn))
                 {
-                   var bvnResponse = await _bankServiceProccessor.GetBvn(user.AccountNumber);
+                    var bvnResponse = await _bankServiceProccessor.GetBvn(user.AccountNumber);
                     if (bvnResponse.IsSuccessful)
                     {
                         user.Bvn = bvnResponse.GetPayload();

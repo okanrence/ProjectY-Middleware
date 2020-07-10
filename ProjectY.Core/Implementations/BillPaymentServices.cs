@@ -167,6 +167,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<BasicResponse> PayBillAsync(AuthenticatedBillPayment request, long userId)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var response = new BasicResponse(false);
 
             if (request.IsValid(out var sourceModel) == false)
@@ -293,6 +295,7 @@ namespace ProjectY.Middleware.Core.Implementations
         public async Task<BasicResponse> PayBeneficiaryAsync(BeneficiaryBillPayment request, long userId)
         {
 
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
             if (request.IsValid(out var sourceModel) == false)
             {
@@ -333,6 +336,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<BasicResponse> PaySelfAsync(BillPaymentRequest request, long userId)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var response = new BasicResponse(false);
 
             if (request.IsValid(out var sourceModel) == false)

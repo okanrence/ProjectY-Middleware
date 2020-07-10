@@ -27,8 +27,8 @@ namespace ProjectY.Middleware.Core.DAO
                                   Narration,
                                   ClientReference,
                                   ServerReference,
-                                  PaymentStatus,
-                                  PaymentType,
+                                  TransferStatus,
+                                  TransferType,
                                   DateCreated)
                                 VALUES
                                 ( 
@@ -40,8 +40,8 @@ namespace ProjectY.Middleware.Core.DAO
                                   @Narration,
                                   @ClientReference,
                                   @ServerReference,
-                                  @PaymentStatus,
-                                  @PaymentType,
+                                  @TransferStatus,
+                                  @TransferType,
                                   @DateCreated
                                 );
                                   SELECT SCOPE_IDENTITY()";
@@ -103,7 +103,7 @@ namespace ProjectY.Middleware.Core.DAO
         {
 
             string query = @"UPDATE Transfers
-                             SET PaymentStatus = @PaymentStatus,
+                             SET TransferStatus = @TransferStatus,
                                  ErrorCode = @ErrorCode
                                 WHERE Id = @Id";
             await _dbConnection.ExecuteAsync(query, new { transfer.Id, transfer.TransferStatus, transfer.ErrorCode },

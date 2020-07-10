@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using ProjectY.Middleware.Core.ComplaintManagement;
 using ProjectY.Middleware.Core.DAO;
 using ProjectY.Middleware.Core.DTOs;
@@ -16,15 +17,17 @@ namespace ProjectY.Middleware.Core.Implementations
     {
         private readonly IComplaintsProcessor _cmProvider;
         private readonly IMessageProvider _messageProvider;
+        private readonly ILogger<ComplaintService> _logger;
         private readonly IComplaintDAO _complaintDAO;
         private readonly ComplaintManagementServiceSettings _cmSettings;
         private readonly IUserDAO _userDAO;
-        public ComplaintService(IComplaintsProcessor cmProvider, IMessageProvider messageProvider, 
+        public ComplaintService(IComplaintsProcessor cmProvider, IMessageProvider messageProvider, ILogger<ComplaintService> logger,
                                           IComplaintDAO complaintDAO, IOptions<ComplaintManagementServiceSettings> cmSettings,
                                           IUserDAO userDAO)
         {
             _cmProvider = cmProvider;
             _messageProvider = messageProvider;
+            _logger = logger;
             _complaintDAO = complaintDAO;
             _cmSettings = cmSettings.Value;
             _userDAO = userDAO;
@@ -32,6 +35,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<CreateComplaintResponseDTO>> CreateComplaint(CreateComplaintRequestDTO request, long userId)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
             var response = new PayloadResponse<CreateComplaintResponseDTO>(false);
 
@@ -181,6 +185,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<ComplaintStatusResponseDTO>> GetComplaintStatus(ComplaintStatusRequestDTO request, long userId)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
             var response = new PayloadResponse<ComplaintStatusResponseDTO>(false);
 

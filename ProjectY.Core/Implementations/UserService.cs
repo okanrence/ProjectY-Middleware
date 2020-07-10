@@ -410,6 +410,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<BasicResponse> InitiateSecreteQuestionResetAsync(InitiateSecretQuestionResetRequestDTO request)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var response = new BasicResponse(false);
 
             if (request.IsValid(out var sourceModel) == false)
@@ -457,6 +459,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<BasicResponse> CompleteSecreteQuestionResetAsync(CompleteSecretQuestionResetRequestDTO request)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var response = new BasicResponse(false);
 
 
@@ -507,7 +511,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         Question = securityQuestion.Question.ToLower(),
                         Answer = hashedAnswer,
                         AnswerSalt = salt,
-                        UserId = device.User.Id,
+                        UserId = user.Id,
                         QuestionReference = Guid.NewGuid().ToString()
                     };
                     securityQuestions.Add(newSecurityQuestion);
@@ -673,6 +677,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<InitiateDeviceReleaseResponseDTO>> InitiateDeviceReleaseAsync(InitiateDeviceReleaseRequestDTO request, AuthenticatedUserDTO user)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var response = new PayloadResponse<InitiateDeviceReleaseResponseDTO>(false);
 
             if (!request.IsValid(out var sourceModel))
@@ -731,6 +737,8 @@ namespace ProjectY.Middleware.Core.Implementations
         }
         public async Task<BasicResponse> CompleteDeviceReleaseAsync(CompleteDeviceReleaseRequestDTO request, AuthenticatedUserDTO user)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var response = new BasicResponse(false);
 
             if (!request.IsValid(out var sourceModel))
