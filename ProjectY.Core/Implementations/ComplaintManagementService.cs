@@ -97,7 +97,6 @@ namespace ProjectY.Middleware.Core.Implementations
                 TransactionDate = request.TransactionDate,
                 Type = request.Type,
                 CreationStatus = ComplaintIsActive.Started.ToString(),
-                DateCreated = DateTime.Now
             };
 
             complaint.Id = await _complaintDAO.Add(complaint);

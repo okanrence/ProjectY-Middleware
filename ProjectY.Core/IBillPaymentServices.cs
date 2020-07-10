@@ -9,7 +9,7 @@ namespace ProjectY.Middleware.Core
 {
     public interface IBillPaymentServices
     {
-        Task<BasicResponse> RefreshLocalCache();
+        Task RefreshLocalCache();
         Task<PayloadResponse<IEnumerable<BillerCategoryDTO>>> GetBillerCategoriesAsync();
         Task<PayloadResponse<IEnumerable<BillerDTO>>> GetAirtimeBillersAsync();
         Task<PayloadResponse<IEnumerable<BillerDTO>>> GetBillersAsync(string categoryId);

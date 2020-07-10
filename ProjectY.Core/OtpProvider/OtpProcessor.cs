@@ -47,7 +47,6 @@ namespace ProjectY.Middleware.Core.OtpProvider
                     Salt = salt,
                     Purpose = otpPurpose,
                     PhoneNumber = phoneNumber,
-                    DateCreated = DateTime.UtcNow,
                     IsActive = true
                 };
               
@@ -57,7 +56,6 @@ namespace ProjectY.Middleware.Core.OtpProvider
             {
                 otp.IsActive = true;
                 otp.Salt = salt;
-                otp.DateCreated = DateTime.UtcNow;
                 otp.Code = await _cryptoProvider.GenerateHashAsync(code, salt);
                 await _otpDAO.Update(otp);
             }

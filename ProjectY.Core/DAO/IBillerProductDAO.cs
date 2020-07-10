@@ -10,5 +10,7 @@ namespace ProjectY.Middleware.Core.DAO
     {
         Task AddMany(IEnumerable<BillerProduct> products);
         Task<IEnumerable<BillerProduct>> FindByBiller(string billerId);
+        Task Truncate();
+
     }
 }

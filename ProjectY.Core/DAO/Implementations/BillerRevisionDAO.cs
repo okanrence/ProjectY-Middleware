@@ -26,7 +26,7 @@ namespace ProjectY.Middleware.Core.DAO
             await _dbConnection.ExecuteAsync(query, revision, UnitOfWorkSession?.GetDbTransaction());
         }
 
-        public async Task<BillerRevision> FindRecent()
+        public async Task<BillerRevision> GetRecent()
         {
             return await _dbConnection.QueryFirstOrDefaultAsync<BillerRevision>("Select Top 1 (*) from [dbo].[BillersRevisions] order by DateCreated desc");
         }

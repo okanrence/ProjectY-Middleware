@@ -106,7 +106,6 @@ namespace ProjectY.Middleware.Core.Implementations
                     Reference = reference,
                     UserId = user.Id,
                     Type = docType,
-                    DateCreated = DateTime.Now
                 };
 
                 user.ProfileStatus = ProfileStatus.Active;
@@ -197,7 +196,6 @@ namespace ProjectY.Middleware.Core.Implementations
                 PhoneNumber = request.PhoneNumber,
                 Gender = request.Gender,
                 Title = request.Title,
-                DateCreated = DateTime.Now,
                 Password = password,
                 PasswordSalt = passwordSalt,
                 FailedLoginCount = 0,
@@ -223,7 +221,6 @@ namespace ProjectY.Middleware.Core.Implementations
                         Answer = hashedAnswer,
                         AnswerSalt = salt,
                         UserId = user.Id,
-                        DateCreated = DateTime.Now,
                         QuestionReference = Guid.NewGuid().ToString()
                     };
                     securityQuestions.Add(newSecurityQuestion);

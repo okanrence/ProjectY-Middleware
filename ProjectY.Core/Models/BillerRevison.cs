@@ -4,10 +4,8 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.Models
 {
-    public class BillerRevision
+    public class BillerRevision : BaseModel
     {
-        public int Id { get; set; }
         public string Revision { get; set; }
-        public DateTime DateCreated { get; set; }
     }
 }

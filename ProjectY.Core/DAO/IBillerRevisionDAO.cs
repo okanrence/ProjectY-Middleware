@@ -9,6 +9,6 @@ namespace ProjectY.Middleware.Core.DAO
     public interface IBillerRevisionDAO
     {
         Task Add(BillerRevision revision);
-        Task<BillerRevision> FindRecent();
+        Task<BillerRevision> GetRecent();
     }
 }

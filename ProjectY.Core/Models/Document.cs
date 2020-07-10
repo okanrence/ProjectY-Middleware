@@ -4,9 +4,8 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.Models
 {
-    public class Document
+    public class Document : BaseModel
     {
-        public long Id { get; set; }
         public string Note { get; set; }
         public string Path { get; set; }
         public string IdNumber { get; set; }
@@ -15,7 +14,6 @@ namespace ProjectY.Middleware.Core.Models
         public DocumentType Type { get; set; }
         public string Reference { get; set; }
         public long UserId { get; set; }
-        public DateTime DateCreated { get; set; }
     }
 
     public enum DocumentType

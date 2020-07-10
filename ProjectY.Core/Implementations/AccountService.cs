@@ -91,7 +91,6 @@ namespace ProjectY.Middleware.Core.Implementations
                 var exclusion = new AccountExclusion
                 {
                     AccountNumber = request.AccountNumber,
-                    DateCreated = DateTime.Now,
                     IsActive = true,
                     UserId = userId
                 };

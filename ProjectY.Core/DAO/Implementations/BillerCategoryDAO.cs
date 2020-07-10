@@ -15,7 +15,7 @@ namespace ProjectY.Middleware.Core.DAO
         {
 
         }
-     
+
 
         public async Task AddMany(IEnumerable<BillerCategory> billerCategories)
         {
@@ -23,7 +23,7 @@ namespace ProjectY.Middleware.Core.DAO
             {
                 var tempParams = new DynamicParameters();
                 tempParams.Add("@DateCreated", u.DateCreated, DbType.DateTime2, ParameterDirection.Input);
-                tempParams.Add("@Id", u.Id, DbType.Int64, ParameterDirection.Input);
+                tempParams.Add("@BillerCategoryId", u.BillerCategoryId, DbType.Int64, ParameterDirection.Input);
                 tempParams.Add("@Name", u.Name, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@Description", u.Description, DbType.String, ParameterDirection.Input);
 
@@ -32,12 +32,12 @@ namespace ProjectY.Middleware.Core.DAO
             var token = base.UnitOfWorkSession?.GetDbTransaction();
             await _dbConnection.ExecuteAsync(
                    @"INSERT INTO [dbo].[BillerCategories]
-                   ([Id]
+                   ([BillerCategoryId]
                    ,[Name]
                    ,[Description]
                    ,[DateCreated])
              VALUES
-                   (@Id
+                   (@BillerCategoryId
                    ,@Name
                    ,@Description
                    ,@DateCreated);",
@@ -49,5 +49,9 @@ namespace ProjectY.Middleware.Core.DAO
             return await _dbConnection.QueryAsync<BillerCategory>("Select * from [dbo].[BillerCategories]");
         }
 
+        public async Task Truncate()
+        {
+            await _dbConnection.ExecuteAsync("Truncate table [dbo].[BillerCategories]");
+        }
     }
 }

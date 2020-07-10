@@ -500,7 +500,6 @@ namespace ProjectY.Middleware.Core.Implementations
                         Answer = hashedAnswer,
                         AnswerSalt = salt,
                         UserId = device.User.Id,
-                        DateCreated = DateTime.Now,
                         QuestionReference = Guid.NewGuid().ToString()
                     };
                     securityQuestions.Add(newSecurityQuestion);
@@ -631,7 +630,6 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var device = new Device
             {
-                DateCreated = DateTime.UtcNow,
                 DeviceId = request.DeviceId,
                 UserId = user.Id,
                 Model = request.DeviceModel
@@ -706,7 +704,6 @@ namespace ProjectY.Middleware.Core.Implementations
                 DeviceId = device.DeviceId,
                 ReleaseStatus = ReleaseStatus.Started.ToString(),
                 ReleaseReference = Guid.NewGuid().ToString(),
-                DateCreated = device.DateCreated
 
             };
             await _releasedDeviceDAO.Add(releaseDevice);

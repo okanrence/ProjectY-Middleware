@@ -166,7 +166,6 @@ namespace ProjectY.Middleware.Tests
                 Salt = "3D7o5ZmVW++7rDWpFaXT+G8NDN32pp4hYm7pXuUlR1A=",
                 Purpose = OtpPurpose.ONBOARDING,
                 PhoneNumber = "08000000002",
-                DateCreated = DateTime.Parse("2020-06- 02 12:53:28.483"),
                 IsActive = true
             };
 

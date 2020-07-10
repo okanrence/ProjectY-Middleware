@@ -10,5 +10,6 @@ namespace ProjectY.Middleware.Core.DAO
     {
         Task AddMany(IEnumerable<BillerCategory> beneficiary);
         Task<IEnumerable<BillerCategory>> GetAll();
+        Task Truncate();
     }
 }

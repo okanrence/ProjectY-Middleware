@@ -4,9 +4,8 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.Models
 {
-    public class Beneficiary
+    public class Beneficiary : BaseModel
     {
-        public long Id { get; set; }
         public long UserId { get; set; }
         public string AccountId { get; set; }
         public string AccountName { get; set; }
@@ -19,7 +18,6 @@ namespace ProjectY.Middleware.Core.Models
         public string ProductCode { get; set; }
         public BeneficiaryType BeneficiaryType { get; set; }
         public bool IsActive { get; set; }
-        public DateTime DateCreated { get; set; }
         public DateTime DateUpdated { get; set; }
         public string Reference { get; set; }
     }

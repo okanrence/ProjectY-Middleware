@@ -6,8 +6,8 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE TABLE [dbo].[BillerProducts](
-	[RowId] [bigint] NOT NULL,
-	[Id] [nvarchar](50) NOT NULL,
+	[Id] [bigint] NOT NULL,
+	[BillerProductId] [nvarchar](50) NOT NULL,
 	[Name] [nvarchar](50) NULL,
 	[BillerName] [nvarchar](50) NULL,
 	[ConsumerIdField] [nvarchar](50) NULL,
@@ -25,6 +25,6 @@ CREATE TABLE [dbo].[BillerProducts](
  CONSTRAINT [PK_BillerProducts] PRIMARY KEY CLUSTERED 
 (
 	[Id] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
 ) ON [PRIMARY]
 GO

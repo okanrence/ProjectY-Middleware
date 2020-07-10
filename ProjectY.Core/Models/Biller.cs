@@ -4,9 +4,9 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.Models
 {
-    public class Biller
+    public class Biller : BaseModel
     {
-        public string Id { get; set; }
+        public string BillerId { get; set; }
         public string CategoryId { get; set; }
         public string Name { get; set; }
         public string ShortName { get; set; }
@@ -19,6 +19,5 @@ namespace ProjectY.Middleware.Core.Models
         public int CurrencyCode { get; set; }
         public string CurrencySymbol { get; set; }
         public string SupportEmail { get; set; }
-        public DateTime DateCreated { get; set; }
     }
 }

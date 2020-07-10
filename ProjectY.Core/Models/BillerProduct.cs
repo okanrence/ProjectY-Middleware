@@ -4,9 +4,9 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.Models
 {
-    public class BillerProduct
+    public class BillerProduct : BaseModel
     {
-        public string Id { get; set; }
+        public string BillerProductId { get; set; }
         public string Name { get; set; }
         public string BillerName { get; set; }
         public string ConsumerIdField { get; set; }
@@ -20,7 +20,6 @@ namespace ProjectY.Middleware.Core.Models
         public bool IsAmountFixed { get; set; }
         public string PaymentCode { get; set; }
         public int AmountType { get; set; }
-        public DateTime DateCreated { get; set; }
 
     }
 }

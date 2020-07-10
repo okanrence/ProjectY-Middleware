@@ -4,9 +4,8 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.Models
 {
-    public class Complaint
+    public class Complaint : BaseModel
     {
-        public long Id { get; set; }
         public long UserId { get; set; }
         public string AccountNumber { get; set; }
         public string BankUsed { get; set; }
@@ -57,7 +56,6 @@ namespace ProjectY.Middleware.Core.Models
         public string RealTimeStatusReason { get; set; }
         public string StatusDescription { get; set; }
         public string TrackingNumber { get; set; }
-        public DateTime DateCreated { get; set; }
         public string CreationStatus { get; set; }
     }
 

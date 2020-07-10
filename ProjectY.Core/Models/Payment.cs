@@ -5,9 +5,8 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.Models
 {
-    public class Payment
+    public class Payment : BaseModel
     {
-        public long Id { get; set; }
         public long UserId { get; set; }
         public string SourceAccountNumber { get; set; }
         public string PaymentCode { get; set; }
@@ -21,7 +20,6 @@ namespace ProjectY.Middleware.Core.Models
         public PaymentStatus PaymentStatus { get; set; }
         public string ErrorCode { get; set; }
         public PaymentType PaymentType { get; set; }
-        public DateTime DateCreated { get; set; }
     }
 
     public enum PaymentStatus

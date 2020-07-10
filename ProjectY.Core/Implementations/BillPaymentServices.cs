@@ -7,6 +7,7 @@ using ProjectY.Middleware.Core.Models;
 using ProjectY.Middleware.Core.Processors;
 using ProjectY.Middleware.Core.Utilities;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -22,6 +23,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IBillerProductDAO _billerProductDAO;
         private readonly IBillerDAO _billerDAO;
         private readonly ICryptoProvider _cryptoProvider;
+        private readonly IBillerRevisionDAO _billerRevisionDAO;
         private readonly SystemSettings _settings;
         private readonly IMessageProvider _messageProvider;
         private readonly ILogger<BillPaymentServices> _logger;
@@ -30,7 +32,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private const string AIRTIME_CATERGORY = "1-B";
 
         public BillPaymentServices(IBillPaymentsProcessor billPaymentsProcessor, IBillerCategoryDAO billerCategoryDAO, IBeneficiaryDAO paymentBeneficiaryDAO,
-            IBillerProductDAO billerProductDAO, IBillerDAO billerDAO, IOptions<SystemSettings> settingsProvider, ICryptoProvider cryptoProvider,
+            IBillerProductDAO billerProductDAO, IBillerDAO billerDAO, IOptions<SystemSettings> settingsProvider, ICryptoProvider cryptoProvider, IBillerRevisionDAO billerRevisionDAO,
           IMessageProvider messageProvider, ILogger<BillPaymentServices> logger, IUserDAO userDAO, IPaymentDAO paymentDAO)
         {
             _billPaymentsProcessor = billPaymentsProcessor;
@@ -39,6 +41,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _billerProductDAO = billerProductDAO;
             _billerDAO = billerDAO;
             _cryptoProvider = cryptoProvider;
+            _billerRevisionDAO = billerRevisionDAO;
             _settings = settingsProvider.Value;
             _messageProvider = messageProvider;
             _logger = logger;
@@ -58,7 +61,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 }
 
                 response.IsSuccessful = true;
-                var payload = localBillers.Select(x => new BillerDTO() { Id = x.Id, CurrencySymbol = x.CurrencySymbol, CustomerField1 = x.CustomerField1, CustomerField2 = x.CustomerField2, CustomSectionUrl = x.CustomSectionUrl, LogoUrl = x.LogoUrl, Narration = x.Narration, CurrencyCode = x.CurrencyCode, Name = x.Name, ShortName = x.ShortName, SupportEmail = x.SupportEmail, Surcharge = x.Surcharge, CategoryId = x.CategoryId });
+                var payload = localBillers.Select(x => new BillerDTO() { Id = x.BillerId, CurrencySymbol = x.CurrencySymbol, CustomerField1 = x.CustomerField1, CustomerField2 = x.CustomerField2, CustomSectionUrl = x.CustomSectionUrl, LogoUrl = x.LogoUrl, Narration = x.Narration, CurrencyCode = x.CurrencyCode, Name = x.Name, ShortName = x.ShortName, SupportEmail = x.SupportEmail, Surcharge = x.Surcharge, CategoryId = x.CategoryId });
                 response.SetPayload(payload);
 
                 return response;
@@ -86,7 +89,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 }
 
                 response.IsSuccessful = true;
-                var payload = localCategories.Select(x => new BillerCategoryDTO() { Id = x.Id, Description = x.Description, Name = x.Name });
+                var payload = localCategories.Select(x => new BillerCategoryDTO() { Id = x.BillerCategoryId, Description = x.Description, Name = x.Name });
                 response.SetPayload(payload);
 
                 return response;
@@ -114,7 +117,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 }
 
                 response.IsSuccessful = true;
-                var payload = localBillers.Select(x => new BillerProductDTO() { Id = x.Id, BillerId = x.BillerId, Amount = x.Amount, AmountType = x.AmountType, BillerCategoryId = x.BillerCategoryId, BillerName = x.BillerName, BillerType = x.BillerType, Code = x.Code, ConsumerIdField = x.ConsumerIdField, CurrencyCode = x.CurrencyCode, IsAmountFixed = x.IsAmountFixed, ItemFee = x.ItemFee, Name = x.Name, ProductCode = x.PaymentCode });
+                var payload = localBillers.Select(x => new BillerProductDTO() { Id = x.BillerProductId, BillerId = x.BillerId, Amount = x.Amount, AmountType = x.AmountType, BillerCategoryId = x.BillerCategoryId, BillerName = x.BillerName, BillerType = x.BillerType, Code = x.Code, ConsumerIdField = x.ConsumerIdField, CurrencyCode = x.CurrencyCode, IsAmountFixed = x.IsAmountFixed, ItemFee = x.ItemFee, Name = x.Name, ProductCode = x.PaymentCode });
                 response.SetPayload(payload);
 
                 return response;
@@ -142,7 +145,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 }
 
                 response.IsSuccessful = true;
-                var payload = localBillers.Select(x => new BillerDTO() { Id = x.Id, CurrencySymbol = x.CurrencySymbol, CustomerField1 = x.CustomerField1, CustomerField2 = x.CustomerField2, CustomSectionUrl = x.CustomSectionUrl, LogoUrl = x.LogoUrl, Narration = x.Narration, CurrencyCode = x.CurrencyCode, Name = x.Name, ShortName = x.ShortName, SupportEmail = x.SupportEmail, Surcharge = x.Surcharge, CategoryId = x.CategoryId });
+                var payload = localBillers.Select(x => new BillerDTO() { Id = x.BillerId, CurrencySymbol = x.CurrencySymbol, CustomerField1 = x.CustomerField1, CustomerField2 = x.CustomerField2, CustomSectionUrl = x.CustomSectionUrl, LogoUrl = x.LogoUrl, Narration = x.Narration, CurrencyCode = x.CurrencyCode, Name = x.Name, ShortName = x.ShortName, SupportEmail = x.SupportEmail, Surcharge = x.Surcharge, CategoryId = x.CategoryId });
                 response.SetPayload(payload);
 
                 return response;
@@ -187,7 +190,6 @@ namespace ProjectY.Middleware.Core.Implementations
                 ClientReference = request.ClientReference,
                 PaymentStatus = PaymentStatus.Pending,
                 PaymentType = PaymentType.BillPayment,
-                DateCreated = DateTime.Now,
                 ServerReference = GenerateServerReference()
             };
 
@@ -250,7 +252,6 @@ namespace ProjectY.Middleware.Core.Implementations
                     ProductCode = request.PaymentCode,
                     ProductName = request.ProductName,
                     IsActive = true,
-                    DateCreated = DateTime.Now,
                     Reference = Guid.NewGuid().ToString(),
                     BeneficiaryType = BeneficiaryType.BillPayments
                 };
@@ -268,10 +269,6 @@ namespace ProjectY.Middleware.Core.Implementations
         private long GenerateServerReference()
         {
             return DateTime.Now.Ticks;
-        }
-        public Task<BasicResponse> RefreshLocalCache()
-        {
-            throw new NotImplementedException();
         }
 
         public async Task<PayloadResponse<CustomerValidationDTO>> ValidateCustomerAsync(string customerId)
@@ -295,7 +292,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<BasicResponse> PayBeneficiaryAsync(BeneficiaryBillPayment request, long userId)
         {
-           
+
 
             if (request.IsValid(out var sourceModel) == false)
             {
@@ -330,7 +327,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 Pin = request.Pin
             };
 
-          return await PayBillAsync(payment, userId);
+            return await PayBillAsync(payment, userId);
 
         }
 
@@ -359,7 +356,6 @@ namespace ProjectY.Middleware.Core.Implementations
                 ClientReference = request.ClientReference,
                 PaymentStatus = PaymentStatus.Pending,
                 PaymentType = PaymentType.BillPayment,
-                DateCreated = DateTime.Now,
                 ServerReference = GenerateServerReference()
             };
 
@@ -398,12 +394,99 @@ namespace ProjectY.Middleware.Core.Implementations
             }
 
             var payload = paymentResponse.GetPayload();
-            payment.PaymentStatus = (PaymentStatus)payload.Status; 
+            payment.PaymentStatus = (PaymentStatus)payload.Status;
             await _paymentDAO.Update(payment);
 
             response.IsSuccessful = true;
             return response;
 
+        }
+
+        private async Task<bool> ShouldUpdate()
+        {
+            var shouldUpdate = false;
+            var revisionResponse = await _billPaymentsProcessor.GetBillerRevision();
+            var currentRevision = revisionResponse.GetPayload();
+            var localRevision = await _billerRevisionDAO.GetRecent();
+            if (!Equals(currentRevision, localRevision))
+            {
+                shouldUpdate = true;
+                await _billerRevisionDAO.Add(new BillerRevision { Revision = currentRevision });
+            };
+            return shouldUpdate;
+        }
+
+        public async Task RefreshLocalCache()
+        {
+            if (await ShouldUpdate())
+            {
+                //Refresh Biller Categories
+                var categoriesModel = new List<BillerCategory>();
+                var billersModel = new List<Biller>();
+                var billerCategoriesResponse = await _billPaymentsProcessor.GetBillerCategories();
+                if (!billerCategoriesResponse.IsSuccessful)
+                {
+                    return;
+                }
+
+                var categoriesPayload = billerCategoriesResponse.GetPayload();
+                if (categoriesPayload.Any())
+                {
+                    categoriesModel = categoriesPayload.Select(x => new BillerCategory { Description = x.Description, BillerCategoryId = x.Id, Name = x.Name })
+                        .ToList();
+
+                    await _billerCategoryDAO.Truncate();
+                    await _billerCategoryDAO.AddMany(categoriesModel);
+                }
+
+                //Refresh Billers
+                foreach (var category in categoriesModel)
+                {
+                    var billerResponse = await _billPaymentsProcessor.GetBillers(category.BillerCategoryId);
+                    if (!billerResponse.IsSuccessful)
+                    {
+                        continue;
+                    }
+
+                    var billersPayload = billerResponse.GetPayload();
+                    if (!billersPayload.Any())
+                    {
+                        continue;
+                    }
+
+                    await _billerCategoryDAO.Truncate();
+
+                    var localBillers = billersPayload.Select(x => new Biller { BillerId = x.Id, CategoryId = x.CategoryId, Name = x.Name, CurrencyCode = x.CurrencyCode, CurrencySymbol = x.CurrencySymbol, CustomerField1 = x.CustomerField1, CustomerField2 = x.CustomerField2, CustomSectionUrl = x.CustomSectionUrl, LogoUrl = x.LogoUrl, Narration = x.Narration, ShortName = x.ShortName, SupportEmail = x.SupportEmail, Surcharge = x.Surcharge });
+
+
+                    await _billerDAO.AddMany(localBillers);
+                    billersModel.AddRange(localBillers);
+                }
+
+                //Refresh PaymentItems
+                foreach (var biller in billersModel)
+                {
+                    var itemResponse = await _billPaymentsProcessor.GetPaymentItems(biller.BillerId);
+                    if (!itemResponse.IsSuccessful)
+                    {
+                        continue;
+                    }
+
+                    var itemsPayload = itemResponse.GetPayload();
+
+                    if (!itemsPayload.Any())
+                    {
+                        continue;
+                    }
+
+                    await _billerProductDAO.Truncate();
+
+                    var localItems = itemsPayload.Select(x => new BillerProduct { BillerId = x.BillerId, Amount = x.Amount, AmountType = x.AmountType, BillerCategoryId = x.BillerCategoryId, BillerName = x.BillerName, BillerType = x.BillerType, Code = x.Code, ConsumerIdField = x.ConsumerIdField, CurrencyCode = x.CurrencyCode, IsAmountFixed = x.IsAmountFixed, ItemFee = x.ItemFee, Name = x.Name, PaymentCode = x.ProductCode, BillerProductId = x.Id });
+
+                    await _billerProductDAO.AddMany(localItems);
+                }
+
+            }
         }
 
     }

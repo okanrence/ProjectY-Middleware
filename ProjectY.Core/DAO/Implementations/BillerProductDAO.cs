@@ -23,7 +23,7 @@ namespace ProjectY.Middleware.Core.DAO
             {
                 var tempParams = new DynamicParameters();
                 tempParams.Add("@DateCreated", u.DateCreated, DbType.DateTime2, ParameterDirection.Input);
-                tempParams.Add("@Id", u.Id, DbType.String, ParameterDirection.Input);
+                tempParams.Add("@BillerProductId", u.BillerProductId, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@Name", u.Name, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@BillerName", u.BillerName, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@ConsumerIdField", u.ConsumerIdField, DbType.String, ParameterDirection.Input);
@@ -43,7 +43,7 @@ namespace ProjectY.Middleware.Core.DAO
             var token = base.UnitOfWorkSession?.GetDbTransaction();
             await _dbConnection.ExecuteAsync(
                    @"INSERT INTO [dbo].[BillerProducts]
-                   ([Id]
+                   ([BillerProductId]
                    ,[Name]
                    ,[BillerName]
                    ,[ConsumerIdField]
@@ -59,7 +59,7 @@ namespace ProjectY.Middleware.Core.DAO
                    ,[AmountType]
                    ,[DateCreated])
              VALUES
-                   (@Id
+                   (@BillerProductId
                    ,@Name
                    ,@BillerName
                    ,@ConsumerIdField
@@ -83,6 +83,11 @@ namespace ProjectY.Middleware.Core.DAO
         {
             return await _dbConnection.QueryAsync<BillerProduct>("Select * from [dbo].[BillerProducts] where BillerId = @BillerId",
                                                                    new BillerProduct {   BillerId = billerId });
+        }
+
+        public async Task Truncate()
+        {
+            await _dbConnection.ExecuteAsync("Truncate table [dbo].[BillerProducts]");
         }
     }
 }

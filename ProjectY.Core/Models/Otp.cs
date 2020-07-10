@@ -4,14 +4,12 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.Models
 {
-    public class Otp
+    public class Otp : BaseModel
     {
-        public long Id { get; set; }
         public string PhoneNumber { get; set; }
         public string Salt { get; set; }
         public string Code { get; set; }
         public bool IsActive { get; set; }
-        public DateTime DateCreated { get; set; }
         public OtpPurpose Purpose { get; set; }
     }
 

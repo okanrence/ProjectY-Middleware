@@ -65,7 +65,6 @@ namespace ProjectY.Middleware.Core.Implementations
                 ClientReference = request.ClientReference,
                 TransferStatus = TransferStatus.Started,
                 TransferType = request.DestinationBankCode == _settings.FbnBankCode ? TransferType.IntraBankTransfer : TransferType.InterBankTransfer,
-                DateCreated = DateTime.Now,
                 ServerReference = GenerateServerReference()
             };
 
@@ -119,7 +118,6 @@ namespace ProjectY.Middleware.Core.Implementations
                     AccountName = request.DestinationAccountName,
                     BankCode = request.DestinationBankCode,
                     IsActive = true,
-                    DateCreated = DateTime.Now,
                     Reference = Guid.NewGuid().ToString(),
                     BeneficiaryType = BeneficiaryType.Transfers
                 };
@@ -199,7 +197,6 @@ namespace ProjectY.Middleware.Core.Implementations
                 ClientReference = request.ClientReference,
                 TransferStatus = TransferStatus.Started,
                 TransferType = TransferType.IntraBankTransfer,
-                DateCreated = DateTime.Now,
                 ServerReference = GenerateServerReference()
             };
 

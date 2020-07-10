@@ -34,7 +34,6 @@ namespace ProjectY.Middleware.Core.Fakes
                 PhoneNumber = "08000000001",
                 Gender = "Male",
                 Title = "Mr",
-                DateCreated = DateTime.Now,
                 Password = password,
                 PasswordSalt = passwordSalt,
                 Pin = pin,
@@ -57,7 +56,6 @@ namespace ProjectY.Middleware.Core.Fakes
                 PhoneNumber = "08000000002",
                 Gender = "Male",
                 Title = "Mr",
-                DateCreated = DateTime.Now,
                 Password = password,
                 PasswordSalt = passwordSalt,
                 FailedLoginCount = 0,
@@ -78,7 +76,6 @@ namespace ProjectY.Middleware.Core.Fakes
                 PhoneNumber = "08000000003",
                 Gender = "Male",
                 Title = "Mr",
-                DateCreated = DateTime.Now,
                 Password = password,
                 PasswordSalt = passwordSalt,
                 Pin = pin,
@@ -108,7 +105,6 @@ namespace ProjectY.Middleware.Core.Fakes
                 Answer = hashedAnswer1,
                 AnswerSalt = salt1,
                 UserId = 1,
-                DateCreated = DateTime.Now,
                 QuestionReference = Guid.NewGuid().ToString()
             };
 
@@ -120,7 +116,6 @@ namespace ProjectY.Middleware.Core.Fakes
                 Answer = hashedAnswer2,
                 AnswerSalt = salt2,
                 UserId = 1,
-                DateCreated = DateTime.Now,
                 QuestionReference = Guid.NewGuid().ToString()
             };
 
@@ -132,7 +127,6 @@ namespace ProjectY.Middleware.Core.Fakes
         {
             var device = new Device
             {
-                DateCreated = DateTime.UtcNow,
                 DeviceId = "ABCD123456",
                 UserId = 1,
                 Model = "Nokia"

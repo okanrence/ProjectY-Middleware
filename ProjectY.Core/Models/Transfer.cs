@@ -5,9 +5,8 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.Models
 {
-    public class Transfer
+    public class Transfer : BaseModel
     {
-        public long Id { get; set; }
         public long UserId { get; set; }
         public string SourceAccountNumber { get; set; }
         public string DestinationAccountNumber { get; set; }
@@ -19,7 +18,6 @@ namespace ProjectY.Middleware.Core.Models
         public TransferStatus TransferStatus { get; set; }
         public string ErrorCode { get; set; }
         public TransferType TransferType { get; set; }
-        public DateTime DateCreated { get; set; }
     }
 
     public enum TransferStatus

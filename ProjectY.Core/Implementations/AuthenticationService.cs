@@ -117,8 +117,7 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 UserId = user.Id,
                 AuthToken = Guid.NewGuid().ToString(),
-                DeviceId = request.DeviceId,
-                DateCreated = DateTime.Now
+                DeviceId = request.DeviceId
             };
             var lastLoginDate = user.LastLogin;
             user.LastLogin = CustomerSession.DateCreated;

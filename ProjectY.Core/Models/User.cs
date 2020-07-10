@@ -4,9 +4,8 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.Models
 {
-    public class User
+    public class User : BaseModel
     {
-        public long Id { get; set; }
         public string Bvn { get; set; }
         public string AccountNumber { get; set; }
         public string Username { get; set; }
@@ -18,7 +17,6 @@ namespace ProjectY.Middleware.Core.Models
         public string PhoneNumber { get; set; }
         public string Gender { get; set; }
         public string Title { get; set; }
-        public DateTime DateCreated { get; set; }
         public DateTime? LastLogin { get; set; }
         public string Password { get; set; }
         public string PasswordSalt { get; set; }
