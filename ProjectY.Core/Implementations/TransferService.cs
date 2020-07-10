@@ -185,7 +185,7 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 var transferData = Util.SerializeAsJson(request);
                 var hashData = new StringBuilder(transferData);
-                hashData.Append($", {request.PaymentName}");
+                hashData.Append($":{userId}");
 
                 var salt = await _cryptoProvider.GenerateSaltAsync();
                 var hashedData = await _cryptoProvider.GenerateHashAsync(hashData.ToString(), salt);
