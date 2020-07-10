@@ -239,13 +239,13 @@ namespace ProjectY.Middleware.Core.Implementations
                     ResponseCodes.USER_NOT_FOUND,
                     $"{_messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND)}");
             };
-
-            var device = await _deviceDAO.Find(request.DeviceId);
-            if (device?.User == null || device.UserId != user.Id)
-            {
-                return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(FaultMode.UNAUTHORIZED,
-                                 ResponseCodes.DEVICE_MISMATCH, _messageProvider.GetMessage(ResponseCodes.DEVICE_MISMATCH));
-            }
+            //Intention
+            //var device = await _deviceDAO.Find(request.DeviceId);
+            //if (device?.User == null || device.UserId != user.Id)
+            //{
+            //    return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(FaultMode.UNAUTHORIZED,
+            //                     ResponseCodes.DEVICE_MISMATCH, _messageProvider.GetMessage(ResponseCodes.DEVICE_MISMATCH));
+            //}
 
 
             var question = await GetSecretQuestion(user.Id);
@@ -301,12 +301,13 @@ namespace ProjectY.Middleware.Core.Implementations
                     $"{_messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND)}");
             };
 
-            var device = await _deviceDAO.Find(request.DeviceId);
-            if (device?.User == null || device.UserId != user.Id)
-            {
-                return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(FaultMode.UNAUTHORIZED,
-                                 ResponseCodes.DEVICE_MISMATCH, _messageProvider.GetMessage(ResponseCodes.DEVICE_MISMATCH));
-            }
+            //Intentional
+            //var device = await _deviceDAO.Find(request.DeviceId);
+            //if (device?.User == null || device.UserId != user.Id)
+            //{
+            //    return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(FaultMode.UNAUTHORIZED,
+            //                     ResponseCodes.DEVICE_MISMATCH, _messageProvider.GetMessage(ResponseCodes.DEVICE_MISMATCH));
+            //}
 
 
 
@@ -428,16 +429,16 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND)}");
             }
 
-            var device = await _deviceDAO.Find(request.DeviceId);
-            if (device?.User == null || device.UserId != user.Id)
-            {
-                //If the device is not tied to any user it cant be used to change secret question.
-                return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(FaultMode.UNAUTHORIZED,
-                                 ResponseCodes.DEVICE_MISMATCH, _messageProvider.GetMessage(ResponseCodes.DEVICE_MISMATCH));
-            }
+            //var device = await _deviceDAO.Find(request.DeviceId);
+            //if (device?.User == null || device.UserId != user.Id)
+            //{
+            //    //If the device is not tied to any user it cant be used to change secret question.
+            //    return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(FaultMode.UNAUTHORIZED,
+            //                     ResponseCodes.DEVICE_MISMATCH, _messageProvider.GetMessage(ResponseCodes.DEVICE_MISMATCH));
+            //}
 
             var validateCardResult = await _postBridgeProvider.ValidateCardAsync(
-                                        device.User.AccountNumber, request.CardPanPrefix,
+                                        user.AccountNumber, request.CardPanPrefix,
                                         request.CardPanSuffix, request.CardPin
                                         );
             if (!validateCardResult.IsSuccessful)
@@ -448,7 +449,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         _messageProvider.GetMessage(validateCardResult.Error.ErrorCode));
             }
 
-            await _otpService.SendOtpAsync(device.User.PhoneNumber, OtpPurpose.QUESTIONS_RESET);
+            await _otpService.SendOtpAsync(user.PhoneNumber, OtpPurpose.QUESTIONS_RESET);
 
             response.IsSuccessful = true;
             return response;
@@ -467,16 +468,23 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            var device = await _deviceDAO.Find(request.DeviceId);
-            if (device?.User == null)
+            var user = await _userDAO.FindByUsername(request.Username);
+
+            if (user == null)
             {
-                //If the device is not tied to any user it cant be used to change secrete question.
-                return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(FaultMode.UNAUTHORIZED,
-                                 ResponseCodes.DEVICE_MISMATCH, _messageProvider.GetMessage(ResponseCodes.DEVICE_MISMATCH));
+                return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(FaultMode.INVALID_OBJECT_STATE,
+                               ResponseCodes.USER_NOT_FOUND, _messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND));
             }
+            //var device = await _deviceDAO.Find(request.DeviceId);
+            //if (device?.User == null)
+            //{
+            //    //If the device is not tied to any user it cant be used to change secrete question.
+            //    return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(FaultMode.INVALID_OBJECT_STATE,
+            //                     ResponseCodes.DEVICE_MISMATCH, _messageProvider.GetMessage(ResponseCodes.DEVICE_MISMATCH));
+            //}
 
 
-            var validationResponse = await _otpService.ValidateOtpAsync(device.User.PhoneNumber, request.OTP, OtpPurpose.QUESTIONS_RESET);
+            var validationResponse = await _otpService.ValidateOtpAsync(user.PhoneNumber, request.OTP, OtpPurpose.QUESTIONS_RESET);
             if (!validationResponse.IsSuccessful)
             {
                 return validationResponse;
@@ -486,7 +494,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             try
             {
-                await _secretQuestionDAO.Delete(device.User.Id);
+                await _secretQuestionDAO.Delete(user.Id);
 
                 var securityQuestions = new List<SecretQuestion>();
 
@@ -499,7 +507,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         Question = securityQuestion.Question.ToLower(),
                         Answer = hashedAnswer,
                         AnswerSalt = salt,
-                        UserId = device.User.Id,
+                        UserId = user.Id,
                         DateCreated = DateTime.Now,
                         QuestionReference = Guid.NewGuid().ToString()
                     };
