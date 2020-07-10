@@ -53,41 +53,18 @@ namespace ProjectY.Middleware.Core.Implementations
                         ResponseCodes.INVALID_INPUT_PARAMETER,
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
-            _ = new User();
-            User user;
+
+            var user = await _userDAO.Find(userId);
+            var validatePin = await ValidatePin(request.Pin, user.Pin, user.PinSalt);
 
             if (request.IsScheduled)
             {
-                var transferData = Util.SerializeAsJson(request);
-                var hashData = new StringBuilder(transferData);
-                hashData.Append($", {request.PaymentName}");
-
-                var salt = await _cryptoProvider.GenerateSaltAsync();
-                var hashedData = await _cryptoProvider.GenerateHashAsync(hashData.ToString(), salt);
-
-                var job = new Job
-                {
-                    UserId = userId,
-                    Data = transferData,
-                    Frequency = request.PaymentFrequency,
-                    Type = JobType.Transfer,
-                    Status = JobStatus.Active,
-                    LastKnownStatus = JobLastKnownStatus.Active,
-                    PreferredDayOfTheWeek = (int)request.DayOfTheWeek,
-                    PreferredDayOfTheMonth = request.DayOfTheMonth,
-                    PreferredExecutionDate = request.OneTimePaymentDate,
-                    CheckSum = hashedData,
-                    CheckSumSalt = salt,
-                    DateCreated = DateTime.Now
-                };
-
-                await _jobDAO.Add(job);
+                if (!validatePin.IsSuccessful) return validatePin;
+                await InsertScheduleTransfer(request);
                 response.IsSuccessful = true;
             }
             else
-            {
-                user = await _userDAO.Find(userId);
-
+            {               
                 var transfer = new Transfer
                 {
                     UserId = userId,
@@ -112,18 +89,13 @@ namespace ProjectY.Middleware.Core.Implementations
                            ResponseCodes.NO_PIN,
                            _messageProvider.GetMessage(ResponseCodes.NO_PIN));
                 }
-                var verifyPin = await _cryptoProvider.AreEqualAsync(request.Pin, user.Pin, user.PinSalt);
-                if (!verifyPin)
+                if (!validatePin.IsSuccessful)
                 {
                     transfer.TransferStatus = TransferStatus.Failed;
                     transfer.ErrorCode = ResponseCodes.INCORRECT_TRANSACTION_PIN;
                     await _transferDAO.Update(transfer);
 
-                    return ErrorResponse.Create<BasicResponse>(
-                            FaultMode.UNAUTHORIZED,
-                            ResponseCodes.INCORRECT_TRANSACTION_PIN,
-                            _messageProvider.GetMessage(ResponseCodes.INCORRECT_TRANSACTION_PIN));
-
+                    return validatePin;
                 }
                 BasicResponse transferResponse;
                 if (request.DestinationBankCode == _settings.FbnBankCode)
@@ -207,6 +179,51 @@ namespace ProjectY.Middleware.Core.Implementations
 
                 var transferResponse = await _fipServiceProvider.TransferAsync(tranferRequest);
                 return transferResponse;
+            }
+
+            async Task InsertScheduleTransfer(AuthenticatedTransferRequest request)
+            {
+                var transferData = Util.SerializeAsJson(request);
+                var hashData = new StringBuilder(transferData);
+                hashData.Append($", {request.PaymentName}");
+
+                var salt = await _cryptoProvider.GenerateSaltAsync();
+                var hashedData = await _cryptoProvider.GenerateHashAsync(hashData.ToString(), salt);
+
+                var job = new Job
+                {
+                    UserId = userId,
+                    Data = transferData,
+                    Frequency = request.PaymentFrequency,
+                    Type = JobType.Transfer,
+                    Status = JobStatus.Active,
+                    LastKnownStatus = JobLastKnownStatus.Active,
+                    PreferredDayOfTheWeek = (int)request.DayOfTheWeek,
+                    PreferredDayOfTheMonth = request.DayOfTheMonth,
+                    PreferredExecutionDate = request.OneTimePaymentDate,
+                    CheckSum = hashedData,
+                    CheckSumSalt = salt,
+                    DateCreated = DateTime.Now
+                };
+
+                await _jobDAO.Add(job);
+            }
+
+            async Task<BasicResponse> ValidatePin(string Pin, string userPin, string userPinSalt)
+            {
+                var response = new BasicResponse(false);
+                var verifyPin = await _cryptoProvider.AreEqualAsync(Pin, userPin, userPinSalt);
+                if (!verifyPin)
+                {
+                    return ErrorResponse.Create<BasicResponse>(
+                            FaultMode.UNAUTHORIZED,
+                            ResponseCodes.INCORRECT_TRANSACTION_PIN,
+                            _messageProvider.GetMessage(ResponseCodes.INCORRECT_TRANSACTION_PIN));
+
+                }
+
+                response.IsSuccessful = true;
+                return response;
             }
         }
 
