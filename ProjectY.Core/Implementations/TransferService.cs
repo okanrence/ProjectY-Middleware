@@ -21,13 +21,14 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IUserDAO _userDAO;
         private readonly ITransferDAO _transferDAO;
         private readonly IBeneficiaryDAO _beneficiaryDAO;
+        private readonly IJobDAO _jobDAO;
         private readonly IFipProcessor _fipServiceProvider;
         private readonly ICacheProvider _cacheProvider;
         private readonly SystemSettings _settings;
 
         public TransferService(IMessageProvider messageProvider, IBankingServicesProcessor bankServiceProvider,
                                ICryptoProvider cryptoProvider, IUserDAO userDAO, ITransferDAO transferDAO, IBeneficiaryDAO beneficiaryDAO, 
-                               IFipProcessor fipServiceProvider, IOptions<SystemSettings> options, ICacheProvider cacheProvider)
+                               IJobDAO jobDAO, IFipProcessor fipServiceProvider, IOptions<SystemSettings> options, ICacheProvider cacheProvider)
         {
             _messageProvider = messageProvider;
             _bankProcessor = bankServiceProvider;
@@ -35,6 +36,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _userDAO = userDAO;
             _transferDAO = transferDAO;
             _beneficiaryDAO = beneficiaryDAO;
+            _jobDAO = jobDAO;
             _fipServiceProvider = fipServiceProvider;
             _cacheProvider = cacheProvider;
             _settings = options.Value;
@@ -51,85 +53,119 @@ namespace ProjectY.Middleware.Core.Implementations
                         ResponseCodes.INVALID_INPUT_PARAMETER,
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
+            _ = new User();
+            User user;
 
-            var user = await _userDAO.Find(userId);
-
-            var transfer = new Transfer
+            if (request.IsScheduled)
             {
-                UserId = userId,
-                SourceAccountNumber = request.SourceAccountId,
-                DestinationAccountNumber = request.DestinationAccountId,
-                DestinationBankCode = request.DestinationBankCode,
-                Amount = request.Amount,
-                Narration = request.Narration,
-                ClientReference = request.ClientReference,
-                TransferStatus = TransferStatus.Started,
-                TransferType = TransferType.IntraBankTransfer,
-                DateCreated = DateTime.Now,
-                ServerReference = GenerateServerReference()
-            };
+                var transferData = Util.SerializeAsJson(request);
+                var hashData = new StringBuilder(transferData);
+                hashData.Append($", {request.PaymentName}");
 
-            transfer.Id = await _transferDAO.Add(transfer);
+                var salt = await _cryptoProvider.GenerateSaltAsync();
+                var hashedData = await _cryptoProvider.GenerateHashAsync(hashData.ToString(), salt);
 
-            if (string.IsNullOrEmpty(user.Pin))
-            {
-                return ErrorResponse.Create<BasicResponse>(
-                       FaultMode.INVALID_OBJECT_STATE,
-                       ResponseCodes.NO_PIN,
-                       _messageProvider.GetMessage(ResponseCodes.NO_PIN));
-            }
-            var verifyPin = await _cryptoProvider.AreEqualAsync(request.Pin, user.Pin, user.PinSalt);
-            if (!verifyPin)
-            {
-                transfer.TransferStatus = TransferStatus.Failed;
-                transfer.ErrorCode = ResponseCodes.INCORRECT_TRANSACTION_PIN;
-                await _transferDAO.Update(transfer);
+                var job = new Job
+                {
+                    UserId = userId,
+                    Data = transferData,
+                    Frequency = request.PaymentFrequency,
+                    Type = JobType.Transfer,
+                    Status = JobStatus.Active,
+                    LastKnownStatus = JobLastKnownStatus.Active,
+                    PreferredDayOfTheWeek = (int)request.DayOfTheWeek,
+                    PreferredDayOfTheMonth = request.DayOfTheMonth,
+                    PreferredExecutionDate = request.OneTimePaymentDate,
+                    CheckSum = hashedData,
+                    CheckSumSalt = salt,
+                    DateCreated = DateTime.Now
+                };
 
-                return ErrorResponse.Create<BasicResponse>(
-                        FaultMode.UNAUTHORIZED,
-                        ResponseCodes.INCORRECT_TRANSACTION_PIN,
-                        _messageProvider.GetMessage(ResponseCodes.INCORRECT_TRANSACTION_PIN));
-
-            }
-            BasicResponse transferResponse;
-            if (request.DestinationBankCode == _settings.FbnBankCode)
-            {
-                transferResponse = await ProcessLocalTransfer(request, transfer.ServerReference);
+                await _jobDAO.Add(job);
+                response.IsSuccessful = true;
             }
             else
             {
-                transferResponse = await ProcessExternalTransfer(request, transfer.ServerReference);
-            }
+                user = await _userDAO.Find(userId);
 
-            if (!transferResponse.IsSuccessful)
-            {
-                transfer.TransferStatus = TransferStatus.Failed;
-                transfer.ErrorCode = transferResponse.Error.ErrorCode;
-                await _transferDAO.Update(transfer);
-
-                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, transferResponse.Error.ErrorCode, _messageProvider.GetMessage(transferResponse.Error.ErrorCode));
-            }
-
-            if (request.SaveBeneficiary)
-            {
-                var beneficiary = new Beneficiary
+                var transfer = new Transfer
                 {
                     UserId = userId,
-                    AccountId = request.DestinationAccountId,
-                    AccountName = request.DestinationAccountName,
-                    BankCode = request.DestinationBankCode,
-                    IsActive = true,
+                    SourceAccountNumber = request.SourceAccountId,
+                    DestinationAccountNumber = request.DestinationAccountId,
+                    DestinationBankCode = request.DestinationBankCode,
+                    Amount = request.Amount,
+                    Narration = request.Narration,
+                    ClientReference = request.ClientReference,
+                    TransferStatus = TransferStatus.Started,
+                    TransferType = TransferType.IntraBankTransfer,
                     DateCreated = DateTime.Now,
-                    Reference = Guid.NewGuid().ToString()
+                    ServerReference = GenerateServerReference()
                 };
 
-                await _beneficiaryDAO.Add(beneficiary);
+                transfer.Id = await _transferDAO.Add(transfer);
+
+                if (string.IsNullOrEmpty(user.Pin))
+                {
+                    return ErrorResponse.Create<BasicResponse>(
+                           FaultMode.INVALID_OBJECT_STATE,
+                           ResponseCodes.NO_PIN,
+                           _messageProvider.GetMessage(ResponseCodes.NO_PIN));
+                }
+                var verifyPin = await _cryptoProvider.AreEqualAsync(request.Pin, user.Pin, user.PinSalt);
+                if (!verifyPin)
+                {
+                    transfer.TransferStatus = TransferStatus.Failed;
+                    transfer.ErrorCode = ResponseCodes.INCORRECT_TRANSACTION_PIN;
+                    await _transferDAO.Update(transfer);
+
+                    return ErrorResponse.Create<BasicResponse>(
+                            FaultMode.UNAUTHORIZED,
+                            ResponseCodes.INCORRECT_TRANSACTION_PIN,
+                            _messageProvider.GetMessage(ResponseCodes.INCORRECT_TRANSACTION_PIN));
+
+                }
+                BasicResponse transferResponse;
+                if (request.DestinationBankCode == _settings.FbnBankCode)
+                {
+                    transferResponse = await ProcessLocalTransfer(request, transfer.ServerReference);
+                }
+                else
+                {
+                    transferResponse = await ProcessExternalTransfer(request, transfer.ServerReference);
+                }
+
+                if (!transferResponse.IsSuccessful)
+                {
+                    transfer.TransferStatus = TransferStatus.Failed;
+                    transfer.ErrorCode = transferResponse.Error.ErrorCode;
+                    await _transferDAO.Update(transfer);
+
+                    return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, transferResponse.Error.ErrorCode, _messageProvider.GetMessage(transferResponse.Error.ErrorCode));
+                }
+
+                if (request.SaveBeneficiary)
+                {
+                    var beneficiary = new Beneficiary
+                    {
+                        UserId = userId,
+                        AccountId = request.DestinationAccountId,
+                        AccountName = request.DestinationAccountName,
+                        BankCode = request.DestinationBankCode,
+                        IsActive = true,
+                        DateCreated = DateTime.Now,
+                        Reference = Guid.NewGuid().ToString()
+                    };
+
+                    await _beneficiaryDAO.Add(beneficiary);
+                }
+
+                transfer.TransferStatus = TransferStatus.Successful;
+                await _transferDAO.Update(transfer);
+                
+                response.IsSuccessful = true;
             }
 
-            transfer.TransferStatus = TransferStatus.Successful;
-            await _transferDAO.Update(transfer);
-
-            response.IsSuccessful = true;
             return response;
 
             async Task<BasicResponse> ProcessLocalTransfer(AuthenticatedTransferRequest request, long serveReference)
