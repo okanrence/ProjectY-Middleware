@@ -60,7 +60,7 @@ namespace ProjectY.Middleware.Core.BankService
             };
 
             var response = new PayloadResponse<BankAccountDTO>(false);
-            var serviceResponse = await PostMessage<AccountDetailsResponse, AccountDetailsRequest>(request, _fiSettings.AccountDetailsPath);
+            var serviceResponse = await PostMessage<AccountDetailsResponse, AccountDetailsRequest>(request, "account/get-account-details");
             if (!serviceResponse.IsSuccessful())
             {
                 response.Error = new ErrorResponse
@@ -104,7 +104,7 @@ namespace ProjectY.Middleware.Core.BankService
                 RequestId = GenerateReference()
             };
 
-            var serviceResponse = await PostMessage<NameEnquiryResponse, NameEnquiryRequest>(request, _fiSettings.NameEnquiryPath);
+            var serviceResponse = await PostMessage<NameEnquiryResponse, NameEnquiryRequest>(request, "enquiry/name-enquiry");
             if (!serviceResponse.IsSuccessful())
             {
                 response.Error = new ErrorResponse
@@ -133,7 +133,7 @@ namespace ProjectY.Middleware.Core.BankService
             };
             try
             {
-                var serviceResponse = await PostMessage<BaseResponse, IntraBankTransferRequest>(payload, _fiSettings.LocalTransferPath);
+                var serviceResponse = await PostMessage<BaseResponse, IntraBankTransferRequest>(payload, "transaction/post-single-transaction");
                 if (!serviceResponse.IsSuccessful())
                 {
                     response.Error = new ErrorResponse
@@ -165,7 +165,7 @@ namespace ProjectY.Middleware.Core.BankService
             };
 
             var response = new PayloadResponse<CustomerDetailsDTO>(false);
-            var serviceResponse = await PostMessage<CustomerDetailsResponse, CustomerDetailsRequest>(request, _fiSettings.CustomerDetailsPath);
+            var serviceResponse = await PostMessage<CustomerDetailsResponse, CustomerDetailsRequest>(request, "customer/get-customer-details-with-account-number");
             if (!serviceResponse.IsSuccessful())
             {
                 response.Error = new ErrorResponse
@@ -198,7 +198,7 @@ namespace ProjectY.Middleware.Core.BankService
                 RequestId = GenerateReference()
             };
             var response = new PayloadResponse<IEnumerable<BankAccountDTO>>(false);
-            var serviceResponse = await PostMessage<CustomerAccountsResponse, CustomerAccountsRequest>(request, _fiSettings.CustomerAccountsPath);
+            var serviceResponse = await PostMessage<CustomerAccountsResponse, CustomerAccountsRequest>(request, "customer/get-customer-accounts");
 
             if (!serviceResponse.IsSuccessful())
             {
@@ -238,7 +238,7 @@ namespace ProjectY.Middleware.Core.BankService
                 RequestId = GenerateReference()
             };
             var response = new BasicResponse(false);
-            var serviceResponse = await PostMessage<AccountDetailsResponse, AccountDetailsRequest>(request, _fiSettings.AccountDetailsPath);
+            var serviceResponse = await PostMessage<AccountDetailsResponse, AccountDetailsRequest>(request, "account/get-account-details");
             if (!serviceResponse.IsSuccessful())
             {
                 response.Error = new ErrorResponse
@@ -259,7 +259,7 @@ namespace ProjectY.Middleware.Core.BankService
                 RequestId = GenerateReference()
             };
             var response = new BasicResponse(false);
-            var serviceResponse = await PostMessage<CustomerAccountsResponse, CustomerAccountsRequest>(request, _fiSettings.CustomerAccountsPath);
+            var serviceResponse = await PostMessage<CustomerAccountsResponse, CustomerAccountsRequest>(request, "customer/get-customer-accounts");
             if (!serviceResponse.IsSuccessful())
             {
                 response.Error = new ErrorResponse
@@ -271,6 +271,28 @@ namespace ProjectY.Middleware.Core.BankService
             var exists = serviceResponse.Accounts.Any(a => a.AccountNumber == sourceAccount) &&
                 serviceResponse.Accounts.Any(a => a.AccountNumber == destinationAccount);
             response.IsSuccessful = exists;
+            return response;
+        }
+
+        public async Task<PayloadResponse<string>> GetBvn(string accountNumber)
+        {
+            var response = new PayloadResponse<string>(false);
+            var request = new BvnRequest(_settings.CountryId, accountNumber)
+            {
+                RequestId = GenerateReference()
+            };
+
+            var serviceResponse = await PostMessage<BvnResponse, BvnRequest>(request, "account/get-bvn-with-account-number");
+            if (!serviceResponse.IsSuccessful())
+            {
+                response.Error = new ErrorResponse
+                {
+                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
+                };
+                return response;
+            }
+            response.IsSuccessful = true;
+            response.SetPayload(serviceResponse.Bvn);
             return response;
         }
     }

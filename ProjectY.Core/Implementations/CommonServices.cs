@@ -59,7 +59,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<QuestionDTO> GetSecretQuestion(long userId)
         {
-            var questions = await _secretQuestionDAO.FindByCustomerId(userId);
+            var questions = await _secretQuestionDAO.FindByUserId(userId);
             var questionsList = questions.ToList();
 
             Random random = new Random();

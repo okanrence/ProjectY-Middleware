@@ -9,11 +9,11 @@ namespace ProjectY.Middleware.Core.DAO
     public interface ISecretQuestionDAO : IBaseConnection
     {
         Task<SecretQuestion> Find(long Id);
-        Task<IEnumerable<SecretQuestion>> FindByCustomerId(long customerId);
+        Task<IEnumerable<SecretQuestion>> FindByUserId(long userId);
         Task<SecretQuestion> FindByQuestionReference(string QuestionReference);
         Task<long> Add(SecretQuestion securityQuestion);
         Task AddMany(IEnumerable<SecretQuestion> securityQuestions);
-        Task Delete(long customerId);
+        Task Delete(long userId);
 
     }
 

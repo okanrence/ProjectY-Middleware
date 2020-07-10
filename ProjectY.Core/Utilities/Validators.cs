@@ -11,7 +11,7 @@ namespace ProjectY.Middleware.Core.Utilities
     {
 
         readonly SystemSettings _settings;
-        const int _maxPinLength = 6;
+        const int _maxPinLength = 4;
         public Validators(IOptions<SystemSettings> settingsProvider)
         {
             _settings = settingsProvider.Value;

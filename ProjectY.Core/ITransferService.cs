@@ -11,6 +11,7 @@ namespace ProjectY.Middleware.Core
         Task<PayloadResponse<IEnumerable<OtherBankDTO>>> GetBanksAsync();
         Task<BasicResponse> TransferAsync(AuthenticatedTransfer request, long userId);
         Task<BasicResponse> SelfTransferAsync(TransferRequestDTO request, long userId);
+        Task<PayloadResponse<MultipleTransferResponseDTO>> MultipleTransferAsync(MultipleTransferRequestDTO request, long userId);
         Task<PayloadResponse<NameEnquiryResponseDTO>> GetAccountNameAsync(string accountNumber, string bankCode);
         Task<BasicResponse> BeneficiaryTransferAsync(BeneficiaryTransfer request, long userId);
 

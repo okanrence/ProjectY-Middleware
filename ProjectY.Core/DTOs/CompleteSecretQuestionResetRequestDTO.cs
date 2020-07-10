@@ -7,6 +7,7 @@ namespace ProjectY.Middleware.Core.DTOs
     public class CompleteSecretQuestionResetRequestDTO
     {
         public string DeviceId { get; set; }
+        public string Username { get; set; }
         public SecretQuestionDTO[] SecretQuestions { get; set; }
         public string OTP { get; set; }
 

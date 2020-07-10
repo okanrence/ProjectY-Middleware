@@ -8,6 +8,7 @@ namespace ProjectY.Middleware.Core.Processors
 {
     public interface IBankingServicesProcessor
     {
+        Task<PayloadResponse<string>> GetBvn(string accountNumber);
         Task<PayloadResponse<IEnumerable<BankAccountDTO>>> GetAccountsAsync(string customerID);
         Task<PayloadResponse<BankAccountDTO>> GetAccountAsync(string accountNumber);
         Task<PayloadResponse<NameEnquiryResponseDTO>> AccountEnquiryAsync(string accountNumber);

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core
 {
-    public interface IComplaintManagementService
+    public interface IComplaintService
     {
         Task<PayloadResponse<ComplaintStatusResponseDTO>> GetComplaintStatus(ComplaintStatusRequestDTO requestDTO, long userId);
         Task<PayloadResponse<CreateComplaintResponseDTO>> CreateComplaint(CreateComplaintRequestDTO requestDTO, long userId);

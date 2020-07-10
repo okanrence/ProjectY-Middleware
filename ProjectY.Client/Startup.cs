@@ -27,6 +27,7 @@ using ProjectY.Middleware.Core.FIP;
 using ProjectY.Middleware.Core.ComplaintManagement;
 using ProjectY.Middleware.Core.EmailSender;
 using ProjectY.Middleware.Core.StatementProcessor;
+using ProjectY.Middleware.Core.Models;
 using ProjectY.Middleware.Core.BillPayments;
 
 namespace ProjectY.Client
@@ -51,7 +52,7 @@ namespace ProjectY.Client
             services.AddScoped<IAccountService, AccountService>();
             services.AddScoped<ITransferService, TransferService>();
             services.AddScoped<IBeneficiaryService, BeneficiaryService>();
-            services.AddScoped<IComplaintManagementService, ComplaintManagementService>();
+            services.AddScoped<IComplaintService, ComplaintService>();
             services.AddScoped<IBillPaymentServices, BillPaymentServices>();
 
             // DAOs
@@ -70,6 +71,8 @@ namespace ProjectY.Client
             services.AddScoped<IBillerProductDAO, BillerProductDAO>();
             services.AddScoped<IBillerRevisionDAO, BillerRevisionDAO>();
             services.AddScoped<IPaymentDAO, PaymentDAO>();
+            services.AddScoped<IReleasedDeviceDAO, ReleasedDeviceDAO>();
+            services.AddScoped<IJobDAO, JobDAO>();
 
             // Utilities
             services.AddScoped<ICryptoProvider, CryptoProvider>();
@@ -78,7 +81,6 @@ namespace ProjectY.Client
             services.AddScoped<IOtpProcessor, OtpProcessor>();
             services.AddScoped<IDocumentManager, DocumentManager>();
             services.AddScoped<ICacheProvider, CacheProvider>();
-            services.AddScoped<IComplaintsProcessor, ComplaintManagementServiceClient>();
             services.AddScoped<INotifier, Notifier>();
 
             //Filters
@@ -95,6 +97,7 @@ namespace ProjectY.Client
             services.AddScoped<ISmsProcessor, FakeSmsSender>();
           //  services.AddScoped<IEmailProcessor, FakeEmailSender>();
             services.AddScoped<IStatementProcessor, FakeStatementProcessor>();
+            services.AddScoped<IComplaintsProcessor, FakeComplaintManagementProcessor>();
             services.AddScoped<IBillPaymentsProcessor, FakeBillsPaymentProcessor>();
 
             //Concretes
@@ -108,6 +111,7 @@ namespace ProjectY.Client
             //services.AddScoped<ISmsProcessor, SmsService>();
             services.AddScoped<IEmailProcessor, EmailSender>();
             //services.AddScoped<IStatementProcessor, StatementProcessor>();
+            //services.AddScoped<IComplaintsProcessor, ComplaintManagementServiceClient>();
            // services.AddScoped<IBillPaymentsProcessor, BillPaymentsProcessor>();
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");

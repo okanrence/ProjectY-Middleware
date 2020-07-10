@@ -31,6 +31,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> Transfer([FromBody] AuthenticatedTransfer request, [FromQuery] AuthenticatedUserDTO user)
         {
@@ -82,13 +83,33 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         /// <summary>
+        /// Perform Multiple transfers
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        [HttpPost("multiple")]
+        [ProducesResponseType(typeof(MultipleTransferResponseDTO), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> MultiTransfer([FromBody] MultipleTransferRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.MultipleTransferAsync(request, user.UserId);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+        }
+
+        /// <summary>
         /// Get the name of an account number
         /// </summary>
         /// <param name="accountNumber"></param>
         /// <param name="bankCode"></param>
         /// <returns></returns>
         [HttpGet("enquiry/{accountNumber}/{bankCode}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(NameEnquiryResponseDTO), StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> GetAccountName([FromRoute]string accountNumber, [FromRoute]string bankCode)
         {
@@ -105,7 +126,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet("banks")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(IEnumerable<OtherBankDTO>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetBanks()
         {
             var result = await _service.GetBanksAsync();
