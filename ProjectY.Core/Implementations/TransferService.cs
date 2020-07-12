@@ -431,9 +431,20 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<IEnumerable<OtherBankDTO>>> GetBanksAsync()
         {
-            async Task<IEnumerable<OtherBankDTO>> func() => await _fipServiceProvider.GetBanksAsync();
+            //async Task<IEnumerable<OtherBankDTO>> func() => await _fipServiceProvider.GetBanksAsync();
 
-            var banks = await _cacheProvider.GetOrCreateAsync("banklist", func);
+            var banks = await _cacheProvider.GetCached<IEnumerable<OtherBankDTO>>(CacheKeys.BANKLIST);
+
+            if(banks == null)
+            {
+                banks = await _fipServiceProvider.GetBanksAsync();
+                await _cacheProvider.SetCache(CacheKeys.BANKLIST, banks, 2);
+            }
+            else
+            {
+                await _cacheProvider.RefreshCache(CacheKeys.BANKLIST);
+            }
+
 
             var response = new PayloadResponse<IEnumerable<OtherBankDTO>>(false);
 

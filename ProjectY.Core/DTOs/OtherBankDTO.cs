@@ -4,7 +4,8 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
-   public class OtherBankDTO
+    [Serializable]
+    public class OtherBankDTO
     {
         public string BankCode { get; set; }
         public string BankName { get; set; }

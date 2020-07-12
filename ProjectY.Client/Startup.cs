@@ -83,7 +83,9 @@ namespace ProjectY.Client
             services.AddScoped<IValidators, Validators>();
             services.AddScoped<IOtpProcessor, OtpProcessor>();
             services.AddScoped<IDocumentManager, DocumentManager>();
-            services.AddScoped<ICacheProvider, CacheProvider>();
+            //services.AddScoped(typeof(ICacheProvider<>), typeof(DistibutedCacheProvider<>));
+            services.AddScoped<ICacheProvider, DistibutedCacheProvider>();
+
             services.AddScoped<INotifier, Notifier>();
 
             //Filters
@@ -130,7 +132,14 @@ namespace ProjectY.Client
             services.Configure<EmailSettings>(opt => Configuration.GetSection("EmailSettings").Bind(opt));
             services.Configure<BillPaymentSettings>(opt => Configuration.GetSection("BillPaymentSettings").Bind(opt));
 
-            services.AddMemoryCache();
+            //services.AddMemoryCache();
+            services.AddDistributedSqlServerCache(options =>
+            {
+                options.ConnectionString =
+                   Configuration.GetConnectionString("CacheConnection");
+                options.SchemaName = "dbo";
+                options.TableName = "AppCache";
+            });
 
             services.AddHttpClient("HttpMessageHandler").ConfigurePrimaryHttpMessageHandler(() =>
             {

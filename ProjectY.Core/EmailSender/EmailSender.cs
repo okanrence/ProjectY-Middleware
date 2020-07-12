@@ -33,9 +33,9 @@ namespace ProjectY.Middleware.Core.EmailSender
 
             mimeMessage.Subject = subject;
 
-            async Task<string> func() => await File.ReadAllTextAsync(_emailSettings.TemplatePath);
+            //async Task<string> func() => await File.ReadAllTextAsync(_emailSettings.TemplatePath);
 
-            var htmlMessage = await _cacheProvider.GetOrCreateAsync<string>("emailTemplate", func);
+            var htmlMessage = (await _cacheProvider.GetCached<string>("emailTemplate")) ?? (await File.ReadAllTextAsync(_emailSettings.TemplatePath));
 
            htmlMessage = htmlMessage.Replace("{messageBody}", body);
 
