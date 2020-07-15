@@ -28,7 +28,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ICacheProvider _cacheProvider;
         private readonly SystemSettings _settings;
 
-        public TransferService(IMessageProvider messageProvider, IBankingServicesProcessor bankServiceProvider,
+        public TransferService(IMessageProvider messageProvider, IBankingServicesProcessor bankServiceProvider, ILogger<TransferService> logger,
                                ICryptoProvider cryptoProvider, IUserDAO userDAO, ITransferDAO transferDAO, IBeneficiaryDAO beneficiaryDAO,
                                IJobDAO jobDAO, IFipProcessor fipServiceProvider, IOptions<SystemSettings> options, ICacheProvider cacheProvider)
         {
@@ -184,7 +184,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 return transferResponse;
             }
 
-            async Task CreateTransferSchedule(AuthenticatedTransferRequest request)
+            async Task CreateTransferSchedule(AuthenticatedTransfer request)
             {
                 var transferData = Util.SerializeAsJson(request);
                 var hashData = new StringBuilder(transferData);
@@ -230,7 +230,7 @@ namespace ProjectY.Middleware.Core.Implementations
             }
         }
 
-        private async Task SaveBeneficiary(AuthenticatedTransferRequest request, long userId)
+        private async Task SaveBeneficiary(AuthenticatedTransfer request, long userId)
         {
 
             var beneficiary = new Beneficiary
@@ -240,7 +240,6 @@ namespace ProjectY.Middleware.Core.Implementations
                 AccountName = request.DestinationAccountName,
                 BankCode = request.DestinationBankCode,
                 IsActive = true,
-                DateCreated = DateTime.Now,
                 Reference = Guid.NewGuid().ToString()
             };
 
