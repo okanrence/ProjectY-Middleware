@@ -37,6 +37,6 @@ namespace ProjectY.Middleware.Core.Models
     }
     public enum JobLastKnownStatus
     {
-        Successful = 1, Failed
+        Active =1, Successful, Failed
     }
 }
