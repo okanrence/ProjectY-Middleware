@@ -5,10 +5,9 @@ using MimeKit;
 using ProjectY.Middleware.Core.Processors;
 using ProjectY.Middleware.Core.Utilities;
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Text;
 using System.Threading.Tasks;
+using static ProjectY.Middleware.Core.Utilities.ApplicationConstants;
 
 namespace ProjectY.Middleware.Core.EmailSender
 {
@@ -33,13 +32,25 @@ namespace ProjectY.Middleware.Core.EmailSender
 
             mimeMessage.Subject = subject;
 
-            //async Task<string> func() => await File.ReadAllTextAsync(_emailSettings.TemplatePath);
+            var htmlTemplate = await _cacheProvider.Get<string>(CacheKeys.EMAIL_TEMPLATE);
 
-            var htmlMessage = (await _cacheProvider.GetCached<string>("emailTemplate")) ?? (await File.ReadAllTextAsync(_emailSettings.TemplatePath));
+            if (string.IsNullOrEmpty(htmlTemplate))
+            {
+                htmlTemplate = await File.ReadAllTextAsync(_emailSettings.TemplatePath);
 
-           htmlMessage = htmlMessage.Replace("{messageBody}", body);
+                if (string.IsNullOrEmpty(htmlTemplate))
+                {
+                    _logger.LogCritical("Could not find email template");
+                    return;
+                }
+                await _cacheProvider.Set(CacheKeys.EMAIL_TEMPLATE, htmlTemplate);
 
-            var builder = new BodyBuilder { HtmlBody = htmlMessage };
+            }
+
+
+            htmlTemplate = htmlTemplate.Replace("{messageBody}", body);
+
+            var builder = new BodyBuilder { HtmlBody = htmlTemplate };
             mimeMessage.Body = builder.ToMessageBody();
 
             try
@@ -52,7 +63,7 @@ namespace ProjectY.Middleware.Core.EmailSender
                 await client.ConnectAsync(_emailSettings.MailServer).ConfigureAwait(false);
 
                 // Note: only needed if the SMTP server requires authentication
-               // await client.AuthenticateAsync(_emailSettings.SenderEmail, _emailSettings.Password).ConfigureAwait(false);
+                // await client.AuthenticateAsync(_emailSettings.SenderEmail, _emailSettings.Password).ConfigureAwait(false);
                 await client.SendAsync(mimeMessage).ConfigureAwait(false);
                 await client.DisconnectAsync(true).ConfigureAwait(false);
             }

@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static ProjectY.Middleware.Core.Utilities.ApplicationConstants;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -431,8 +432,6 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<IEnumerable<OtherBankDTO>>> GetBanksAsync()
         {
-            //async Task<IEnumerable<OtherBankDTO>> func() => await _fipServiceProvider.GetBanksAsync();
-
             var banks = await _cacheProvider.Get<IEnumerable<OtherBankDTO>>(CacheKeys.BANKLIST);
 
             if(banks == null)
@@ -440,11 +439,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 banks = await _fipServiceProvider.GetBanksAsync();
                 await _cacheProvider.Set(CacheKeys.BANKLIST, banks);
             }
-            else
-            {
-                await _cacheProvider.RefreshCache(CacheKeys.BANKLIST);
-            }
-
+          
 
             var response = new PayloadResponse<IEnumerable<OtherBankDTO>>(false);
 

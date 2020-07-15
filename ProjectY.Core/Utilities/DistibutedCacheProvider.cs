@@ -22,11 +22,11 @@ namespace ProjectY.Middleware.Core.Utilities
             _settings = settings.Value;
         }
 
-        public async Task<T> Get<T>(string Key)
+        public async Task<T> Get<T>(string key)
         {
-            if (!String.IsNullOrEmpty(Key))
+            if (!String.IsNullOrEmpty(key))
             {
-                byte[] cached_data = await _cache.GetAsync(Key);
+                byte[] cached_data = await _cache.GetAsync(key);
 
                 if (cached_data != null)
                 {
@@ -50,14 +50,14 @@ namespace ProjectY.Middleware.Core.Utilities
             }
         }
 
-        public async Task Set<T>(string Key, T entity, int? absoluteExpiration = null)
+        public async Task Set<T>(string Key, T entity, int? absoluteExpiryDays = null)
         {
-            if (entity != null && !String.IsNullOrEmpty(Key))
+            if (entity != null && !string.IsNullOrEmpty(Key))
             {
                 //convert to byte array
                 byte[] data = GetBytes(entity);
                 var options = new DistributedCacheEntryOptions()
-                    .SetAbsoluteExpiration(TimeSpan.FromDays(absoluteExpiration ?? _settings.DefaultCacheExpiration));
+                    .SetAbsoluteExpiration(TimeSpan.FromDays(absoluteExpiryDays ?? _settings.DefaultCacheExpiryDays));
 
                 await _cache.SetAsync(Key, data, options);
             }

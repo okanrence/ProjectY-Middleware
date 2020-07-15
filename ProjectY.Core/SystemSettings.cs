@@ -20,7 +20,7 @@ namespace ProjectY.Middleware.Core
         public string FbnBankCode { get; set; }
         public int StatementOffset { get; set; }
         public int DeviceCount { get; set; }
-        public int DefaultCacheExpiry { get; set; }
+        public int DefaultCacheExpiryDays { get; set; }
         public bool UseLocalBillersProvider { get; set; }
 
     }
