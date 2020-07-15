@@ -22,7 +22,7 @@ namespace ProjectY.Middleware.Core.Utilities
             _settings = settings.Value;
         }
 
-        public async Task<T> GetCached<T>(string Key)
+        public async Task<T> Get<T>(string Key)
         {
             if (!String.IsNullOrEmpty(Key))
             {
@@ -50,22 +50,23 @@ namespace ProjectY.Middleware.Core.Utilities
             }
         }
 
-        public async Task SetCache<T>(string Key, T entity, int? absoluteExpiration = null)
+        public async Task Set<T>(string Key, T entity, int? absoluteExpiration = null)
         {
             if (entity != null && !String.IsNullOrEmpty(Key))
             {
                 //convert to byte array
                 byte[] data = GetBytes(entity);
                 var options = new DistributedCacheEntryOptions()
-                    .SetSlidingExpiration(TimeSpan.FromDays(5))
-                    .SetAbsoluteExpiration(TimeSpan.FromMinutes(absoluteExpiration ?? _settings.DefaultCacheExpiration));
+                    .SetAbsoluteExpiration(TimeSpan.FromDays(absoluteExpiration ?? _settings.DefaultCacheExpiration));
 
-                await this._cache.SetAsync(Key, data, options);
+                await _cache.SetAsync(Key, data, options);
             }
             else
             {
                 throw new ArgumentNullException("Set Cache can't have null values");
             }
+
+
         }
 
         private byte[] GetBytes<T>(T obj)

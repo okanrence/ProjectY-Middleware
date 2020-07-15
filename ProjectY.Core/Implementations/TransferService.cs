@@ -433,12 +433,12 @@ namespace ProjectY.Middleware.Core.Implementations
         {
             //async Task<IEnumerable<OtherBankDTO>> func() => await _fipServiceProvider.GetBanksAsync();
 
-            var banks = await _cacheProvider.GetCached<IEnumerable<OtherBankDTO>>(CacheKeys.BANKLIST);
+            var banks = await _cacheProvider.Get<IEnumerable<OtherBankDTO>>(CacheKeys.BANKLIST);
 
             if(banks == null)
             {
                 banks = await _fipServiceProvider.GetBanksAsync();
-                await _cacheProvider.SetCache(CacheKeys.BANKLIST, banks, 2);
+                await _cacheProvider.Set(CacheKeys.BANKLIST, banks);
             }
             else
             {
