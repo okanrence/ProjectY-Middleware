@@ -9,14 +9,14 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core.Utilities
 {
-    public class DistibutedCacheProvider : ICacheProvider
+    public class DistributedCacheProvider : ICacheProvider
     {
 
 
         private readonly IDistributedCache _cache;
         private readonly SystemSettings _settings;
 
-        public DistibutedCacheProvider(IDistributedCache cache, IOptions<SystemSettings> settings)
+        public DistributedCacheProvider(IDistributedCache cache, IOptions<SystemSettings> settings)
         {
             this._cache = cache;
             _settings = settings.Value;

@@ -104,7 +104,7 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<IMessageProvider, MessageProvider>();
             services.AddScoped<IValidators, Validators>();
             services.AddScoped<IDocumentManager, DocumentManager>();
-            services.AddScoped<ICacheProvider, DistibutedCacheProvider>();
+            services.AddScoped<ICacheProvider, DistributedCacheProvider>();
 
             //services.AddScoped<ICacheProvider, CacheProvider>();
             services.AddScoped<IMemoryCache, MemoryCache>();

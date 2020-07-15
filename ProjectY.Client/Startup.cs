@@ -84,7 +84,7 @@ namespace ProjectY.Client
             services.AddScoped<IOtpProcessor, OtpProcessor>();
             services.AddScoped<IDocumentManager, DocumentManager>();
             //services.AddScoped(typeof(ICacheProvider<>), typeof(DistibutedCacheProvider<>));
-            services.AddScoped<ICacheProvider, DistibutedCacheProvider>();
+            services.AddScoped<ICacheProvider, DistributedCacheProvider>();
 
             services.AddScoped<INotifier, Notifier>();
 

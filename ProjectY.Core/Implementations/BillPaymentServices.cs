@@ -192,11 +192,16 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (string.IsNullOrEmpty(user.Pin))
             {
+                payment.PaymentStatus = PaymentStatus.Failed;
+                payment.ErrorCode = ResponseCodes.NO_PIN;
+                await _paymentDAO.Update(payment);
+
                 return ErrorResponse.Create<BasicResponse>(
                        FaultMode.INVALID_OBJECT_STATE,
                        ResponseCodes.NO_PIN,
                        _messageProvider.GetMessage(ResponseCodes.NO_PIN));
             }
+
             var isValidPin = await _cryptoProvider.AreEqualAsync(request.Pin, user.Pin, user.PinSalt);
             if (isValidPin)
             {
