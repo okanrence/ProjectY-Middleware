@@ -11,7 +11,7 @@ namespace ProjectY.Middleware.Core
     {
         Task RefreshLocalCache();
         Task<PayloadResponse<IEnumerable<BillerCategoryDTO>>> GetBillerCategoriesAsync();
-        Task<PayloadResponse<IEnumerable<BillerDTO>>> GetAirtimeBillersAsync();
+        Task<PayloadResponse<IEnumerable<AirtimeBillerResponse>>> GetAirtimeBillersAsync();
         Task<PayloadResponse<IEnumerable<BillerDTO>>> GetBillersAsync(string categoryId);
         Task<PayloadResponse<IEnumerable<BillerProductDTO>>> GetBillerProductsAsync(string billerId);
         Task<PayloadResponse<IEnumerable<BillerProductDTO>>> GetRecentBillerProductsAsync(string billerId, long userId);

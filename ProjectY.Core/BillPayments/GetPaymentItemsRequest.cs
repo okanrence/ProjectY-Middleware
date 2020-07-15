@@ -9,8 +9,10 @@ namespace ProjectY.Middleware.Core.BillPayments.PaymentItems
     [Serializable()]
     [XmlType(AnonymousType = true)]
     [XmlRoot(ElementName = "SearchCriteria", Namespace = "", IsNullable = false)]
-    public  class GetPaymentItemsRequest : BaseRequest
+    public  class GetPaymentItemsRequest 
     {
+        public string TerminalId { get; set; }
+
         public string BillerId { get; set; }
     }
 

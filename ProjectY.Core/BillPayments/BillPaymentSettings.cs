@@ -9,5 +9,6 @@ namespace ProjectY.Middleware.Core
        
         public string BaseUrl { get; set; }
         public string ApiKey { get; set; }
+        public string TerminalId { get; set; }
     }
 }

@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Xml;
+using System.Xml.Serialization;
 
 namespace ProjectY.Middleware.Core.Utilities
 {
@@ -43,19 +45,26 @@ namespace ProjectY.Middleware.Core.Utilities
         public static string SerializeAsXml<T>(T item)
         {
             if (item == null) return string.Empty;
-            System.Xml.Serialization.XmlSerializer xsSubmit = new System.Xml.Serialization.XmlSerializer(typeof(T));
-
+            XmlSerializer serializer = new XmlSerializer(typeof(T));
+            var emptyNamespaces = new XmlSerializerNamespaces(new[] { XmlQualifiedName.Empty });
+            var settings = new XmlWriterSettings
+            {
+                Indent = true,
+                OmitXmlDeclaration = true
+            };
             using var sw = new StringWriter();
-            using System.Xml.XmlWriter writer = System.Xml.XmlWriter.Create(sw);
-            xsSubmit.Serialize(writer, item);
+            using XmlWriter writer = XmlWriter.Create(sw, settings);
+            serializer.Serialize(writer, item, emptyNamespaces);
             return sw.ToString();
         }
 
         public static T DeserializeAsXml<T>(string input)
         {
-            System.Xml.Serialization.XmlSerializer serializer = new System.Xml.Serialization.XmlSerializer(typeof(T));
-            using TextReader reader = new StringReader(input);
-            return (T)serializer.Deserialize(reader);
+            XmlSerializer serializer = new XmlSerializer(typeof(T));
+            XmlReaderSettings settings = new XmlReaderSettings();
+            using StringReader textReader = new StringReader(input);
+            using XmlReader xmlReader = XmlReader.Create(textReader, settings);
+            return (T)serializer.Deserialize(xmlReader);
         }
     }
 }

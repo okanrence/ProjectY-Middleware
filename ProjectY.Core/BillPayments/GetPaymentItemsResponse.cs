@@ -19,7 +19,7 @@ namespace ProjectY.Middleware.Core.BillPayments.PaymentItems
     [XmlType(AnonymousType = true)]
     public class PaymentItemList
     {
-        [XmlArray]
+       
         [XmlElement("PaymentItem")]
         public PaymentItem[] PaymentItems { get; set; }
 
@@ -38,7 +38,7 @@ namespace ProjectY.Middleware.Core.BillPayments.PaymentItems
         public string BillerName { get; set; }
         public string ConsumerIdField { get; set; }
         public string Code { get; set; }
-        public int BillerType { get; set; }
+        //public int BillerType { get; set; }
         public decimal ItemFee { get; set; }
         public decimal Amount { get; set; }
         public string BillerId { get; set; }
@@ -49,8 +49,8 @@ namespace ProjectY.Middleware.Core.BillPayments.PaymentItems
         public string ItemCurrencySymbol { get; set; }
         public bool IsAmountFixed { get; set; }
         public int SortOrder { get; set; }
-        public int PictureId { get; set; }
-        public string PictureGuid { get; set; }
+        //public int PictureId { get; set; }
+        //public string PictureGuid { get; set; }
         public string PaymentCode { get; set; }
         public int AmountType { get; set; }
         public string FormBuilder { get; set; }

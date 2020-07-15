@@ -10,8 +10,8 @@ namespace ProjectY.Middleware.Core.BillPayments
     {
         public bool IsSuccessful()
         {
-            return ResponseCode == 9000;
+            return ResponseCode == "90000";
         }
-        public int ResponseCode { get; set; }
+        public string ResponseCode { get; set; }
     }
 }

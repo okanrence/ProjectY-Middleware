@@ -19,7 +19,6 @@ namespace ProjectY.Middleware.Core.BillPayments.Categories
     public class CategoryList
     {
         [XmlElement("Category")]
-        [XmlArray]
         public Category[] Categories { get; set; }
 
         [XmlAttribute]

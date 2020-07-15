@@ -8,7 +8,7 @@ namespace ProjectY.Middleware.Core.BillPayments.Billers
 
     [Serializable()]
     [XmlType(AnonymousType = true)]
-    [XmlRoot(ElementName ="Response", Namespace = "", IsNullable = false)]
+    [XmlRoot(ElementName = "Response", Namespace = "", IsNullable = false)]
     public class GetBillersResponse : BaseResponse
     {
         public BillerList BillerList { get; set; }
@@ -18,7 +18,7 @@ namespace ProjectY.Middleware.Core.BillPayments.Billers
     [XmlType(AnonymousType = true)]
     public class BillerList
     {
-        public Category[] Category { get; set; }
+        public Category Category { get; set; }
 
         [XmlAttribute]
         public int TotalAvailable { get; set; }
@@ -29,12 +29,18 @@ namespace ProjectY.Middleware.Core.BillPayments.Billers
     [XmlType(AnonymousType = true)]
     public class Category
     {
-
+        [XmlElement("Biller")]
         public Biller[] Biller { get; set; }
-        public int Id { get; set; }
+
+        [XmlAttribute]
+        public string Id { get; set; }
+
+        [XmlAttribute]
         public string Name { get; set; }
+
+        [XmlAttribute]
         public string Description { get; set; }
-       
+
     }
 
     [Serializable()]

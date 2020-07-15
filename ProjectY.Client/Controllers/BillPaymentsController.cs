@@ -106,7 +106,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet("airtime")]
-        [ProducesResponseType(typeof(IEnumerable<BillerDTO>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(IEnumerable<AirtimeBillerResponse>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetAirtimeBillers()
         {
             var result = await _service.GetAirtimeBillersAsync();

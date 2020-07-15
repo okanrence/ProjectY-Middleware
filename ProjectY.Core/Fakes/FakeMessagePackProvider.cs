@@ -30,7 +30,7 @@ namespace ProjectY.Middleware.Core.Fakes
                 Mappings = new Dictionary<string, string>
                 {
                     ["E001"] = "Sorry, looks like you supplied an invalid OTP.",
-                    ["E002"] = "Oops, thos OTP has expired, kindly resend another one.",
+                    ["E002"] = "Oops, this OTP has expired, kindly request another one.",
                     ["E003"] = "Invalid Request",
                     ["E004"] = "This user is already registered with us. wink! wink!!.",
                     ["E005"] = "Either the BVN or Date of birth is invalid. Please check and retry",

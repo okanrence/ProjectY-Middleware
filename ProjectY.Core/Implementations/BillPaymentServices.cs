@@ -24,6 +24,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IBillerDAO _billerDAO;
         private readonly ICryptoProvider _cryptoProvider;
         private readonly IBillerRevisionDAO _billerRevisionDAO;
+        private readonly IAirtimeBillerDAO _airtimeBillerDAO;
         private readonly SystemSettings _settings;
         private readonly IMessageProvider _messageProvider;
         private readonly ILogger<BillPaymentServices> _logger;
@@ -32,7 +33,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private const string AIRTIME_CATERGORY = "1-B";
 
         public BillPaymentServices(IBillPaymentsProcessor billPaymentsProcessor, IBillerCategoryDAO billerCategoryDAO, IBeneficiaryDAO paymentBeneficiaryDAO,
-            IBillerProductDAO billerProductDAO, IBillerDAO billerDAO, IOptions<SystemSettings> settingsProvider, ICryptoProvider cryptoProvider, IBillerRevisionDAO billerRevisionDAO,
+            IBillerProductDAO billerProductDAO, IBillerDAO billerDAO, IOptions<SystemSettings> settingsProvider, ICryptoProvider cryptoProvider, IBillerRevisionDAO billerRevisionDAO, IAirtimeBillerDAO airtimeBillerDAO,
           IMessageProvider messageProvider, ILogger<BillPaymentServices> logger, IUserDAO userDAO, IPaymentDAO paymentDAO)
         {
             _billPaymentsProcessor = billPaymentsProcessor;
@@ -42,38 +43,30 @@ namespace ProjectY.Middleware.Core.Implementations
             _billerDAO = billerDAO;
             _cryptoProvider = cryptoProvider;
             _billerRevisionDAO = billerRevisionDAO;
+            _airtimeBillerDAO = airtimeBillerDAO;
             _settings = settingsProvider.Value;
             _messageProvider = messageProvider;
             _logger = logger;
             _userDAO = userDAO;
             _paymentDAO = paymentDAO;
         }
-        public async Task<PayloadResponse<IEnumerable<BillerDTO>>> GetAirtimeBillersAsync()
+        public async Task<PayloadResponse<IEnumerable<AirtimeBillerResponse>>> GetAirtimeBillersAsync()
         {
-            var response = new PayloadResponse<IEnumerable<BillerDTO>>();
-            if (_settings.UseLocalBillersProvider)
+            var response = new PayloadResponse<IEnumerable<AirtimeBillerResponse>>();
+
+            var localBillers = await _airtimeBillerDAO.GetAll();
+
+            if (!localBillers.Any())
             {
-                var localBillers = await _billerDAO.FindByCategory(AIRTIME_CATERGORY);
-
-                if (!localBillers.Any())
-                {
-                    return ErrorResponse.Create<PayloadResponse<IEnumerable<BillerDTO>>>(FaultMode.REQUESTED_ENTITY_NOT_FOUND, ResponseCodes.REQUEST_NOT_FOUND, _messageProvider.GetMessage(ResponseCodes.REQUEST_NOT_FOUND));
-                }
-
-                response.IsSuccessful = true;
-                var payload = localBillers.Select(x => new BillerDTO() { Id = x.BillerId, CurrencySymbol = x.CurrencySymbol, CustomerField1 = x.CustomerField1, CustomerField2 = x.CustomerField2, CustomSectionUrl = x.CustomSectionUrl, LogoUrl = x.LogoUrl, Narration = x.Narration, CurrencyCode = x.CurrencyCode, Name = x.Name, ShortName = x.ShortName, SupportEmail = x.SupportEmail, Surcharge = x.Surcharge, CategoryId = x.CategoryId });
-                response.SetPayload(payload);
-
-                return response;
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<AirtimeBillerResponse>>>(FaultMode.REQUESTED_ENTITY_NOT_FOUND, ResponseCodes.REQUEST_NOT_FOUND, _messageProvider.GetMessage(ResponseCodes.REQUEST_NOT_FOUND));
             }
 
-            response = await _billPaymentsProcessor.GetBillers(AIRTIME_CATERGORY);
-            if (!response.IsSuccessful)
-            {
-                return ErrorResponse.Create<PayloadResponse<IEnumerable<BillerDTO>>>(FaultMode.INVALID_OBJECT_STATE, response.Error.ErrorCode, _messageProvider.GetMessage(response.Error.ErrorCode));
-            }
+            response.IsSuccessful = true;
+            var payload = localBillers.Select(x => new AirtimeBillerResponse() { Name = x.Name, PaymentCode = x.PaymentCode });
+            response.SetPayload(payload);
 
             return response;
+
         }
 
         public async Task<PayloadResponse<IEnumerable<BillerCategoryDTO>>> GetBillerCategoriesAsync()

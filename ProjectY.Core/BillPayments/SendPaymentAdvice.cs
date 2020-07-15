@@ -9,9 +9,10 @@ namespace ProjectY.Middleware.Core.BillPayments.PaymentAdvice
     [Serializable()]
     [XmlType(AnonymousType = true)]
     [XmlRoot(Namespace = "", IsNullable = false)]
-    public class SendPaymentAdvice : BaseRequest
+    public class SendPaymentAdvice 
     {
         public decimal Amount { get; set; }
+        public string TerminalId { get; set; }
         public string PaymentCode { get; set; }
         public string RequestReference { get; set; }
         public string SuspenseAccount { get; set; }

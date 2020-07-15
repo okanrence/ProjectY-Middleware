@@ -75,6 +75,7 @@ namespace ProjectY.Client
             services.AddScoped<IPaymentDAO, PaymentDAO>();
             services.AddScoped<IReleasedDeviceDAO, ReleasedDeviceDAO>();
             services.AddScoped<IJobDAO, JobDAO>();
+            services.AddScoped<IAirtimeBillerDAO, AirtimeBillerDAO>();
 
             // Utilities
             services.AddScoped<ICryptoProvider, CryptoProvider>();
@@ -146,6 +147,22 @@ namespace ProjectY.Client
                 };
             });
 
+
+            services.AddHttpClient<IBillPaymentsProcessor, BillPaymentsProcessor>().ConfigurePrimaryHttpMessageHandler(() =>
+            {
+                return new HttpClientHandler()
+                {
+                    AllowAutoRedirect = false,
+                    UseDefaultCredentials = true,
+                    ClientCertificateOptions = ClientCertificateOption.Manual,
+                    SslProtocols = System.Security.Authentication.SslProtocols.Tls | System.Security.Authentication.SslProtocols.Tls11 | System.Security.Authentication.SslProtocols.Tls12,
+                    ServerCertificateCustomValidationCallback = (message, cert, chain, policy) =>
+                    {
+                        return true;
+                    }
+                };
+            });
+            
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo { Title = "Project Y APIs", Version = "v1" });
