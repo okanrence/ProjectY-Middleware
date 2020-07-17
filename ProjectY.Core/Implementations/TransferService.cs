@@ -28,6 +28,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IFipProcessor _fipServiceProvider;
         private readonly ICacheProvider _cacheProvider;
         private readonly SystemSettings _settings;
+        private const string FIRSTBANK = "First Bank Nigeria";
 
         public TransferService(IMessageProvider messageProvider, IBankingServicesProcessor bankServiceProvider, ILogger<TransferService> logger,
                                ICryptoProvider cryptoProvider, IUserDAO userDAO, ITransferDAO transferDAO, IBeneficiaryDAO beneficiaryDAO,
@@ -46,15 +47,13 @@ namespace ProjectY.Middleware.Core.Implementations
             _settings = options.Value;
         }
 
-        public async Task<BasicResponse> TransferAsync(AuthenticatedTransfer request, long userId)
+        public async Task<PayloadResponse<TransferResponseDTO>> TransferAsync(AuthenticatedTransferRequest request, long userId)
         {
-            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
-
-            var response = new BasicResponse(false);
+            var response = new PayloadResponse<TransferResponseDTO>(false);
 
             if (request.IsValid(out var sourceModel) == false)
             {
-                return ErrorResponse.Create<BasicResponse>(
+                return ErrorResponse.Create<PayloadResponse<TransferResponseDTO>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER,
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
@@ -68,7 +67,9 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 if (!validatePin.IsSuccessful)
                 {
-                    return validatePin;
+                    response.FaultType = validatePin.FaultType;
+                    response.Error = validatePin.Error;
+                    return response;
                 }
                 await CreateTransferSchedule(request);
 
@@ -99,7 +100,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 transfer.TransferStatus = TransferStatus.Failed;
                 transfer.ErrorCode = ResponseCodes.NO_PIN;
                 await _transferDAO.Update(transfer);
-                return ErrorResponse.Create<BasicResponse>(
+                return ErrorResponse.Create<PayloadResponse<TransferResponseDTO>>(
                        FaultMode.INVALID_OBJECT_STATE,
                        ResponseCodes.NO_PIN,
                        _messageProvider.GetMessage(ResponseCodes.NO_PIN));
@@ -111,11 +112,15 @@ namespace ProjectY.Middleware.Core.Implementations
                 transfer.ErrorCode = ResponseCodes.INCORRECT_TRANSACTION_PIN;
                 await _transferDAO.Update(transfer);
 
-                return validatePin;
+                response.FaultType = validatePin.FaultType;
+                response.Error = validatePin.Error;
+                return response;
             }
 
             BasicResponse transferResponse;
-            if (request.DestinationBankCode == _settings.FbnBankCode)
+
+            var isIntraBank = request.DestinationBankCode == _settings.FbnBankCode;
+            if (isIntraBank)
             {
                 transferResponse = await ProcessLocalTransfer(request, transfer.ServerReference);
             }
@@ -130,7 +135,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 transfer.ErrorCode = transferResponse.Error.ErrorCode;
                 await _transferDAO.Update(transfer);
 
-                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, transferResponse.Error.ErrorCode, _messageProvider.GetMessage(transferResponse.Error.ErrorCode));
+                return ErrorResponse.Create<PayloadResponse<TransferResponseDTO>>(FaultMode.INVALID_OBJECT_STATE, transferResponse.Error.ErrorCode, _messageProvider.GetMessage(transferResponse.Error.ErrorCode));
             }
             if (request.SaveBeneficiary)
             {
@@ -141,7 +146,17 @@ namespace ProjectY.Middleware.Core.Implementations
 
             response.IsSuccessful = true;
 
-
+            var payload = new TransferResponseDTO()
+            {
+                Amount = request.Amount,
+                DestinationAccountId = request.DestinationAccountId,
+                DestinationAccountName = request.DestinationAccountName,
+                Narration = request.Narration,
+                SourceAccountId = request.SourceAccountId,
+                TransferDate = DateTime.Now.ToString("dd-MMM-yyyy hh:mm:ss tt"),
+                DestinationBank = isIntraBank ? FIRSTBANK : (await GetBanksAsync()).GetPayload()?.FirstOrDefault(x => x.BankCode == request.DestinationBankCode)?.BankName
+            };
+            response.SetPayload(payload);
 
             return response;
 
@@ -248,15 +263,14 @@ namespace ProjectY.Middleware.Core.Implementations
 
         }
 
-        public async Task<BasicResponse> SelfTransferAsync(TransferRequestDTO request, long userId)
+        public async Task<PayloadResponse<TransferResponseDTO>> SelfTransferAsync(TransferRequestDTO request, long userId)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
-
-            var response = new BasicResponse(false);
+            var response = new PayloadResponse<TransferResponseDTO>(false);
 
             if (request.IsValid(out var sourceModel) == false)
             {
-                return ErrorResponse.Create<BasicResponse>(
+                return ErrorResponse.Create<PayloadResponse<TransferResponseDTO>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER,
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
@@ -294,23 +308,35 @@ namespace ProjectY.Middleware.Core.Implementations
                 selfTransfer.ErrorCode = transferResponse.Error.ErrorCode;
                 await _transferDAO.Update(selfTransfer);
 
-                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, transferResponse.Error.ErrorCode, _messageProvider.GetMessage(transferResponse.Error.ErrorCode));
+                return ErrorResponse.Create<PayloadResponse<TransferResponseDTO>>(FaultMode.INVALID_OBJECT_STATE, transferResponse.Error.ErrorCode, _messageProvider.GetMessage(transferResponse.Error.ErrorCode));
             }
 
             selfTransfer.TransferStatus = TransferStatus.Successful;
             await _transferDAO.Update(selfTransfer);
 
+            var payload = new TransferResponseDTO()
+            {
+                Amount = request.Amount,
+                DestinationAccountId = request.DestinationAccountId,
+                DestinationAccountName = request.DestinationAccountName,
+                Narration = request.Narration,
+                SourceAccountId = request.SourceAccountId,
+                TransferDate = DateTime.Now.ToString("dd-MMM-yyyy hh:mm:ss tt"),
+                DestinationBank = FIRSTBANK
+            };
+            response.SetPayload(payload);
             response.IsSuccessful = true;
             return response;
         }
 
-        public async Task<BasicResponse> BeneficiaryTransferAsync(BeneficiaryTransfer request, long userId)
+        public async Task<PayloadResponse<TransferResponseDTO>> BeneficiaryTransferAsync(BeneficiaryTransferRequestDTO request, long userId)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+            PayloadResponse<TransferResponseDTO> response;
 
             if (request.IsValid(out var sourceModel) == false)
             {
-                return ErrorResponse.Create<BasicResponse>(
+                return ErrorResponse.Create<PayloadResponse<TransferResponseDTO>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER,
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
@@ -319,7 +345,7 @@ namespace ProjectY.Middleware.Core.Implementations
             var beneficiary = await _beneficiaryDAO.FindByReference(request.BeneficiaryReference);
             if (beneficiary == null)
             {
-                return ErrorResponse.Create<BasicResponse>(
+                return ErrorResponse.Create<PayloadResponse<TransferResponseDTO>>(
                         FaultMode.INVALID_OBJECT_STATE,
                         ResponseCodes.BENEFICIARY_NOT_FOUND,
                         _messageProvider.GetMessage(ResponseCodes.BENEFICIARY_NOT_FOUND));

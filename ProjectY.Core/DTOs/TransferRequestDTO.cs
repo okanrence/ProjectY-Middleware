@@ -59,11 +59,11 @@ namespace ProjectY.Middleware.Core.DTOs
                 problemSource = "Narration";
                 return false;
             }
-            if (Narration.Any(c => char.IsPunctuation(c)) || Narration.Any(c => char.IsSymbol(c)))
-            {
-                problemSource = "Narration: Special characters not allowed";
-                return false;
-            }
+            //if (Narration.Any(c => char.IsPunctuation(c)) || Narration.Any(c => char.IsSymbol(c)))
+            //{
+            //    problemSource = "Narration: Special characters not allowed";
+            //    return false;
+            //}
             if (string.IsNullOrEmpty(ClientReference))
             {
                 problemSource = "Client Reference";
@@ -145,15 +145,12 @@ namespace ProjectY.Middleware.Core.DTOs
         }
     }
 
-    public enum PaymentFrequencyEnum
+    public enum PaymentFrequency
     {
         once = 1, weekly, monthly
     }
 
-    public enum DayOfWeek
-    {
-        Sunday = 0, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday
-    }
+  
     public enum MonthOfYear
     {
         January = 1, February, March, April, May, June, July, August, September, October, November, December
