@@ -432,12 +432,12 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<IEnumerable<OtherBankDTO>>> GetBanksAsync()
         {
-            var banks = await _cacheProvider.Get<IEnumerable<OtherBankDTO>>(CacheKeys.BANKLIST);
+            var banks = await _cacheProvider.Get<IEnumerable<OtherBankDTO>>(CacheKeys.OTHERBANKS);
 
             if(banks == null)
             {
                 banks = await _fipServiceProvider.GetBanksAsync();
-                await _cacheProvider.Set(CacheKeys.BANKLIST, banks);
+                await _cacheProvider.Set(CacheKeys.OTHERBANKS, banks);
             }
           
 

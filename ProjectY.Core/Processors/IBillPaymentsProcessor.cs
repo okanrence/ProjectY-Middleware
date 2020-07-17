@@ -9,8 +9,8 @@ namespace ProjectY.Middleware.Core.Processors
     public interface IBillPaymentsProcessor
     {
         Task<PayloadResponse<string>> GetBillerRevision();
-        Task<PayloadResponse<IEnumerable<BillerCategoryDTO>>> GetBillerCategories();
-        Task<PayloadResponse<IEnumerable<BillerDTO>>> GetBillers(string categoryId);
+        Task<PayloadResponse<IEnumerable<CategoryDTO>>> GetBillerCategories();
+        Task<PayloadResponse<IEnumerable<BillerCategoryDTO>>> GetBillers(string? categoryId = null);
         Task<PayloadResponse<IEnumerable<BillerProductDTO>>> GetPaymentItems(string billerId);
         Task<PayloadResponse<CustomerValidationDTO>> ValidateCustomer(string customerId);
         Task<PayloadResponse<BillPaymentResponseDTO>> SendPaymentAdvice(BillPaymentRequestDTO request);

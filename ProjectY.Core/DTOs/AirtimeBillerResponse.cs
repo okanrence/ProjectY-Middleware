@@ -4,6 +4,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
+    [Serializable]
     public class AirtimeBillerResponse
     {
         public string PaymentCode { get; set; }

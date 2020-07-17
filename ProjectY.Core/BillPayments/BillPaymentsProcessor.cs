@@ -1,13 +1,10 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
-using Org.BouncyCastle.Ocsp;
 using ProjectY.Middleware.Core.BillPayments.Categories;
 using ProjectY.Middleware.Core.DTOs;
 using ProjectY.Middleware.Core.Processors;
 using ProjectY.Middleware.Core.Utilities;
-using RestSharp;
-using RestSharp.Serialization.Xml;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -59,19 +56,6 @@ namespace ProjectY.Middleware.Core.BillPayments
 
         protected async Task<T> PostMessage<T>(string path)
         {
-            _logger.LogInformation($"Here");
-
-            //var message = new StringContent("", Encoding.UTF8, "text/xml");
-            //var httpRequestMessage = new HttpRequestMessage(HttpMethod.Post, new Uri(_billPaymentsSettings.BaseUrl + path))
-            //{
-            //    Version = HttpVersion.Version10,
-            //    Content = message
-            //};
-
-            //httpRequestMessage.Headers.Connection.Add("Keep-Alive");
-        //   _logger.LogInformation($"Raw Request : {JsonConvert.SerializeObject(httpRequestMessage)}");
-
-          //  using var rawResponse = await _client.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseHeadersRead);
             using var rawResponse = await _client.PostAsync(path, null);
             _logger.LogInformation($"Raw Response : {JsonConvert.SerializeObject(rawResponse)}");
 
@@ -86,99 +70,9 @@ namespace ProjectY.Middleware.Core.BillPayments
 
         }
 
-        //protected async Task<T> PostMessage<T>(string path)
-        //{
-        //    _logger.LogInformation($"Here");
-
-        //    using (var client = new HttpClient(handler: new HttpClientHandler
-        //    {
-
-        //        Proxy = new WebProxy("localhost", 8888),
-        //        AllowAutoRedirect = false,
-        //        UseDefaultCredentials = true,
-        //        ClientCertificateOptions = ClientCertificateOption.Manual,
-        //        SslProtocols = System.Security.Authentication.SslProtocols.Tls | System.Security.Authentication.SslProtocols.Tls11 | System.Security.Authentication.SslProtocols.Tls12,
-        //        ServerCertificateCustomValidationCallback = (message, cert, chain, policy) =>
-        //        {
-        //            return true;
-        //        }
-        //    }))
-        //    {
-
-
-        //        client.BaseAddress = new Uri(_billPaymentsSettings.BaseUrl);
-        //        client.DefaultRequestHeaders.Add("Api-Key", _billPaymentsSettings.ApiKey);
-        //        client.DefaultRequestHeaders.Add("Accept", "*/*");
-        //        client.DefaultRequestHeaders.Connection.Add("Keep-Alive");
-        //       // client.DefaultRequestHeaders.Add("Connection", "keep-alive");
-        //     //   client.DefaultRequestHeaders.ConnectionClose = false;
-        //        //client.DefaultRequestHeaders.Add("Connection", "close");
-        //        // client.DefaultRequestHeaders.ConnectionClose = true;
-
-        //        var message = new StringContent("", Encoding.UTF8, "text/xml");
-        //        var httpRequestMessage = new HttpRequestMessage(HttpMethod.Post, new Uri(_billPaymentsSettings.BaseUrl + path))
-        //        {
-        //            Version = HttpVersion.Version11,
-        //            Content = message
-        //        };
-
-        //        httpRequestMessage.Headers.Connection.Add("Keep-Alive");
-        //        // var rawResponse = await _client.SendAsync(httpRequestMessage);
-        //        _logger.LogInformation($"Raw Request : {JsonConvert.SerializeObject(httpRequestMessage)}");
-
-        //        using var rawResponse = await client.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseHeadersRead);
-        //        _logger.LogInformation($"Raw Response : {JsonConvert.SerializeObject(rawResponse)}");
-
-        //        var body = await rawResponse.Content.ReadAsStringAsync();
-        //        _logger.LogInformation($"BMS Response : {body}");
-        //        if (!rawResponse.IsSuccessStatusCode)
-        //        {
-        //            throw new Exception("Service invocation failure");
-        //        }
-
-        //        return Util.DeserializeAsXml<T>(body);
-
-        //    }
-
-
-        //}
-
-        //protected async Task<T> PostMessage<T>(string path)
-        //{
-        //    string body;
-        //    try
-        //    {
-        //        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
-        //        var message = new StringContent("", Encoding.UTF8, "text/xml");
-        //        var rawResponse = await _client.PostAsync(path, message);
-        //        // var rawResponse = await _client.SendAsync(new HttpRequestMessage(HttpMethod.Post, path));
-        //        var stream = await rawResponse.Content.ReadAsStreamAsync();
-        //        using var reader = new StreamReader(stream);
-        //        body = await reader.ReadToEndAsync();
-        //        _logger.LogInformation($"BMS Response : {body}");
-        //        if (!rawResponse.IsSuccessStatusCode)
-        //        {
-        //            throw new Exception("Service invocation failure");
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError("Error1", ex);
-        //        _logger.LogInformation($"Error At PostMessage=>{ex.Message}");
-        //        _logger.LogInformation($"Error At PostMessage=>{ex.StackTrace}");
-        //        _logger.LogInformation($"Error At PostMessage=>{ex.InnerException?.Message}");
-        //        _logger.LogInformation($"Error At PostMessage=>{ex.InnerException?.InnerException?.Message}");
-        //        _logger.LogInformation($"Error At PostMessage=>{ex.InnerException?.InnerException?.InnerException?.Message}");
-        //        throw;
-        //    }
-
-        //    return Util.DeserializeAsXml<T>(body);
-
-        //}
-
-        public async Task<PayloadResponse<IEnumerable<BillerCategoryDTO>>> GetBillerCategories()
+        public async Task<PayloadResponse<IEnumerable<CategoryDTO>>> GetBillerCategories()
         {
-            var response = new PayloadResponse<IEnumerable<BillerCategoryDTO>>(false);
+            var response = new PayloadResponse<IEnumerable<CategoryDTO>>(false);
 
             var serviceResponse = await PostMessage<GetCategoriesResponse>("billsPayment/GetBillerCategories");
             if (!serviceResponse.IsSuccessful())
@@ -190,57 +84,26 @@ namespace ProjectY.Middleware.Core.BillPayments
                 return response;
             }
 
-            var payload = serviceResponse.CategoryList.Categories.Select(x => new BillerCategoryDTO() { Id = x.Id, Name = x.Name, Description = x.Description });
+            var payload = serviceResponse.CategoryList.Categories.Select(x => new CategoryDTO() { Id = x.Id, Name = x.Name, Description = x.Description });
             response.IsSuccessful = true;
             response.SetPayload(payload);
             return response;
         }
 
-        //public async Task<PayloadResponse<IEnumerable<BillerCategoryDTO>>> GetBillerCategories()
-        //{
-
-        //    var client = new RestClient("https://172.16.249.21:8080/api/service/billsPayment/GetBillerCategories")
-        //    {
-        //        Timeout = -1
-        //    };
-        //    client.UseDotNetXmlSerializer();
-        //    var request = new RestRequest(Method.POST);
-        //    request.AddHeader("Api-Key", "Zu25ETch8WyyzjQmEDVAlqgFSGtTK3t74zq0ufswK35sxPjzi1");
-        //    IRestResponse response = await client.ExecuteAsync(request);
-        //    _logger.LogInformation($"Response : {response.Content}");
-        //    _logger.LogInformation($"Response : {response.StatusCode}");
-        //    _logger.LogInformation($"Response : {response.IsSuccessful}");
-
-        //    //  var serviceResponse = await PostMessage<Categories.GetCategoriesResponse>("billsPayment/GetBillerCategories");
-        //    if (response.StatusCode == HttpStatusCode.OK)
-        //    {
-        //        var payload = Util.DeserializeAsXml<GetCategoriesResponse>(response.Content);
-        //        var payload2 = payload.CategoryList.Categories.Select(x => new BillerCategoryDTO() { Id = x.Id, Name = x.Name, Description = x.Description });
-        //        var result = new PayloadResponse<IEnumerable<BillerCategoryDTO>>(true);
-        //        result.SetPayload(payload2);
-
-        //        return result;
-        //    }
-        //    var fd = new PayloadResponse<IEnumerable<BillerCategoryDTO>>(false);
-        //    fd.FaultType = FaultMode.SERVER;
-        //    fd.Error = new ErrorResponse()
-        //    {
-        //        ErrorCode = "E043",
-        //        Description = "Some Error"
-        //    };
-        //    return fd;
-
-        //}
-
-        public async Task<PayloadResponse<IEnumerable<BillerDTO>>> GetBillers(string categoryId)
+        public async Task<PayloadResponse<IEnumerable<BillerCategoryDTO>>> GetBillers(string categoryId = null)
         {
             var request = new Billers.GetBillersRequest()
             {
-                CategoryId = categoryId,
+               
                 TerminalId = _billPaymentsSettings.TerminalId
             };
 
-            var response = new PayloadResponse<IEnumerable<BillerDTO>>(false);
+            if (!string.IsNullOrEmpty(categoryId))
+            {
+                request.CategoryId = categoryId;
+            }
+
+            var response = new PayloadResponse<IEnumerable<BillerCategoryDTO>>(false);
             var serviceResponse = await PostMessage<Billers.GetBillersResponse, Billers.GetBillersRequest>(request, "billsPayment/GetBillers");
             if (!serviceResponse.IsSuccessful())
             {
@@ -251,7 +114,7 @@ namespace ProjectY.Middleware.Core.BillPayments
                 return response;
             }
 
-            var payload = serviceResponse.BillerList?.Category?.Biller?.Select(x => new BillerDTO() { Id = x.Id, CurrencySymbol = x.CurrencySymbol, CustomerField1 = x.CustomerField1, CustomerField2 = x.CustomerField2, CustomSectionUrl = x.CustomSectionUrl, LogoUrl = x.LogoUrl, Narration = x.Narration, QuickTellerSiteUrlName = x.QuickTellerSiteUrlName, CurrencyCode = x.CurrencyCode, Name = x.Name, ShortName = x.ShortName, SupportEmail = x.SupportEmail, Surcharge = x.Surcharge, CategoryId = categoryId });
+            var payload = serviceResponse.BillerList?.Categories?.Select(x => new BillerCategoryDTO() {  Id=x.Id, Description=x.Description, Billers = x.Biller.Select(b => new BillerDTO() { CurrencyCode = b.CurrencyCode, Id = b.Id, CurrencySymbol = b.CurrencySymbol, CustomerField1 = b.CustomerField1, CustomerField2 = b.CustomerField2, CustomSectionUrl = b.CustomSectionUrl, LogoUrl = b.LogoUrl, Name = b.Name, Narration = b.Narration, QuickTellerSiteUrlName = b.QuickTellerSiteUrlName, ShortName = b.ShortName, SupportEmail = b.SupportEmail, Surcharge = b.Surcharge }).ToArray() });
 
             response.IsSuccessful = true;
             response.SetPayload(payload);

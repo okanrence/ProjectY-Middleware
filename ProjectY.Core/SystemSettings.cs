@@ -21,7 +21,6 @@ namespace ProjectY.Middleware.Core
         public int StatementOffset { get; set; }
         public int DeviceCount { get; set; }
         public int DefaultCacheExpiryDays { get; set; }
-        public bool UseLocalBillersProvider { get; set; }
 
     }
 }

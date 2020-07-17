@@ -4,6 +4,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.Models
 {
+    [Serializable]
     public class AirtimeBiller : BaseModel
     {
         public string PaymentCode { get; set; }

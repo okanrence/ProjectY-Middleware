@@ -9,15 +9,15 @@ namespace ProjectY.Middleware.Core.Fakes
 {
     public class FakeBillsPaymentProcessor : IBillPaymentsProcessor
     {
-        public Task<PayloadResponse<IEnumerable<BillerCategoryDTO>>> GetBillerCategories()
+        public Task<PayloadResponse<IEnumerable<CategoryDTO>>> GetBillerCategories()
         {
-            var result = new PayloadResponse<IEnumerable<BillerCategoryDTO>>(true);
-            var payload = new List<BillerCategoryDTO>()
+            var result = new PayloadResponse<IEnumerable<CategoryDTO>>(true);
+            var payload = new List<CategoryDTO>()
             {
-                new BillerCategoryDTO(){ Description = "Airtime", Id="1", Name="Airtime"},
-                new BillerCategoryDTO(){ Description = "Data", Id="2", Name="Data"},
-                new BillerCategoryDTO(){ Description = "Internet Services", Id="3", Name="Internet Services"},
-                new BillerCategoryDTO(){ Description = "Cable TV", Id="4", Name="Cable TV"}
+                new CategoryDTO(){ Description = "Airtime", Id="1", Name="Airtime"},
+                new CategoryDTO(){ Description = "Data", Id="2", Name="Data"},
+                new CategoryDTO(){ Description = "Internet Services", Id="3", Name="Internet Services"},
+                new CategoryDTO(){ Description = "Cable TV", Id="4", Name="Cable TV"}
             };
 
             result.SetPayload(payload);
@@ -32,18 +32,48 @@ namespace ProjectY.Middleware.Core.Fakes
             return Task.FromResult(result);
         }
 
-        public Task<PayloadResponse<IEnumerable<BillerDTO>>> GetBillers(string categoryId)
+        public Task<PayloadResponse<IEnumerable<BillerCategoryDTO>>> GetBillers(string categoryId)
         {
-            var result = new PayloadResponse<IEnumerable<BillerDTO>>(true);
-            var payload = new List<BillerDTO>()
+            var result = new PayloadResponse<IEnumerable<BillerCategoryDTO>>(true);
+            var payload = new List<BillerCategoryDTO>()
             {
-                new BillerDTO(){  CategoryId = "1", Id="1", Name="MTN", CurrencyCode=32, CurrencySymbol="N", ShortName="MTN"},
-                new BillerDTO(){  CategoryId ="1", Id="2", Name="Airtel", CurrencyCode=32, CurrencySymbol="N", ShortName="Airtel"},
-                new BillerDTO(){  CategoryId = "1", Id="3", Name="GLO", CurrencyCode=32, CurrencySymbol="N", ShortName="GLO"},
-                new BillerDTO(){  CategoryId = "1", Id="4", Name="Etisalat", CurrencyCode=32, CurrencySymbol="N", ShortName="Etisalat"},
-                new BillerDTO(){  CategoryId = "4", Id="5", Name="DSTV", CurrencyCode=32, CurrencySymbol="N", ShortName="DSTV"},
-                new BillerDTO(){  CategoryId = "3", Id="6", Name="Spectranet", CurrencyCode=32, CurrencySymbol="N", ShortName="Spectranet"},
+
+                new BillerCategoryDTO(){ Id ="1", Billers = new List<BillerDTO>(){
+                    new BillerDTO() { Id = "1", Name = "Airtel", CurrencyCode = 32, CurrencySymbol = "N", ShortName = "Airtel" },
+                    new BillerDTO() { Id = "2", Name = "GLO", CurrencyCode = 32, CurrencySymbol = "N", ShortName = "MTN" },
+                    new BillerDTO() { Id = "3", Name = "9mobile", CurrencyCode = 32, CurrencySymbol = "N", ShortName = "9mobile" },
+                }.ToArray() },
+
+                 new BillerCategoryDTO(){ Id ="2", Billers = new List<BillerDTO>(){
+                     new BillerDTO { Id = "4", Name = "DSTV", CurrencyCode = 32, CurrencySymbol = "N", ShortName = "DSTV" },
+                }.ToArray() },
+
+                   new BillerCategoryDTO(){ Id ="3", Billers = new List<BillerDTO>(){
+                     new BillerDTO { Id = "5", Name = "Spectranet", CurrencyCode = 32, CurrencySymbol = "N", ShortName = "Spectranet" },
+                }.ToArray() }
             };
+
+
+            //var result = new PayloadResponse<IEnumerable<BillerCategoryDTO>>(true);
+            //var payload = new List<BillerCategoryDTO>()
+            //{
+
+            //    new BillerCategoryDTO(){ Category= new List< Id ="1", Biller = new List<BillerDTO>(){
+            //        new BillerDTO() { Id = "1", Name = "Airtel", CurrencyCode = 32, CurrencySymbol = "N", ShortName = "Airtel" },
+            //        new BillerDTO() { Id = "2", Name = "GLO", CurrencyCode = 32, CurrencySymbol = "N", ShortName = "MTN" },
+            //        new BillerDTO() { Id = "3", Name = "9mobile", CurrencyCode = 32, CurrencySymbol = "N", ShortName = "9mobile" },
+            //    }.ToArray() },
+
+            //     new BillersDTO(){ Id ="1", Biller = new List<BillerDTO>(){
+            //        new BillerDTO() { Id = "4", Name = "DSTV", CurrencyCode = 32, CurrencySymbol = "N", ShortName = "DSTV" },
+            //    }.ToArray() },
+
+            //      new BillersDTO(){ Id ="1", Biller = new List<BillerDTO>(){
+            //        new BillerDTO() { Id = "5", Name = "Spectranet", CurrencyCode = 32, CurrencySymbol = "N", ShortName = "Spectranet" },
+            //    }.ToArray() }
+            //};
+
+
 
             result.SetPayload(payload);
             return Task.FromResult(result);

@@ -4,7 +4,8 @@ using System.Text;
 
 namespace ProjectY.Middleware.Core.DTOs
 {
-    public class BillerCategoryDTO
+    [Serializable]
+    public class CategoryDTO
     {
         public string Id { get; set; }
         public string Name { get; set; }

@@ -90,7 +90,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet("categories")]
-        [ProducesResponseType(typeof(IEnumerable<BillerCategoryDTO>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(IEnumerable<CategoryDTO>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetCategories()
         {
             var result = await _service.GetBillerCategoriesAsync();

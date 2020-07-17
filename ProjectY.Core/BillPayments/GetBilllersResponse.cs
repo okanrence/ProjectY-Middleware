@@ -18,7 +18,8 @@ namespace ProjectY.Middleware.Core.BillPayments.Billers
     [XmlType(AnonymousType = true)]
     public class BillerList
     {
-        public Category Category { get; set; }
+        [XmlElement("Category")]
+        public Category[] Categories { get; set; }
 
         [XmlAttribute]
         public int TotalAvailable { get; set; }
