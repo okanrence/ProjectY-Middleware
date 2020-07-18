@@ -47,7 +47,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _settings = options.Value;
         }
 
-        public async Task<PayloadResponse<TransferResponseDTO>> TransferAsync(AuthenticatedTransferRequest request, long userId)
+        public async Task<PayloadResponse<TransferResponseDTO>> TransferAsync(AuthenticatedTransfer request, long userId)
         {
             var response = new PayloadResponse<TransferResponseDTO>(false);
 
@@ -329,10 +329,9 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<TransferResponseDTO>> BeneficiaryTransferAsync(BeneficiaryTransferRequestDTO request, long userId)
+        public async Task<PayloadResponse<TransferResponseDTO>> BeneficiaryTransferAsync(BeneficiaryTransfer request, long userId)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
-            PayloadResponse<TransferResponseDTO> response;
 
             if (request.IsValid(out var sourceModel) == false)
             {

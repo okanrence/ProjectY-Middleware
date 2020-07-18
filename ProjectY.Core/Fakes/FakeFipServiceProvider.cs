@@ -14,7 +14,7 @@ namespace ProjectY.Middleware.Core.Fakes
         {
             var otherBanks = new List<OtherBankDTO>()
             {
-                new OtherBankDTO{ BankCode ="01001", BankName="TestBank"}
+                new OtherBankDTO{ BankCode ="044", BankName="GTB"}
             }.AsEnumerable();
            
             return Task.FromResult(otherBanks);
