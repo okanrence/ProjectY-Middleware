@@ -1,8 +1,8 @@
 ﻿using FluentAssertions;
 using ProjectY.Middleware.Core;
-using ProjectY.Middleware.Core.DAO;
-using ProjectY.Middleware.Core.DTOs;
-using ProjectY.Middleware.Core.Models;
+using ProjectY.Middleware.Shared.DAO;
+using ProjectY.Middleware.Shared.DTOs;
+using ProjectY.Middleware.Shared.Models;
 using ProjectY.Middleware.Core.Utilities;
 using System;
 using System.Collections.Generic;

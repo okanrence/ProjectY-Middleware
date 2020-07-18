@@ -4,32 +4,34 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using ProjectY.Middleware.Core.BVNService;
-using ProjectY.Middleware.Core.DAO;
+using ProjectY.Middleware.Processors.BVNService;
+using ProjectY.Middleware.Shared.DAO;
 using ProjectY.Middleware.Core.Fakes;
 using ProjectY.Middleware.Core.Processors;
 using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Core.Implementations;
 using ProjectY.Middleware.Core.OtpProvider;
 using System.Data;
-using ProjectY.Middleware.Core.Utilities;
 using System.Data.SqlClient;
 using ProjectY.Middleware.Client.Filters;
 using System.Reflection;
 using System.IO;
-using ProjectY.Middleware.Core.PostBridge;
+using ProjectY.Middleware.Processors.PostBridge;
 using System.Net.Http;
 using ProjectY.Middleware.Core.AccountOpening;
-using ProjectY.Middleware.Core.BankService;
-using ProjectY.Middleware.Core.SmsService;
+using ProjectY.Middleware.Processors.BankService;
+using ProjectY.Middleware.Processors.SmsService;
 using Newtonsoft.Json.Converters;
-using ProjectY.Middleware.Core.FIP;
-using ProjectY.Middleware.Core.ComplaintManagement;
+using ProjectY.Middleware.Processors.ComplaintManagement;
 using ProjectY.Middleware.Core.EmailSender;
 using ProjectY.Middleware.Core.StatementProcessor;
-using ProjectY.Middleware.Core.Models;
-using ProjectY.Middleware.Core.BillPayments;
+using ProjectY.Middleware.Shared.Models;
+using ProjectY.Middleware.Processors.BillPayments;
 using System.Net;
+using ProjectY.Middleware.Processors;
+using ProjectY.Middleware.Shared;
+using ProjectY.Middleware.Shared.Services;
+using ProjectY.Middleware.Processors.FIP;
 
 namespace ProjectY.Client
 {
@@ -81,12 +83,12 @@ namespace ProjectY.Client
             services.AddScoped<ICryptoProvider, CryptoProvider>();
             services.AddScoped<IMessageProvider, MessageProvider>();
             services.AddScoped<IValidators, Validators>();
-            services.AddScoped<IOtpProcessor, OtpProcessor>();
+            services.AddScoped<IOtpService, OtpService>();
             services.AddScoped<IDocumentManager, DocumentManager>();
             //services.AddScoped(typeof(ICacheProvider<>), typeof(DistibutedCacheProvider<>));
             services.AddScoped<ICacheProvider, DistributedCacheProvider>();
 
-            services.AddScoped<INotifier, Notifier>();
+            services.AddScoped<INotificationService, NotificationService>();
 
             //Filters
             services.AddScoped<AuthFilter>();

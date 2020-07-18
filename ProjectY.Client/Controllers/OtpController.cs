@@ -3,9 +3,8 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using ProjectY.Middleware.Core;
-using ProjectY.Middleware.Core.BVNService;
-using ProjectY.Middleware.Core.DAO;
-using ProjectY.Middleware.Core.DTOs;
+using ProjectY.Middleware.Shared.DAO;
+using ProjectY.Middleware.Shared.DTOs;
 using ProjectY.Middleware.Core.Processors;
 
 namespace ProjectY.Middleware.Client.Controllers
@@ -14,8 +13,8 @@ namespace ProjectY.Middleware.Client.Controllers
     [Route("api/v1/otp")]
     public class OtpController : RootController
     {
-        private readonly IOtpProcessor _service;
-        public OtpController(IOtpProcessor service)
+        private readonly IOtpService _service;
+        public OtpController(IOtpService service)
         {
             _service = service;
         }

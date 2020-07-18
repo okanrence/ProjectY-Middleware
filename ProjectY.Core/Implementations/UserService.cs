@@ -1,16 +1,16 @@
-﻿using ProjectY.Middleware.Core.DAO;
-using ProjectY.Middleware.Core.DTOs;
-using ProjectY.Middleware.Core.Models;
-using ProjectY.Middleware.Core.Utilities;
+﻿using ProjectY.Middleware.Shared.DAO;
+using ProjectY.Middleware.Shared.DTOs;
+using ProjectY.Middleware.Shared.Models;
 using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 using System.Linq;
 using Microsoft.Extensions.Logging;
-using ProjectY.Middleware.Core.Processors;
+using ProjectY.Middleware.Processors;
 using Microsoft.Extensions.Options;
-using ProjectY.Middleware.Core.BVNService;
+using ProjectY.Middleware.Shared;
+using ProjectY.Middleware.Shared.Services;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -21,7 +21,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IMessageProvider _messageProvider;
         private readonly IValidators _validators;
         private readonly ILogger<UserService> _logger;
-        private readonly IOtpProcessor _otpService;
+        private readonly IOtpService _otpService;
         private readonly ISecretQuestionDAO _secretQuestionDAO;
         private readonly IDeviceDAO _deviceDAO;
         private readonly IReleasedDeviceDAO _releasedDeviceDAO;
@@ -31,7 +31,7 @@ namespace ProjectY.Middleware.Core.Implementations
         public UserService(
                     IMessageProvider messageProvider, IValidators validators, ILogger<UserService> logger,
                    IUserDAO userDAO, ICryptoProvider cryptoProvider, IPostBridgeProcessor postBridgeProcessor,
-                    IOtpProcessor otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO, IReleasedDeviceDAO releasedDeviceDAO,
+                    IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO, IReleasedDeviceDAO releasedDeviceDAO,
                     IOptions<SystemSettings> settings) : base(secretQuestionDAO, messageProvider, logger, cryptoProvider)
         {
             _userDAO = userDAO;

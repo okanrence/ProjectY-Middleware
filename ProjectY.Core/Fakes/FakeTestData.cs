@@ -1,5 +1,5 @@
-﻿using ProjectY.Middleware.Core.Models;
-using ProjectY.Middleware.Core.Utilities;
+﻿using ProjectY.Middleware.Shared.Models;
+using ProjectY.Middleware.Shared.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Text;

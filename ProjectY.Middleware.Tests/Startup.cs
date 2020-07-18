@@ -4,13 +4,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Core.ComplaintManagement;
-using ProjectY.Middleware.Core.DAO;
+using ProjectY.Middleware.Shared.DAO;
 using ProjectY.Middleware.Core.Fakes;
 using ProjectY.Middleware.Core.Implementations;
-using ProjectY.Middleware.Core.Models;
+using ProjectY.Middleware.Shared.Models;
 using ProjectY.Middleware.Core.OtpProvider;
 using ProjectY.Middleware.Core.Processors;
-using ProjectY.Middleware.Core.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -19,6 +18,9 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using ProjectY.Middleware.Shared.Utilities;
+using ProjectY.Middleware.Processors;
+using ProjectY.Middleware.Shared;
 
 namespace ProjectY.Middleware.Tests
 {
@@ -95,7 +97,7 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<IPaymentDAO, PaymentDAO>();
             services.AddScoped<IBeneficiaryDAO, BeneficiaryDAO>();
             services.AddScoped<IComplaintDAO, ComplaintDAO>();
-            services.AddScoped<IDbInitializer, DbInitializer>();
+            //services.AddScoped<IDbInitializer, DbInitializer>();
             services.AddScoped<IJobDAO, JobDAO>();
 
             //Utilities
@@ -133,11 +135,11 @@ namespace ProjectY.Middleware.Tests
 
         public async Task InitializeData(IServiceProvider provider)
         {
-            var dbInitializer = provider.GetRequiredService<IDbInitializer>();
-            await dbInitializer.TruncateTables();
-            var userId = await dbInitializer.SeedUser();
-            await dbInitializer.SeedSecreteQuestion(userId.First());
-            await dbInitializer.SeedDevice(userId.First());
+            //var dbInitializer = provider.GetRequiredService<IDbInitializer>();
+            //await dbInitializer.TruncateTables();
+            //var userId = await dbInitializer.SeedUser();
+            //await dbInitializer.SeedSecreteQuestion(userId.First());
+            //await dbInitializer.SeedDevice(userId.First());
         }
         public static Startup Create()
         {

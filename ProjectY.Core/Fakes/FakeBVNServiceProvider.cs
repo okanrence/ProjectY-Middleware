@@ -1,5 +1,5 @@
-﻿using ProjectY.Middleware.Core.BVNService;
-using ProjectY.Middleware.Core.DTOs;
+﻿using ProjectY.Middleware.Processors.BVNService;
+using ProjectY.Middleware.Shared.DTOs;
 using ProjectY.Middleware.Core.Processors;
 using System;
 using System.Collections.Generic;

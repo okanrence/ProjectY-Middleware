@@ -4,9 +4,9 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Core;
-using ProjectY.Middleware.Core.BVNService;
-using ProjectY.Middleware.Core.DAO;
-using ProjectY.Middleware.Core.DTOs;
+using ProjectY.Middleware.Processors.BVNService;
+using ProjectY.Middleware.Shared.DAO;
+using ProjectY.Middleware.Shared.DTOs;
 
 namespace ProjectY.Middleware.Client.Controllers
 {

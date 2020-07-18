@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using ProjectY.Middleware.Core.DTOs;
-using ProjectY.Middleware.Core.Utilities;
+using ProjectY.Middleware.Shared.DTOs;
+using ProjectY.Middleware.Shared;
 
 namespace ProjectY.Middleware.Client.Controllers
 {

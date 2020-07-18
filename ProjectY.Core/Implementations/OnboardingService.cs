@@ -6,11 +6,13 @@ using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using ProjectY.Middleware.Core.DAO;
-using ProjectY.Middleware.Core.DTOs;
-using ProjectY.Middleware.Core.Models;
+using ProjectY.Middleware.Shared.DAO;
+using ProjectY.Middleware.Shared.DTOs;
+using ProjectY.Middleware.Shared.Models;
 using ProjectY.Middleware.Core.Processors;
-using ProjectY.Middleware.Core.Utilities;
+using ProjectY.Middleware.Processors;
+using ProjectY.Middleware.Shared;
+using ProjectY.Middleware.Shared.Services;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -19,7 +21,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IBvnProcessor _bvnServiceProvider;
         private readonly ILogger<OnboardingService> _logger;
         private readonly IUserDAO _userDAO;
-        private readonly IOtpProcessor _otpService;
+        private readonly IOtpService _otpService;
         private readonly ISecretQuestionDAO _secretQuestionDAO;
         private readonly IDeviceDAO _deviceDAO;
         private readonly IMessageProvider _messageProvider;
@@ -34,7 +36,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public OnboardingService(
             IBvnProcessor bvnServiceProvider, ILogger<OnboardingService> logger,
-            IOtpProcessor otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO, IDocumentManager documentManager, IDocumentDAO documentDAO, IOptions<SystemSettings> settings,
+            IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO, IDocumentManager documentManager, IDocumentDAO documentDAO, IOptions<SystemSettings> settings,
             IMessageProvider messageProvider, IUserDAO userDAO, IValidators validators, IAccountOpeningProcessor accountOpeningProvider,
             ICryptoProvider cryptoProvider, IPostBridgeProcessor postBridgeProvider, IBankingServicesProcessor bankServiceProvider)
         {

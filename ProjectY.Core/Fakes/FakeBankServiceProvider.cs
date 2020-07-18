@@ -1,10 +1,11 @@
-﻿using ProjectY.Middleware.Core.DTOs;
+﻿using ProjectY.Middleware.Shared.DTOs;
 using ProjectY.Middleware.Core.Processors;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using ProjectY.Middleware.Processors;
 
 namespace ProjectY.Middleware.Core.Fakes
 {

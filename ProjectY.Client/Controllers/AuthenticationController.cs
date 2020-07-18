@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using ProjectY.Middleware.Core;
-using ProjectY.Middleware.Core.DTOs;
+using ProjectY.Middleware.Shared.DTOs;
 
 namespace ProjectY.Middleware.Client.Controllers
 {

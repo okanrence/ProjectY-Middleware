@@ -1,5 +1,5 @@
-﻿using ProjectY.Middleware.Core.DTOs;
-using ProjectY.Middleware.Core.Processors;
+﻿using ProjectY.Middleware.Shared.DTOs;
+using ProjectY.Middleware.Processors;
 using System;
 using System.Collections.Generic;
 using System.Text;

@@ -4,14 +4,14 @@
         <name>ProjectY.Middleware.Client</name>
     </assembly>
     <members>
-        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.GetUserAccounts(ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.GetUserAccounts(ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Get all accounts belonging to customer
             </summary>
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.GetRecentTransactions(System.String,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.GetRecentTransactions(System.String,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Get recent transaction history on account
             </summary>
@@ -19,7 +19,7 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.GetTransactions(ProjectY.Middleware.Core.DTOs.SendStatementRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.GetTransactions(ProjectY.Middleware.Shared.DTOs.SendStatementRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Get transaction history with date-range
             </summary>
@@ -27,7 +27,7 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.SendStatement(ProjectY.Middleware.Core.DTOs.SendStatementRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.SendStatement(ProjectY.Middleware.Shared.DTOs.SendStatementRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Send transactions history to customer
             </summary>
@@ -35,7 +35,7 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.AddExclusion(ProjectY.Middleware.Core.DTOs.AccountExclusionRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.AddExclusion(ProjectY.Middleware.Shared.DTOs.AccountExclusionRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Create account exclusion
             </summary>
@@ -43,7 +43,7 @@
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.RemoveExclusion(ProjectY.Middleware.Core.DTOs.AccountExclusionRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.RemoveExclusion(ProjectY.Middleware.Shared.DTOs.AccountExclusionRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Remove account exclusion.
             </summary>
@@ -51,7 +51,7 @@
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.AuthenticationController.Login(ProjectY.Middleware.Core.DTOs.LoginRequestDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.AuthenticationController.Login(ProjectY.Middleware.Shared.DTOs.LoginRequestDTO)">
             <summary>
             Login
             </summary>
@@ -65,7 +65,7 @@
             <param name="AuthToken"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.BeneficiaryController.GetBeneficiaries(ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.BeneficiaryController.GetBeneficiaries(ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Handles request to get all beneficiaries for a user
             </summary>
@@ -79,7 +79,7 @@
             <param name="beneficiaryReference"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.PayBills(ProjectY.Middleware.Core.DTOs.AuthenticatedBillPayment,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.PayBills(ProjectY.Middleware.Shared.DTOs.AuthenticatedBillPayment,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Perform bill payment
             </summary>
@@ -87,7 +87,7 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.PayBeneficiary(ProjectY.Middleware.Core.DTOs.BeneficiaryBillPayment,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.PayBeneficiary(ProjectY.Middleware.Shared.DTOs.BeneficiaryBillPayment,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Perform Bill Payment to a beneficiary
             </summary>
@@ -95,7 +95,7 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.PayBeneficiary(ProjectY.Middleware.Core.DTOs.BillPaymentRequest,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.PayBeneficiary(ProjectY.Middleware.Shared.DTOs.BillPaymentRequest,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Perform Bill Payment to a self
             </summary>
@@ -136,7 +136,7 @@
             <param name="customerId"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.ComplaintController.GetComplaintStatus(ProjectY.Middleware.Core.DTOs.ComplaintStatusRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.ComplaintController.GetComplaintStatus(ProjectY.Middleware.Shared.DTOs.ComplaintStatusRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Get the status of a complaint
             </summary>
@@ -144,7 +144,7 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.ComplaintController.CreateComplaint(ProjectY.Middleware.Core.DTOs.CreateComplaintRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.ComplaintController.CreateComplaint(ProjectY.Middleware.Shared.DTOs.CreateComplaintRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Creates a complaint
             </summary>
@@ -152,28 +152,28 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.InitiateOnboarding(ProjectY.Middleware.Core.DTOs.InitiateOnboardingRequestDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.InitiateOnboarding(ProjectY.Middleware.Shared.DTOs.InitiateOnboardingRequestDTO)">
             <summary>
             Initiate Onboarding
             </summary>
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.CompleteOnboarding(ProjectY.Middleware.Core.DTOs.CompleteOnboardingDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.CompleteOnboarding(ProjectY.Middleware.Shared.DTOs.CompleteOnboardingDTO)">
             <summary>
             Complete Onboarding
             </summary>
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.ValidateBvn(ProjectY.Middleware.Core.DTOs.ValidateBvnDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.ValidateBvn(ProjectY.Middleware.Shared.DTOs.ValidateBvnDTO)">
             <summary>
             Validate BVN
             </summary>
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.ValidateAccount(ProjectY.Middleware.Core.DTOs.ValidateAccountRequestDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.ValidateAccount(ProjectY.Middleware.Shared.DTOs.ValidateAccountRequestDTO)">
             <summary>
             Validate Customer Card 
             </summary>
@@ -187,21 +187,21 @@
             <param name="username"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.OtpController.SendOtp(ProjectY.Middleware.Core.DTOs.SendOtpDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.OtpController.SendOtp(ProjectY.Middleware.Shared.DTOs.SendOtpDTO)">
             <summary>
             Send otp to user
             </summary>
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.OtpController.ValidateOtp(ProjectY.Middleware.Core.DTOs.ValidateOtpDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.OtpController.ValidateOtp(ProjectY.Middleware.Shared.DTOs.ValidateOtpDTO)">
             <summary>
             validate otp sent to user
             </summary>
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.Transfer(ProjectY.Middleware.Core.DTOs.AuthenticatedTransfer,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.Transfer(ProjectY.Middleware.Shared.DTOs.AuthenticatedTransfer,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Perform bank transfers
             </summary>
@@ -209,7 +209,7 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.SelfTransfer(ProjectY.Middleware.Core.DTOs.TransferRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.SelfTransfer(ProjectY.Middleware.Shared.DTOs.TransferRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Perform transfers to self accounts
             </summary>
@@ -217,7 +217,7 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.BeneficiaryTransfer(ProjectY.Middleware.Core.DTOs.BeneficiaryTransfer,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.BeneficiaryTransfer(ProjectY.Middleware.Shared.DTOs.BeneficiaryTransfer,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Handles request to transfer to a beneficiary
             </summary>
@@ -225,7 +225,7 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.MultiTransfer(ProjectY.Middleware.Core.DTOs.MultipleTransferRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.MultiTransfer(ProjectY.Middleware.Shared.DTOs.MultipleTransferRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Perform Multiple transfers
             </summary>
@@ -247,13 +247,13 @@
             </summary>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.GetPinStatus(ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.GetPinStatus(ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Check if customer has set up pin
             </summary>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.ChangePin(ProjectY.Middleware.Core.DTOs.ChangePinDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.ChangePin(ProjectY.Middleware.Shared.DTOs.ChangePinDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Change User's Pin
             </summary>
@@ -261,7 +261,7 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.ChangePassword(ProjectY.Middleware.Core.DTOs.ChangePasswordDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.ChangePassword(ProjectY.Middleware.Shared.DTOs.ChangePasswordDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Change User's Password
             </summary>
@@ -269,27 +269,27 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.InitiatePasswordReset(ProjectY.Middleware.Core.DTOs.InitiatePasswordResetRequestDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.InitiatePasswordReset(ProjectY.Middleware.Shared.DTOs.InitiatePasswordResetRequestDTO)">
             <summary>
             Initiate Password Reset
             </summary>
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.CompletePasswordReset(ProjectY.Middleware.Core.DTOs.CompletePasswordResetDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.CompletePasswordReset(ProjectY.Middleware.Shared.DTOs.CompletePasswordResetDTO)">
             <summary>
             Complete Password Reset
             </summary>
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.InitiatePinReset(ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.InitiatePinReset(ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Initiate Pin Reset
             </summary>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.CompletePinReset(ProjectY.Middleware.Core.DTOs.CompletePinResetDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.CompletePinReset(ProjectY.Middleware.Shared.DTOs.CompletePinResetDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Complete Pin Reset
             </summary>
@@ -297,42 +297,42 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.InitiateSecretQuestionReset(ProjectY.Middleware.Core.DTOs.InitiateSecretQuestionResetRequestDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.InitiateSecretQuestionReset(ProjectY.Middleware.Shared.DTOs.InitiateSecretQuestionResetRequestDTO)">
             <summary>
             Initiate Secret Question Reset
             </summary>
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.CompleteSecretQuestionReset(ProjectY.Middleware.Core.DTOs.CompleteSecretQuestionResetRequestDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.CompleteSecretQuestionReset(ProjectY.Middleware.Shared.DTOs.CompleteSecretQuestionResetRequestDTO)">
             <summary>
             Complete Secret Question Reset
             </summary>
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.GetDevices(ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.GetDevices(ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Get the list of devices profiled to a user
             </summary>
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.InitiateActivateDevice(ProjectY.Middleware.Core.DTOs.InitiateDeviceActivationRequestDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.InitiateActivateDevice(ProjectY.Middleware.Shared.DTOs.InitiateDeviceActivationRequestDTO)">
             <summary>
             Initiate Device Activation
             </summary>
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.CompleteActivateDevice(ProjectY.Middleware.Core.DTOs.CompleteDeviceActivationRequestDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.CompleteActivateDevice(ProjectY.Middleware.Shared.DTOs.CompleteDeviceActivationRequestDTO)">
             <summary>
             Complete Device Activation
             </summary>
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.InitiateDeviceRelease(ProjectY.Middleware.Core.DTOs.InitiateDeviceReleaseRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.InitiateDeviceRelease(ProjectY.Middleware.Shared.DTOs.InitiateDeviceReleaseRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Initiate Device Release
             </summary>
@@ -340,7 +340,7 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.CompleteDeviceRelease(ProjectY.Middleware.Core.DTOs.CompleteDeviceReleaseRequestDTO,ProjectY.Middleware.Core.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.CompleteDeviceRelease(ProjectY.Middleware.Shared.DTOs.CompleteDeviceReleaseRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Complete Device Release
             </summary>

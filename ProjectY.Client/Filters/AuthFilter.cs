@@ -2,13 +2,13 @@
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Core;
-using ProjectY.Middleware.Core.DTOs;
+using ProjectY.Middleware.Shared.DTOs;
 using ProjectY.Middleware.Core.Implementations;
-using ProjectY.Middleware.Core.Utilities;
 using System;
 using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
+using ProjectY.Middleware.Shared;
 
 namespace ProjectY.Middleware.Client.Filters
 {

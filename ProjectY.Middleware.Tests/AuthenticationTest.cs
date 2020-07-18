@@ -1,6 +1,6 @@
 ﻿using FluentAssertions;
 using ProjectY.Middleware.Core;
-using ProjectY.Middleware.Core.DTOs;
+using ProjectY.Middleware.Shared.DTOs;
 using ProjectY.Middleware.Core.Implementations;
 using System;
 using System.Collections.Generic;

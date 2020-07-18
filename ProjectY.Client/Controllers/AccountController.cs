@@ -3,8 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Org.BouncyCastle.Ocsp;
 using ProjectY.Middleware.Client.Filters;
 using ProjectY.Middleware.Core;
-using ProjectY.Middleware.Core.DTOs;
-using ProjectY.Middleware.Core.Utilities;
+using ProjectY.Middleware.Shared.DTOs;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 

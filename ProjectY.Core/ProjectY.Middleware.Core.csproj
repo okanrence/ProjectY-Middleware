@@ -4,34 +4,15 @@
     <TargetFramework>netcoreapp3.1</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="BillPayments\ConfirmCustomerRequest.cs" />
-    <Compile Remove="BillPayments\ConfirmCustomerResponse.cs" />
-    <Compile Remove="DAO\AccountLinkingDAO.cs" />
-    <Compile Remove="DAO\IAccountLinkingDAO.cs" />
-    <Compile Remove="DAO\IOnboardingDAO.cs" />
-    <Compile Remove="DAO\IPaymentBeneficiaryDAO.cs" />
-    <Compile Remove="DAO\OnboardingDAO.cs" />
-    <Compile Remove="DAO\PaymentBeneficiaryDAO.cs" />
-    <Compile Remove="DTOs\WalletAccountDTO.cs" />
+    <Compile Remove="Fakes\FakeTestData.cs" />
     <Compile Remove="Fakes\FakeWalletServiceProvider.cs" />
     <Compile Remove="Implementations\WalletService.cs" />
     <Compile Remove="IWalletService.cs" />
-    <Compile Remove="Models\AccountLinking.cs" />
-    <Compile Remove="Models\Onboarding.cs" />
-    <Compile Remove="Models\PaymentBeneficiary.cs" />
-    <Compile Remove="PostBridge\ServiceClient.cs" />
-    <Compile Remove="Processors\IWalletServiceProvider.cs" />
   </ItemGroup>
   <ItemGroup>
-    <None Remove="DBScripts\AccountLinking.sql" />
-    <None Remove="DBScripts\Onboarding.sql" />
-    <None Remove="DBScripts\PaymentBeneficiaries.sql" />
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="Dapper" Version="2.0.30" />
     <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="3.1.2" />
     <PackageReference Include="Microsoft.Extensions.Caching.SqlServer" Version="3.1.2" />
-    <PackageReference Include="Microsoft.Extensions.Http" Version="3.1.1" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="3.1.2" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="3.1.2" />
     <PackageReference Include="Microsoft.Extensions.Options" Version="3.1.2" />
     <PackageReference Include="NETCore.MailKit" Version="2.0.3" />
@@ -44,5 +25,9 @@
     <PackageReference Include="System.ServiceModel.Http" Version="4.4.*" />
     <PackageReference Include="System.ServiceModel.NetTcp" Version="4.4.*" />
     <PackageReference Include="System.ServiceModel.Security" Version="4.4.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ProjectY.Middleware.Processors\ProjectY.Middleware.Processors.csproj" />
+    <ProjectReference Include="..\ProjectY.Middleware.Shared\ProjectY.Middleware.Shared.csproj" />
   </ItemGroup>
 </Project>

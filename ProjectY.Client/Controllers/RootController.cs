@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using ProjectY.Middleware.Core.DTOs;
+using ProjectY.Middleware.Shared.DTOs;
 using System;
 using System.Collections.Generic;
 using System.Linq;

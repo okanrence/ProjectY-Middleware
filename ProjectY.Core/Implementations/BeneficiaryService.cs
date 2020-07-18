@@ -1,6 +1,6 @@
-﻿using ProjectY.Middleware.Core.DAO;
-using ProjectY.Middleware.Core.DTOs;
-using ProjectY.Middleware.Core.Utilities;
+﻿using ProjectY.Middleware.Shared.DAO;
+using ProjectY.Middleware.Shared.DTOs;
+using ProjectY.Middleware.Shared;
 using System;
 using System.Collections.Generic;
 using System.Linq;

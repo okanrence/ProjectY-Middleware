@@ -7,9 +7,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Client.Filters;
 using ProjectY.Middleware.Core;
-using ProjectY.Middleware.Core.DAO;
-using ProjectY.Middleware.Core.DTOs;
-using ProjectY.Middleware.Core.Models;
+using ProjectY.Middleware.Shared.DAO;
+using ProjectY.Middleware.Shared.DTOs;
+using ProjectY.Middleware.Shared.Models;
 
 namespace ProjectY.Middleware.Client.Controllers
 {

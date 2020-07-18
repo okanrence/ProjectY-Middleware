@@ -1,18 +1,19 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Org.BouncyCastle.Ocsp;
-using ProjectY.Middleware.Core.DAO;
-using ProjectY.Middleware.Core.DTOs;
-using ProjectY.Middleware.Core.Models;
-using ProjectY.Middleware.Core.Processors;
-using ProjectY.Middleware.Core.Utilities;
+using ProjectY.Middleware.Shared.DAO;
+using ProjectY.Middleware.Shared.DTOs;
+using ProjectY.Middleware.Shared.Models;
+using ProjectY.Middleware.Processors;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using static ProjectY.Middleware.Core.Utilities.ApplicationConstants;
+using ProjectY.Middleware.Shared;
+using static ProjectY.Middleware.Shared.ApplicationConstants;
+using ProjectY.Middleware.Shared.Services;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
