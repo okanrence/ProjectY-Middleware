@@ -9,13 +9,13 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 using Xunit;
-
+using ProjectY.Middleware.Core;
 
 namespace ProjectY.Middleware.Tests
 {
     public class SendOtpTest
     {
-        readonly IOtpProcessor _sut;
+        readonly IOtpService _sut;
         readonly Startup _testStartup;
         private static InitiateOnboardingRequestDTO _initiateOnboardingRequestWithAccount;
         public SendOtpTest()
@@ -36,7 +36,7 @@ namespace ProjectY.Middleware.Tests
 
     public class ValidateOtpTest
     {
-        readonly IOtpProcessor _sut;
+        readonly IOtpService _sut;
         readonly Startup _testStartup;
         private static InitiateOnboardingRequestDTO _initiateOnboardingRequestWithAccount;
 

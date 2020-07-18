@@ -38,6 +38,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ProjectY.Core\ProjectY.Middleware.Core.csproj" />
+    <ProjectReference Include="..\ProjectY.Middleware.Processors\ProjectY.Middleware.Processors.csproj" />
+    <ProjectReference Include="..\ProjectY.Middleware.Shared\ProjectY.Middleware.Shared.csproj" />
   </ItemGroup>
 
   <ItemGroup>

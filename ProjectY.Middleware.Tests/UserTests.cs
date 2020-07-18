@@ -3,12 +3,12 @@ using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Shared.DAO;
 using ProjectY.Middleware.Shared.DTOs;
 using ProjectY.Middleware.Shared.Models;
-using ProjectY.Middleware.Core.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 using Xunit;
+using ProjectY.Middleware.Shared;
 
 namespace ProjectY.Middleware.Tests
 {
