@@ -13,6 +13,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ProjectY.Middleware.Process
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ProjectY.Middleware.Tests", "ProjectY.Middleware.Tests\ProjectY.Middleware.Tests.csproj", "{D08B9AA9-8554-48F1-B5B0-1E8F535ECE58}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProjectY.Middleware.Background", "ProjectY.Middleware.Background\ProjectY.Middleware.Background.csproj", "{1B1FB05F-EA8D-4F6D-A44C-F6FD49AEB5E6}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -39,6 +41,10 @@ Global
 		{D08B9AA9-8554-48F1-B5B0-1E8F535ECE58}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D08B9AA9-8554-48F1-B5B0-1E8F535ECE58}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D08B9AA9-8554-48F1-B5B0-1E8F535ECE58}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1B1FB05F-EA8D-4F6D-A44C-F6FD49AEB5E6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1B1FB05F-EA8D-4F6D-A44C-F6FD49AEB5E6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1B1FB05F-EA8D-4F6D-A44C-F6FD49AEB5E6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1B1FB05F-EA8D-4F6D-A44C-F6FD49AEB5E6}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

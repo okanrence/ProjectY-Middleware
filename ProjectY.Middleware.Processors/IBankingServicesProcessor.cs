@@ -12,7 +12,7 @@ namespace ProjectY.Middleware.Processors
         Task<PayloadResponse<IEnumerable<BankAccountDTO>>> GetAccountsAsync(string customerID);
         Task<PayloadResponse<BankAccountDTO>> GetAccountAsync(string accountNumber);
         Task<PayloadResponse<NameEnquiryResponseDTO>> AccountEnquiryAsync(string accountNumber);
-        Task<BasicResponse> TransferAsync(LocalTransferDTO request, long reference);
+        Task<BasicResponse> TransferAsync(LocalTransferDTO request, string reference);
         Task<PayloadResponse<CustomerDetailsDTO>> GetCustomerAsync(string accountNumber);
         Task<BasicResponse> AccountsBelongsToCustomer(string customerID, string sourceAccountNumber);
         Task<BasicResponse> AccountsBelongsToCustomer(string customerID, string sourceAccount, string destinationAccount);

@@ -16,6 +16,6 @@ namespace ProjectY.Middleware.Shared.DTOs
         public string BeneficiaryName { get; set; }
         public string BeneficiaryAccountNumber { get; set; }
         public string BeneficiaryBankCode { get; set; }
-        public long Reference { get; set; }
+        public string Reference { get; set; }
     }
 }

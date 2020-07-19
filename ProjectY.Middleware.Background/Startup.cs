@@ -1,0 +1,144 @@
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Threading.Tasks;
+using Hangfire;
+using Hangfire.SqlServer;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.HttpsPolicy;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using ProjectY.Middleware.Core.StatementProcessor;
+using ProjectY.Middleware.Processors;
+using ProjectY.Middleware.Processors.AccountOpening;
+using ProjectY.Middleware.Processors.BankService;
+using ProjectY.Middleware.Processors.BillPayments;
+using ProjectY.Middleware.Processors.ComplaintManagement;
+using ProjectY.Middleware.Processors.EmailSender;
+using ProjectY.Middleware.Processors.FIP;
+using ProjectY.Middleware.Processors.SmsService;
+using ProjectY.Middleware.Shared;
+using ProjectY.Middleware.Shared.DAO;
+using ProjectY.Middleware.Shared.Services;
+
+namespace ProjectY.Middleware.Background
+{
+    public class Startup
+    {
+        public Startup(IConfiguration configuration)
+        {
+            Configuration = configuration;
+        }
+
+        public IConfiguration Configuration { get; }
+
+        // This method gets called by the runtime. Use this method to add services to the container.
+        public void ConfigureServices(IServiceCollection services)
+        {
+            services.AddControllers();
+
+
+         
+            // DAOs
+            services.AddScoped<IUserDAO, UserDAO>();
+            services.AddScoped<IPaymentDAO, PaymentDAO>();
+            services.AddScoped<IBeneficiaryDAO, BeneficiaryDAO>();
+            services.AddScoped<ITransferDAO, TransferDAO>();
+            services.AddScoped<IBillerCategoryDAO, BillerCategoryDAO>();
+            services.AddScoped<IBillerDAO, BillerDAO>();
+            services.AddScoped<IBillerProductDAO, BillerProductDAO>();
+            services.AddScoped<IBillerRevisionDAO, BillerRevisionDAO>();
+            services.AddScoped<IPaymentDAO, PaymentDAO>();
+            services.AddScoped<IReleasedDeviceDAO, ReleasedDeviceDAO>();
+            services.AddScoped<IJobDAO, JobDAO>();
+            services.AddScoped<IAirtimeBillerDAO, AirtimeBillerDAO>();
+
+            // Utilities
+            services.AddScoped<ICryptoProvider, CryptoProvider>();
+            services.AddScoped<IMessageProvider, MessageProvider>();
+            services.AddScoped<IValidators, Validators>();
+            services.AddScoped<ICacheProvider, DistributedCacheProvider>();
+
+
+            //Fakes
+            //services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
+            //services.AddScoped<IPostBridgeProcessor, FakePostBridgeProvider>();
+            //services.AddScoped<IBankingServicesProcessor, FakeBankingServicesProcessor>();
+            //services.AddScoped<IBvnProcessor, FakeBvnServiceProvider>();
+            //services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
+            //services.AddScoped<IAccountOpeningProcessor, FakeAccountOpeningProvider>();
+            //services.AddScoped<IFipProcessor, FakeFipProcessor>();
+            //services.AddScoped<ISmsProcessor, FakeSmsSender>();
+            ////  services.AddScoped<IEmailProcessor, FakeEmailSender>();
+            //services.AddScoped<IStatementProcessor, FakeStatementProcessor>();
+            //services.AddScoped<IComplaintsProcessor, FakeComplaintManagementProcessor>();
+            //  services.AddScoped<IBillPaymentsProcessor, FakeBillsPaymentProcessor>();
+
+            //Concretes
+            services.AddScoped<IMessagePackProvider, MessagePackProvider>();
+            services.AddScoped<IBankingServicesProcessor, BankingServicesProcessor>();
+            services.AddScoped<ICodeGenerator, CodeGenerator>();
+            services.AddScoped<IFipProcessor, FipServiceProvider>();
+            services.AddScoped<ISmsProcessor, SmsSender>();
+            services.AddScoped<IEmailProcessor, EmailSender>();
+            services.AddScoped<IStatementProcessor, StatementProcessor>();
+            services.AddScoped<IComplaintsProcessor, ComplaintManagementServiceClient>();
+            services.AddScoped<IBillPaymentsProcessor, BillPaymentsProcessor>();
+
+            var connection = Configuration.GetConnectionString("ApplicationConnection");
+            services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));
+            services.Configure<SystemSettings>(opt => Configuration.GetSection("SystemSettings").Bind(opt));
+            services.Configure<AccountOpeningSettings>(opt => Configuration.GetSection("AccountOpeningSettings").Bind(opt));
+            services.Configure<BankServiceSettings>(opt => Configuration.GetSection("BankServiceSettings").Bind(opt));
+            services.Configure<SmsProviderSetting>(opt => Configuration.GetSection("SmsProvider").Bind(opt));
+            services.Configure<FipServiceSettings>(opt => Configuration.GetSection("FIPServiceSettings").Bind(opt));
+            services.Configure<ComplaintManagementServiceSettings>(opt => Configuration.GetSection("ComplaintManagementSettings").Bind(opt));
+            services.Configure<EmailSettings>(opt => Configuration.GetSection("EmailSettings").Bind(opt));
+            services.Configure<BillPaymentSettings>(opt => Configuration.GetSection("BillPaymentSettings").Bind(opt));
+
+            services.AddHangfire(configuration => configuration
+              .SetDataCompatibilityLevel(CompatibilityLevel.Version_170)
+              .UseSimpleAssemblyNameTypeSerializer()
+              .UseRecommendedSerializerSettings()
+              .UseSqlServerStorage(Configuration.GetConnectionString("HangfireConnection"), new SqlServerStorageOptions
+              {
+                  CommandBatchMaxTimeout = TimeSpan.FromMinutes(5),
+                  SlidingInvisibilityTimeout = TimeSpan.FromMinutes(5),
+                  QueuePollInterval = TimeSpan.Zero,
+                  UseRecommendedIsolationLevel = true,
+                  UsePageLocksOnDequeue = true,
+                  DisableGlobalLocks = true
+              }));
+
+            services.AddHangfireServer();
+        }
+
+        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        {
+            if (env.IsDevelopment())
+            {
+                app.UseDeveloperExceptionPage();
+            }
+
+            app.UseHttpsRedirection();
+
+            app.UseRouting();
+
+            app.UseAuthorization();
+
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapControllers();
+            });
+
+            app.UseHangfireDashboard("/dashboard");
+        }
+    }
+}

@@ -18,20 +18,17 @@ using System.Reflection;
 using System.IO;
 using ProjectY.Middleware.Processors.PostBridge;
 using System.Net.Http;
-using ProjectY.Middleware.Core.AccountOpening;
 using ProjectY.Middleware.Processors.BankService;
 using ProjectY.Middleware.Processors.SmsService;
 using Newtonsoft.Json.Converters;
 using ProjectY.Middleware.Processors.ComplaintManagement;
-using ProjectY.Middleware.Core.EmailSender;
-using ProjectY.Middleware.Core.StatementProcessor;
-using ProjectY.Middleware.Shared.Models;
 using ProjectY.Middleware.Processors.BillPayments;
 using System.Net;
 using ProjectY.Middleware.Processors;
 using ProjectY.Middleware.Shared;
 using ProjectY.Middleware.Shared.Services;
 using ProjectY.Middleware.Processors.FIP;
+using ProjectY.Middleware.Processors.EmailSender;
 
 namespace ProjectY.Client
 {
@@ -126,7 +123,6 @@ namespace ProjectY.Client
             services.Configure<SystemSettings>(opt => Configuration.GetSection("SystemSettings").Bind(opt));
             services.Configure<BVNProviderSettings>(opt => Configuration.GetSection("BVNProviderSettings").Bind(opt));
             services.Configure<PostBridgeSettings>(opt => Configuration.GetSection("PostBridgeSettings").Bind(opt));
-            services.Configure<AccountOpeningSettings>(opt => Configuration.GetSection("AccountOpeningSettings").Bind(opt));
             services.Configure<BankServiceSettings>(opt => Configuration.GetSection("BankServiceSettings").Bind(opt));
             services.Configure<SmsProviderSetting>(opt => Configuration.GetSection("SmsProvider").Bind(opt));
             services.Configure<FipServiceSettings>(opt => Configuration.GetSection("FIPServiceSettings").Bind(opt));

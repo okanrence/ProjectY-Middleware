@@ -151,7 +151,7 @@ namespace ProjectY.Middleware.Core.Fakes
 
 
 
-        public Task<BasicResponse> TransferAsync(LocalTransferDTO request, long reference)
+        public Task<BasicResponse> TransferAsync(LocalTransferDTO request, string reference)
         {
             return Task.FromResult(new BasicResponse(true));
         }

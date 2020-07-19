@@ -84,14 +84,14 @@ namespace ProjectY.Middleware.Processors.FIP
 
             header.AliasID = request.SourceAccountCif;
             header.RelationshipName = request.SourceAccountCif;
-            header.TraceID = request.Reference.ToString();
+            header.TraceID = request.Reference;
 
             charges.BANK_COMM = new KeyValuePair<string, decimal>(_fipSettings.IncomeAccountNumber, _fipSettings.NIBSSCommission);
             charges.NIP_COMM = _fipSettings.NIBSSCommission;
             charges.VAT = _fipSettings.NIBSSVAT;
             charges.NIP_VAT = _fipSettings.NIBSSVAT;
 
-            fipRequest.AuditId = request.Reference;
+            fipRequest.AuditId = Convert.ToInt64(request.Reference);
             fipRequest.Channel = _fipSettings.ChannelID;
             fipRequest.CreditAcctName = request.BeneficiaryName;
             fipRequest.CreditAcctNumber = request.BeneficiaryAccountNumber;

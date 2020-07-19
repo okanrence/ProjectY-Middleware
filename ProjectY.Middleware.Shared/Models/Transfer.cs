@@ -14,15 +14,18 @@ namespace ProjectY.Middleware.Shared.Models
         public decimal Amount { get; set; }
         public string Narration { get; set; }
         public string ClientReference { get; set; }
-        public long ServerReference { get; set; }
+        public string ServerReference { get; set; }
         public TransferStatus TransferStatus { get; set; }
         public string ErrorCode { get; set; }
         public TransferType TransferType { get; set; }
+        public TransferMode TransferMode { get; set; }
+        public bool IsMultiple { get; set; } = false;
     }
 
     public enum TransferStatus
     {
-        Started = 1,
+        Pending = 1,
+        Started,
         Successful,
         Failed
     }
@@ -32,5 +35,11 @@ namespace ProjectY.Middleware.Shared.Models
         IntraBankTransfer = 1,
         InterBankTransfer,
         SelfTransfer
+    }
+
+    public enum TransferMode
+    {
+        Instant = 1,
+        Scheduled
     }
 }

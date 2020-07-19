@@ -7,7 +7,7 @@ namespace ProjectY.Middleware.Shared.DTOs
 {
     public class MultipleTransferRequestDTO
     {
-        public List<MultipleTransferDTO> TransfersList { get; set; }
+        public List<MultipleTransferDTO> Transfers { get; set; }
         public string Pin { get; set; }
         public bool IsValid(out string problemSource)
         {
@@ -21,19 +21,19 @@ namespace ProjectY.Middleware.Shared.DTOs
             }
             if (Pin.Any(c => !char.IsDigit(c)))
             {
-                problemSource = "All Pin characters must be numeric";
+                problemSource = "Pin";
                 return false;
             }
-            if (TransfersList == null)
+            if (Transfers == null)
             {
                 problemSource = "Transfer List";
                 return false;
             }
-            foreach (var transfer in TransfersList)
+            foreach (var transfer in Transfers)
             {
                 if (!transfer.IsValid(out source))
                 {
-                    problemSource = $"Transfer to account number {transfer.DestinationAccountId}: {source}";
+                    problemSource = $"Transfer to {transfer.DestinationAccountId}: {source}";
                     return false;
                 }
             }

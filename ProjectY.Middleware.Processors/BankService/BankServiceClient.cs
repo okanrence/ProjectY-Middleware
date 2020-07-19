@@ -119,7 +119,7 @@ namespace ProjectY.Middleware.Processors.BankService
             return response;
         }
 
-        public async Task<BasicResponse> TransferAsync(LocalTransferDTO request, long reference)
+        public async Task<BasicResponse> TransferAsync(LocalTransferDTO request, string reference)
         {
             var response = new BasicResponse(false);
             var payload = new IntraBankTransferRequest(_settings.CountryId)

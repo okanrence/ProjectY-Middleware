@@ -14,7 +14,7 @@ CREATE TABLE [dbo].[Jobs](
 	[Type] [int] NOT NULL,
 	[Status] [int] NOT NULL,
 	[LastKnownStatus] [int] NULL,
-	[LastKnownStatusMessage] [nvarchar](max) NULL,
+	[ErrorMessage] [nvarchar](max) NULL,
 	[PreferredDayOfTheWeek] [int] NULL,
 	[PreferredDayOfTheMonth] [int] NULL,
 	[PreferredExecutionDate] [datetime] NULL,

@@ -6,9 +6,11 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Shared.DAO
 {
-    public interface IJobDAO
+    public interface IJobDAO : IBaseConnection
     {
         Task<long> Add(Job job);
+        Task<IEnumerable<Job>> GetPendingJobs(JobType jobType, JobStatus jobStatus);
         Task Update(Job job);
+        Task Update(IEnumerable<Job> jobs);
     }
 }

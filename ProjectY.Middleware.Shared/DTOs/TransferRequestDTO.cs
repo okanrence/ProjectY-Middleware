@@ -91,7 +91,7 @@ namespace ProjectY.Middleware.Shared.DTOs
                     problemSource = "Payment Name";
                     return false;
                 }
-                if (PaymentFrequency.Equals(JobFrequency.OneOf))
+                if (PaymentFrequency.Equals(JobFrequency.OneOff))
                 {
                     if (OneTimePaymentDate == null || OneTimePaymentDate.Value <= DateTime.Now.Date)
                     {

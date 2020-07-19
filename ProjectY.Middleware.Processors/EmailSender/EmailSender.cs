@@ -10,7 +10,7 @@ using System.IO;
 using System.Threading.Tasks;
 using static ProjectY.Middleware.Shared.ApplicationConstants;
 
-namespace ProjectY.Middleware.Core.EmailSender
+namespace ProjectY.Middleware.Processors.EmailSender
 {
     public class EmailSender : IEmailProcessor
     {

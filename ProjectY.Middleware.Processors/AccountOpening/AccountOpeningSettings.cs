@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace ProjectY.Middleware.Core.AccountOpening
+namespace ProjectY.Middleware.Processors.AccountOpening
 {
    public class AccountOpeningSettings
     {

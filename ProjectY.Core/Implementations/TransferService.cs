@@ -62,23 +62,33 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var user = await _userDAO.Find(userId);
 
+            if (string.IsNullOrEmpty(user.Pin))
+            {
+                return ErrorResponse.Create<PayloadResponse<TransferResponseDTO>>(
+                       FaultMode.INVALID_OBJECT_STATE,
+                       ResponseCodes.NO_PIN,
+                       _messageProvider.GetMessage(ResponseCodes.NO_PIN));
+
+            }
             var validatePin = await ValidatePin(request.Pin, user.Pin, user.PinSalt);
 
-            if (request.IsScheduled)
+            if (!validatePin.IsSuccessful)
             {
-                if (!validatePin.IsSuccessful)
-                {
-                    response.FaultType = validatePin.FaultType;
-                    response.Error = validatePin.Error;
-                    return response;
-                }
-                await CreateTransferSchedule(request);
-
-                response.IsSuccessful = true;
-
+                response.FaultType = validatePin.FaultType;
+                response.Error = validatePin.Error;
                 return response;
             }
 
+            if (request.IsScheduled)
+            {
+                await CreateTransferSchedule(request);
+                response.IsSuccessful = true;
+                return response;
+            }
+
+
+
+            var isIntraBank = request.DestinationBankCode == _settings.FbnBankCode;
 
             var transfer = new Transfer
             {
@@ -90,37 +100,15 @@ namespace ProjectY.Middleware.Core.Implementations
                 Narration = request.Narration,
                 ClientReference = request.ClientReference,
                 TransferStatus = TransferStatus.Started,
-                TransferType = request.DestinationBankCode == _settings.FbnBankCode ? TransferType.IntraBankTransfer : TransferType.InterBankTransfer,
-                ServerReference = GenerateServerReference()
+                TransferType = isIntraBank ? TransferType.IntraBankTransfer : TransferType.InterBankTransfer,
+                ServerReference = GenerateServerReference(),
+                TransferMode = TransferMode.Instant
             };
 
             transfer.Id = await _transferDAO.Add(transfer);
 
-            if (string.IsNullOrEmpty(user.Pin))
-            {
-                transfer.TransferStatus = TransferStatus.Failed;
-                transfer.ErrorCode = ResponseCodes.NO_PIN;
-                await _transferDAO.Update(transfer);
-                return ErrorResponse.Create<PayloadResponse<TransferResponseDTO>>(
-                       FaultMode.INVALID_OBJECT_STATE,
-                       ResponseCodes.NO_PIN,
-                       _messageProvider.GetMessage(ResponseCodes.NO_PIN));
-            }
-
-            if (!validatePin.IsSuccessful)
-            {
-                transfer.TransferStatus = TransferStatus.Failed;
-                transfer.ErrorCode = ResponseCodes.INCORRECT_TRANSACTION_PIN;
-                await _transferDAO.Update(transfer);
-
-                response.FaultType = validatePin.FaultType;
-                response.Error = validatePin.Error;
-                return response;
-            }
-
             BasicResponse transferResponse;
 
-            var isIntraBank = request.DestinationBankCode == _settings.FbnBankCode;
             if (isIntraBank)
             {
                 transferResponse = await ProcessLocalTransfer(request, transfer.ServerReference);
@@ -161,7 +149,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             return response;
 
-            async Task<BasicResponse> ProcessLocalTransfer(AuthenticatedTransfer request, long serveReference)
+            async Task<BasicResponse> ProcessLocalTransfer(AuthenticatedTransfer request, string serveReference)
             {
                 var tranferRequest = new LocalTransferDTO
                 {
@@ -174,7 +162,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 return transferResponse;
             }
 
-            async Task<BasicResponse> ProcessExternalTransfer(AuthenticatedTransfer request, long serverReference)
+            async Task<BasicResponse> ProcessExternalTransfer(AuthenticatedTransfer request, string serverReference)
             {
                 var sourceAccountDetailsResponse = await _bankProcessor.GetAccountAsync(request.SourceAccountId);
 
@@ -215,15 +203,13 @@ namespace ProjectY.Middleware.Core.Implementations
                     UserId = userId,
                     Data = transferData,
                     Frequency = request.PaymentFrequency,
-                    Type = JobType.Transfer,
+                    JobType =  JobType.ScheduledTransfer,
                     Status = JobStatus.Active,
-                    LastKnownStatus = JobLastKnownStatus.Active,
-                    PreferredDayOfTheWeek = (int)request.DayOfTheWeek,
+                    PreferredDayOfTheWeek = request.DayOfTheWeek,
                     PreferredDayOfTheMonth = request.DayOfTheMonth,
                     PreferredExecutionDate = request.OneTimePaymentDate,
                     CheckSum = hashedData,
-                    CheckSumSalt = salt,
-                    DateCreated = DateTime.Now
+                    CheckSumSalt = salt
                 };
 
                 await _jobDAO.Add(job);
@@ -288,7 +274,8 @@ namespace ProjectY.Middleware.Core.Implementations
                 ClientReference = request.ClientReference,
                 TransferStatus = TransferStatus.Started,
                 TransferType = TransferType.IntraBankTransfer,
-                ServerReference = GenerateServerReference()
+                ServerReference = GenerateServerReference(),
+                TransferMode = TransferMode.Instant
             };
 
             selfTransfer.Id = await _transferDAO.Add(selfTransfer);
@@ -382,44 +369,50 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var user = await _userDAO.Find(userId);
 
-            List<Transfer> transferList = new List<Transfer>();
-
-            foreach (var eachTransfer in request.TransfersList)
+            if (string.IsNullOrEmpty(user.Pin))
             {
-                var transfer = new Transfer
-                {
-                    UserId = userId,
-                    SourceAccountNumber = eachTransfer.SourceAccountId,
-                    DestinationAccountNumber = eachTransfer.DestinationAccountId,
-                    DestinationBankCode = eachTransfer.DestinationBankCode,
-                    Amount = eachTransfer.Amount,
-                    Narration = eachTransfer.Narration,
-                    ClientReference = eachTransfer.ClientReference,
-                    TransferStatus = TransferStatus.Started,
-                    TransferType = TransferType.IntraBankTransfer,
-                    ServerReference = GenerateServerReference()
-                };
+                return ErrorResponse.Create<PayloadResponse<MultipleTransferResponseDTO>>(
+                       FaultMode.INVALID_OBJECT_STATE,
+                       ResponseCodes.NO_PIN,
+                       _messageProvider.GetMessage(ResponseCodes.NO_PIN));
 
-                transferList.Add(transfer);
             }
-            await _transferDAO.AddMany(transferList);
-
             var verifyPin = await _cryptoProvider.AreEqualAsync(request.Pin, user.Pin, user.PinSalt);
+
             if (!verifyPin)
             {
-                foreach (var transfer in transferList)
-                {
-                    transfer.TransferStatus = TransferStatus.Failed;
-                    transfer.ErrorCode = ResponseCodes.INCORRECT_TRANSACTION_PIN;
-                }
-
-                await _transferDAO.UpdateMany(transferList);
                 return ErrorResponse.Create<PayloadResponse<MultipleTransferResponseDTO>>(
                         FaultMode.UNAUTHORIZED,
                         ResponseCodes.INCORRECT_TRANSACTION_PIN,
                         _messageProvider.GetMessage(ResponseCodes.INCORRECT_TRANSACTION_PIN));
 
             }
+
+            //var transfers = request.Transfers.Select(x => new Transfer() { Amount = x.Amount, ClientReference = x.ClientReference, DestinationAccountNumber = x.DestinationAccountId, DestinationBankCode = x.DestinationBankCode, Narration = x.Narration, SourceAccountNumber = x.SourceAccountId, TransferStatus = TransferStatus.Pending, TransferType = x.DestinationBankCode == _settings.FbnBankCode ? TransferType.IntraBankTransfer : TransferType.InterBankTransfer, UserId = userId, IsMultiple = true, TransferMode = TransferMode.Instant });
+
+            //await _transferDAO.AddMany(transfers);
+
+            var transferRequest = request.Transfers.Select(x => new TransferRequestDTO() { Amount = x.Amount, ClientReference = x.ClientReference, Narration = x.Narration, DestinationAccountId = x.DestinationAccountId, DestinationAccountName = x.DestinationAccountName, DestinationBankCode = x.DestinationBankCode, SourceAccountId = x.SourceAccountId });
+
+            var transactionData = Util.SerializeAsJson(transferRequest);
+            var hashData = new StringBuilder(transactionData);
+            hashData.Append($":{userId}");
+
+            var salt = await _cryptoProvider.GenerateSaltAsync();
+            var hashedData = await _cryptoProvider.GenerateHashAsync(hashData.ToString(), salt);
+            var newJob = new Job()
+            {
+                Data = transactionData,
+                Frequency = JobFrequency.OneOff,
+                PreferredExecutionDate = DateTime.Now,
+                JobType = JobType.MultipleTransfer,
+                UserId = userId,
+                Status = JobStatus.Active,
+                CheckSumSalt = salt,
+                CheckSum = hashedData
+            };
+
+            await _jobDAO.Add(newJob);
 
             var message = new MultipleTransferResponseDTO { Message = "Transfers In Progress..." };
             response.SetPayload(message);
@@ -451,21 +444,21 @@ namespace ProjectY.Middleware.Core.Implementations
             return result;
         }
 
-        private long GenerateServerReference()
+        private string GenerateServerReference()
         {
-            return DateTime.Now.Ticks;
+            return DateTime.Now.Ticks.ToString();
         }
 
         public async Task<PayloadResponse<IEnumerable<OtherBankDTO>>> GetBanksAsync()
         {
             var banks = await _cacheProvider.Get<IEnumerable<OtherBankDTO>>(CacheKeys.OTHERBANKS);
 
-            if(banks == null)
+            if (banks == null)
             {
                 banks = await _fipServiceProvider.GetBanksAsync();
                 await _cacheProvider.Set(CacheKeys.OTHERBANKS, banks);
             }
-          
+
 
             var response = new PayloadResponse<IEnumerable<OtherBankDTO>>(false);
 

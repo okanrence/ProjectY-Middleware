@@ -1,7 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProjectY.Middleware.Shared.DTOs;
-using ProjectY.Middleware.Processors;
 using System;
 using System.Collections.Generic;
 using System.ServiceModel;
@@ -13,7 +12,7 @@ using USSDAccountOpening.Service;
 using USSDAccountOpening.Utilities;
 using ProjectY.Middleware.Shared;
 
-namespace ProjectY.Middleware.Core.AccountOpening
+namespace ProjectY.Middleware.Processors.AccountOpening
 {
     public class AccountOpeningProvider : IAccountOpeningProcessor
     {
