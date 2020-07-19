@@ -778,5 +778,14 @@ namespace ProjectY.Middleware.Core.Implementations
             response.IsSuccessful = true;
             return response;
         }
+
+        public async Task<PayloadResponse<QuestionDTO>> GetSingleSecretQuestionAsync(long userId)
+        {
+            var response = new PayloadResponse<QuestionDTO>(false);
+            var question = await GetSecretQuestion(userId);
+            response.SetPayload(question);
+            response.IsSuccessful = true;
+            return response;
+        }
     }
 }

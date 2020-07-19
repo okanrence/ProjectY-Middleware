@@ -12,6 +12,7 @@ using System.Threading.Tasks;
 using ProjectY.Middleware.Shared.Services;
 using ProjectY.Middleware.Shared;
 using ProjectY.Middleware.Processors;
+using System.Linq;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -52,25 +53,23 @@ namespace ProjectY.Middleware.Core.Implementations
             var user = await _userDAO.Find(userId);
             var customerName = $"{user.FirstName} {user.MiddleName} {user.LastName}";
 
-            var highPriority = (int)PriorityEnum.High;
-
             var complaint = new Complaint
             {
                 UserId = userId,
                 AccountNumber = request.AccountNumber,
                 BankUsed = request.BankUsed,
                 CardVariant = request.CardVariant,
-                CategoryName = request.CategoryName,
+                CategoryName = request.CategoryName.ToString(),
                 Channel = request.Channel,
                 ChannelName = request.ChannelName,
                 ComplaintOrigin = _cmSettings.ComplaintOrigin,
-                ComplaintType = request.ComplaintType,
+                ComplaintType = ((int)request.ComplaintType).ToString(),
                 CountryId = _cmSettings.CountryId,
                 Currency = request.Currency,
                 CustomerCIF = user.Cif,
                 CustomerName = customerName,
                 Description = request.Description,
-                EChannelMedium = request.EChannelMedium,
+                EChannelMedium = ((int)request.EChannelMedium).ToString(),
                 Email = user.EmailAddress,
                 FirstBankBranchCode = request.FirstBankBranchCode,
                 FirstBankBranchName = request.FirstBankBranchName,
@@ -83,13 +82,13 @@ namespace ProjectY.Middleware.Core.Implementations
                 PetitionersPrayer = request.PetitionersPrayer,
                 PhoneNumber = user.PhoneNumber,
                 PreferredCommChannel = request.PreferredCommChannel,
-                Priority = highPriority.ToString(),
+                Priority = ((int)PriorityEnum.High).ToString(),
                 ReceiversAccountNumber = request.ReceiversAccountNumber,
                 ReceiversName = request.ReceiversName,
                 RecipientBank = request.RecipientBank,
                 ReferenceID = request.ReferenceID,
                 RequestedClosureDate = request.RequestedClosureDate,
-                RequestedService = request.RequestedService,
+                RequestedService = request.RequestedService.ToString(),
                 SmartCardNumber = request.SmartCardNumber,
                 SourceChannel = _cmSettings.ComplaintOrigin,
                 SourceEmail = request.SourceEmail,
@@ -133,7 +132,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 PetitionersPrayer = request.PetitionersPrayer,
                 PhoneNumber = user.PhoneNumber,
                 PreferredCommChannel = request.PreferredCommChannel,
-                Priority = highPriority.ToString(),
+                Priority = ((int)PriorityEnum.High).ToString(),
                 ReceiversAccountNumber = request.ReceiversAccountNumber,
                 ReceiversName = request.ReceiversName,
                 RecipientBank = request.RecipientBank,
@@ -241,6 +240,67 @@ namespace ProjectY.Middleware.Core.Implementations
             response.IsSuccessful = true;
             response.SetPayload(complaintResult);
 
+            return response;
+        }
+
+        public async Task<PayloadResponse<IEnumerable<ComplaintDTO>>> GetAllComplaintsAsync(long userId)
+        {
+            var response = new PayloadResponse<IEnumerable<ComplaintDTO>>(false);
+
+            var user = await _userDAO.Find(userId);
+            if (user == null)
+            {
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<ComplaintDTO>>>(
+                         FaultMode.INVALID_OBJECT_STATE,
+                         ResponseCodes.USER_NOT_FOUND,
+                         _messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND));
+            }
+
+            var complaints = await _complaintDAO.FindByUserId(userId);
+            var payload = complaints.Select(e => new ComplaintDTO
+            {
+                TrackingNumber = e.TrackingNumber,
+                ComplaintType = e.ComplaintType,
+                Description = e.Description
+            });
+
+            response.IsSuccessful = true;
+            response.SetPayload(payload);
+            return response;
+        }
+
+        public async Task<PayloadResponse<IEnumerable<ComplaintDTO>>> GetComplaintsRangeAsync(DateRangeDTO request, long userId)
+        {
+            var response = new PayloadResponse<IEnumerable<ComplaintDTO>>(false);
+
+            if (!request.IsValid(out var sourceModel))
+            {
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<ComplaintDTO>>>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - {sourceModel}");
+
+            }
+
+            var user = await _userDAO.Find(userId);
+            if (user == null)
+            {
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<ComplaintDTO>>>(
+                         FaultMode.INVALID_OBJECT_STATE,
+                         ResponseCodes.USER_NOT_FOUND,
+                         _messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND));
+            }
+
+            var complaints = await _complaintDAO.FindByDateRange(request, userId);
+            var payload = complaints.Select(e => new ComplaintDTO
+            {
+                TrackingNumber = e.TrackingNumber,
+                ComplaintType = e.ComplaintType,
+                Description = e.Description
+            });
+
+            response.IsSuccessful = true;
+            response.SetPayload(payload);
             return response;
         }
     }

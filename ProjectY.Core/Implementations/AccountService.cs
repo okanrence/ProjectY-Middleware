@@ -171,7 +171,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<BasicResponse> SendStatement(long userId, SendStatementRequestDTO request)
+        public async Task<BasicResponse> SendStatement(long userId, StatementRequestDTO request)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
@@ -206,7 +206,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<IEnumerable<StatementRecordDTO>>> GetStatement(long userId, SendStatementRequestDTO request)
+        public async Task<PayloadResponse<IEnumerable<StatementRecordDTO>>> GetStatement(long userId, StatementRequestDTO request)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 

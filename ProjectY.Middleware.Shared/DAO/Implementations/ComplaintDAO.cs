@@ -63,5 +63,18 @@ namespace ProjectY.Middleware.Shared.DAO
                                                   complaint.CreationStatus, complaint.RealTimeStatus, complaint.RealTimeStatusReason },
                 UnitOfWorkSession?.GetDbTransaction());
         }
+
+        public async Task<IEnumerable<Complaint>> FindByUserId(long userId)
+        {
+            return await _dbConnection.QueryAsync<Complaint>(@"Select * from Complaints where UserId = @UserId",
+                                                                    new Complaint { UserId = userId });
+        }
+
+        public async Task<IEnumerable<Complaint>> FindByDateRange(DateRangeDTO dateRange, long userId)
+        {
+
+            var sql = @"Select * from Complaints where DateCreated between @StartDate and @EndDate and UserId = @userId";
+            return await _dbConnection.QueryAsync<Complaint>(sql, new { userId, dateRange.StartDate, dateRange.EndDate });
+        }
     }
 }

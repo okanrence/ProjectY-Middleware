@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Org.BouncyCastle.Ocsp;
 using ProjectY.Middleware.Client.Filters;
 using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Shared.DTOs;
@@ -22,12 +21,14 @@ namespace ProjectY.Middleware.Client.Controllers
 
 
         /// <summary>
-        /// Get all accounts belonging to customer
+        /// Get all accounts belonging to a customer
         /// </summary>
         /// <param name="user"></param>
         /// <returns></returns>
         [HttpGet]
         [ProducesResponseType(typeof(IEnumerable<BankAccountDTO>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> GetUserAccounts([FromQuery] AuthenticatedUserDTO user)
         {
@@ -40,7 +41,7 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
 
-        /// <summary>
+          /// <summary>
         /// Get recent transaction history on account
         /// </summary>
         /// <param name="accountNumber"></param>
@@ -48,6 +49,9 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpGet("{accountNumber}/transactions")]
         [ProducesResponseType(typeof(IEnumerable<StatementRecordDTO>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> GetRecentTransactions([FromRoute] string accountNumber, [FromQuery] AuthenticatedUserDTO user)
         {
@@ -67,8 +71,11 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost("transactions")]
         [ProducesResponseType(typeof(IEnumerable<StatementRecordDTO>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> GetTransactions([FromBody] SendStatementRequestDTO request,  [FromQuery] AuthenticatedUserDTO user)
+        public async Task<IActionResult> GetTransactions([FromBody] StatementRequestDTO request,  [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.GetStatement(user.UserId, request);
             if (!result.IsSuccessful)
@@ -86,8 +93,11 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost("statement")]
         [ProducesResponseType(typeof(IEnumerable<StatementRecordDTO>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> SendStatement([FromBody] SendStatementRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
+        public async Task<IActionResult> SendStatement([FromBody] StatementRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.SendStatement(user.UserId, request);
             if (!result.IsSuccessful)
@@ -105,6 +115,9 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost("exclusion")]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> AddExclusion([FromBody] AccountExclusionRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
@@ -124,6 +137,9 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpDelete("exclusion")]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> RemoveExclusion([FromBody] AccountExclusionRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {

@@ -6,7 +6,7 @@
     <members>
         <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.GetUserAccounts(ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
-            Get all accounts belonging to customer
+            Get all accounts belonging to a customer
             </summary>
             <param name="user"></param>
             <returns></returns>
@@ -19,7 +19,7 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.GetTransactions(ProjectY.Middleware.Shared.DTOs.SendStatementRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.GetTransactions(ProjectY.Middleware.Shared.DTOs.StatementRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Get transaction history with date-range
             </summary>
@@ -27,7 +27,7 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.SendStatement(ProjectY.Middleware.Shared.DTOs.SendStatementRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.SendStatement(ProjectY.Middleware.Shared.DTOs.StatementRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Send transactions history to customer
             </summary>
@@ -63,6 +63,14 @@
             Logout
             </summary>
             <param name="AuthToken"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.BeneficiaryController.AddBeneficiary(ProjectY.Middleware.Shared.DTOs.AddBeneficiaryRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Handles request to add a new beneficiary for a user
+            </summary>
+            <param name="user"></param>
+            <param name="request"></param>
             <returns></returns>
         </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.BeneficiaryController.GetBeneficiaries(ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
@@ -144,6 +152,21 @@
             <param name="user"></param>
             <returns></returns>
         </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.ComplaintController.GetUserAccounts(ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Get all complaints belonging to a customer
+            </summary>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.ComplaintController.GetComplaintsRange(ProjectY.Middleware.Shared.DTOs.DateRangeDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Get all complaints with a date range belonging to a customer
+            </summary>
+            <param name="user"></param>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.ComplaintController.CreateComplaint(ProjectY.Middleware.Shared.DTOs.CreateComplaintRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Creates a complaint
@@ -209,7 +232,7 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.SelfTransfer(ProjectY.Middleware.Shared.DTOs.TransferRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.SelfTransfer(ProjectY.Middleware.Shared.DTOs.SelfTransferDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Perform transfers to self accounts
             </summary>
@@ -217,7 +240,7 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.BeneficiaryTransfer(ProjectY.Middleware.Shared.DTOs.BeneficiaryTransfer,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.BeneficiaryTransfer(ProjectY.Middleware.Shared.DTOs.BeneficiaryTransferRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Handles request to transfer to a beneficiary
             </summary>
@@ -345,6 +368,13 @@
             Complete Device Release
             </summary>
             <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.GetSingleSecretQuestion(ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Get a single secret question 
+            </summary>
             <param name="user"></param>
             <returns></returns>
         </member>

@@ -6,18 +6,60 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+using ProjectY.Middleware.Shared.Models;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
-    public class BeneficiaryService : IBeneficiaryService
+    public class BeneficiaryService : CommonServices, IBeneficiaryService
     {
         private readonly IBeneficiaryDAO _beneficiaryDAO;
         private readonly IMessageProvider _messageProvider;
 
-        public BeneficiaryService(IBeneficiaryDAO beneficiaryDAO, IMessageProvider messageProvider)
+        public BeneficiaryService(IBeneficiaryDAO beneficiaryDAO, IMessageProvider messageProvider, ISecretQuestionDAO secretQuestionDAO,
+                                  ICryptoProvider cryptoProvider, ILogger<BeneficiaryService> logger) :
+                                  base(secretQuestionDAO, messageProvider, logger, cryptoProvider)
         {
             _beneficiaryDAO = beneficiaryDAO;
             _messageProvider = messageProvider;
+        }
+
+        public async Task<BasicResponse> AddBeneficiaryAsync(AddBeneficiaryRequestDTO request, long userId)
+        {
+            var response = new BasicResponse(false);
+            if (!request.IsValid(out var sourceModel))
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+            };
+
+            var validateAnswerResponse = await ValidateAnswer(request.Answer);
+            if (!validateAnswerResponse.IsSuccessful)
+            {
+                return validateAnswerResponse;
+            }
+
+            var beneficiary = new Beneficiary
+            {
+                UserId = userId,
+                AccountId = request.AccountId,
+                AccountName = request.AccountName,
+                BankCode = request.BankCode,
+                BillerId = request.BillerId,
+                BillerName = request.BillerName,
+                ProductCode = request.ProductCode,
+                ProductName = request.ProductName,
+                IsActive = true,
+                Reference = Guid.NewGuid().ToString(),
+                BeneficiaryType = request.BeneficiaryType
+            };
+
+            await _beneficiaryDAO.Add(beneficiary);
+
+            response.IsSuccessful = true;
+            return response;
         }
 
         public async Task<BasicResponse> DeactivateAsync(string reference)

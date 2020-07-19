@@ -2,20 +2,20 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace ProjectY.Middleware.Processors.ComplaintManagement
+namespace ProjectY.Middleware.Shared.DTOs
 {
     public class CreateComplaintBaseRequest
     {
         public string AccountNumber { get; set; }
         public string BankUsed { get; set; }
         public string CardVariant { get; set; }
-        public string CategoryName { get; set; }
+        public CategoryNameEnum CategoryName { get; set; }
         public string Channel { get; set; }
         public string ChannelName { get; set; }
-        public string ComplaintType { get; set; }
+        public ComplaintTypeEnum ComplaintType { get; set; }
         public string Currency { get; set; }
         public string Description { get; set; }
-        public string EChannelMedium { get; set; }
+        public EChannelMediumEnum EChannelMedium { get; set; }
         public string FirstBankBranchCode { get; set; }
         public string FirstBankBranchName { get; set; }
         public string FirstMobileNumber { get; set; }
@@ -30,7 +30,7 @@ namespace ProjectY.Middleware.Processors.ComplaintManagement
         public string RecipientBank { get; set; }
         public string ReferenceID { get; set; }
         public string RequestedClosureDate { get; set; }
-        public string RequestedService { get; set; }
+        public RequestedServiceEnum RequestedService { get; set; }
         public string SmartCardNumber { get; set; }
         public string SourceEmail { get; set; }
         public string SourceMobile { get; set; }

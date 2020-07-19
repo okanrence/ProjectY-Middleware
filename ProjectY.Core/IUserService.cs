@@ -23,5 +23,6 @@ namespace ProjectY.Middleware.Core
         Task<BasicResponse> CompleteDeviceActivationAsync(CompleteDeviceActivationRequestDTO request);
         Task<PayloadResponse<InitiateDeviceReleaseResponseDTO>> InitiateDeviceReleaseAsync(InitiateDeviceReleaseRequestDTO request, AuthenticatedUserDTO user);
         Task<BasicResponse> CompleteDeviceReleaseAsync(CompleteDeviceReleaseRequestDTO request, AuthenticatedUserDTO user);
+        Task<PayloadResponse<QuestionDTO>> GetSingleSecretQuestionAsync(long userId);
     }
 }
