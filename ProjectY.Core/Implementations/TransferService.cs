@@ -197,7 +197,7 @@ namespace ProjectY.Middleware.Core.Implementations
             }
         }
 
-        public async Task<BasicResponse> ProcessLocalTransfer(TransferRequestDTO request, string serveReference)
+        public async Task<BasicResponse> ProcessLocalTransfer(BaseTransferRequestDTO request, string serveReference)
         {
             var tranferRequest = new LocalTransferDTO
             {
@@ -211,7 +211,7 @@ namespace ProjectY.Middleware.Core.Implementations
         }
 
 
-        public async Task<BasicResponse> ProcessExternalTransfer(TransferRequestDTO request, string cif, string serverReference)
+        public async Task<BasicResponse> ProcessExternalTransfer(BaseTransferRequestDTO request, string cif, string serverReference)
         {
             var sourceAccountDetailsResponse = await _bankProcessor.GetAccountAsync(request.SourceAccountId);
 
@@ -240,7 +240,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
 
 
-        private async Task SaveBeneficiary(TransferRequestDTO request, long userId)
+        private async Task SaveBeneficiary(BaseTransferRequestDTO request, long userId)
         {
 
             var beneficiary = new Beneficiary

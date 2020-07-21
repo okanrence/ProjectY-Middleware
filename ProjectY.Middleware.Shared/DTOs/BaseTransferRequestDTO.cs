@@ -149,11 +149,6 @@ namespace ProjectY.Middleware.Shared.DTOs
     {
         once = 1, weekly, monthly
     }
-
-    public enum DayOfWeek
-    {
-        Sunday = 0, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday
-    }
     public enum MonthOfYear
     {
         January = 1, February, March, April, May, June, July, August, September, October, November, December
