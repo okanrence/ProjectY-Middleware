@@ -12,9 +12,9 @@ namespace ProjectY.Middleware.Shared.Models
         public JobType JobType { get; set; }
         public JobStatus Status { get; set; }
         public string ErrorMessage { get; set; }
-        public DayOfWeek PreferredDayOfTheWeek { get; set; }
-        public int PreferredDayOfTheMonth { get; set; }
-        public DateTime? PreferredExecutionDate { get; set; }
+        public DayOfWeek? PreferredDayOfTheWeek { get; set; }
+        public int? PreferredDayOfTheMonth { get; set; }
+        public DateTime? NextExecutionDate { get; set; }
         public string CheckSum { get; set; }
         public string CheckSumSalt { get; set; }
         public DateTime? DateUpdated { get; set; }
@@ -28,7 +28,6 @@ namespace ProjectY.Middleware.Shared.Models
     }
     public enum JobType
     {
-        MultipleTransfer = 1, 
         ScheduledTransfer, 
         BillsPayment
     }

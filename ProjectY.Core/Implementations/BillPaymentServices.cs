@@ -14,6 +14,7 @@ using System.Threading.Tasks;
 using ProjectY.Middleware.Shared;
 using static ProjectY.Middleware.Shared.ApplicationConstants;
 using ProjectY.Middleware.Shared.Services;
+using Hangfire;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -96,18 +97,18 @@ namespace ProjectY.Middleware.Core.Implementations
                 return response;
             }
 
-            var localCategories = await _billerCategoryDAO.GetAll();
+            //var localCategories = await _billerCategoryDAO.GetAll();
 
-            if (localCategories.Any())
-            {
-                var payload = localCategories.Select(x => new CategoryDTO() { Id = x.BillerCategoryId, Description = x.Description, Name = x.Name }).ToList();
+            //if (localCategories.Any())
+            //{
+            //    var payload = localCategories.Select(x => new CategoryDTO() { Id = x.BillerCategoryId, Description = x.Description, Name = x.Name }).ToList();
 
-                await _cacheProvider.Set(CacheKeys.CATEGORIES, payload);
+            //    await _cacheProvider.Set(CacheKeys.CATEGORIES, payload);
 
-                response.IsSuccessful = true;
-                response.SetPayload(payload);
-                return response;
-            }
+            //    response.IsSuccessful = true;
+            //    response.SetPayload(payload);
+            //    return response;
+            //}
 
             var serviceResponse = await _billPaymentsProcessor.GetBillerCategories();
             if (!serviceResponse.IsSuccessful)
@@ -146,40 +147,48 @@ namespace ProjectY.Middleware.Core.Implementations
                 return response;
             }
 
-            await CacheAllBillers();
+            BackgroundJob.Enqueue(() => CacheAllBillers());
 
-            var localBillers = await _billerDAO.FindByCategory(categoryId);
+            var newBillersResponse = await _billPaymentsProcessor.GetBillers(categoryId);
 
-            if (!localBillers.Any())
+            if (!newBillersResponse.IsSuccessful)
             {
-                var newBillersResponse = await _billPaymentsProcessor.GetBillers(categoryId);
-
-                if (!newBillersResponse.IsSuccessful)
-                {
-                    return ErrorResponse.Create<PayloadResponse<IEnumerable<BillerDTO>>>(FaultMode.REQUESTED_ENTITY_NOT_FOUND, newBillersResponse.Error.ErrorCode, _messageProvider.GetMessage(newBillersResponse.Error.ErrorCode));
-                }
-
-
-                var newBillers = newBillersResponse.GetPayload()?.FirstOrDefault().Billers;
-                response.SetPayload(newBillers);
-                response.IsSuccessful = true;
-                return response;
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<BillerDTO>>>(FaultMode.REQUESTED_ENTITY_NOT_FOUND, newBillersResponse.Error.ErrorCode, _messageProvider.GetMessage(newBillersResponse.Error.ErrorCode));
             }
 
-            var payload = localBillers.Select(x => new BillerDTO() { Id = x.BillerId, CurrencySymbol = x.CurrencySymbol, CustomerField1 = x.CustomerField1, CustomerField2 = x.CustomerField2, CustomSectionUrl = x.CustomSectionUrl, LogoUrl = x.LogoUrl, Narration = x.Narration, CurrencyCode = x.CurrencyCode, Name = x.Name, ShortName = x.ShortName, SupportEmail = x.SupportEmail, Surcharge = x.Surcharge }).ToList();
+            //Not sure we really need this.
+            //var localBillers = await _billerDAO.FindByCategory(categoryId);
 
+            //if (!localBillers.Any())
+            //{
+            //    var newBillersResponse = await _billPaymentsProcessor.GetBillers(categoryId);
+
+            //    if (!newBillersResponse.IsSuccessful)
+            //    {
+            //        return ErrorResponse.Create<PayloadResponse<IEnumerable<BillerDTO>>>(FaultMode.REQUESTED_ENTITY_NOT_FOUND, newBillersResponse.Error.ErrorCode, _messageProvider.GetMessage(newBillersResponse.Error.ErrorCode));
+            //    }
+
+
+            //    var newBillers = newBillersResponse.GetPayload()?.FirstOrDefault().Billers;
+            //    response.SetPayload(newBillers);
+            //    response.IsSuccessful = true;
+            //    return response;
+            //}
+
+            //var payload = localBillers.Select(x => new BillerDTO() { Id = x.BillerId, CurrencySymbol = x.CurrencySymbol, CustomerField1 = x.CustomerField1, CustomerField2 = x.CustomerField2, CustomSectionUrl = x.CustomSectionUrl, LogoUrl = x.LogoUrl, Narration = x.Narration, CurrencyCode = x.CurrencyCode, Name = x.Name, ShortName = x.ShortName, SupportEmail = x.SupportEmail, Surcharge = x.Surcharge }).ToList();
+            var payload = newBillersResponse.GetPayload()?.FirstOrDefault().Billers;
             response.SetPayload(payload);
             response.IsSuccessful = true;
             return response;
         }
 
-        private async Task CacheAllBillers()
+        public async Task CacheAllBillers()
         {
             var newBillers = await _billPaymentsProcessor.GetBillers();
             if (newBillers.IsSuccessful)
             {
                 var payload = newBillers.GetPayload()?.ToList();
-                _logger.LogInformation($"payuload => {payload}");
+                _logger.LogInformation($"payload => {payload}");
                 await _cacheProvider.Set(CacheKeys.BILLERS, payload);
             }
         }
@@ -436,19 +445,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
         }
 
-        private async Task<bool> ShouldUpdate()
-        {
-            var shouldUpdate = false;
-            var revisionResponse = await _billPaymentsProcessor.GetBillerRevision();
-            var currentRevision = revisionResponse.GetPayload();
-            var localRevision = await _billerRevisionDAO.GetRecent();
-            if (!Equals(currentRevision, localRevision))
-            {
-                shouldUpdate = true;
-                await _billerRevisionDAO.Add(new BillerRevision { Revision = currentRevision });
-            };
-            return shouldUpdate;
-        }
+       
 
         public Task RefreshLocalCache()
         {

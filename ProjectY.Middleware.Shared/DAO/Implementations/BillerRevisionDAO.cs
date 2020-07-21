@@ -28,7 +28,7 @@ namespace ProjectY.Middleware.Shared.DAO
 
         public async Task<BillerRevision> GetRecent()
         {
-            return await _dbConnection.QueryFirstOrDefaultAsync<BillerRevision>("Select Top 1 (*) from [dbo].[BillersRevisions] order by DateCreated desc");
+            return await _dbConnection.QueryFirstOrDefaultAsync<BillerRevision>("Select Top (1) * from [dbo].[BillerRevisions] order by DateCreated desc");
         }
     }
 

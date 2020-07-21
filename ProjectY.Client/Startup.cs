@@ -29,6 +29,8 @@ using ProjectY.Middleware.Shared;
 using ProjectY.Middleware.Shared.Services;
 using ProjectY.Middleware.Processors.FIP;
 using ProjectY.Middleware.Processors.EmailSender;
+using Hangfire;
+using Hangfire.SqlServer;
 
 namespace ProjectY.Client
 {
@@ -120,6 +122,7 @@ namespace ProjectY.Client
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");
             services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));
+
             services.Configure<SystemSettings>(opt => Configuration.GetSection("SystemSettings").Bind(opt));
             services.Configure<BVNProviderSettings>(opt => Configuration.GetSection("BVNProviderSettings").Bind(opt));
             services.Configure<PostBridgeSettings>(opt => Configuration.GetSection("PostBridgeSettings").Bind(opt));
@@ -169,7 +172,23 @@ namespace ProjectY.Client
                     }
                 };
             });
-            
+
+            services.AddHangfire(configuration => configuration
+             .SetDataCompatibilityLevel(CompatibilityLevel.Version_170)
+             .UseSimpleAssemblyNameTypeSerializer()
+             .UseRecommendedSerializerSettings()
+             .UseSqlServerStorage(Configuration.GetConnectionString("ApplicationConnection"), new SqlServerStorageOptions
+             {
+                 CommandBatchMaxTimeout = TimeSpan.FromMinutes(5),
+                 SlidingInvisibilityTimeout = TimeSpan.FromMinutes(5),
+                 QueuePollInterval = TimeSpan.Zero,
+                 UseRecommendedIsolationLevel = true,
+                 UsePageLocksOnDequeue = true,
+                 DisableGlobalLocks = true
+             }));
+
+            services.AddHangfireServer();
+
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo { Title = "Project Y APIs", Version = "v1" });
@@ -212,6 +231,10 @@ namespace ProjectY.Client
                 c.SwaggerEndpoint($"{swaggerJsonBasePath}/swagger/v1/swagger.json", "Project Y APIs");
             });
 
+            app.UseHangfireDashboard("/BackgroundWorker");
+
         }
+
+       
     }
 }

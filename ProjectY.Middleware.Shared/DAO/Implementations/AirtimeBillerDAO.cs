@@ -16,12 +16,6 @@ namespace ProjectY.Middleware.Shared.DAO
 
         }
       
-        public async Task<IEnumerable<Biller>> FindByCategory(string categoryId)
-        {
-            return await _dbConnection.QueryAsync<Biller>("Select * from [dbo].[Billers] where CategoryId = @CategoryId",
-                                                                   new Biller { CategoryId = categoryId });
-        }
-
         public async Task<IEnumerable<AirtimeBiller>> GetAll()
         {
             return await _dbConnection.QueryAsync<AirtimeBiller>("Select * from [dbo].[AirtimeBillers]");

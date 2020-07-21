@@ -13,6 +13,7 @@ using ProjectY.Middleware.Processors;
 using ProjectY.Middleware.Shared;
 using static ProjectY.Middleware.Shared.ApplicationConstants;
 using ProjectY.Middleware.Shared.Services;
+using Hangfire;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -47,6 +48,10 @@ namespace ProjectY.Middleware.Core.Implementations
             _cacheProvider = cacheProvider;
             _settings = options.Value;
         }
+
+
+
+
 
         public async Task<PayloadResponse<TransferResponseDTO>> TransferAsync(AuthenticatedTransfer request, long userId)
         {
@@ -115,7 +120,7 @@ namespace ProjectY.Middleware.Core.Implementations
             }
             else
             {
-                transferResponse = await ProcessExternalTransfer(request, transfer.ServerReference);
+                transferResponse = await ProcessExternalTransfer(request, user.Cif, transfer.ServerReference);
             }
 
             if (!transferResponse.IsSuccessful)
@@ -149,51 +154,10 @@ namespace ProjectY.Middleware.Core.Implementations
 
             return response;
 
-            async Task<BasicResponse> ProcessLocalTransfer(AuthenticatedTransfer request, string serveReference)
-            {
-                var tranferRequest = new LocalTransferDTO
-                {
-                    Amount = request.Amount,
-                    SourceAccountId = request.SourceAccountId,
-                    DestinationAccountId = request.DestinationAccountId,
-                    Narration = request.Narration
-                };
-                var transferResponse = await _bankProcessor.TransferAsync(tranferRequest, serveReference);
-                return transferResponse;
-            }
-
-            async Task<BasicResponse> ProcessExternalTransfer(AuthenticatedTransfer request, string serverReference)
-            {
-                var sourceAccountDetailsResponse = await _bankProcessor.GetAccountAsync(request.SourceAccountId);
-
-                if (!sourceAccountDetailsResponse.IsSuccessful)
-                {
-                    return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, sourceAccountDetailsResponse.Error.ErrorCode, _messageProvider.GetMessage(sourceAccountDetailsResponse.Error.ErrorCode));
-                }
-                var sourceAccountDetails = sourceAccountDetailsResponse.GetPayload();
-                var tranferRequest = new ExternalTransferDTO
-                {
-                    Amount = request.Amount,
-                    SourceAccountNumber = request.SourceAccountId,
-                    SourceAccountCif = user.Cif,
-                    SourceAccountName = sourceAccountDetails.Name,
-                    Reference = serverReference,
-                    SourceAccountSolId = sourceAccountDetails.SolId,
-                    BeneficiaryAccountNumber = request.DestinationAccountId,
-                    BeneficiaryBankCode = request.DestinationBankCode,
-                    BeneficiaryName = request.DestinationAccountName,
-                    Narration = request.Narration
-                };
-
-                var transferResponse = await _fipServiceProvider.TransferAsync(tranferRequest);
-                return transferResponse;
-            }
-
             async Task CreateTransferSchedule(AuthenticatedTransfer request)
             {
                 var transferData = Util.SerializeAsJson(request);
-                var hashData = new StringBuilder(transferData);
-                hashData.Append($":{userId}");
+                var hashData = new StringBuilder(transferData).Append($":{userId}");
 
                 var salt = await _cryptoProvider.GenerateSaltAsync();
                 var hashedData = await _cryptoProvider.GenerateHashAsync(hashData.ToString(), salt);
@@ -203,11 +167,11 @@ namespace ProjectY.Middleware.Core.Implementations
                     UserId = userId,
                     Data = transferData,
                     Frequency = request.PaymentFrequency,
-                    JobType =  JobType.ScheduledTransfer,
+                    JobType = JobType.ScheduledTransfer,
                     Status = JobStatus.Active,
                     PreferredDayOfTheWeek = request.DayOfTheWeek,
                     PreferredDayOfTheMonth = request.DayOfTheMonth,
-                    PreferredExecutionDate = request.OneTimePaymentDate,
+                    NextExecutionDate = request.OneTimePaymentDate,
                     CheckSum = hashedData,
                     CheckSumSalt = salt
                 };
@@ -233,7 +197,50 @@ namespace ProjectY.Middleware.Core.Implementations
             }
         }
 
-        private async Task SaveBeneficiary(AuthenticatedTransfer request, long userId)
+        public async Task<BasicResponse> ProcessLocalTransfer(TransferRequestDTO request, string serveReference)
+        {
+            var tranferRequest = new LocalTransferDTO
+            {
+                Amount = request.Amount,
+                SourceAccountId = request.SourceAccountId,
+                DestinationAccountId = request.DestinationAccountId,
+                Narration = request.Narration
+            };
+            var transferResponse = await _bankProcessor.TransferAsync(tranferRequest, serveReference);
+            return transferResponse;
+        }
+
+
+        public async Task<BasicResponse> ProcessExternalTransfer(TransferRequestDTO request, string cif, string serverReference)
+        {
+            var sourceAccountDetailsResponse = await _bankProcessor.GetAccountAsync(request.SourceAccountId);
+
+            if (!sourceAccountDetailsResponse.IsSuccessful)
+            {
+                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, sourceAccountDetailsResponse.Error.ErrorCode, _messageProvider.GetMessage(sourceAccountDetailsResponse.Error.ErrorCode));
+            }
+            var sourceAccountDetails = sourceAccountDetailsResponse.GetPayload();
+            var tranferRequest = new ExternalTransferDTO
+            {
+                Amount = request.Amount,
+                SourceAccountNumber = request.SourceAccountId,
+                SourceAccountCif = cif,
+                SourceAccountName = sourceAccountDetails.Name,
+                Reference = serverReference,
+                SourceAccountSolId = sourceAccountDetails.SolId,
+                BeneficiaryAccountNumber = request.DestinationAccountId,
+                BeneficiaryBankCode = request.DestinationBankCode,
+                BeneficiaryName = request.DestinationAccountName,
+                Narration = request.Narration
+            };
+
+            var transferResponse = await _fipServiceProvider.TransferAsync(tranferRequest);
+            return transferResponse;
+        }
+
+
+
+        private async Task SaveBeneficiary(TransferRequestDTO request, long userId)
         {
 
             var beneficiary = new Beneficiary
@@ -243,7 +250,8 @@ namespace ProjectY.Middleware.Core.Implementations
                 AccountName = request.DestinationAccountName,
                 BankCode = request.DestinationBankCode,
                 IsActive = true,
-                Reference = Guid.NewGuid().ToString()
+                Reference = Guid.NewGuid().ToString(),
+                BeneficiaryType = BeneficiaryType.Transfers
             };
 
             await _beneficiaryDAO.Add(beneficiary);
@@ -388,38 +396,70 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            //var transfers = request.Transfers.Select(x => new Transfer() { Amount = x.Amount, ClientReference = x.ClientReference, DestinationAccountNumber = x.DestinationAccountId, DestinationBankCode = x.DestinationBankCode, Narration = x.Narration, SourceAccountNumber = x.SourceAccountId, TransferStatus = TransferStatus.Pending, TransferType = x.DestinationBankCode == _settings.FbnBankCode ? TransferType.IntraBankTransfer : TransferType.InterBankTransfer, UserId = userId, IsMultiple = true, TransferMode = TransferMode.Instant });
+            var transferRequests = request.Transfers.Select(x => new MultipleTransferDTO() { Amount = x.Amount, ClientReference = x.ClientReference, Narration = x.Narration, DestinationAccountId = x.DestinationAccountId, DestinationAccountName = x.DestinationAccountName, DestinationBankCode = x.DestinationBankCode, SourceAccountId = x.SourceAccountId, SaveBeneficiary = x.SaveBeneficiary }).ToList();
 
-            //await _transferDAO.AddMany(transfers);
+            transferRequests.ForEach(x => BackgroundJob.Enqueue(() => MultipleTransferAsync(x, userId, user.Cif)));
 
-            var transferRequest = request.Transfers.Select(x => new TransferRequestDTO() { Amount = x.Amount, ClientReference = x.ClientReference, Narration = x.Narration, DestinationAccountId = x.DestinationAccountId, DestinationAccountName = x.DestinationAccountName, DestinationBankCode = x.DestinationBankCode, SourceAccountId = x.SourceAccountId });
-
-            var transactionData = Util.SerializeAsJson(transferRequest);
-            var hashData = new StringBuilder(transactionData);
-            hashData.Append($":{userId}");
-
-            var salt = await _cryptoProvider.GenerateSaltAsync();
-            var hashedData = await _cryptoProvider.GenerateHashAsync(hashData.ToString(), salt);
-            var newJob = new Job()
-            {
-                Data = transactionData,
-                Frequency = JobFrequency.OneOff,
-                PreferredExecutionDate = DateTime.Now,
-                JobType = JobType.MultipleTransfer,
-                UserId = userId,
-                Status = JobStatus.Active,
-                CheckSumSalt = salt,
-                CheckSum = hashedData
-            };
-
-            await _jobDAO.Add(newJob);
-
-            var message = new MultipleTransferResponseDTO { Message = "Transfers In Progress..." };
-            response.SetPayload(message);
+            var payload = new MultipleTransferResponseDTO { Message = "Transfers In Progress..." };
+            response.SetPayload(payload);
             response.IsSuccessful = true;
             return response;
         }
 
+        public async Task MultipleTransferAsync(MultipleTransferDTO request, long userId, string cif)
+        {
+            try
+            {
+                var isIntraBank = request.DestinationBankCode == _settings.FbnBankCode;
+
+                var transfer = new Transfer
+                {
+                    UserId = userId,
+                    SourceAccountNumber = request.SourceAccountId,
+                    DestinationAccountNumber = request.DestinationAccountId,
+                    DestinationBankCode = request.DestinationBankCode,
+                    Amount = request.Amount,
+                    Narration = request.Narration,
+                    ClientReference = request.ClientReference,
+                    TransferStatus = TransferStatus.Started,
+                    TransferType = isIntraBank ? TransferType.IntraBankTransfer : TransferType.InterBankTransfer,
+                    ServerReference = GenerateServerReference(),
+                    TransferMode = TransferMode.Instant
+                };
+                transfer.Id = await _transferDAO.Add(transfer);
+
+                BasicResponse transferResponse;
+                if (isIntraBank)
+                {
+                    transferResponse = await ProcessLocalTransfer(request, transfer.ServerReference);
+                }
+                else
+                {
+                    transferResponse = await ProcessExternalTransfer(request, cif, transfer.ServerReference);
+                }
+
+                if (!transferResponse.IsSuccessful)
+                {
+                    transfer.TransferStatus = TransferStatus.Failed;
+                    transfer.ErrorCode = transferResponse.Error.ErrorCode;
+                    await _transferDAO.Update(transfer);
+                    return;
+
+                }
+
+                transfer.TransferStatus = TransferStatus.Successful;
+                await _transferDAO.Update(transfer);
+
+                if (request.SaveBeneficiary)
+                {
+                    await SaveBeneficiary(request, userId);
+                }
+            }
+            catch (Exception e)
+            {
+                _logger.LogError("Error At MultipleTransferAsync", e);
+            }
+        }
         public async Task<PayloadResponse<NameEnquiryResponseDTO>> GetAccountNameAsync(string accountNumber, string bankCode)
         {
             if (string.IsNullOrEmpty(accountNumber) || string.IsNullOrEmpty(bankCode))
@@ -459,7 +499,6 @@ namespace ProjectY.Middleware.Core.Implementations
                 await _cacheProvider.Set(CacheKeys.OTHERBANKS, banks);
             }
 
-
             var response = new PayloadResponse<IEnumerable<OtherBankDTO>>(false);
 
             if (!banks.Any())
@@ -472,9 +511,7 @@ namespace ProjectY.Middleware.Core.Implementations
             response.SetPayload(banks);
 
             return response;
-
         }
-
 
     }
 }

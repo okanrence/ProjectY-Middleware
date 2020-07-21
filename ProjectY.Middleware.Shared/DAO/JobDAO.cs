@@ -27,7 +27,7 @@ namespace ProjectY.Middleware.Shared.DAO
                                   ErrorMessage,
                                   PreferredDayOfTheWeek,
                                   PreferredDayOfTheMonth,
-                                  PreferredExecutionDate,
+                                  NextExecutionDate,
                                   CheckSum, 
                                   CheckSumSalt,
                                   DateCreated)
@@ -41,7 +41,7 @@ namespace ProjectY.Middleware.Shared.DAO
                                   @ErrorMessage,
                                   @PreferredDayOfTheWeek,
                                   @PreferredDayOfTheMonth,
-                                  @PreferredExecutionDate,
+                                  @NextExecutionDate,
                                   @CheckSum, 
                                   @CheckSumSalt,
                                   @DateCreated
@@ -67,6 +67,7 @@ namespace ProjectY.Middleware.Shared.DAO
                 tempParams.Add("@Status", u.Status, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@ErrorMessage", u.ErrorMessage, DbType.Int32, ParameterDirection.Input);
                 tempParams.Add("@DateUpdated", u.DateUpdated, DbType.String, ParameterDirection.Input);
+                tempParams.Add("@Id", u.Id, DbType.String, ParameterDirection.Input);
                 return tempParams;
             });
             var token = base.UnitOfWorkSession?.GetDbTransaction();
