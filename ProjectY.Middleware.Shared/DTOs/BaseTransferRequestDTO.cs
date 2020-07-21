@@ -6,7 +6,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Shared.DTOs
 {
-    public class TransferRequestDTO
+    public class BaseTransferRequestDTO
     {
         public string SourceAccountId { get; set; }
         public string DestinationAccountId { get; set; }
@@ -79,11 +79,11 @@ namespace ProjectY.Middleware.Shared.DTOs
                 problemSource = "destination";
                 return false;
             }
-            if (IsScheduled) 
+            if (IsScheduled)
             {
                 if (!Enum.IsDefined(typeof(JobFrequency), PaymentFrequency))
                 {
-                    problemSource = "Payment frequency out of range";
+                    problemSource = "Payment frequency supplied is not defiend";
                     return false;
                 }
                 if (string.IsNullOrEmpty(PaymentName))
@@ -103,7 +103,7 @@ namespace ProjectY.Middleware.Shared.DTOs
                 {
                     if (StartDate.Value < DateTime.Now.Date)
                     {
-                        problemSource = "Past start date supplied";
+                        problemSource = "Past Start date supplied";
                         return false;
                     }
                     if (EndDate.Value < StartDate.Value.AddDays(7))
@@ -113,7 +113,7 @@ namespace ProjectY.Middleware.Shared.DTOs
                     }
                     if (!Enum.IsDefined(typeof(DayOfWeek), DayOfTheWeek))
                     {
-                        problemSource = "Day of the week out of range";
+                        problemSource = "Day of the week supplied is not defiend";
                         return false;
                     }
                 }
@@ -121,12 +121,12 @@ namespace ProjectY.Middleware.Shared.DTOs
                 {
                     if (!Enum.IsDefined(typeof(MonthOfYear), StartMonth) || !Enum.IsDefined(typeof(MonthOfYear), EndMonth))
                     {
-                        problemSource = "Start or End Month out of range";
+                        problemSource = "Start or End Month supplied is not defiend";
                         return false;
                     }
                     if (StartMonth < DateTime.Now.Date.Month)
                     {
-                        problemSource = "Past start month supplied";
+                        problemSource = "Past Start month supplied";
                         return false;
                     }
                     if (EndMonth <= StartMonth)
@@ -134,7 +134,7 @@ namespace ProjectY.Middleware.Shared.DTOs
                         problemSource = "End month must be greater than start month";
                         return false;
                     }
-                    if (DayOfTheMonth < 1 || DayOfTheMonth >30)
+                    if (DayOfTheMonth < 1 || DayOfTheMonth > 30)
                     {
                         problemSource = "Day of month out of range";
                         return false;
@@ -145,14 +145,18 @@ namespace ProjectY.Middleware.Shared.DTOs
         }
     }
 
-    public enum PaymentFrequency
+    public enum PaymentFrequencyEnum
     {
         once = 1, weekly, monthly
     }
 
-  
+    public enum DayOfWeek
+    {
+        Sunday = 0, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday
+    }
     public enum MonthOfYear
     {
         January = 1, February, March, April, May, June, July, August, September, October, November, December
     }
 }
+

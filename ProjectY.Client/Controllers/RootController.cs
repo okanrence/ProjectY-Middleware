@@ -1,43 +1,24 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ProjectY.Middleware.Shared.DTOs;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net;
-using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Client.Controllers
 {
-        [ApiController]
+    [ApiController]
     public class RootController : ControllerBase
     {
         protected IActionResult CreateResponse(ErrorResponse error, FaultMode category)
         {
-            int code;
-            switch (category)
+            var code = category switch 
             {
-                case FaultMode.UNAUTHORIZED:
-                    code = (int)HttpStatusCode.Unauthorized;
-                    break;
-                case FaultMode.CLIENT_INVALID_ARGUMENT:
-                    code = (int)HttpStatusCode.BadRequest;
-                    break;
-                case FaultMode.INVALID_OBJECT_STATE:
-                    code = (int)HttpStatusCode.Conflict;
-                    break;
-                case FaultMode.GATEWAY_ERROR:
-                    code = (int)HttpStatusCode.BadGateway;
-                    break;
-                case FaultMode.REQUESTED_ENTITY_NOT_FOUND:
-                    code = (int)HttpStatusCode.NotFound;
-                    break;
-                case FaultMode.LIMIT_EXCEEDED:
-                    code = Microsoft.AspNetCore.Http.StatusCodes.Status429TooManyRequests;
-                    break;
-                default:
-                    code = (int)HttpStatusCode.InternalServerError;
-                    break;
-            }
+                FaultMode.UNAUTHORIZED => (int)HttpStatusCode.Unauthorized,
+                FaultMode.CLIENT_INVALID_ARGUMENT => (int)HttpStatusCode.BadRequest,
+                FaultMode.INVALID_OBJECT_STATE => (int)HttpStatusCode.Conflict,
+                FaultMode.GATEWAY_ERROR => (int)HttpStatusCode.BadGateway,
+                FaultMode.REQUESTED_ENTITY_NOT_FOUND => (int)HttpStatusCode.NotFound,
+                FaultMode.LIMIT_EXCEEDED => Microsoft.AspNetCore.Http.StatusCodes.Status429TooManyRequests,
+                _ => (int)HttpStatusCode.InternalServerError,
+            };
             return new ObjectResult(error)
             {
                 StatusCode = code

@@ -5,7 +5,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Shared.DTOs
 {
-    public class BeneficiaryTransfer
+    public class BeneficiaryTransferRequestDTO
     {
         public string SourceAccountNumber { get; set; }
         public string BeneficiaryReference { get; set; }
@@ -37,11 +37,11 @@ namespace ProjectY.Middleware.Shared.DTOs
                 problemSource = "Narration";
                 return false;
             }
-            if (Narration.Any(c => char.IsPunctuation(c)) || Narration.Any(c => char.IsSymbol(c)))
-            {
-                problemSource = "Narration: Special characters not allowed";
-                return false;
-            }
+            //if (Narration.Any(c => char.IsPunctuation(c)) || Narration.Any(c => char.IsSymbol(c)))
+            //{
+            //    problemSource = "Narration: Special characters not allowed";
+            //    return false;
+            //}
             if (string.IsNullOrEmpty(ClientReference))
             {
                 problemSource = "Client Reference";

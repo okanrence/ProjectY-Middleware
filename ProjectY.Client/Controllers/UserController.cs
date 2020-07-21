@@ -1,15 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Client.Filters;
 using ProjectY.Middleware.Core;
-using ProjectY.Middleware.Shared.DAO;
 using ProjectY.Middleware.Shared.DTOs;
-using ProjectY.Middleware.Shared.Models;
 
 namespace ProjectY.Middleware.Client.Controllers
 {
@@ -25,6 +20,7 @@ namespace ProjectY.Middleware.Client.Controllers
             _logger = logger;
             _service = customerService;
         }
+
 
 
         /// <summary>
@@ -53,6 +49,8 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPut("pin")]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> ChangePin([FromBody] ChangePinDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
@@ -72,6 +70,8 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPut("password")]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
@@ -90,6 +90,8 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost("password/reset")]
         [ProducesResponseType(typeof(InitiatePasswordResetResponseDTO), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> InitiatePasswordReset(InitiatePasswordResetRequestDTO request)
         {
             var result = await _service.InitiatePasswordResetAsync(request);
@@ -107,6 +109,8 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPut("password/reset")]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> CompletePasswordReset(CompletePasswordResetDTO request)
         {
             var result = await _service.CompletePasswordResetAsync(request);
@@ -123,6 +127,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost("pin/reset")]
         [ProducesResponseType(typeof(InitiatePinResetResponseDTO), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> InitiatePinReset([FromQuery] AuthenticatedUserDTO user)
         {
@@ -142,6 +147,8 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPut("pin/reset")]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> CompletePinReset([FromBody] CompletePinResetDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
@@ -160,7 +167,8 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost("questions/reset")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> InitiateSecretQuestionReset(InitiateSecretQuestionResetRequestDTO request)
         {
             var result = await _service.InitiateSecreteQuestionResetAsync(request);
@@ -178,7 +186,8 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPut("questions/reset")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> CompleteSecretQuestionReset(CompleteSecretQuestionResetRequestDTO request)
         {
             var result = await _service.CompleteSecreteQuestionResetAsync(request);
@@ -195,7 +204,8 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <param name="user"></param>
         /// <returns></returns>
         [HttpGet("devices")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(GetDevicesResponseDTO), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> GetDevices([FromQuery] AuthenticatedUserDTO user)
@@ -214,9 +224,10 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPost("device/activate")]
-        [ProducesResponseType(typeof(InitiatePinResetResponseDTO), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(InitiateDeviceActivationResponseDTO), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> InitiateActivateDevice([FromBody] InitiateDeviceActivationRequestDTO request)
         {
@@ -234,9 +245,10 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPut("device/activate")]
-        [ProducesResponseType(typeof(InitiatePinResetResponseDTO), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> CompleteActivateDevice([FromBody] CompleteDeviceActivationRequestDTO request)
         {
@@ -256,8 +268,9 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost("device/release")]
         [ProducesResponseType(typeof(InitiatePinResetResponseDTO), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> InitiateDeviceRelease([FromBody] InitiateDeviceReleaseRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
@@ -276,10 +289,10 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <param name="user"></param>
         /// <returns></returns>
         [HttpPut("device/release")]
-        [ProducesResponseType(typeof(InitiatePinResetResponseDTO), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
-        [ServiceFilter(typeof(AuthFilter))]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> CompleteDeviceRelease([FromBody] CompleteDeviceReleaseRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.CompleteDeviceReleaseAsync(request, user);
@@ -288,6 +301,25 @@ namespace ProjectY.Middleware.Client.Controllers
                 return CreateResponse(result.Error, result.FaultType);
             }
             return Ok();
+        }
+
+        /// <summary>
+        /// Get a single secret question 
+        /// </summary>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        [HttpGet("question")]
+        [ProducesResponseType(typeof(QuestionDTO), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> GetSingleSecretQuestion([FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.GetSingleSecretQuestionAsync(user.UserId);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
         }
     }
 }

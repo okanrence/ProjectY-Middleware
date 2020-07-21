@@ -258,7 +258,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
         }
 
-        public async Task<PayloadResponse<TransferResponseDTO>> SelfTransferAsync(TransferRequestDTO request, long userId)
+        public async Task<PayloadResponse<TransferResponseDTO>> SelfTransferAsync(SelfTransferDTO request, long userId)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
             var response = new PayloadResponse<TransferResponseDTO>(false);
@@ -325,7 +325,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<TransferResponseDTO>> BeneficiaryTransferAsync(BeneficiaryTransfer request, long userId)
+        public async Task<PayloadResponse<TransferResponseDTO>> BeneficiaryTransferAsync(BeneficiaryTransferRequestDTO request, long userId)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 

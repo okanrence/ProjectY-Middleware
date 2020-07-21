@@ -10,5 +10,6 @@ namespace ProjectY.Middleware.Core
     {
         Task<BasicResponse> DeactivateAsync(string reference);
         Task<PayloadResponse<IEnumerable<BeneficiariesDTO>>> GetBeneficiariesAsync(long userId);
+        Task<BasicResponse> AddBeneficiaryAsync(AddBeneficiaryRequestDTO request, long userId);
     }
 }

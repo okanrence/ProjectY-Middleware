@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Client.Filters;
 using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Shared.DTOs;
@@ -52,7 +49,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [HttpPost("self")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> SelfTransfer([FromBody] TransferRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
+        public async Task<IActionResult> SelfTransfer([FromBody] SelfTransferDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.SelfTransferAsync(request, user.UserId);
             if (!result.IsSuccessful)
@@ -72,7 +69,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> BeneficiaryTransfer([FromBody] BeneficiaryTransfer request, [FromQuery] AuthenticatedUserDTO user)
+        public async Task<IActionResult> BeneficiaryTransfer([FromBody] BeneficiaryTransferRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.BeneficiaryTransferAsync(request, user.UserId);
             if (!result.IsSuccessful)

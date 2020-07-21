@@ -5,7 +5,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Shared.DTOs
 {
-    public class AuthenticatedTransfer : TransferRequestDTO
+    public class AuthenticatedTransfer : SelfTransferDTO
     {
         public bool SaveBeneficiary { get; set; }
         public string Pin { get; set; }

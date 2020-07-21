@@ -56,7 +56,7 @@ namespace ProjectY.Middleware.Tests
         readonly Startup _testStartup;
         readonly long _userWithPinId;
 
-        private static TransferRequestDTO _selfTransfer;
+        private static SelfTransferDTO _selfTransfer;
 
         public SelfTransferTest()
         {

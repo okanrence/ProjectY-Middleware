@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using ProjectY.Middleware.Client.Filters;
@@ -21,14 +18,36 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         /// <summary>
+        /// Handles request to add a new beneficiary for a user
+        /// </summary>
+        /// <param name="user"></param>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> AddBeneficiary([FromBody] AddBeneficiaryRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.AddBeneficiaryAsync(request, user.UserId);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok();
+        }
+
+        /// <summary>
         /// Handles request to get all beneficiaries for a user
         /// </summary>
         /// <param name="user"></param>
         /// <returns></returns>
         [HttpGet("transfers")]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [ServiceFilter(typeof(AuthFilter))]
+        [ServiceFilter(typeof(AuthFilter))]    
         public async Task<IActionResult> GetBeneficiaries([FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.GetBeneficiariesAsync(user.UserId);
@@ -46,6 +65,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPut("deactivate")]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> DeactivateBeneficiary([FromBody] string beneficiaryReference)

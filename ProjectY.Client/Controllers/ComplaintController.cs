@@ -41,6 +41,47 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         /// <summary>
+        /// Get all complaints belonging to a customer
+        /// </summary>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [ProducesResponseType(typeof(IEnumerable<ComplaintDTO>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> GetUserAccounts([FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.GetAllComplaintsAsync(user.UserId);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+        }
+
+        /// <summary>
+        /// Get all complaints with a date range belonging to a customer
+        /// </summary>
+        /// <param name="user"></param>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPost("range")]
+        [ProducesResponseType(typeof(IEnumerable<ComplaintDTO>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> GetComplaintsRange([FromBody] DateRangeDTO request, [FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.GetComplaintsRangeAsync(request, user.UserId);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+        }
+
+        /// <summary>
         /// Creates a complaint
         /// </summary>
         /// <param name="request"></param>
@@ -48,6 +89,8 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost("create")]
         [ProducesResponseType(typeof(CreateComplaintResponseDTO), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> CreateComplaint([FromBody] CreateComplaintRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {

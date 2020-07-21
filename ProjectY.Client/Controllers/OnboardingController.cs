@@ -1,11 +1,8 @@
-using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Core;
-using ProjectY.Middleware.Processors.BVNService;
-using ProjectY.Middleware.Shared.DAO;
 using ProjectY.Middleware.Shared.DTOs;
 
 namespace ProjectY.Middleware.Client.Controllers
