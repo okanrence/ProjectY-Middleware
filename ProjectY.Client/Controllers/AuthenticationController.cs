@@ -1,6 +1,7 @@
 ﻿using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using ProjectY.Middleware.Client.Filters;
 using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Shared.DTOs;
 
@@ -24,6 +25,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost()]
         [ProducesResponseType(typeof(LoginResponseDTO), StatusCodes.Status200OK)]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Login user" })]
         public async Task<IActionResult> Login([FromBody] LoginRequestDTO request)
         {
             var response = await _customerAuthentication.LoginAsync(request);
@@ -41,6 +43,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost]
         [Route("logout")]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Logout user" })]
         public async Task<IActionResult> Logout([FromHeader] string AuthToken)
         {
             await _customerAuthentication.Logout(AuthToken);

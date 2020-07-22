@@ -2,6 +2,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using ProjectY.Middleware.Client.Filters;
 using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Shared.DTOs;
 
@@ -44,6 +45,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPut()]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Complete onboarding" })]
 
         public async Task<IActionResult> CompleteOnboarding([FromBody] CompleteOnboardingDTO request)
         {

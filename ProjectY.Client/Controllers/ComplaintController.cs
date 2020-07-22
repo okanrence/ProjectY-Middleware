@@ -92,6 +92,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ServiceFilter(typeof(AuthFilter))]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Create complaint" })]
         public async Task<IActionResult> CreateComplaint([FromBody] CreateComplaintRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.CreateComplaint(request, user.UserId);
