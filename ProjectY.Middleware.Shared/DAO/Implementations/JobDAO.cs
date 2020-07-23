@@ -20,30 +20,22 @@ namespace ProjectY.Middleware.Shared.DAO
         {
             string query = @" INSERT INTO Jobs
                                  (UserId,
-                                  Data,
-                                  Frequency,
+                                  ScheduleId,
+                                  JobData,
                                   JobType,
                                   Status,
                                   ErrorMessage,
-                                  PreferredDayOfTheWeek,
-                                  PreferredDayOfTheMonth,
                                   NextExecutionDate,
-                                  CheckSum, 
-                                  CheckSumSalt,
                                   DateCreated)
                                 VALUES
                                 ( 
                                   @UserId,
-                                  @Data,
-                                  @Frequency,
+                                  @ScheduleId,
+                                  @JobData,
                                   @JobType,
                                   @Status,
                                   @ErrorMessage,
-                                  @PreferredDayOfTheWeek,
-                                  @PreferredDayOfTheMonth,
                                   @NextExecutionDate,
-                                  @CheckSum, 
-                                  @CheckSumSalt,
                                   @DateCreated
                                 );
                                   SELECT SCOPE_IDENTITY()";
@@ -51,12 +43,27 @@ namespace ProjectY.Middleware.Shared.DAO
             return await _dbConnection.QueryFirstOrDefaultAsync<long>(query, job, UnitOfWorkSession?.GetDbTransaction());
         }
 
+
+
         public async Task<IEnumerable<Job>> GetPendingJobs(JobType jobType, JobStatus jobStatus)
         {
             string query = @"Select * from Jobs
                                 WHERE JobType = @jobType and Status = @jobStatus";
-          return  await _dbConnection.QueryAsync<Job>(query, new { jobType, jobStatus },
-                UnitOfWorkSession?.GetDbTransaction());
+            return await _dbConnection.QueryAsync<Job>(query, new { jobType, jobStatus },
+                  UnitOfWorkSession?.GetDbTransaction());
+        }
+
+        public async Task<IEnumerable<Job>> GetScheduledTransferJobs()
+        {
+            var sql = "Select c.*, d.* from Jobs c, ScheduledPayments d where c.scheduleId = d.id and c.NextExecutionDate = @NextExecutionDate and d.IsActive = 1 order by c.datecreated";
+            return (await _dbConnection.QueryAsync<Job, ScheduledPayment, Job>(sql,
+                (d, c) =>
+                {
+                    d.scheduledPayment = c;
+                    return d;
+                }, new Job { NextExecutionDate = DateTime.Now.Date },
+                splitOn: "ID"
+                )).AsList();
         }
 
         public async Task Update(IEnumerable<Job> jobs)
@@ -86,7 +93,7 @@ namespace ProjectY.Middleware.Shared.DAO
                                  ErrorMessage = @ErrorMessage,
                                  DateUpdated = @DateUpdated
                                 WHERE Id = @Id";
-            await _dbConnection.ExecuteAsync(query, new { job.Id, job.Status, job.ErrorMessage, job.DateUpdated},
+            await _dbConnection.ExecuteAsync(query, new { job.Id, job.Status, job.ErrorMessage, job.DateUpdated },
                 UnitOfWorkSession?.GetDbTransaction());
         }
     }

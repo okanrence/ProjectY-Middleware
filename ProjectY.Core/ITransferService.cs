@@ -14,6 +14,7 @@ namespace ProjectY.Middleware.Core
         Task<PayloadResponse<MultipleTransferResponseDTO>> MultipleTransferAsync(MultipleTransferRequestDTO request, long userId);
         Task<PayloadResponse<NameEnquiryResponseDTO>> GetAccountNameAsync(string accountNumber, string bankCode);
         Task<PayloadResponse<TransferResponseDTO>> BeneficiaryTransferAsync(BeneficiaryTransferRequestDTO request, long userId);
+        Task<PayloadResponse<TransferResponseDTO>> ScheduledTransferAsync(ScheduledTransferRequestDTO request, long userId);
 
     }
 }

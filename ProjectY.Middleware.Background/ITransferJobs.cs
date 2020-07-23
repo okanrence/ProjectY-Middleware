@@ -6,9 +6,9 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Background
 {
-    public interface ITransferProcessor
+    public interface ITransferJobs
     {
-      //  [AutomaticRetry(Attempts = 0)]
+        [AutomaticRetry(Attempts = 0)]
         Task ScheduledTransfers();
     }
 }

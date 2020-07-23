@@ -18,7 +18,6 @@ namespace ProjectY.Middleware.Shared.Models
         public TransferStatus TransferStatus { get; set; }
         public string ErrorCode { get; set; }
         public TransferType TransferType { get; set; }
-        public TransferMode TransferMode { get; set; }
         public bool IsMultiple { get; set; } = false;
     }
 
@@ -37,9 +36,5 @@ namespace ProjectY.Middleware.Shared.Models
         SelfTransfer
     }
 
-    public enum TransferMode
-    {
-        Instant = 1,
-        Scheduled
-    }
+  
 }

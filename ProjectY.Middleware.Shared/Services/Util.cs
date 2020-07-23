@@ -19,6 +19,12 @@ namespace ProjectY.Middleware.Shared.Services
             return regEx.IsMatch(input);
         }
 
+        public static string GenerateServerReference()
+        {
+            return DateTime.Now.Ticks.ToString();
+        }
+
+
         public static string MaskPhoneNumber(string phonenumber)
         {
             if (phonenumber.Length > 3)

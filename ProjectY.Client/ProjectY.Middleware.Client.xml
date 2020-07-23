@@ -240,6 +240,14 @@
             <param name="user"></param>
             <returns></returns>
         </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.ScheduledTransfer(ProjectY.Middleware.Shared.DTOs.ScheduledTransferRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Perform scheduled and recurring transfers
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.BeneficiaryTransfer(ProjectY.Middleware.Shared.DTOs.BeneficiaryTransferRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Handles request to transfer to a beneficiary

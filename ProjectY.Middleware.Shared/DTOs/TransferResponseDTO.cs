@@ -15,6 +15,13 @@ namespace ProjectY.Middleware.Shared.DTOs
         public string Narration { get; set; }
         public string DestinationBank { get; set; }
         public string TransferDate { get; set; }
+        public string TransferStatus { get; set; }
        
+    }
+
+    public enum TransferResponseStatus
+    {
+        Successful,
+        Scheduled
     }
 }

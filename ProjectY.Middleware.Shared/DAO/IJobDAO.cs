@@ -10,6 +10,7 @@ namespace ProjectY.Middleware.Shared.DAO
     {
         Task<long> Add(Job job);
         Task<IEnumerable<Job>> GetPendingJobs(JobType jobType, JobStatus jobStatus);
+        Task<IEnumerable<Job>> GetScheduledTransferJobs();
         Task Update(Job job);
         Task Update(IEnumerable<Job> jobs);
     }

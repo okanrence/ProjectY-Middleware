@@ -48,7 +48,7 @@ namespace ProjectY.Middleware.Background
             services.AddControllers();
 
             // Services
-            services.AddScoped<ITransferProcessor, TransferProcessor>();
+            services.AddScoped<ITransferJobs, TransferJobs>();
             services.AddScoped<IBillPaymentJobs, BillPaymentJobs>();
 
 
@@ -66,6 +66,7 @@ namespace ProjectY.Middleware.Background
             services.AddScoped<IJobDAO, JobDAO>();
             services.AddScoped<IAirtimeBillerDAO, AirtimeBillerDAO>();
             services.AddScoped<ICacheDAO, CacheDAO>();
+            services.AddScoped<IScheduledPaymentDAO, ScheduledPaymentDAO>();
 
             // Utilities
             services.AddScoped<ICryptoProvider, CryptoProvider>();
@@ -194,7 +195,7 @@ namespace ProjectY.Middleware.Background
 
         public void ConfigureJobs(IServiceProvider serviceProvider)
         {
-            var transferProcessor = serviceProvider.GetRequiredService<ITransferProcessor>();
+            var transferProcessor = serviceProvider.GetRequiredService<ITransferJobs>();
             var billPaymentsProcessor = serviceProvider.GetRequiredService<IBillPaymentJobs>();
 
             using (var connection = JobStorage.Current.GetConnection())
@@ -206,6 +207,7 @@ namespace ProjectY.Middleware.Background
             }
 
             RecurringJob.AddOrUpdate("Refresh Billers", () => billPaymentsProcessor.RefreshBillersCache(), "0 0 5 1/1 * ?");
+            RecurringJob.AddOrUpdate("Schduled Transfers", () => transferProcessor.ScheduledTransfers(), "0 */4 * * * ");
         } 
     }
 }

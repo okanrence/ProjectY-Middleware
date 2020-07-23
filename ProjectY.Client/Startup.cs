@@ -77,6 +77,7 @@ namespace ProjectY.Client
             services.AddScoped<IReleasedDeviceDAO, ReleasedDeviceDAO>();
             services.AddScoped<IJobDAO, JobDAO>();
             services.AddScoped<IAirtimeBillerDAO, AirtimeBillerDAO>();
+            services.AddScoped<IScheduledPaymentDAO, ScheduledPaymentDAO>();
 
             // Utilities
             services.AddScoped<ICryptoProvider, CryptoProvider>();

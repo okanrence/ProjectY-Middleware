@@ -60,6 +60,25 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         /// <summary>
+        /// Perform scheduled and recurring transfers
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        [HttpPost("scheduled")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> ScheduledTransfer([FromBody] ScheduledTransferRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.ScheduledTransferAsync(request, user.UserId);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+        }
+
+        /// <summary>
         /// Handles request to transfer to a beneficiary
         /// </summary>
         /// <param name="request"></param>
