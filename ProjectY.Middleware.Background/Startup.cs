@@ -206,8 +206,10 @@ namespace ProjectY.Middleware.Background
                 }
             }
 
+            var hourlyInternal = Configuration["JobsSettings:Transfers:HourlyInterval"];
+
             RecurringJob.AddOrUpdate("Refresh Billers", () => billPaymentsProcessor.RefreshBillersCache(), "0 0 5 1/1 * ?");
-            RecurringJob.AddOrUpdate("Schduled Transfers", () => transferProcessor.ScheduledTransfers(), "0 */4 * * * ");
+            RecurringJob.AddOrUpdate("Schduled Transfers", () => transferProcessor.ScheduledTransfers(), $"0 */{hourlyInternal} * * * ");
         } 
     }
 }

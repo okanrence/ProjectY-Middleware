@@ -1,5 +1,6 @@
 ﻿using Hangfire;
 using Hangfire.States;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Org.BouncyCastle.Math.EC.Rfc7748;
 using Org.BouncyCastle.Ocsp;
@@ -20,6 +21,7 @@ namespace ProjectY.Middleware.Background.Implementations
     public class TransferJobs : ITransferJobs
     {
         private readonly IJobDAO _jobDAO;
+        private readonly ILogger<TransferJobs> _logger;
         private readonly ICryptoProvider _cryptoProvider;
         private readonly IBankingServicesProcessor _bankProcessor;
         private readonly IUserDAO _userDAO;
@@ -29,9 +31,10 @@ namespace ProjectY.Middleware.Background.Implementations
         private readonly IBeneficiaryDAO _beneficiaryDAO;
         private readonly SystemSettings _settings;
 
-        public TransferJobs(IJobDAO jobDAO, ICryptoProvider cryptoProvider, IBankingServicesProcessor bankProcessor, IUserDAO userDAO, IOptions<SystemSettings> settings, IFipProcessor fipProcessor, ITransferDAO transferDAO, IScheduledPaymentDAO scheduledPaymentDAO, IBeneficiaryDAO beneficiaryDAO)
+        public TransferJobs(IJobDAO jobDAO, ILogger<TransferJobs> logger, ICryptoProvider cryptoProvider, IBankingServicesProcessor bankProcessor, IUserDAO userDAO, IOptions<SystemSettings> settings, IFipProcessor fipProcessor, ITransferDAO transferDAO, IScheduledPaymentDAO scheduledPaymentDAO, IBeneficiaryDAO beneficiaryDAO)
         {
             _jobDAO = jobDAO;
+            _logger = logger;
             _cryptoProvider = cryptoProvider;
             _bankProcessor = bankProcessor;
             _userDAO = userDAO;
@@ -139,7 +142,11 @@ namespace ProjectY.Middleware.Background.Implementations
         public async Task ScheduledTransfers()
         {
             var avaiableJobs = (await _jobDAO.GetScheduledTransferJobs()).ToList();
+            if (!avaiableJobs.Any())
+            {
+                return;
 
+            }
             avaiableJobs.ForEach(x => { x.DateUpdated = DateTime.Now; x.Status = JobStatus.InProcess; });
             await _jobDAO.Update(avaiableJobs);
 
@@ -150,7 +157,8 @@ namespace ProjectY.Middleware.Background.Implementations
                 var isValidCheckSum = await _cryptoProvider.AreEqualAsync(hashData, scheduledPayment.CheckSum, scheduledPayment.CheckSumSalt);
                 if (!isValidCheckSum)
                 {
-                    continue; //deal with this later / Save last error in scheduledPayments Table
+                    _logger.LogCritical($"Data integrity check failed : Schedule Payment => {scheduledPayment.Id}");
+                    continue; 
                 }
 
                 var user = await _userDAO.Find(scheduledPayment.UserId);
@@ -158,45 +166,44 @@ namespace ProjectY.Middleware.Background.Implementations
 
                 var transferResponse = await DoTransferAsync(paymentDetails, user);
                 job.DateUpdated = DateTime.Now;
-                if (transferResponse.IsSuccessful)
+
+                if (scheduledPayment.ScheduleFrequency == ScheduleFrequency.OneOff)
                 {
-                    if (scheduledPayment.ScheduleFrequency == ScheduleFrequency.OneOff)
+                    job.Status = JobStatus.Completed;
+                }
+                else if (scheduledPayment.ScheduleFrequency == ScheduleFrequency.Monthly)
+                {
+                    scheduledPayment.CurrentIteration++;
+                    if (scheduledPayment.CurrentIteration == scheduledPayment.MaxIterations)
                     {
                         job.Status = JobStatus.Completed;
-
                     }
-                    else if (scheduledPayment.ScheduleFrequency == ScheduleFrequency.Monthly)
+                    else
                     {
-                        scheduledPayment.CurrentIteration++;
-                        if (scheduledPayment.CurrentIteration == scheduledPayment.MaxIterations)
-                        {
-                            job.Status = JobStatus.Completed;
-                        }
-                        else
-                        {
-                            job.NextExecutionDate = job.NextExecutionDate.Value.AddMonths(1);
-                        }
+                        job.NextExecutionDate = job.NextExecutionDate.Value.AddMonths(1);
+                        job.Status = JobStatus.Active;
                     }
-                    else if (scheduledPayment.ScheduleFrequency == ScheduleFrequency.Weekly)
+                }
+                else if (scheduledPayment.ScheduleFrequency == ScheduleFrequency.Weekly)
+                {
+                    scheduledPayment.CurrentIteration++;
+                    if (scheduledPayment.CurrentIteration == scheduledPayment.MaxIterations)
                     {
-                        scheduledPayment.CurrentIteration++;
-                        if (scheduledPayment.CurrentIteration == scheduledPayment.MaxIterations)
-                        {
-                            job.Status = JobStatus.Completed;
-                        }
-                        else
-                        {
-                            job.NextExecutionDate = job.NextExecutionDate.Value.AddDays(7);
-                        }
+                        job.Status = JobStatus.Completed;
+                    }
+                    else
+                    {
+                        job.NextExecutionDate = job.NextExecutionDate.Value.AddDays(7);
+                        job.Status = JobStatus.Active;
                     }
                 }
 
                 var ticket = _jobDAO.Begin();
-                _jobDAO.Join(ticket);
+                _scheduledPaymentDAO.Join(ticket);
 
                 await _jobDAO.Update(job);
                 await _scheduledPaymentDAO.Update(scheduledPayment);
-
+                ticket.Commit();
             }
         }
     }

@@ -69,6 +69,7 @@ namespace ProjectY.Middleware.Shared.DAO
         {
             string query = @"UPDATE ScheduledPayments
                              SET IsActive = @IsActive,
+                                 CurrentIteration = @CurrentIteration
                                 WHERE Id = @Id";
             await _dbConnection.ExecuteAsync(query, new { ScheduledPayment.Id, ScheduledPayment.IsActive},
                 UnitOfWorkSession?.GetDbTransaction());

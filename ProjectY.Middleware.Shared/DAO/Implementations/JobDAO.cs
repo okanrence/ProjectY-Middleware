@@ -55,7 +55,7 @@ namespace ProjectY.Middleware.Shared.DAO
 
         public async Task<IEnumerable<Job>> GetScheduledTransferJobs()
         {
-            var sql = "Select c.*, d.* from Jobs c, ScheduledPayments d where c.scheduleId = d.id and c.NextExecutionDate = @NextExecutionDate and d.IsActive = 1 order by c.datecreated";
+            var sql = "Select c.*, d.* from Jobs c, ScheduledPayments d where c.scheduleId = d.id and c.NextExecutionDate = @NextExecutionDate and c.status = 1 and d.IsActive = 1 order by c.datecreated";
             return (await _dbConnection.QueryAsync<Job, ScheduledPayment, Job>(sql,
                 (d, c) =>
                 {
