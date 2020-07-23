@@ -14,7 +14,7 @@ namespace ProjectY.Middleware.Core.Implementations
 {
     public class AuthenticationService : IAuthenticationService
     {
-        private readonly IUserDAO _customerDAO;
+        private readonly IUserDAO _userDAO;
         private readonly IMessageProvider _messageProvider;
         private readonly IDeviceDAO _deviceDAO;
         private readonly ICryptoProvider _cryptoProvider;
@@ -27,7 +27,7 @@ namespace ProjectY.Middleware.Core.Implementations
                                       IMessageProvider messageProvider, IDeviceDAO deviceDAO,
                                       ISessionDAO sessionDAO, IOptions<SystemSettings> settingsProvider)
         {
-            _customerDAO = userDAO;
+            _userDAO = userDAO;
             _cryptoProvider = cryptoProvider;
             _messageProvider = messageProvider;
             _deviceDAO = deviceDAO;
@@ -48,7 +48,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            var user = await _customerDAO.FindByUsername(request.Username);
+            var user = await _userDAO.FindByUsername(request.Username);
             if (user == null)
             {
                 return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(
@@ -76,14 +76,14 @@ namespace ProjectY.Middleware.Core.Implementations
             var verifyPassword = await _cryptoProvider.AreEqualAsync(request.Password, user.Password, user.PasswordSalt);
             if (!verifyPassword)
             {
-                user.FailedLoginCount += 1;
+                user.FailedLoginCount++;
 
                 if (user.FailedLoginCount >= _settings.MaximumLoginAttempt)
                 {
                     user.ProfileStatus = ProfileStatus.Locked;
                 }
 
-                await _customerDAO.Update(user);
+                await _userDAO.Update(user);
 
                 return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(
                     FaultMode.CLIENT_INVALID_ARGUMENT,
@@ -122,15 +122,15 @@ namespace ProjectY.Middleware.Core.Implementations
             };
             var lastLoginDate = user.LastLogin;
             user.LastLogin = CustomerSession.DateCreated;
-
+            user.FailedLoginCount = 0;
             var ticket = _sessionDAO.Begin();
-            _customerDAO.Join(ticket);
+            _userDAO.Join(ticket);
 
             //Create a new user session for login....
             await _sessionDAO.Add(CustomerSession);
 
             //Update the last  login for the user to the present login time..
-            await _customerDAO.Update(user);
+            await _userDAO.Update(user);
 
             ticket.Commit();
 
