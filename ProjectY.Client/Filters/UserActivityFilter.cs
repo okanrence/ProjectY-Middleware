@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Shared;
 using ProjectY.Middleware.Shared.DTOs;
+using ProjectY.Middleware.Shared.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,8 +15,6 @@ namespace ProjectY.Middleware.Client.Filters
     {
         private readonly ILogger _logger;
         private readonly IUserActivityService _userActivityService;
-        static readonly string successActivityResult = "Successful";
-        static readonly string failedActivityResult = "Failed";
 
         public string ActivityType { get; set; }
 
@@ -42,12 +41,12 @@ namespace ProjectY.Middleware.Client.Filters
             var result = await next();
             if (result.Result is OkResult || result.Result is OkObjectResult)
             {
-                activityResult = successActivityResult;
+                activityResult = UserActivityResult.Successful.ToString();
             }
             else if (result.Result is ObjectResult objectResult)
             {
                 var x = (ErrorResponse)objectResult.Value;
-                activityResult = failedActivityResult;
+                activityResult = UserActivityResult.Failed.ToString();
                 resultDescription = x.Description;
             }
             _ = _userActivityService.Add(user.UserId, ActivityType, activityResult, resultDescription);

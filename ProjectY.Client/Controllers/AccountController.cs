@@ -97,6 +97,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ServiceFilter(typeof(AuthFilter))]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Requested account statement" })]
         public async Task<IActionResult> SendStatement([FromBody] StatementRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.SendStatement(user.UserId, request);
@@ -119,6 +120,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ServiceFilter(typeof(AuthFilter))]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Created account exclusion" })]
         public async Task<IActionResult> AddExclusion([FromBody] AccountExclusionRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.AddExclusionAsync(request, user.UserId);
@@ -141,6 +143,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ServiceFilter(typeof(AuthFilter))]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Removed accout exclusion" })]
         public async Task<IActionResult> RemoveExclusion([FromBody] AccountExclusionRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.RemoveExclusionAsync(request, user.UserId);

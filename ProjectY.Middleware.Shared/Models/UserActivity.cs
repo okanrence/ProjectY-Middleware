@@ -14,7 +14,7 @@ namespace ProjectY.Middleware.Shared.Models
         public DateTime ActivityDate { get; set; }
     }
 
-    public enum ActionResult
+    public enum UserActivityResult
     {
         Successful = 1,
         Failed

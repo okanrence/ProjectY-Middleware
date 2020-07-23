@@ -22,13 +22,13 @@ namespace ProjectY.Middleware.Shared.DAO.Implementations
                             VALUES 
                           (@UserId,@Activity,@ActivityDate,@ActivityResult,@ResultDescription)";
 
-            await _dbConnection.ExecuteAsync(sql, userActivity);
+            await _dbConnection.ExecuteAsync(sql, userActivity, UnitOfWorkSession?.GetDbTransaction());
         }
 
         public async Task<IEnumerable<UserActivity>> GetUserActivities(long userId)
         {
-            return await _dbConnection.QueryAsync<UserActivity>("SELECT TOP 5 * FROM UserActivityLogs c WHERE c.UserId = @UserId ORDER BY ActivityDate DESC",
-                                                                          new UserActivity { UserId = userId });
+            var sql = @"SELECT * FROM UserActivityLogs c WHERE c.UserId = @UserId ORDER BY ActivityDate DESC";
+            return await _dbConnection.QueryAsync<UserActivity>(sql, new UserActivity { UserId = userId }, UnitOfWorkSession?.GetDbTransaction());
         }
     }
 }

@@ -169,9 +169,9 @@ namespace ProjectY.Middleware.Core.Implementations
             }
         }
 
-        public async Task Logout(string AuthToken)
+        public async Task Logout(long userId)
         {
-            await _sessionDAO.Delete(AuthToken);
+            await _sessionDAO.DeleteByUserId(userId);
         }
 
         public async Task<PayloadResponse<AuthenticatedUserDTO>> ValidateSessionAsync(string AuthToken)

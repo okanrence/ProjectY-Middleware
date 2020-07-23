@@ -4,7 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Client.Filters;
 using ProjectY.Middleware.Core;
+using ProjectY.Middleware.Shared;
 using ProjectY.Middleware.Shared.DTOs;
+using ProjectY.Middleware.Shared.Models;
 
 namespace ProjectY.Middleware.Client.Controllers
 {
@@ -14,11 +16,13 @@ namespace ProjectY.Middleware.Client.Controllers
     {
         private readonly IOnboardingService _service;
         private readonly ILogger<OnboardingController> _logger;
+        private readonly IUserActivityService _userActivityService;
 
-        public OnboardingController(IOnboardingService service, ILogger<OnboardingController> logger)
+        public OnboardingController(IOnboardingService service, ILogger<OnboardingController> logger, IUserActivityService userActivityService)
         {
             _service = service;
             _logger = logger;
+            _userActivityService = userActivityService;
         }
 
         /// <summary>
@@ -28,10 +32,15 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost()]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Initiated onboarding" })]
         public async Task<IActionResult> InitiateOnboarding([FromBody] InitiateOnboardingRequestDTO request)
         {
             var result = await _service.InitiateOnboardingAsync(request);
+
+            _ = _userActivityService.AddByUsername(
+                   request.Username, "Initiated onboarding",
+                   result.IsSuccessful ? UserActivityResult.Successful.ToString() : UserActivityResult.Failed.ToString(),
+                   result.Error?.Description);
+
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -46,11 +55,15 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPut()]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Completed onboarding" })]
-
         public async Task<IActionResult> CompleteOnboarding([FromBody] CompleteOnboardingDTO request)
         {
             var result = await _service.CompleteOnboardingAsync(request);
+
+            _ = _userActivityService.AddByUsername(
+                   request.Username, "Completed onboarding",
+                   result.IsSuccessful ? UserActivityResult.Successful.ToString() : UserActivityResult.Failed.ToString(),
+                   result.Error?.Description);
+
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -65,8 +78,6 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost("bvn/validate")]
         [ProducesResponseType(typeof(BvnDetailsDTO), StatusCodes.Status200OK)]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Validated bvn" })]
-
         public async Task<IActionResult> ValidateBvn([FromBody] ValidateBvnDTO request)
         {
             var result = await _service.ValidateBvnAsync(request.Bvn, request.DateOfBirth);
@@ -84,7 +95,6 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost("card/validate")]
         [ProducesResponseType(typeof(ValidateAccountResponseDTO), StatusCodes.Status200OK)]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Validated card" })]
 
         public async Task<IActionResult> ValidateAccount([FromBody] ValidateAccountRequestDTO request)
         {
@@ -105,6 +115,12 @@ namespace ProjectY.Middleware.Client.Controllers
         public async Task<IActionResult> UsernameIsAvailable([FromQuery] string username)
         {
             var result = await _service.UsernameIsAvailableAsync(username);
+
+            _ = _userActivityService.AddByUsername(
+                   username, "Checked username availability",
+                   result.IsSuccessful ? UserActivityResult.Successful.ToString() : UserActivityResult.Failed.ToString(),
+                   result.Error?.Description);
+
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);

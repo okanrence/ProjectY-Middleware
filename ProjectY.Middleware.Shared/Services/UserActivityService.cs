@@ -31,7 +31,7 @@ namespace ProjectY.Middleware.Shared.Services
                     Activity = activityType,
                     ActivityDate = DateTime.Now,
                     ActivityResult = activityResult,
-                    ResultDescription = resultDescription,
+                    ResultDescription = string.IsNullOrEmpty(resultDescription) ? "N/A" : resultDescription,
                     UserId = userId
                 };
                 await _userActivityDAO.Add(userActivity);
@@ -45,8 +45,6 @@ namespace ProjectY.Middleware.Shared.Services
 
         public async Task AddByUsername(string username, string activityType, string actvityResult, string resultDescription)
         {
-            var usernameIsEmail = Util.IsEmail(username);
-
             var user = await _userDAO.FindByUsername(username);
             if (user != null)
             {
@@ -55,7 +53,7 @@ namespace ProjectY.Middleware.Shared.Services
                     Activity = activityType,
                     ActivityDate = DateTime.Now,
                     ActivityResult = actvityResult,
-                    ResultDescription = resultDescription,
+                    ResultDescription = string.IsNullOrEmpty(resultDescription) ? "N/A" : resultDescription,
                     UserId = user.Id
                 };
 

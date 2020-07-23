@@ -4,7 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Client.Filters;
 using ProjectY.Middleware.Core;
+using ProjectY.Middleware.Shared;
 using ProjectY.Middleware.Shared.DTOs;
+using ProjectY.Middleware.Shared.Models;
 
 namespace ProjectY.Middleware.Client.Controllers
 {
@@ -14,11 +16,13 @@ namespace ProjectY.Middleware.Client.Controllers
     {
         private readonly ILogger<UserController> _logger;
         private readonly IUserService _service;
+        private readonly IUserActivityService _userActivityService;
 
-        public UserController(ILogger<UserController> logger, IUserService customerService)
+        public UserController(ILogger<UserController> logger, IUserService customerService, IUserActivityService userActivityService)
         {
             _logger = logger;
             _service = customerService;
+            _userActivityService = userActivityService;
         }
 
 
@@ -94,10 +98,15 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(typeof(InitiatePasswordResetResponseDTO), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Initiated Password reset" })]
         public async Task<IActionResult> InitiatePasswordReset(InitiatePasswordResetRequestDTO request)
         {
             var result = await _service.InitiatePasswordResetAsync(request);
+
+            _ = _userActivityService.AddByUsername(
+                   request.Username, "Initiated password reset",
+                   result.IsSuccessful ? UserActivityResult.Successful.ToString() : UserActivityResult.Failed.ToString(),
+                   result.Error?.Description);
+
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -114,10 +123,15 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Completed password reset" })]
         public async Task<IActionResult> CompletePasswordReset(CompletePasswordResetDTO request)
         {
             var result = await _service.CompletePasswordResetAsync(request);
+
+            _ = _userActivityService.AddByUsername(
+                   request.Username, "Completed password reset",
+                   result.IsSuccessful ? UserActivityResult.Successful.ToString() : UserActivityResult.Failed.ToString(),
+                   result.Error?.Description);
+
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -175,10 +189,15 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Initiated SecretQuestion reset" })]
         public async Task<IActionResult> InitiateSecretQuestionReset(InitiateSecretQuestionResetRequestDTO request)
         {
             var result = await _service.InitiateSecreteQuestionResetAsync(request);
+
+            _ = _userActivityService.AddByUsername(
+                   request.Username, "Initiated SecretQuestion reset",
+                   result.IsSuccessful ? UserActivityResult.Successful.ToString() : UserActivityResult.Failed.ToString(),
+                   result.Error?.Description);
+
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -195,10 +214,15 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Completed SecretQuestion Reset" })]
         public async Task<IActionResult> CompleteSecretQuestionReset(CompleteSecretQuestionResetRequestDTO request)
         {
             var result = await _service.CompleteSecreteQuestionResetAsync(request);
+
+            _ = _userActivityService.AddByUsername(
+                   request.Username, "Completed SecretQuestion reset",
+                   result.IsSuccessful ? UserActivityResult.Successful.ToString() : UserActivityResult.Failed.ToString(),
+                   result.Error?.Description);
+
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
