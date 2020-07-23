@@ -31,7 +31,6 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Check if pin is set"})]
         public async Task<IActionResult> GetPinStatus([FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.GetPinStatusAsync(user.UserId);
@@ -53,7 +52,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Change Pin" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Changed Pin" })]
         public async Task<IActionResult> ChangePin([FromBody] ChangePinDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.ChangePinAsync(user.UserId, request);
@@ -75,7 +74,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Change Password" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Changed Password" })]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.ChangePasswordAsync(user.UserId, request);
@@ -95,7 +94,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(typeof(InitiatePasswordResetResponseDTO), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Initiate Password reset" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Initiated Password reset" })]
         public async Task<IActionResult> InitiatePasswordReset(InitiatePasswordResetRequestDTO request)
         {
             var result = await _service.InitiatePasswordResetAsync(request);
@@ -115,7 +114,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Complete password reset" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Completed password reset" })]
         public async Task<IActionResult> CompletePasswordReset(CompletePasswordResetDTO request)
         {
             var result = await _service.CompletePasswordResetAsync(request);
@@ -134,7 +133,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(typeof(InitiatePinResetResponseDTO), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Initiate Pin reset" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Initiated Pin reset" })]
         public async Task<IActionResult> InitiatePinReset([FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.InitiatePinResetAsync(user.UserId);
@@ -156,7 +155,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Complete Pin reset" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Completed Pin reset" })]
         public async Task<IActionResult> CompletePinReset([FromBody] CompletePinResetDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.CompletePinResetAsync(user.UserId, request);
@@ -176,7 +175,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Initiate Secret Question reset" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Initiated SecretQuestion reset" })]
         public async Task<IActionResult> InitiateSecretQuestionReset(InitiateSecretQuestionResetRequestDTO request)
         {
             var result = await _service.InitiateSecreteQuestionResetAsync(request);
@@ -196,7 +195,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Complete Secret Question Reset" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Completed SecretQuestion Reset" })]
         public async Task<IActionResult> CompleteSecretQuestionReset(CompleteSecretQuestionResetRequestDTO request)
         {
             var result = await _service.CompleteSecreteQuestionResetAsync(request);
@@ -217,7 +216,6 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Get user device list" })]
         public async Task<IActionResult> GetDevices([FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.GetDevicesAsync(user.UserId, user.DeviceId);
@@ -239,7 +237,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Initiate device activation" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Initiated device activation" })]
         public async Task<IActionResult> InitiateActivateDevice([FromBody] InitiateDeviceActivationRequestDTO request)
         {
             var result = await _service.InitiateDeviceActivationAsync(request);
@@ -261,7 +259,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Complete device activation" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Completed device activation" })]
         public async Task<IActionResult> CompleteActivateDevice([FromBody] CompleteDeviceActivationRequestDTO request)
         {
             var result = await _service.CompleteDeviceActivationAsync(request);
@@ -284,7 +282,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Initiate device release" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Initiated device release" })]
         public async Task<IActionResult> InitiateDeviceRelease([FromBody] InitiateDeviceReleaseRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.InitiateDeviceReleaseAsync(request, user);
@@ -306,7 +304,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Complete Device release" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Completed Device release" })]
         public async Task<IActionResult> CompleteDeviceRelease([FromBody] CompleteDeviceReleaseRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.CompleteDeviceReleaseAsync(request, user);
@@ -326,7 +324,6 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(typeof(QuestionDTO), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Get a secret question" })]
         public async Task<IActionResult> GetSingleSecretQuestion([FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.GetSingleSecretQuestionAsync(user.UserId);

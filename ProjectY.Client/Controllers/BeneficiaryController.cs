@@ -28,7 +28,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Add beneficiary" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Added beneficiary" })]
         public async Task<IActionResult> AddBeneficiary([FromBody] AddBeneficiaryRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.AddBeneficiaryAsync(request, user.UserId);
@@ -69,7 +69,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Deactivate beneficiary" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Deactivated beneficiary" })]
         public async Task<IActionResult> DeactivateBeneficiary([FromBody] string beneficiaryReference)
         {
             var result = await _service.DeactivateAsync(beneficiaryReference);

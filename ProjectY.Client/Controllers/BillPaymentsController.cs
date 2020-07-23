@@ -32,6 +32,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [HttpPost("pay")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Paid bill" })]
         public async Task<IActionResult> PayBills([FromBody] AuthenticatedBillPayment request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.PayBillAsync(request, user.UserId);
@@ -54,6 +55,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ServiceFilter(typeof(AuthFilter))]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Paid beneficiary bill" })]
         public async Task<IActionResult> PayBeneficiary([FromBody] BeneficiaryBillPayment request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.PayBeneficiaryAsync(request, user.UserId);
@@ -74,6 +76,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ServiceFilter(typeof(AuthFilter))]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Paid self bill" })]
         public async Task<IActionResult> PayBeneficiary([FromBody] BillPaymentRequest request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.PaySelfAsync(request, user.UserId);

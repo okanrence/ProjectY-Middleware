@@ -28,6 +28,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost()]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Initiated onboarding" })]
         public async Task<IActionResult> InitiateOnboarding([FromBody] InitiateOnboardingRequestDTO request)
         {
             var result = await _service.InitiateOnboardingAsync(request);
@@ -45,7 +46,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPut()]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Complete onboarding" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Completed onboarding" })]
 
         public async Task<IActionResult> CompleteOnboarding([FromBody] CompleteOnboardingDTO request)
         {
@@ -64,6 +65,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost("bvn/validate")]
         [ProducesResponseType(typeof(BvnDetailsDTO), StatusCodes.Status200OK)]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Validated bvn" })]
 
         public async Task<IActionResult> ValidateBvn([FromBody] ValidateBvnDTO request)
         {
@@ -82,6 +84,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost("card/validate")]
         [ProducesResponseType(typeof(ValidateAccountResponseDTO), StatusCodes.Status200OK)]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Validated card" })]
 
         public async Task<IActionResult> ValidateAccount([FromBody] ValidateAccountRequestDTO request)
         {
