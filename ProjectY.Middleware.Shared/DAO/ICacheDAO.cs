@@ -8,6 +8,6 @@ namespace ProjectY.Middleware.Shared.DAO
 {
     public interface ICacheDAO
     {
-        Task Delete(string cacheId);
+        Task DeleteBillPaymentCache();
     }
 }

@@ -125,11 +125,25 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<IEnumerable<BillerProductDTO>>> GetBillerProductsAsync(string billerId)
         {
-            var response = await _billPaymentsProcessor.GetPaymentItems(billerId);
+
+            var response = new PayloadResponse<IEnumerable<BillerProductDTO>>();
+            var cacheKey = $"{CacheKeys.BILLER_PRODUCTS}-{billerId}";
+
+            var cachedProducts = (await _cacheProvider.Get<IEnumerable<BillerProductDTO>>(cacheKey));
+
+            if (cachedProducts != null)
+            {
+                response.SetPayload(cachedProducts);
+                response.IsSuccessful = true;
+                return response;
+            }
+
+            response = await _billPaymentsProcessor.GetPaymentItems(billerId);
             if (!response.IsSuccessful)
             {
                 return ErrorResponse.Create<PayloadResponse<IEnumerable<BillerProductDTO>>>(FaultMode.INVALID_OBJECT_STATE, response.Error.ErrorCode, _messageProvider.GetMessage(response.Error.ErrorCode));
             }
+            await _cacheProvider.Set(cacheKey, response.GetPayload().ToList());
 
             return response;
         }
@@ -445,7 +459,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
         }
 
-       
+
 
         public Task RefreshLocalCache()
         {
