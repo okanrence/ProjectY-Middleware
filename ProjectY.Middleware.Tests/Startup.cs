@@ -21,6 +21,7 @@ using System.Threading.Tasks;
 using ProjectY.Middleware.Shared;
 using ProjectY.Middleware.Processors;
 using ProjectY.Middleware.Shared.Services;
+using ProjectY.Middleware.Shared.DAO.Implementations;
 
 namespace ProjectY.Middleware.Tests
 {
@@ -99,6 +100,7 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<IComplaintDAO, ComplaintDAO>();
             //services.AddScoped<IDbInitializer, DbInitializer>();
             services.AddScoped<IJobDAO, JobDAO>();
+            services.AddScoped<IUserActivityDAO, UserActivityDAO>();
 
             //Utilities
             services.AddScoped<ICodeGenerator, CodeGenerator>();
@@ -124,6 +126,8 @@ namespace ProjectY.Middleware.Tests
             //Concrete
             services.AddScoped<IOtpService, OtpService>();
             //services.AddScoped<IComplaintsProcessor, ComplaintManagementServiceClient>();
+            services.AddScoped<IUserActivityService, UserActivityService>();
+
 
             var connection = config.GetConnectionString("ApplicationConnection");
             services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));

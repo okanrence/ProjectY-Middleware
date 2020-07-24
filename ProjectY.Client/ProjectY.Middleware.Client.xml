@@ -58,11 +58,11 @@
             <param name="request"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.AuthenticationController.Logout(System.String)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.AuthenticationController.Logout(ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Logout
             </summary>
-            <param name="AuthToken"></param>
+            <param name="user"></param>
             <returns></returns>
         </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.BeneficiaryController.AddBeneficiary(ProjectY.Middleware.Shared.DTOs.AddBeneficiaryRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">

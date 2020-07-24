@@ -4,6 +4,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Shared.DTOs
 {
+    [Serializable]
     public class BillerProductDTO
     {
         public string Id { get; set; }

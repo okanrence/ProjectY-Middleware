@@ -2,8 +2,11 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using ProjectY.Middleware.Client.Filters;
 using ProjectY.Middleware.Core;
+using ProjectY.Middleware.Shared;
 using ProjectY.Middleware.Shared.DTOs;
+using ProjectY.Middleware.Shared.Models;
 
 namespace ProjectY.Middleware.Client.Controllers
 {
@@ -13,11 +16,13 @@ namespace ProjectY.Middleware.Client.Controllers
     {
         private readonly IOnboardingService _service;
         private readonly ILogger<OnboardingController> _logger;
+        private readonly IUserActivityService _userActivityService;
 
-        public OnboardingController(IOnboardingService service, ILogger<OnboardingController> logger)
+        public OnboardingController(IOnboardingService service, ILogger<OnboardingController> logger, IUserActivityService userActivityService)
         {
             _service = service;
             _logger = logger;
+            _userActivityService = userActivityService;
         }
 
         /// <summary>
@@ -32,6 +37,11 @@ namespace ProjectY.Middleware.Client.Controllers
             var result = await _service.InitiateOnboardingAsync(request);
             if (!result.IsSuccessful)
             {
+            _ = _userActivityService.AddByUsername(
+                   request.Username, "Initiated onboarding",
+                   result.IsSuccessful ? UserActivityResult.Successful.ToString() : UserActivityResult.Failed.ToString(),
+                   result.Error?.Description);
+
                 return CreateResponse(result.Error, result.FaultType);
             }
             return Ok();
@@ -44,10 +54,15 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPut()]
         [ProducesResponseType(StatusCodes.Status200OK)]
-
         public async Task<IActionResult> CompleteOnboarding([FromBody] CompleteOnboardingDTO request)
         {
             var result = await _service.CompleteOnboardingAsync(request);
+
+            _ = _userActivityService.AddByUsername(
+                   request.Username, "Completed onboarding",
+                   result.IsSuccessful ? UserActivityResult.Successful.ToString() : UserActivityResult.Failed.ToString(),
+                   result.Error?.Description);
+
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
@@ -62,7 +77,6 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost("bvn/validate")]
         [ProducesResponseType(typeof(BvnDetailsDTO), StatusCodes.Status200OK)]
-
         public async Task<IActionResult> ValidateBvn([FromBody] ValidateBvnDTO request)
         {
             var result = await _service.ValidateBvnAsync(request.Bvn, request.DateOfBirth);
@@ -97,8 +111,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <param name="username"></param>
         /// <returns></returns>
         [HttpGet("username/status")]
-        public async Task<IActionResult> UsernameIsAvailable([FromQuery] string username)
-        {
+        public async Task<IActionResult> UsernameIsAvailable([FromQuery] string username) {         
             var result = await _service.UsernameIsAvailableAsync(username);
             if (!result.IsSuccessful)
             {

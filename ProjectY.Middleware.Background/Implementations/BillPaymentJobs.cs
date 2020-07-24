@@ -30,8 +30,7 @@ namespace ProjectY.Middleware.Background.Implementations
             _logger.LogInformation("Started Refresh Biller Jobs");
             if (await ShouldUpdate())
             {
-                await _cacheDAO.Delete(CacheKeys.BILLERS);
-                await _cacheDAO.Delete(CacheKeys.CATEGORIES);
+                await _cacheDAO.DeleteBillPaymentCache();
             }
         }
 

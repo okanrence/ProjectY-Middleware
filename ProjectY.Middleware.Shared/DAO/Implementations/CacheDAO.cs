@@ -9,6 +9,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
+using static ProjectY.Middleware.Shared.ApplicationConstants;
 
 namespace ProjectY.Middleware.Shared.DAO
 {
@@ -20,11 +21,11 @@ namespace ProjectY.Middleware.Shared.DAO
             _configuration = configuration;
         }
 
-        public async Task Delete(string cacheId)
+        public async Task DeleteBillPaymentCache()
         {
             using SqlConnection db = new SqlConnection(_configuration.GetConnectionString("CacheConnection"));
             db.Open();
-            await db.ExecuteAsync($"Delete from [dbo].[AppCache] where id = '{cacheId}'");
+            await db.ExecuteAsync($"Delete from [dbo].[AppCache] where id in ('{CacheKeys.AIRTIME_BILLERS}','{CacheKeys.BILLERS}','{CacheKeys.CATEGORIES}') and id like '{CacheKeys.BILLER_PRODUCTS}%'");
             db.Close();
         }
 

@@ -92,11 +92,7 @@ namespace ProjectY.Middleware.Client.Filters
                 {
                     StatusCode = (int)HttpStatusCode.InternalServerError
                 };
-
             }
-
-
-
         }
     }
 }

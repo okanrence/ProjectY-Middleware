@@ -31,6 +31,7 @@ using ProjectY.Middleware.Processors.FIP;
 using ProjectY.Middleware.Processors.EmailSender;
 using Hangfire;
 using Hangfire.SqlServer;
+using ProjectY.Middleware.Shared.DAO.Implementations;
 
 namespace ProjectY.Client
 {
@@ -77,6 +78,7 @@ namespace ProjectY.Client
             services.AddScoped<IReleasedDeviceDAO, ReleasedDeviceDAO>();
             services.AddScoped<IJobDAO, JobDAO>();
             services.AddScoped<IAirtimeBillerDAO, AirtimeBillerDAO>();
+            services.AddScoped<IUserActivityDAO, UserActivityDAO>();
             services.AddScoped<IScheduledPaymentDAO, ScheduledPaymentDAO>();
 
             // Utilities
@@ -120,6 +122,8 @@ namespace ProjectY.Client
             //services.AddScoped<IStatementProcessor, StatementProcessor>();
             //services.AddScoped<IComplaintsProcessor, ComplaintManagementServiceClient>();
             services.AddScoped<IBillPaymentsProcessor, BillPaymentsProcessor>();
+            services.AddScoped<IUserActivityService, UserActivityService>();
+
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");
             services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));
