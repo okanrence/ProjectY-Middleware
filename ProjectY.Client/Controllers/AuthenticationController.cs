@@ -33,7 +33,7 @@ namespace ProjectY.Middleware.Client.Controllers
         {
             var result = await _customerAuthentication.LoginAsync(request);
             _ = _userActivityService.AddByUsername(
-                    request.Username, "Logged in user", 
+                    request.Username, "Logged in", 
                     result.IsSuccessful ? UserActivityResult.Successful.ToString() : UserActivityResult.Failed.ToString(),
                     result.Error?.Description);
 
@@ -53,7 +53,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [Route("logout")]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Logged out user" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Logged out" })]
         public async Task<IActionResult> Logout([FromQuery] AuthenticatedUserDTO user)
         {
             await _customerAuthentication.Logout(user.UserId);

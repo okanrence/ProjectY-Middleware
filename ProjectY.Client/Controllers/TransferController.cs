@@ -30,7 +30,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Carried out transfer" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Transferred to others" })]
         public async Task<IActionResult> Transfer([FromBody] AuthenticatedTransfer request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.TransferAsync(request, user.UserId);
@@ -50,7 +50,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [HttpPost("self")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Transfered to self" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Transferred to self" })]
         public async Task<IActionResult> SelfTransfer([FromBody] SelfTransferDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.SelfTransferAsync(request, user.UserId);
@@ -71,7 +71,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Transfered to beneficiary" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Transferred to beneficiary" })]
         public async Task<IActionResult> BeneficiaryTransfer([FromBody] BeneficiaryTransferRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.BeneficiaryTransferAsync(request, user.UserId);
@@ -92,7 +92,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(typeof(MultipleTransferResponseDTO), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Carriedout multiple transfer" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Transferred multiple" })]
         public async Task<IActionResult> MultiTransfer([FromBody] MultipleTransferRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.MultipleTransferAsync(request, user.UserId);

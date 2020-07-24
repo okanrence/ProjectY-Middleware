@@ -35,14 +35,13 @@ namespace ProjectY.Middleware.Client.Controllers
         public async Task<IActionResult> InitiateOnboarding([FromBody] InitiateOnboardingRequestDTO request)
         {
             var result = await _service.InitiateOnboardingAsync(request);
-
+            if (!result.IsSuccessful)
+            {
             _ = _userActivityService.AddByUsername(
                    request.Username, "Initiated onboarding",
                    result.IsSuccessful ? UserActivityResult.Successful.ToString() : UserActivityResult.Failed.ToString(),
                    result.Error?.Description);
 
-            if (!result.IsSuccessful)
-            {
                 return CreateResponse(result.Error, result.FaultType);
             }
             return Ok();
@@ -112,15 +111,8 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <param name="username"></param>
         /// <returns></returns>
         [HttpGet("username/status")]
-        public async Task<IActionResult> UsernameIsAvailable([FromQuery] string username)
-        {
+        public async Task<IActionResult> UsernameIsAvailable([FromQuery] string username) {         
             var result = await _service.UsernameIsAvailableAsync(username);
-
-            _ = _userActivityService.AddByUsername(
-                   username, "Checked username availability",
-                   result.IsSuccessful ? UserActivityResult.Successful.ToString() : UserActivityResult.Failed.ToString(),
-                   result.Error?.Description);
-
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
