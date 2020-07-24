@@ -1,8 +1,11 @@
 ﻿using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using ProjectY.Middleware.Client.Filters;
 using ProjectY.Middleware.Core;
+using ProjectY.Middleware.Shared;
 using ProjectY.Middleware.Shared.DTOs;
+using ProjectY.Middleware.Shared.Models;
 
 namespace ProjectY.Middleware.Client.Controllers
 {
@@ -11,10 +14,12 @@ namespace ProjectY.Middleware.Client.Controllers
     public class AuthenticationController : RootController
     {
         private readonly IAuthenticationService _customerAuthentication;
+        private readonly IUserActivityService _userActivityService;
 
-        public AuthenticationController(IAuthenticationService customerAuthentication)
+        public AuthenticationController(IAuthenticationService customerAuthentication, IUserActivityService userActivityService)
         {
             _customerAuthentication = customerAuthentication;
+            _userActivityService = userActivityService;
         }
 
         /// <summary>
@@ -26,24 +31,32 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(typeof(LoginResponseDTO), StatusCodes.Status200OK)]
         public async Task<IActionResult> Login([FromBody] LoginRequestDTO request)
         {
-            var response = await _customerAuthentication.LoginAsync(request);
-            if (!response.IsSuccessful)
+            var result = await _customerAuthentication.LoginAsync(request);
+            _ = _userActivityService.AddByUsername(
+                    request.Username, "Logged in", 
+                    result.IsSuccessful ? UserActivityResult.Successful.ToString() : UserActivityResult.Failed.ToString(),
+                    result.Error?.Description);
+
+            if (!result.IsSuccessful)
             {
-                return CreateResponse(response.Error, response.FaultType);
+                return CreateResponse(result.Error, result.FaultType);
             }
-            return Ok(response.GetPayload());
+            return Ok(result.GetPayload());
         }
 
         /// <summary>
         /// Logout
         /// </summary>
-        /// <param name="AuthToken"></param>
+        /// <param name="user"></param>
         /// <returns></returns>
         [HttpPost]
         [Route("logout")]
-        public async Task<IActionResult> Logout([FromHeader] string AuthToken)
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ServiceFilter(typeof(AuthFilter))]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Logged out" })]
+        public async Task<IActionResult> Logout([FromQuery] AuthenticatedUserDTO user)
         {
-            await _customerAuthentication.Logout(AuthToken);
+            await _customerAuthentication.Logout(user.UserId);
             return Ok();
         }
     }
