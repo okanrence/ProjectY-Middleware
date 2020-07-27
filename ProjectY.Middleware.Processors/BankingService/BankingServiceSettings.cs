@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace ProjectY.Middleware.Processors.BankService
+namespace ProjectY.Middleware.Processors.BankingService
 {
-    public class BankServiceSettings
+    public class BankingServiceSettings
     {
         public string BaseAddress { get; set; }
         public string AppId { get; set; }

@@ -8,7 +8,7 @@ using ProjectY.Middleware.Processors;
 
 namespace ProjectY.Middleware.Processors.Fakes
 {
-    public class FakeAccountOpeningProvider : IAccountOpeningProcessor
+    public class FakeAccountOpeningProcessor : IAccountOpeningProcessor
     {
         public Task<PayloadResponse<NewAccountDTO>> CreateAccountAsync(string bvn, string mobileNumber, string DateOfBirth)
         {

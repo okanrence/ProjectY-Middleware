@@ -9,10 +9,10 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Processors.Fakes
 {
-    public class FakeBvnServiceProvider : IBvnProcessor
+    public class FakeBVNServiceProcessor : IBvnProcessor
     {
         private static ICollection<BvnDetailsDTO> _bvnDetails;
-        public FakeBvnServiceProvider()
+        public FakeBVNServiceProcessor()
         {
             BuildMockData();
 

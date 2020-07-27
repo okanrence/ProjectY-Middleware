@@ -116,11 +116,11 @@ namespace ProjectY.Middleware.Tests
 
             //Fakes
             services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
-            services.AddScoped<IBvnProcessor, FakeBvnServiceProvider>();
-            services.AddScoped<IPostBridgeProcessor, FakePostBridgeProvider>();
+            services.AddScoped<IBvnProcessor, FakeBVNServiceProcessor>();
+            services.AddScoped<IPostBridgeProcessor, FakePostBridgeProcessor>();
             services.AddScoped<IBankingServicesProcessor, FakeBankingServicesProcessor>();
             services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
-            services.AddScoped<IAccountOpeningProcessor, FakeAccountOpeningProvider>();
+            services.AddScoped<IAccountOpeningProcessor, FakeAccountOpeningProcessor>();
             services.AddScoped<IFipProcessor, FakeFipProcessor>();
             services.AddScoped<IComplaintsProcessor, FakeComplaintsProcessor>();
 

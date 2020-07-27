@@ -7,10 +7,10 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Processors.Fakes
 {
-    public class FakePostBridgeProvider : IPostBridgeProcessor
+    public class FakePostBridgeProcessor : IPostBridgeProcessor
     {
 
-        public FakePostBridgeProvider()
+        public FakePostBridgeProcessor()
         {
            
         }

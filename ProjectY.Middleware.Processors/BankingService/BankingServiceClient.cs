@@ -11,18 +11,18 @@ using System.Threading.Tasks;
 using ProjectY.Middleware.Shared;
 using ProjectY.Middleware.Shared.Services;
 
-namespace ProjectY.Middleware.Processors.BankService
+namespace ProjectY.Middleware.Processors.BankingService
 {
 
     public class BankingServicesProcessor : IBankingServicesProcessor
     {
         private readonly HttpClient _client;
-        private readonly BankServiceSettings _fiSettings;
+        private readonly BankingServiceSettings _fiSettings;
         private readonly SystemSettings _settings;
         readonly ILogger _logger;
         internal const string _prefix = "FI";
 
-        public BankingServicesProcessor(IOptions<BankServiceSettings> fiSettingProvider, IHttpClientFactory factory, ILogger<BankingServicesProcessor> logger, IOptions<SystemSettings> settingsProvider)
+        public BankingServicesProcessor(IOptions<BankingServiceSettings> fiSettingProvider, IHttpClientFactory factory, ILogger<BankingServicesProcessor> logger, IOptions<SystemSettings> settingsProvider)
         {
             _fiSettings = fiSettingProvider.Value;
             _client = factory.CreateClient("HttpMessageHandler");

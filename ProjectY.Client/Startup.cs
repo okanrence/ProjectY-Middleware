@@ -18,7 +18,6 @@ using System.Reflection;
 using System.IO;
 using ProjectY.Middleware.Processors.PostBridge;
 using System.Net.Http;
-using ProjectY.Middleware.Processors.BankService;
 using ProjectY.Middleware.Processors.SmsService;
 using Newtonsoft.Json.Converters;
 using ProjectY.Middleware.Processors.ComplaintManagement;
@@ -33,6 +32,8 @@ using Hangfire;
 using Hangfire.SqlServer;
 using ProjectY.Middleware.Shared.DAO.Implementations;
 using ProjectY.Middleware.Processors.Fakes;
+using ProjectY.Middleware.Processors.BankingService;
+using ProjectY.Middleware.Processors.AdService;
 
 namespace ProjectY.Client
 {
@@ -98,17 +99,19 @@ namespace ProjectY.Client
 
             //Fakes
             services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
-            services.AddScoped<IPostBridgeProcessor, FakePostBridgeProvider>();
+            services.AddScoped<IPostBridgeProcessor, FakePostBridgeProcessor>();
             services.AddScoped<IBankingServicesProcessor, FakeBankingServicesProcessor>();
-            services.AddScoped<IBvnProcessor, FakeBvnServiceProvider>();
+            services.AddScoped<IBvnProcessor, FakeBVNServiceProcessor>();
             services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
-            services.AddScoped<IAccountOpeningProcessor, FakeAccountOpeningProvider>();
+            services.AddScoped<IAccountOpeningProcessor, FakeAccountOpeningProcessor>();
             services.AddScoped<IFipProcessor, FakeFipProcessor>();
             services.AddScoped<ISmsProcessor, FakeSmsSender>();
             //  services.AddScoped<IEmailProcessor, FakeEmailSender>();
             services.AddScoped<IStatementProcessor, FakeStatementProcessor>();
             services.AddScoped<IComplaintsProcessor, FakeComplaintsProcessor>();
             //  services.AddScoped<IBillPaymentsProcessor, FakeBillsPaymentProcessor>();
+            services.AddScoped<IAdService, FakeAdProcessor>();
+
 
             //Concretes
             //services.AddScoped<IPostBridgeProcessor, PostBridgeProvider>();
@@ -124,6 +127,7 @@ namespace ProjectY.Client
             //services.AddScoped<IComplaintsProcessor, ComplaintManagementServiceClient>();
             services.AddScoped<IBillPaymentsProcessor, BillPaymentsProcessor>();
             services.AddScoped<IUserActivityService, UserActivityService>();
+            services.AddScoped<IAdService, AdServiceClient>();
 
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");
@@ -132,12 +136,13 @@ namespace ProjectY.Client
             services.Configure<SystemSettings>(opt => Configuration.GetSection("SystemSettings").Bind(opt));
             services.Configure<BVNProviderSettings>(opt => Configuration.GetSection("BVNProviderSettings").Bind(opt));
             services.Configure<PostBridgeSettings>(opt => Configuration.GetSection("PostBridgeSettings").Bind(opt));
-            services.Configure<BankServiceSettings>(opt => Configuration.GetSection("BankServiceSettings").Bind(opt));
+            services.Configure<BankingServiceSettings>(opt => Configuration.GetSection("BankServiceSettings").Bind(opt));
             services.Configure<SmsProviderSetting>(opt => Configuration.GetSection("SmsProvider").Bind(opt));
             services.Configure<FipServiceSettings>(opt => Configuration.GetSection("FIPServiceSettings").Bind(opt));
             services.Configure<ComplaintManagementServiceSettings>(opt => Configuration.GetSection("ComplaintManagementSettings").Bind(opt));
             services.Configure<EmailSettings>(opt => Configuration.GetSection("EmailSettings").Bind(opt));
             services.Configure<BillPaymentSettings>(opt => Configuration.GetSection("BillPaymentSettings").Bind(opt));
+            services.Configure<AdSettings>(opt => Configuration.GetSection("AdSettings").Bind(opt));
 
             //services.AddMemoryCache();
             services.AddDistributedSqlServerCache(options =>

@@ -20,7 +20,7 @@ using ProjectY.Middleware.Background.Implementations;
 using ProjectY.Middleware.Core.StatementProcessor;
 using ProjectY.Middleware.Processors;
 using ProjectY.Middleware.Processors.AccountOpening;
-using ProjectY.Middleware.Processors.BankService;
+using ProjectY.Middleware.Processors.BankingService;
 using ProjectY.Middleware.Processors.BillPayments;
 using ProjectY.Middleware.Processors.ComplaintManagement;
 using ProjectY.Middleware.Processors.EmailSender;
@@ -77,10 +77,10 @@ namespace ProjectY.Middleware.Background
 
             //Fakes
             services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
-            services.AddScoped<IPostBridgeProcessor, FakePostBridgeProvider>();
+            services.AddScoped<IPostBridgeProcessor, FakePostBridgeProcessor>();
             services.AddScoped<IBankingServicesProcessor, FakeBankingServicesProcessor>();
             services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
-            services.AddScoped<IAccountOpeningProcessor, FakeAccountOpeningProvider>();
+            services.AddScoped<IAccountOpeningProcessor, FakeAccountOpeningProcessor>();
             services.AddScoped<IFipProcessor, FakeFipProcessor>();
             services.AddScoped<ISmsProcessor, FakeSmsSender>();
             //  services.AddScoped<IEmailProcessor, FakeEmailSender>();
@@ -103,7 +103,7 @@ namespace ProjectY.Middleware.Background
             services.AddScoped<IDbConnection>((s) => new SqlConnection(connection));
             services.Configure<SystemSettings>(opt => Configuration.GetSection("SystemSettings").Bind(opt));
             services.Configure<AccountOpeningSettings>(opt => Configuration.GetSection("AccountOpeningSettings").Bind(opt));
-            services.Configure<BankServiceSettings>(opt => Configuration.GetSection("BankServiceSettings").Bind(opt));
+            services.Configure<BankingServiceSettings>(opt => Configuration.GetSection("BankServiceSettings").Bind(opt));
             services.Configure<SmsProviderSetting>(opt => Configuration.GetSection("SmsProvider").Bind(opt));
             services.Configure<FipServiceSettings>(opt => Configuration.GetSection("FIPServiceSettings").Bind(opt));
             services.Configure<ComplaintManagementServiceSettings>(opt => Configuration.GetSection("ComplaintManagementSettings").Bind(opt));

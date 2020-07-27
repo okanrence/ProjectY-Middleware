@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace ProjectY.Middleware.Processors.BankService
+namespace ProjectY.Middleware.Processors.BankingService
 {
     public class AccountDetailsRequest : BaseRequest
     {
