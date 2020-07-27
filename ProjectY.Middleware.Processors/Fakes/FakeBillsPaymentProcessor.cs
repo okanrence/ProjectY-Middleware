@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ProjectY.Middleware.Bankground.Fakes
+namespace ProjectY.Middleware.Processors.Fakes
 {
     public class FakeBillsPaymentProcessor : IBillPaymentsProcessor
     {
@@ -27,7 +27,7 @@ namespace ProjectY.Middleware.Bankground.Fakes
         public Task<PayloadResponse<string>> GetBillerRevision()
         {
             var result = new PayloadResponse<string>(true);
-            var payload = "a42f550d9uu7";
+            var payload = "a42f550dede";
             result.SetPayload(payload);
             return Task.FromResult(result);
         }

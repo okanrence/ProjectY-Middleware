@@ -142,6 +142,7 @@ namespace ProjectY.Middleware.Background.Implementations
         public async Task ScheduledTransfers()
         {
             var avaiableJobs = (await _jobDAO.GetScheduledTransferJobs()).ToList();
+            _logger.LogInformation($"available jobs => {avaiableJobs.Count()}");
             if (!avaiableJobs.Any())
             {
                 return;

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Text;
 using ProjectY.Middleware.Shared.Services;
 
-namespace ProjectY.Middleware.Bankground.Fakes
+namespace ProjectY.Middleware.Processors.Fakes
 {
     public class FakeMessagePackProvider : IMessagePackProvider
     {

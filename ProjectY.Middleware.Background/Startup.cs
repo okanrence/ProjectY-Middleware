@@ -17,7 +17,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Background.Implementations;
-using ProjectY.Middleware.Bankground.Fakes;
 using ProjectY.Middleware.Core.StatementProcessor;
 using ProjectY.Middleware.Processors;
 using ProjectY.Middleware.Processors.AccountOpening;
@@ -25,6 +24,7 @@ using ProjectY.Middleware.Processors.BankService;
 using ProjectY.Middleware.Processors.BillPayments;
 using ProjectY.Middleware.Processors.ComplaintManagement;
 using ProjectY.Middleware.Processors.EmailSender;
+using ProjectY.Middleware.Processors.Fakes;
 using ProjectY.Middleware.Processors.FIP;
 using ProjectY.Middleware.Processors.SmsService;
 using ProjectY.Middleware.Shared;
@@ -85,7 +85,7 @@ namespace ProjectY.Middleware.Background
             services.AddScoped<ISmsProcessor, FakeSmsSender>();
             //  services.AddScoped<IEmailProcessor, FakeEmailSender>();
             services.AddScoped<IStatementProcessor, FakeStatementProcessor>();
-            services.AddScoped<IComplaintsProcessor, FakeComplaintManagementProcessor>();
+            services.AddScoped<IComplaintsProcessor, FakeComplaintsProcessor>();
            // services.AddScoped<IBillPaymentsProcessor, FakeBillsPaymentProcessor>();
 
             //Concretes

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ProjectY.Middleware.Core.Fakes
+namespace ProjectY.Middleware.Processors.Fakes
 {
     public class FakeCodeGenerator : ICodeGenerator
     {

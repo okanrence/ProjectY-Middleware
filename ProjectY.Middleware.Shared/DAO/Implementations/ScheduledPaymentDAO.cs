@@ -71,7 +71,7 @@ namespace ProjectY.Middleware.Shared.DAO
                              SET IsActive = @IsActive,
                                  CurrentIteration = @CurrentIteration
                                 WHERE Id = @Id";
-            await _dbConnection.ExecuteAsync(query, new { ScheduledPayment.Id, ScheduledPayment.IsActive},
+            await _dbConnection.ExecuteAsync(query, new { ScheduledPayment.Id, ScheduledPayment.IsActive, ScheduledPayment.CurrentIteration},
                 UnitOfWorkSession?.GetDbTransaction());
         }
     }

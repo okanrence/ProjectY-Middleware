@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ProjectY.Middleware.Bankground.Fakes
+namespace ProjectY.Middleware.Processors.Fakes
 {
     public static class FakeTestData
     {

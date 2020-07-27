@@ -22,6 +22,7 @@ using ProjectY.Middleware.Shared;
 using ProjectY.Middleware.Processors;
 using ProjectY.Middleware.Shared.Services;
 using ProjectY.Middleware.Shared.DAO.Implementations;
+using ProjectY.Middleware.Processors.Fakes;
 
 namespace ProjectY.Middleware.Tests
 {
@@ -121,7 +122,7 @@ namespace ProjectY.Middleware.Tests
             services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
             services.AddScoped<IAccountOpeningProcessor, FakeAccountOpeningProvider>();
             services.AddScoped<IFipProcessor, FakeFipProcessor>();
-            services.AddScoped<IComplaintsProcessor, FakeComplaintManagementProcessor>();
+            services.AddScoped<IComplaintsProcessor, FakeComplaintsProcessor>();
 
             //Concrete
             services.AddScoped<IOtpService, OtpService>();

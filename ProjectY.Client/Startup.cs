@@ -32,6 +32,7 @@ using ProjectY.Middleware.Processors.EmailSender;
 using Hangfire;
 using Hangfire.SqlServer;
 using ProjectY.Middleware.Shared.DAO.Implementations;
+using ProjectY.Middleware.Processors.Fakes;
 
 namespace ProjectY.Client
 {
@@ -106,7 +107,7 @@ namespace ProjectY.Client
             services.AddScoped<ISmsProcessor, FakeSmsSender>();
             //  services.AddScoped<IEmailProcessor, FakeEmailSender>();
             services.AddScoped<IStatementProcessor, FakeStatementProcessor>();
-            services.AddScoped<IComplaintsProcessor, FakeComplaintManagementProcessor>();
+            services.AddScoped<IComplaintsProcessor, FakeComplaintsProcessor>();
             //  services.AddScoped<IBillPaymentsProcessor, FakeBillsPaymentProcessor>();
 
             //Concretes

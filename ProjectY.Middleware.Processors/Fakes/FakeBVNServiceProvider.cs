@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ProjectY.Middleware.Core.Fakes
+namespace ProjectY.Middleware.Processors.Fakes
 {
     public class FakeBvnServiceProvider : IBvnProcessor
     {

@@ -5,11 +5,10 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
-using ProjectY.Middleware.Processors;
 
-namespace ProjectY.Middleware.Bankground.Fakes
+namespace ProjectY.Middleware.Processors.Fakes
 {
-    public class FakeComplaintManagementProcessor : IComplaintsProcessor
+    public class FakeComplaintsProcessor : IComplaintsProcessor
     {
         internal const string _trackingNumber = "FBN-24062029009";
  

@@ -74,6 +74,7 @@ namespace ProjectY.Middleware.Shared.DAO
                 tempParams.Add("@Status", u.Status, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@ErrorMessage", u.ErrorMessage, DbType.Int32, ParameterDirection.Input);
                 tempParams.Add("@DateUpdated", u.DateUpdated, DbType.String, ParameterDirection.Input);
+                tempParams.Add("@NextExecutionDate", u.NextExecutionDate, DbType.String, ParameterDirection.Input);
                 tempParams.Add("@Id", u.Id, DbType.String, ParameterDirection.Input);
                 return tempParams;
             });
@@ -81,7 +82,7 @@ namespace ProjectY.Middleware.Shared.DAO
             string sql = @"UPDATE Jobs
                              SET Status = @Status,
                                  ErrorMessage = @ErrorMessage,
-                                 DateUpdated = @DateUpdated
+                                 DateUpdated = @DateUpdated, NextExecutionDate= @NextExecutionDate
                                 WHERE Id = @Id";
             await _dbConnection.ExecuteAsync(sql, parameters, token).ConfigureAwait(false);
         }
@@ -91,9 +92,9 @@ namespace ProjectY.Middleware.Shared.DAO
             string query = @"UPDATE Jobs
                              SET Status = @Status,
                                  ErrorMessage = @ErrorMessage,
-                                 DateUpdated = @DateUpdated
+                                 DateUpdated = @DateUpdated, NextExecutionDate= @NextExecutionDate
                                 WHERE Id = @Id";
-            await _dbConnection.ExecuteAsync(query, new { job.Id, job.Status, job.ErrorMessage, job.DateUpdated },
+            await _dbConnection.ExecuteAsync(query, new { job.Id, job.Status, job.ErrorMessage, job.DateUpdated , job.NextExecutionDate},
                 UnitOfWorkSession?.GetDbTransaction());
         }
     }

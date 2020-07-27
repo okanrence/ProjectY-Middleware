@@ -3,9 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
-using ProjectY.Middleware.Processors;
 
-namespace ProjectY.Middleware.Core.Fakes
+namespace ProjectY.Middleware.Processors.Fakes
 {
     public class FakeStatementProcessor : IStatementProcessor
     {

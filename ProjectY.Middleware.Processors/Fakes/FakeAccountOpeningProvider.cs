@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using ProjectY.Middleware.Processors;
 
-namespace ProjectY.Middleware.Core.Fakes
+namespace ProjectY.Middleware.Processors.Fakes
 {
     public class FakeAccountOpeningProvider : IAccountOpeningProcessor
     {
