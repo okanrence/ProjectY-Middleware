@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using ProjectY.Middleware.Processors;
 using ProjectY.Middleware.Shared;
 using ProjectY.Middleware.Shared.Services;
+using static ProjectY.Middleware.Shared.ApplicationConstants;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -110,8 +111,6 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-
-
         public async Task<PayloadResponse<IEnumerable<BankAccountDTO>>> GetUserAccountsAsync(long userId)
         {
             _logger.LogInformation($"{nameof(userId)} => {userId}");
@@ -120,10 +119,6 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var user = await _userDAO.Find(userId);
 
-            if(user == null)
-            {
-                return ErrorResponse.Create<PayloadResponse<IEnumerable<BankAccountDTO>>>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.USER_NOT_FOUND, _messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND));
-            }
             var accountsResponse = await _bankServiceProvider.GetAccountsAsync(user.Cif);
             if (!accountsResponse.IsSuccessful)
             {
@@ -137,9 +132,9 @@ namespace ProjectY.Middleware.Core.Implementations
 
             foreach (var item in result)
             {
-                item.FirstContactEmail = _settings.FirstContactEmail;
+                item.RmDetails.Email = _settings.FirstContactEmail;
 
-                var cachedRmDetails = await _cacheProvider.Get<RmDetails>(item.RelationshipManagerId);
+                var cachedRmDetails = await _cacheProvider.Get<RmDetails>($"{CacheKeys.RELATIONSHIP_MANAGER}-{item.RelationshipManagerId}");
                 if (cachedRmDetails != null)
                 {
                     item.RmDetails.Name = cachedRmDetails.Name;
@@ -149,18 +144,16 @@ namespace ProjectY.Middleware.Core.Implementations
                 {
                     var rmDetails = await _adService.GetStaffDetails(item.RelationshipManagerId);
 
-                    if (!rmDetails.IsSuccessful)
+                    if (rmDetails.IsSuccessful)
                     {
-                        _logger.LogInformation($"{Util.SerializeAsJson(rmDetails)}");
+                        item.RmDetails.Name = rmDetails.GetPayload().Name;
+                        item.RmDetails.Phone = rmDetails.GetPayload().Phone;
 
-                        item.RmDetails.Name = string.Empty;
-                        item.RmDetails.Phone = string.Empty;
+                        await _cacheProvider.Set($"{CacheKeys.RELATIONSHIP_MANAGER}-{item.RelationshipManagerId}", rmDetails.GetPayload());
                     }
 
-                    item.RmDetails.Name = rmDetails.GetPayload().Name;
-                    item.RmDetails.Phone = rmDetails.GetPayload().Phone;
-
-                    await _cacheProvider.Set(item.RelationshipManagerId, rmDetails.GetPayload());
+                    item.RmDetails.Name = string.Empty;
+                    item.RmDetails.Phone = string.Empty;
                 }
             };
             

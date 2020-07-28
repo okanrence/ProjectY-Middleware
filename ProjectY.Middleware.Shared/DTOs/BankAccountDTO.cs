@@ -20,6 +20,5 @@ namespace ProjectY.Middleware.Shared.DTOs
         [JsonIgnore]
         public string RelationshipManagerId { get; set; }
         public RmDetails RmDetails { get; set; }
-        public string FirstContactEmail { get; set; }
     }
 }
