@@ -151,9 +151,6 @@ namespace ProjectY.Middleware.Core.Implementations
 
                         await _cacheProvider.Set($"{CacheKeys.RELATIONSHIP_MANAGER}-{item.RelationshipManagerId}", rmDetails.GetPayload());
                     }
-
-                    item.RmDetails.Name = string.Empty;
-                    item.RmDetails.Phone = string.Empty;
                 }
             };
             
