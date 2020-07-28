@@ -84,6 +84,7 @@ namespace ProjectY.Middleware.Processors.BankingService
                     AvailableBalance = account.AvailableBalance,
                     BookBalance = account.BookBalance
                 },
+                RelationshipManagerId = account.RelationshipManagerId,
                 SolId = account.BranchCode
             };
 
@@ -223,6 +224,7 @@ namespace ProjectY.Middleware.Processors.BankingService
                         AvailableBalance = item.AvailableBalance,
                         BookBalance = item.BookBalance
                     },
+                    RelationshipManagerId = item.RelationshipManagerId,
                     IsDebitable = true
                 });
 

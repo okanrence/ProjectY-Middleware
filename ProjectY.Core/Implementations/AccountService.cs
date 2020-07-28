@@ -23,11 +23,13 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IMessageProvider _messageProvider;
         private readonly ILogger<AccountService> _logger;
         private readonly IUserDAO _userDAO;
+        private readonly IAdService _adService;
+        private readonly ICacheProvider _cacheProvider;
 
         public AccountService(
-            IBankingServicesProcessor bankServiceProvider, IOptions<SystemSettings> settingsProvider, IAccountExclusionDAO accountExclusionDAO, 
-            IStatementProcessor statementProcessor, IMessageProvider messageProvider, ILogger<AccountService> logger, IUserDAO userDAO, 
-            ISecretQuestionDAO secretQuestionDAO, ICryptoProvider cryptoProvider
+            IBankingServicesProcessor bankServiceProvider, IOptions<SystemSettings> settingsProvider, IAccountExclusionDAO accountExclusionDAO,
+            IStatementProcessor statementProcessor, IMessageProvider messageProvider, ILogger<AccountService> logger, IUserDAO userDAO,
+            ISecretQuestionDAO secretQuestionDAO, ICryptoProvider cryptoProvider, IAdService adService, ICacheProvider cacheProvider
             ) : base(secretQuestionDAO, messageProvider, logger, cryptoProvider)
         {
             _bankServiceProvider = bankServiceProvider;
@@ -37,6 +39,8 @@ namespace ProjectY.Middleware.Core.Implementations
             _messageProvider = messageProvider;
             _logger = logger;
             _userDAO = userDAO;
+            _adService = adService;
+            _cacheProvider = cacheProvider;
         }
 
         public async Task<BasicResponse> AddExclusionAsync(AccountExclusionRequestDTO request, long userId)
@@ -130,6 +134,36 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var excludedAccounts = await _accountExclusionDAO.Find(userId);
             var result = accounts.Where(p => !excludedAccounts.Any(p2 => p2.AccountNumber == p.Number));
+
+            foreach (var item in result)
+            {
+                item.FirstContactEmail = _settings.FirstContactEmail;
+
+                var cachedRmDetails = await _cacheProvider.Get<RmDetails>(item.RelationshipManagerId);
+                if (cachedRmDetails != null)
+                {
+                    item.RmDetails.Name = cachedRmDetails.Name;
+                    item.RmDetails.Phone = cachedRmDetails.Phone;
+                }
+                else
+                {
+                    var rmDetails = await _adService.GetStaffDetails(item.RelationshipManagerId);
+
+                    if (!rmDetails.IsSuccessful)
+                    {
+                        _logger.LogInformation($"{Util.SerializeAsJson(rmDetails)}");
+
+                        item.RmDetails.Name = string.Empty;
+                        item.RmDetails.Phone = string.Empty;
+                    }
+
+                    item.RmDetails.Name = rmDetails.GetPayload().Name;
+                    item.RmDetails.Phone = rmDetails.GetPayload().Phone;
+
+                    await _cacheProvider.Set(item.RelationshipManagerId, rmDetails.GetPayload());
+                }
+            };
+            
 
             response.IsSuccessful = true;
             response.SetPayload(result);

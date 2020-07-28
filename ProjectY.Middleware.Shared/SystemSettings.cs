@@ -21,6 +21,7 @@ namespace ProjectY.Middleware.Shared
         public int StatementOffset { get; set; }
         public int DeviceCount { get; set; }
         public int DefaultCacheExpiryDays { get; set; }
+        public string FirstContactEmail { get; set; }
 
     }
 }

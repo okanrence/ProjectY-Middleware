@@ -44,7 +44,8 @@ namespace ProjectY.Middleware.Processors.Fakes
                                 Name= "Olanrewaju Okanrende" ,
                                 PhoneNumber="09089403302",
                                 ProductCode="SB202",
-                                SolId = "230"
+                                SolId = "230",
+                                RelationshipManagerId = "SN00111"
                             },
                             new BankAccountDTO
                             {
@@ -59,7 +60,8 @@ namespace ProjectY.Middleware.Processors.Fakes
                                 Name= "Jane Doe" ,
                                 PhoneNumber="09089403302",
                                 ProductCode="SB212",
-                                SolId = "230"
+                                SolId = "230",
+                                RelationshipManagerId = "SN00112"
                             },
                             new BankAccountDTO
                             {
@@ -73,7 +75,8 @@ namespace ProjectY.Middleware.Processors.Fakes
                                 },
                                 Name= "Jane Doe" ,
                                 PhoneNumber="09089403302",
-                                ProductCode="SB212", SolId = "230"
+                                ProductCode="SB212", SolId = "230",
+                                RelationshipManagerId = "SN00111"
                             },
                             new BankAccountDTO
                             {
@@ -87,7 +90,8 @@ namespace ProjectY.Middleware.Processors.Fakes
                                 },
                                 Name= "Jane Doe" ,
                                 PhoneNumber="09089403302",
-                                ProductCode="SB212", SolId = "230"
+                                ProductCode="SB212", SolId = "230",
+                                RelationshipManagerId = "SN00111"
                             },
                              new BankAccountDTO
                             {
@@ -101,7 +105,8 @@ namespace ProjectY.Middleware.Processors.Fakes
                                 },
                                 Name= "Jane Doe" ,
                                 PhoneNumber="09089403302",
-                                ProductCode="SB212", SolId = "230"
+                                ProductCode="SB212", SolId = "230",
+                                RelationshipManagerId = "SN00113"
                             },
                              new BankAccountDTO
                             {
@@ -115,7 +120,8 @@ namespace ProjectY.Middleware.Processors.Fakes
                                 },
                                 Name= "John Doe" ,
                                 PhoneNumber="09089403302",
-                                ProductCode="SB222", SolId = "230"
+                                ProductCode="SB222", SolId = "230",
+                                RelationshipManagerId = "SN00112"
                             }
                     };
         }

@@ -14,6 +14,7 @@ namespace ProjectY.Middleware.Shared
             public const string BILLER_PRODUCTS = "biller-product";
             public const string OTHERBANKS = "other-banks";
             public const string EMAIL_TEMPLATE = "emailTemplate";
+            public const string RELATIONSHIP_MANAGER = "relationship-manager-id";
         }
 
     }

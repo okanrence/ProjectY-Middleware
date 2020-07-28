@@ -21,5 +21,6 @@ namespace ProjectY.Middleware.Processors.BankingService
         public string ProductCode { get; set; }
         public string AccountName { get; set; }
         public string BranchCode { get; set; }
+        public string RelationshipManagerId { get; set; }
     }
 }
