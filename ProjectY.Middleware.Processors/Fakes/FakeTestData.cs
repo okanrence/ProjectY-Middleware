@@ -80,8 +80,7 @@ namespace ProjectY.Middleware.Processors.Fakes
                 PasswordSalt = passwordSalt,
                 Pin = pin,
                 PinSalt = pinSalt,
-                FailedLoginCount = 0,
-                ProfileStatus = ProfileStatus.Locked,
+                FailedLoginCount = 3,
                 OnboardingStatus = OnboardingStatus.Completed
             };
 

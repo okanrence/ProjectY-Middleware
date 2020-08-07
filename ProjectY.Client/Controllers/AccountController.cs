@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using ProjectY.Middleware.Client.Filters;
 using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Shared.DTOs;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -63,6 +64,31 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok(result.GetPayload());
         }
 
+
+        /// <summary>
+        /// Get transaction history with date-range
+        /// </summary>
+        /// <param name="tranId"></param>
+        /// <param name="tranDate"></param>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        [HttpGet("{tranId}/{tranDate}transaction")]
+        [ProducesResponseType(typeof(IEnumerable<StatementRecordDTO>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> GetTransactions([FromRoute] string tranId, [FromRoute] DateTime tranDate, [FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.GetTransactionDetails(user.UserId, tranId, tranDate);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+        }
+
+
         /// <summary>
         /// Get transaction history with date-range
         /// </summary>
@@ -84,6 +110,8 @@ namespace ProjectY.Middleware.Client.Controllers
             }
             return Ok(result.GetPayload());
         }
+
+
 
         /// <summary>
         /// Send transactions history to customer

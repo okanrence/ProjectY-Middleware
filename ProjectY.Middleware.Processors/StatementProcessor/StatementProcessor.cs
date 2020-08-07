@@ -2,7 +2,7 @@
 using Microsoft.Extensions.Options;
 using ProjectY.Middleware.Shared.DTOs;
 using ProjectY.Middleware.Processors;
-using ProjectY.Middleware.Processors.StatementProcesor;
+using ProjectY.Middleware.Processors.StatementProcessor;
 using ProjectY.Middleware.Shared;
 using System;
 using System.Collections.Generic;
@@ -124,6 +124,43 @@ namespace ProjectY.Middleware.Core.StatementProcessor
                 return response;
             }
 
+            response.IsSuccessful = true;
+            return response;
+        }
+
+        public async Task<PayloadResponse<TransactionDetailsDTO>> GetTransactionDetails(string tranId, DateTime tranDate)
+        {
+            var request = new TransactionDetailsRequest(_settings.CountryId)
+            {
+                TranId = tranId,
+                TranDate = tranDate.ToString(DATE_FORMAT),
+            };
+            var response = new PayloadResponse<TransactionDetailsDTO>(false);
+
+            var serviceResponse = await PostMessage<TransactionDetailsResponse, TransactionDetailsRequest>(request, _statementSettings.GetTranDetailsPath, _client);
+
+            if (!serviceResponse.IsSuccessful())
+            {
+                response.Error = new ErrorResponse
+                {
+                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
+                };
+                return response;
+            }
+
+            
+            var payload = new TransactionDetailsDTO()
+            {
+                TranDate = serviceResponse.TranDate,
+                Amount = serviceResponse.Amount,
+                DestinationAccountName = serviceResponse.DestinationAccountName,
+                DestinationAcountNumber = serviceResponse.DestinationAcountNumber,
+                Narration = serviceResponse.Narration,
+                ReferenceNumber = serviceResponse.ReferenceNumber,
+                SourceAccountNumber = serviceResponse.SourceAccountNumber
+            };
+
+            response.SetPayload(payload);
             response.IsSuccessful = true;
             return response;
         }

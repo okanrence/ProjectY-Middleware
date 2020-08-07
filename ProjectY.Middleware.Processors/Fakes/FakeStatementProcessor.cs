@@ -8,7 +8,7 @@ namespace ProjectY.Middleware.Processors.Fakes
 {
     public class FakeStatementProcessor : IStatementProcessor
     {
-        public Task<PayloadResponse<IEnumerable<StatementRecordDTO>>> GetStatement(string accountNumber,  DateTime start, DateTime end)
+        public Task<PayloadResponse<IEnumerable<StatementRecordDTO>>> GetStatement(string accountNumber, DateTime start, DateTime end)
         {
             var response = new PayloadResponse<IEnumerable<StatementRecordDTO>>(true);
             var transactions = new List<StatementRecordDTO>() {
@@ -46,6 +46,26 @@ namespace ProjectY.Middleware.Processors.Fakes
 
             response.SetPayload(transactions);
             return Task.FromResult(response);
+        }
+
+        public Task<PayloadResponse<TransactionDetailsDTO>> GetTransactionDetails(string tranId, DateTime tranDate)
+        {
+            var response = new PayloadResponse<TransactionDetailsDTO>(true);
+
+            var payload = new TransactionDetailsDTO()
+            {
+                Amount = 9000,
+                DestinationAccountName = "Test Destination Account",
+                DestinationAcountNumber = "2032211229",
+                Narration = "Test Transaction",
+                ReferenceNumber = "DIG/PY/989729711",
+                SourceAccountNumber = "312312313",
+                TranDate = DateTime.Now.AddDays(-3)
+            };
+
+            response.SetPayload(payload);
+            return Task.FromResult(response);
+
         }
 
         public Task<BasicResponse> SendStatement(string accountNumber, string emailAddress, DateTime start, DateTime end)

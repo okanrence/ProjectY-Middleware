@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace ProjectY.Middleware.Processors.BillPayments
@@ -10,7 +11,7 @@ namespace ProjectY.Middleware.Processors.BillPayments
     {
         public bool IsSuccessful()
         {
-            return ResponseCode == "90000";
+            return new string[] { "90000", "90009" }.Contains( ResponseCode);
         }
         public string ResponseCode { get; set; }
     }

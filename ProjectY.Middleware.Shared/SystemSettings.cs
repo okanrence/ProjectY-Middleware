@@ -6,6 +6,7 @@ namespace ProjectY.Middleware.Shared
 {
     public class SystemSettings
     {
+
         public int CodeLength { get; set; }
         public int OtpDuration { get; set; }
         public int MinPasswordLength { get; set; }

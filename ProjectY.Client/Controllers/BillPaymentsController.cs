@@ -67,19 +67,39 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         /// <summary>
-        /// Perform Bill Payment to a self
+        /// Perform airtime recharge
         /// </summary>
         /// <param name="request"></param>
         /// <param name="user"></param>
         /// <returns></returns>
-        [HttpPost("pay/self")]
+        [HttpPost("airtime")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ServiceFilter(typeof(AuthFilter))]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Paid bill" })]
+        public async Task<IActionResult> BuyAirtime([FromBody] AuthenticatedAirtimeRequest request, [FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.BuyAirtimeAsync(request, user.UserId);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok();
+        }
+
+        /// <summary>
+        /// Perform airtime recharge to a self
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        [HttpPost("airtime/self")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Paid self bill" })]
-        public async Task<IActionResult> PayBeneficiary([FromBody] BillPaymentRequest request, [FromQuery] AuthenticatedUserDTO user)
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Recharged self" })]
+        public async Task<IActionResult> BuySelfAirtime([FromBody] AirtimeRequest request, [FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.PaySelfAsync(request, user.UserId);
+            var result = await _service.BuySelfAirtimeAsync(request, user.UserId);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);

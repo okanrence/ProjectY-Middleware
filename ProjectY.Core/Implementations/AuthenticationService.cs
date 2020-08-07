@@ -57,7 +57,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_LOGIN_DETAILS)}");
             };
 
-            if (user.ProfileStatus == ProfileStatus.Locked)
+            if (user.IsLocked)
             {
                 return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(
                         FaultMode.UNAUTHORIZED,
@@ -77,11 +77,6 @@ namespace ProjectY.Middleware.Core.Implementations
             if (!verifyPassword)
             {
                 user.FailedLoginCount++;
-
-                if (user.FailedLoginCount >= _settings.MaximumLoginAttempt)
-                {
-                    user.ProfileStatus = ProfileStatus.Locked;
-                }
 
                 await _userDAO.Update(user);
 

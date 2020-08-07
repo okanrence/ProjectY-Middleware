@@ -19,6 +19,15 @@
             <param name="user"></param>
             <returns></returns>
         </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.GetTransactions(System.String,System.DateTime,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Get transaction history with date-range
+            </summary>
+            <param name="tranId"></param>
+            <param name="tranDate"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.GetTransactions(ProjectY.Middleware.Shared.DTOs.StatementRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Get transaction history with date-range
@@ -103,9 +112,17 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.PayBeneficiary(ProjectY.Middleware.Shared.DTOs.BillPaymentRequest,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.BuyAirtime(ProjectY.Middleware.Shared.DTOs.AuthenticatedAirtimeRequest,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
-            Perform Bill Payment to a self
+            Perform airtime recharge
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.PayBeneficiary(ProjectY.Middleware.Shared.DTOs.AirtimeRequest,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Perform airtime recharge to a self
             </summary>
             <param name="request"></param>
             <param name="user"></param>

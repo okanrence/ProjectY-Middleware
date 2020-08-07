@@ -10,7 +10,7 @@ namespace ProjectY.Middleware.Processors
     {
         Task<PayloadResponse<string>> GetBillerRevision();
         Task<PayloadResponse<IEnumerable<CategoryDTO>>> GetBillerCategories();
-        Task<PayloadResponse<IEnumerable<BillerCategoryDTO>>> GetBillers(string? categoryId = null);
+        Task<PayloadResponse<IEnumerable<BillerCategoryDTO>>> GetBillers(string categoryId = null);
         Task<PayloadResponse<IEnumerable<BillerProductDTO>>> GetPaymentItems(string billerId);
         Task<PayloadResponse<CustomerValidationDTO>> ValidateCustomer(string customerId);
         Task<PayloadResponse<BillPaymentResponseDTO>> SendPaymentAdvice(BillPaymentRequestDTO request);

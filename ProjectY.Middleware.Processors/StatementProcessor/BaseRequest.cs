@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace ProjectY.Middleware.Processors.StatementProcesor
+namespace ProjectY.Middleware.Processors.StatementProcessor
 {
     public abstract class BaseRequest
     {

@@ -6,6 +6,9 @@ namespace ProjectY.Middleware.Shared.Models
 {
     public class User : BaseModel
     {
+
+        public const int MAX_LOGIN_COUNT = 3;
+
         public string Bvn { get; set; }
         public string AccountNumber { get; set; }
         public string Username { get; set; }
@@ -24,6 +27,8 @@ namespace ProjectY.Middleware.Shared.Models
         public string PinSalt { get; set; }
         public string Cif { get; set; }
         public int FailedLoginCount { get; set; }
+        public bool IsLocked { get { return FailedLoginCount >= MAX_LOGIN_COUNT; } }
+
         public ProfileStatus ProfileStatus { get; set; }
         public OnboardingStatus OnboardingStatus { get; set; }
     }
@@ -39,7 +44,7 @@ namespace ProjectY.Middleware.Shared.Models
     {
         Inactive,
         Active,
-        Locked,
+      //  Locked,
         Disabled
     }  
 }

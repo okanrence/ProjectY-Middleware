@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using Newtonsoft.Json;
 
-namespace ProjectY.Middleware.Processors.StatementProcesor
+namespace ProjectY.Middleware.Processors.StatementProcessor
 {
     public class StatementResponse : BaseResponse
     {

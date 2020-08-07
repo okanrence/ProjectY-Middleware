@@ -14,5 +14,6 @@ namespace ProjectY.Middleware.Core
         Task<PayloadResponse<IEnumerable<StatementRecordDTO>>> GetStatement(long userId, StatementRequestDTO request);
         Task<PayloadResponse<IEnumerable<StatementRecordDTO>>> GetStatement(long userId, string accountNumber);
         Task<BasicResponse> SendStatement(long userId, StatementRequestDTO request);
+        Task<PayloadResponse<TransactionDetailsDTO>> GetTransactionDetails (long userId, string TranId,  DateTime tranDate);
     }
 }

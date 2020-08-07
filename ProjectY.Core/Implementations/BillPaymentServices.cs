@@ -235,7 +235,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 BillerId = request.BillerId,
                 PaymentCode = request.PaymentCode,
                 Amount = request.Amount,
-                Narration = "Sample Narration",
+                Narration = $"{request.BillerName}/{request.CustomerId}",
                 ClientReference = request.ClientReference,
                 PaymentStatus = PaymentStatus.Pending,
                 PaymentType = PaymentType.BillPayment,
@@ -386,7 +386,82 @@ namespace ProjectY.Middleware.Core.Implementations
 
         }
 
-        public async Task<BasicResponse> PaySelfAsync(BillPaymentRequest request, long userId)
+        //public async Task<BasicResponse> PaySelfAsync(BillPaymentRequest request, long userId)
+        //{
+        //    _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
+        //    var response = new BasicResponse(false);
+
+        //    if (request.IsValid(out var sourceModel) == false)
+        //    {
+        //        return ErrorResponse.Create<BasicResponse>(
+        //                FaultMode.CLIENT_INVALID_ARGUMENT,
+        //                ResponseCodes.INVALID_INPUT_PARAMETER,
+        //                $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+        //    };
+
+        //    var user = await _userDAO.Find(userId);
+
+        //    var payment = new Payment
+        //    {
+        //        UserId = userId,
+        //        SourceAccountNumber = request.SourceAccountNumber,
+        //        BillerId = request.BillerId,
+        //        PaymentCode = request.PaymentCode,
+        //        Amount = request.Amount,
+        //        Narration = "Sample Narration", //get narratiuon format
+        //        ClientReference = request.ClientReference,
+        //        PaymentStatus = PaymentStatus.Pending,
+        //        PaymentType = PaymentType.BillPayment,
+        //        ServerReference = GenerateServerReference()
+        //    };
+
+        //    payment.Id = await _paymentDAO.Add(payment);
+
+        //    if (string.IsNullOrEmpty(user.Pin))
+        //    {
+        //        return ErrorResponse.Create<BasicResponse>(
+        //               FaultMode.INVALID_OBJECT_STATE,
+        //               ResponseCodes.NO_PIN,
+        //               _messageProvider.GetMessage(ResponseCodes.NO_PIN));
+        //    }
+
+        //    var billPaymentDTO = new BillPaymentRequestDTO()
+        //    {
+        //        Amount = request.Amount,
+        //        CustomerEmail = request.CustomerEmail,
+        //        CustomerId = request.CustomerId,
+        //        CustomerMobile = request.CustomerMobile,
+        //        PaymentCode = request.PaymentCode,
+        //        Reference = payment.ServerReference.ToString(),
+        //        SourceAccountNumber = request.SourceAccountNumber,
+        //        Narration = payment.Narration
+        //    };
+
+        //    var paymentResponse = await _billPaymentsProcessor.SendPaymentAdvice(billPaymentDTO);
+
+
+        //    if (!paymentResponse.IsSuccessful)
+        //    {
+        //        payment.PaymentStatus = PaymentStatus.Failed;
+        //        payment.ErrorCode = paymentResponse.Error.ErrorCode;
+        //        await _paymentDAO.Update(payment);
+
+        //        return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, paymentResponse.Error.ErrorCode, _messageProvider.GetMessage(paymentResponse.Error.ErrorCode));
+        //    }
+
+        //    var payload = paymentResponse.GetPayload();
+        //    payment.PaymentStatus = (PaymentStatus)payload.Status;
+        //    await _paymentDAO.Update(payment);
+
+        //    response.IsSuccessful = true;
+        //    return response;
+
+        //}
+
+
+
+        public async Task<BasicResponse> BuyAirtimeAsync(AuthenticatedAirtimeRequest request, long userId)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
@@ -406,13 +481,13 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 UserId = userId,
                 SourceAccountNumber = request.SourceAccountNumber,
-                BillerId = request.BillerId,
                 PaymentCode = request.PaymentCode,
                 Amount = request.Amount,
-                Narration = "Sample Narration", //get narratiuon format
+                Narration = $"Airtime for {request.CustomerId}",
                 ClientReference = request.ClientReference,
                 PaymentStatus = PaymentStatus.Pending,
                 PaymentType = PaymentType.BillPayment,
+                 BeneficiaryCustomerId = request.CustomerId,
                 ServerReference = GenerateServerReference()
             };
 
@@ -420,11 +495,30 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (string.IsNullOrEmpty(user.Pin))
             {
+                payment.PaymentStatus = PaymentStatus.Failed;
+                payment.ErrorCode = ResponseCodes.NO_PIN;
+                await _paymentDAO.Update(payment);
+
                 return ErrorResponse.Create<BasicResponse>(
                        FaultMode.INVALID_OBJECT_STATE,
                        ResponseCodes.NO_PIN,
                        _messageProvider.GetMessage(ResponseCodes.NO_PIN));
             }
+
+            var isValidPin = await _cryptoProvider.AreEqualAsync(request.Pin, user.Pin, user.PinSalt);
+            if (isValidPin)
+            {
+                payment.PaymentStatus = PaymentStatus.Failed;
+                payment.ErrorCode = ResponseCodes.INCORRECT_TRANSACTION_PIN;
+                await _paymentDAO.Update(payment);
+
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.INVALID_OBJECT_STATE,
+                        ResponseCodes.INCORRECT_TRANSACTION_PIN,
+                        _messageProvider.GetMessage(ResponseCodes.INCORRECT_TRANSACTION_PIN));
+
+            }
+
 
             var billPaymentDTO = new BillPaymentRequestDTO()
             {
@@ -450,22 +544,91 @@ namespace ProjectY.Middleware.Core.Implementations
                 return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, paymentResponse.Error.ErrorCode, _messageProvider.GetMessage(paymentResponse.Error.ErrorCode));
             }
 
+            if (request.SaveBeneficiary)
+            {
+                var beneficiary = new Beneficiary
+                {
+                    UserId = userId,
+                    AccountId = request.CustomerId,
+                    ProductCode = request.PaymentCode,
+                    IsActive = true,
+                    Reference = Guid.NewGuid().ToString(),
+                    BeneficiaryType = BeneficiaryType.BillPayments
+                };
+                await _paymentBeneficiaryDAO.Add(beneficiary);
+            }
             var payload = paymentResponse.GetPayload();
-            payment.PaymentStatus = (PaymentStatus)payload.Status;
+            payment.PaymentStatus = (PaymentStatus)payload.Status; //Danger!
             await _paymentDAO.Update(payment);
 
             response.IsSuccessful = true;
             return response;
-
         }
 
-
-
-        public Task RefreshLocalCache()
+        public async Task<BasicResponse> BuySelfAirtimeAsync(AirtimeRequest request, long userId)
         {
-            throw new NotImplementedException();
-        }
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
+            var response = new BasicResponse(false);
+
+            if (request.IsValid(out var sourceModel) == false)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+            };
+
+            var user = await _userDAO.Find(userId);
+
+            var payment = new Payment
+            {
+                UserId = userId,
+                SourceAccountNumber = request.SourceAccountNumber,
+                PaymentCode = request.PaymentCode,
+                Amount = request.Amount,
+                Narration = $"Airtime for {request.CustomerId}",
+                ClientReference = request.ClientReference,
+                PaymentStatus = PaymentStatus.Pending,
+                PaymentType = PaymentType.BillPayment,
+                BeneficiaryCustomerId = request.CustomerId,
+                ServerReference = GenerateServerReference()
+            };
+
+            payment.Id = await _paymentDAO.Add(payment);
+
+            var billPaymentDTO = new BillPaymentRequestDTO()
+            {
+                Amount = request.Amount,
+                CustomerEmail = request.CustomerEmail,
+                CustomerId = request.CustomerId,
+                CustomerMobile = request.CustomerMobile,
+                PaymentCode = request.PaymentCode,
+                Reference = payment.ServerReference.ToString(),
+                SourceAccountNumber = request.SourceAccountNumber,
+                Narration = payment.Narration
+            };
+
+            var paymentResponse = await _billPaymentsProcessor.SendPaymentAdvice(billPaymentDTO);
+
+
+            if (!paymentResponse.IsSuccessful)
+            {
+                payment.PaymentStatus = PaymentStatus.Failed;
+                payment.ErrorCode = paymentResponse.Error.ErrorCode;
+                await _paymentDAO.Update(payment);
+
+                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, paymentResponse.Error.ErrorCode, _messageProvider.GetMessage(paymentResponse.Error.ErrorCode));
+            }
+
+           
+            var payload = paymentResponse.GetPayload();
+            payment.PaymentStatus = (PaymentStatus)payload.Status; //Danger!
+            await _paymentDAO.Update(payment);
+
+            response.IsSuccessful = true;
+            return response;
+        }
 
 
         //public async Task RefreshLocalCache()

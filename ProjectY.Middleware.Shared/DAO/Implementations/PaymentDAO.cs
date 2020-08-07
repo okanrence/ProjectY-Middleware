@@ -20,8 +20,7 @@ namespace ProjectY.Middleware.Shared.DAO
             string query = @" INSERT INTO Payments
                                  (UserId,
                                   SourceAccountNumber,
-                                  DestinationAccountNumber,
-                                  DestinationBankCode,
+                                  BeneficiaryCustomerId,
                                   Amount,
                                   Narration,
                                   BillerId,
@@ -30,13 +29,13 @@ namespace ProjectY.Middleware.Shared.DAO
                                   ServerReference,
                                   PaymentStatus,
                                   PaymentType,
+                                   ErrorCode,
                                   DateCreated)
                                 VALUES
                                 ( 
                                   @UserId,
                                   @SourceAccountNumber,
-                                  @DestinationAccountNumber,
-                                  @DestinationBankCode,
+                                  @BeneficiaryCustomerId,
                                   @Amount,
                                   @Narration,
                                   @BillerId,
@@ -45,6 +44,7 @@ namespace ProjectY.Middleware.Shared.DAO
                                   @ServerReference,
                                   @PaymentStatus,
                                   @PaymentType,
+                                    @ErrorCode,
                                   @DateCreated
                                 );
                                   SELECT SCOPE_IDENTITY()";

@@ -1,5 +1,5 @@
 ﻿using System;
-namespace ProjectY.Middleware.Processors.StatementProcesor
+namespace ProjectY.Middleware.Processors.StatementProcessor
 {
     public class GetStatementRequest : BaseRequest
     {

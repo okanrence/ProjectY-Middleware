@@ -285,6 +285,16 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-     
+        public async Task<PayloadResponse<TransactionDetailsDTO>> GetTransactionDetails(long userId, string tranId, DateTime tranDate)
+        {
+            
+            var response = await _statementProcessor.GetTransactionDetails(tranId, tranDate);
+
+            if (!response.IsSuccessful)
+            {
+                response.Error.Description = _messageProvider.GetMessage(response.Error.ErrorCode);
+            }
+            return response;
+        }
     }
 }

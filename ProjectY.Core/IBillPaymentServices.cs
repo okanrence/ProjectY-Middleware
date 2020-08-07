@@ -17,7 +17,8 @@ namespace ProjectY.Middleware.Core
         Task<PayloadResponse<IEnumerable<BillerProductDTO>>> GetRecentBillerProductsAsync(string billerId, long userId);
         Task<PayloadResponse<CustomerValidationDTO>> ValidateCustomerAsync(string customerId);
         Task<BasicResponse> PayBillAsync(AuthenticatedBillPayment request, long userId);
-        Task<BasicResponse> PaySelfAsync(BillPaymentRequest request, long userId);
+        Task<BasicResponse> BuyAirtimeAsync(AuthenticatedAirtimeRequest request, long userId);
         Task<BasicResponse> PayBeneficiaryAsync(BeneficiaryBillPayment request, long userId);
+        Task<BasicResponse> BuySelfAirtimeAsync(AirtimeRequest request, long userId);
     }
 }

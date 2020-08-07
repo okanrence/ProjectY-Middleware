@@ -1,5 +1,5 @@
 ﻿using System;
-namespace ProjectY.Middleware.Processors.StatementProcesor
+namespace ProjectY.Middleware.Processors.StatementProcessor
 {
     public class StatementServiceSettings
     {
@@ -8,6 +8,7 @@ namespace ProjectY.Middleware.Processors.StatementProcesor
         public string AppKey { get; set; }
         public string GetStatementPath { get; set; }
         public string SendStatementPath { get; set; }
+        public string GetTranDetailsPath { get; set; }
         public int Timeout { get; set; }
     }
 }
