@@ -127,7 +127,7 @@ namespace ProjectY.Client
             //services.AddScoped<IComplaintsProcessor, ComplaintManagementServiceClient>();
             services.AddScoped<IBillPaymentsProcessor, BillPaymentsProcessor>();
             services.AddScoped<IUserActivityService, UserActivityService>();
-            services.AddScoped<IAdService, AdServiceClient>();
+            //services.AddScoped<IAdService, AdServiceClient>();
 
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");

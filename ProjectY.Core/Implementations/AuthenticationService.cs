@@ -65,13 +65,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         _messageProvider.GetMessage(ResponseCodes.ACCOUNT_LOCKED));
             }
 
-            if (user.ProfileStatus == ProfileStatus.Disabled)
-            {
-                return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(
-                        FaultMode.UNAUTHORIZED,
-                        ResponseCodes.ACCOUNT_DISABLED,
-                        _messageProvider.GetMessage(ResponseCodes.ACCOUNT_DISABLED));
-            }
+           
 
             var verifyPassword = await _cryptoProvider.AreEqualAsync(request.Password, user.Password, user.PasswordSalt);
             if (!verifyPassword)
@@ -86,6 +80,13 @@ namespace ProjectY.Middleware.Core.Implementations
                     $"{_messageProvider.GetMessage(ResponseCodes.INVALID_LOGIN_DETAILS)}");
             }
 
+            if (user.ProfileStatus == ProfileStatus.Disabled)
+            {
+                return ErrorResponse.Create<PayloadResponse<LoginResponseDTO>>(
+                        FaultMode.UNAUTHORIZED,
+                        ResponseCodes.ACCOUNT_DISABLED,
+                        _messageProvider.GetMessage(ResponseCodes.ACCOUNT_DISABLED));
+            }
             //Commented on request of the tester.
             //var device = await _deviceDAO.Find(request.DeviceId);
             //if (device != null)

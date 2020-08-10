@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 
 namespace ProjectY.Middleware.Shared.DTOs
 {
+    [Serializable]
    public class RmDetails
     {
         public string Name { get; set; }

@@ -132,7 +132,10 @@ namespace ProjectY.Middleware.Core.Implementations
 
             foreach (var item in result)
             {
-                item.RmDetails.Email = _settings.FirstContactEmail;
+                item.RmDetails = new RmDetails
+                {
+                    Email = _settings.FirstContactEmail
+                };
 
                 var cachedRmDetails = await _cacheProvider.Get<RmDetails>($"{CacheKeys.RELATIONSHIP_MANAGER}-{item.RelationshipManagerId}");
                 if (cachedRmDetails != null)
@@ -142,14 +145,16 @@ namespace ProjectY.Middleware.Core.Implementations
                 }
                 else
                 {
-                    var rmDetails = await _adService.GetStaffDetails(item.RelationshipManagerId);
+                    var rmDetailsResponse = await _adService.GetStaffDetails(item.RelationshipManagerId);
 
-                    if (rmDetails.IsSuccessful)
+                    if (rmDetailsResponse.IsSuccessful)
                     {
-                        item.RmDetails.Name = rmDetails.GetPayload().Name;
-                        item.RmDetails.Phone = rmDetails.GetPayload().Phone;
+                        var rmDetails = rmDetailsResponse.GetPayload();
 
-                        await _cacheProvider.Set($"{CacheKeys.RELATIONSHIP_MANAGER}-{item.RelationshipManagerId}", rmDetails.GetPayload());
+                        item.RmDetails.Name = rmDetails.Name;
+                        item.RmDetails.Phone = rmDetails.Phone;
+
+                        await _cacheProvider.Set($"{CacheKeys.RELATIONSHIP_MANAGER}-{item.RelationshipManagerId}", rmDetails);
                     }
                 }
             };
