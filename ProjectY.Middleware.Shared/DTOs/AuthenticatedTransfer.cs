@@ -10,7 +10,7 @@ namespace ProjectY.Middleware.Shared.DTOs
         public bool SaveBeneficiary { get; set; }
         public string Pin { get; set; }
         public bool IsScheduled { get; set; }
-        public ScheduleBaseDTO ScheduleBaseDTO { get; set; }
+        public ScheduleBaseDTO ScheduleInformation { get; set; }
         public new bool IsValid(out string problemSource)
         {
 
@@ -20,7 +20,7 @@ namespace ProjectY.Middleware.Shared.DTOs
                 return false;
             }
 
-            if (IsScheduled && !ScheduleBaseDTO.IsValid(out problemSource))
+            if (IsScheduled && !ScheduleInformation.IsValid(out problemSource))
             {
                 return false;
             }

@@ -9,12 +9,12 @@ namespace ProjectY.Middleware.Shared.DTOs
     {
         public long UserId { get; set; }
         public string Reference { get; set; }
-        public string PaymentDetails { get; set; }
+        public BaseTransferRequestDTO PaymentDetails { get; set; }
         public DateTime StartDate { get; set; }
         public int MaxIterations { get; set; }
         public int CurrentIteration { get; set; }
         public string ScheduleType { get; set; }
         public string ScheduleFrequency { get; set; }
-        public DateTime DateLastUpdated { get; set; }
+        public DateTime DateCreated { get; set; }
     }
 }

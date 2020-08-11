@@ -257,7 +257,7 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.ScheduledTransfer(ProjectY.Middleware.Shared.DTOs.ScheduledTransferRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.ScheduledTransfer(ProjectY.Middleware.Shared.DTOs.ScheduledPaymentRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Perform scheduled and recurring transfers
             </summary>
@@ -292,6 +292,18 @@
         <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.GetBanks">
             <summary>
             Get list of other banks
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.GetSchedule(ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Get list of payment schedules
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.StopSchedule(System.String,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            deactivate a scheduled payment
             </summary>
             <returns></returns>
         </member>

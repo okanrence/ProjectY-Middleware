@@ -80,26 +80,26 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok(result.GetPayload());
         }
 
-        ///// <summary>
-        ///// Handles request to transfer to a beneficiary
-        ///// </summary>
-        ///// <param name="request"></param>
-        ///// <param name="user"></param>
-        ///// <returns></returns>
-        //[HttpPost("beneficiary")]
-        //[ProducesResponseType(StatusCodes.Status200OK)]
-        //[ProducesResponseType(StatusCodes.Status404NotFound)]
-        //[ServiceFilter(typeof(AuthFilter))]
-        //[TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Transferred to beneficiary" })]
-        //public async Task<IActionResult> BeneficiaryTransfer([FromBody] BeneficiaryTransferRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
-        //{
-        //    var result = await _service.BeneficiaryTransferAsync(request, user.UserId);
-        //    if (!result.IsSuccessful)
-        //    {
-        //        return CreateResponse(result.Error, result.FaultType);
-        //    }
-        //    return Ok(result.GetPayload());
-        //}
+        /// <summary>
+        /// Handles request to transfer to a beneficiary
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        [HttpPost("beneficiary")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ServiceFilter(typeof(AuthFilter))]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Transferred to beneficiary" })]
+        public async Task<IActionResult> BeneficiaryTransfer([FromBody] BeneficiaryTransferRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.BeneficiaryTransferAsync(request, user.UserId);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+        }
 
         /// <summary>
         /// Perform Multiple transfers
@@ -155,6 +155,42 @@ namespace ProjectY.Middleware.Client.Controllers
                 return CreateResponse(result.Error, result.FaultType);
             }
             return Ok(result.GetPayload());
+        }
+
+
+        /// <summary>
+        /// Get list of payment schedules
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet("schedules")]
+        [ProducesResponseType(typeof(IEnumerable<ScheduledPaymentsDTO>), StatusCodes.Status200OK)]
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> GetSchedule([FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.GetScheduledPaymentsAsync(user.UserId);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+        }
+
+        /// <summary>
+        /// deactivate a scheduled payment
+        /// </summary>
+        /// <returns></returns>
+        [HttpPut("schedule/{reference}/stop")]
+        [ProducesResponseType(typeof(IEnumerable<ScheduledPaymentsDTO>), StatusCodes.Status200OK)]
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> StopSchedule([FromRoute] string reference, [FromQuery] AuthenticatedUserDTO user)
+
+        {
+            var result = await _service.StopSchedule(reference, user.UserId);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok();
         }
     }
 }

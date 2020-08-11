@@ -16,6 +16,6 @@ namespace ProjectY.Middleware.Core
         Task<PayloadResponse<TransferResponseDTO>> BeneficiaryTransferAsync(BeneficiaryTransferRequestDTO request, long userId);
         Task<PayloadResponse<TransferResponseDTO>> ScheduledTransferAsync(ScheduledPaymentRequestDTO request, long userId);
         Task<PayloadResponse<IEnumerable<ScheduledPaymentsDTO>>> GetScheduledPaymentsAsync(long userId);
-
+        Task<BasicResponse> StopSchedule(string reference, long userId);
     }
 }

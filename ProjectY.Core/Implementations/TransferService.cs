@@ -90,7 +90,17 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (response.IsSuccessful && request.IsScheduled)
             {
-                BackgroundJob.Enqueue(() => CreateTransferSchedule(request, userId));
+                var scheduleInformation = request.ScheduleInformation;
+                var schedule = new ScheduledPaymentRequestDTO()
+                {
+                    Iterations = scheduleInformation.Iterations,
+                    OneTimePaymentDate = scheduleInformation.OneTimePaymentDate,
+                    PaymentDescription = scheduleInformation.PaymentDescription,
+                    PaymentFrequency = scheduleInformation.PaymentFrequency,
+                    TransferDetails = (BaseTransferRequestDTO)request
+                };
+
+                BackgroundJob.Enqueue(() => CreateTransferSchedule(schedule, userId));
             }
 
             return response;
@@ -560,7 +570,7 @@ namespace ProjectY.Middleware.Core.Implementations
         public async Task CreateTransferSchedule(ScheduledPaymentRequestDTO request, long userId)
         {
 
-            var transferData = Util.SerializeAsJson(request);
+            var transferData = Util.SerializeAsJson(request.TransferDetails);
             var salt = await _cryptoProvider.GenerateSaltAsync();
             var hashedData = await _cryptoProvider.GenerateHashAsync(new StringBuilder(transferData).Append($":{userId}").ToString(), salt);
 
@@ -615,7 +625,51 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var scheduledPayments = await _scheduledPaymentDAO.GetUserSchedules(userId);
 
-            var payload = scheduledPayments.Select(x=> new ScheduledPaymentsDTO() { CurrentIteration= x.CurrentIteration, DateLastUpdated=x.DateLastUpdated, MaxIterations= x.MaxIterations, PaymentDetails =  })
+            if (!scheduledPayments.Any())
+            {
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<ScheduledPaymentsDTO>>>(
+                       FaultMode.REQUESTED_ENTITY_NOT_FOUND,
+                       ResponseCodes.REQUEST_NOT_FOUND,
+                       _messageProvider.GetMessage(ResponseCodes.REQUEST_NOT_FOUND));
+
+            }
+
+            var payload = scheduledPayments.Select(x => new ScheduledPaymentsDTO() { CurrentIteration = x.CurrentIteration,  MaxIterations = x.MaxIterations, PaymentDetails = Util.DeserializeFromJson<BaseTransferRequestDTO>(x.PaymentDetails), Reference = x.Reference, ScheduleFrequency = x.ScheduleFrequency.ToString(), ScheduleType = x.ScheduleType.ToString(), StartDate = x.StartDate, DateCreated = x.DateCreated });
+
+            response.IsSuccessful = true;
+            response.SetPayload(payload);
+            return response;
+        }
+
+        public async Task<BasicResponse> StopSchedule(string reference, long userId)
+        {
+            var response = new BasicResponse(false);
+
+            var schedule = await _scheduledPaymentDAO.FindByReference(reference);
+
+            if(schedule == null)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.REQUESTED_ENTITY_NOT_FOUND,
+                        ResponseCodes.REQUEST_NOT_FOUND,
+                        _messageProvider.GetMessage(ResponseCodes.REQUEST_NOT_FOUND));
+            }
+
+            if (schedule.UserId != userId)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.INVALID_OBJECT_STATE,
+                        ResponseCodes.REQUEST_MISMATCH,
+                        _messageProvider.GetMessage(ResponseCodes.REQUEST_MISMATCH));
+            }
+
+            schedule.IsActive = false;
+            schedule.DateLastUpdated = DateTime.Now;
+            await _scheduledPaymentDAO.Update(schedule);
+
+            response.IsSuccessful = true;
+
+            return response;
         }
     }
 }
