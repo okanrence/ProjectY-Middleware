@@ -104,7 +104,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         _messageProvider.GetMessage(ResponseCodes.BENEFICIARY_NOT_FOUND));
             }
 
-            var payload = beneficiaries.Select(x => new BeneficiariesDTO() { AccountId = x.AccountId, BeneficiaryType = x.BeneficiaryType, AccountName = x.AccountName, BillerId = x.BillerId, BillerName = x.BillerName, ProductCode = x.ProductCode, ProductName = x.ProductName, Reference = x.Reference });
+            var payload = beneficiaries.Select(x => new BeneficiariesDTO() { AccountId = x.AccountId, BeneficiaryType = x.BeneficiaryType, BankCode = x.BankCode, AccountName = x.AccountName, BillerId = x.BillerId, BillerName = x.BillerName, ProductCode = x.ProductCode, ProductName = x.ProductName, Reference = x.Reference });
 
             response.IsSuccessful = true;
             response.SetPayload(payload);

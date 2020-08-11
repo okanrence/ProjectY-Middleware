@@ -4,7 +4,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Shared.DTOs
 {
-    public class ScheduledTransferRequestDTO : ScheduleBaseDTO
+    public class ScheduledPaymentRequestDTO : ScheduleBaseDTO
     {
         public BaseTransferRequestDTO TransferDetails { get; set; }
         public bool SaveBeneficiary { get; set; }

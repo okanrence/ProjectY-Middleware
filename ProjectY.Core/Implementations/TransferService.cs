@@ -86,10 +86,14 @@ namespace ProjectY.Middleware.Core.Implementations
                 return response;
             }
 
+            response = await DoTransferAsync(request, user, request.SaveBeneficiary);
 
+            if (response.IsSuccessful && request.IsScheduled)
+            {
+                BackgroundJob.Enqueue(() => CreateTransferSchedule(request, userId));
+            }
 
-
-            return await DoTransferAsync(request, user, request.SaveBeneficiary);
+            return response;
 
         }
 
@@ -477,7 +481,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return result;
         }
 
-       
+
         public async Task<PayloadResponse<IEnumerable<OtherBankDTO>>> GetBanksAsync()
         {
             var banks = await _cacheProvider.Get<IEnumerable<OtherBankDTO>>(CacheKeys.OTHERBANKS);
@@ -502,7 +506,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<TransferResponseDTO>> ScheduledTransferAsync(ScheduledTransferRequestDTO request, long userId)
+        public async Task<PayloadResponse<TransferResponseDTO>> ScheduledTransferAsync(ScheduledPaymentRequestDTO request, long userId)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
             var response = new PayloadResponse<TransferResponseDTO>(false);
@@ -534,50 +538,36 @@ namespace ProjectY.Middleware.Core.Implementations
                 return response;
             }
 
-            PayloadResponse<TransferResponseDTO> transferResponse;
+            await CreateTransferSchedule(request, userId);
 
-            if (request.PaymentFrequency != PaymentFrequency.OneOff)
+            var payload = new TransferResponseDTO()
             {
-                transferResponse = await DoTransferAsync(request.TransferDetails, user, request.SaveBeneficiary);
-            }
-            else
-            {
-                var payload = new TransferResponseDTO()
-                {
-                    Amount = request.TransferDetails.Amount,
-                    DestinationAccountId = request.TransferDetails.DestinationAccountId,
-                    DestinationAccountName = request.TransferDetails.DestinationAccountName,
-                    Narration = request.TransferDetails.Narration,
-                    SourceAccountId = request.TransferDetails.SourceAccountId,
-                    TransferDate = request.OneTimePaymentDate.Value.ToString("dd-MMM-yyyy hh:mm:ss tt"),
-                    DestinationBank = request.TransferDetails.DestinationBankCode == _settings.FbnBankCode ? FIRSTBANK : (await GetBanksAsync()).GetPayload()?.FirstOrDefault(x => x.BankCode == request.TransferDetails.DestinationBankCode)?.BankName,
-                    TransferStatus = TransferResponseStatus.Scheduled.ToString()
-                };
-                transferResponse = new PayloadResponse<TransferResponseDTO>(true);
-                transferResponse.SetPayload(payload);
+                Amount = request.TransferDetails.Amount,
+                DestinationAccountId = request.TransferDetails.DestinationAccountId,
+                DestinationAccountName = request.TransferDetails.DestinationAccountName,
+                Narration = request.TransferDetails.Narration,
+                SourceAccountId = request.TransferDetails.SourceAccountId,
+                TransferDate = request.OneTimePaymentDate.Value.ToString("dd-MMM-yyyy hh:mm:ss tt"),
+                DestinationBank = request.TransferDetails.DestinationBankCode == _settings.FbnBankCode ? FIRSTBANK : (await GetBanksAsync()).GetPayload()?.FirstOrDefault(x => x.BankCode == request.TransferDetails.DestinationBankCode)?.BankName,
+                TransferStatus = TransferResponseStatus.Scheduled.ToString()
+            };
+            response = new PayloadResponse<TransferResponseDTO>(true);
+            response.SetPayload(payload);
 
-            }
-            if (transferResponse.IsSuccessful)
-            {
-                //await CreateTransferSchedule(request, userId);
-                BackgroundJob.Enqueue(() => CreateTransferSchedule(request, userId));
-            }
-
-            return transferResponse;
-
+            return response;
         }
 
-        public async Task CreateTransferSchedule(ScheduledTransferRequestDTO request, long userId)
+        public async Task CreateTransferSchedule(ScheduledPaymentRequestDTO request, long userId)
         {
 
-            var transferData = Util.SerializeAsJson(request.TransferDetails);
+            var transferData = Util.SerializeAsJson(request);
             var salt = await _cryptoProvider.GenerateSaltAsync();
             var hashedData = await _cryptoProvider.GenerateHashAsync(new StringBuilder(transferData).Append($":{userId}").ToString(), salt);
 
             var scheduledPayments = new ScheduledPayment()
             {
                 MaxIterations = request.Iterations.Value,
-                CurrentIteration = 1,
+                CurrentIteration = 0,
                 CheckSum = hashedData,
                 CheckSumSalt = salt,
                 IsActive = true,
@@ -585,7 +575,8 @@ namespace ProjectY.Middleware.Core.Implementations
                 ScheduleFrequency = (ScheduleFrequency)request.PaymentFrequency,
                 ScheduleType = ScheduleType.Transfer,
                 StartDate = DateTime.Now,
-                UserId = userId
+                UserId = userId,
+                Reference = Guid.NewGuid().ToString()
             };
             var ticket = _scheduledPaymentDAO.Begin();
             _jobDAO.Join(ticket);
@@ -605,7 +596,7 @@ namespace ProjectY.Middleware.Core.Implementations
             ticket.Commit();
         }
 
-        private DateTime GetNextExecutionDate(ScheduledTransferRequestDTO request)
+        private DateTime GetNextExecutionDate(ScheduleBaseDTO request)
         {
             var today = DateTime.Now;
             DateTime nextExecutionDate = request.PaymentFrequency switch
@@ -616,6 +607,15 @@ namespace ProjectY.Middleware.Core.Implementations
             };
 
             return nextExecutionDate;
+        }
+
+        public async Task<PayloadResponse<IEnumerable<ScheduledPaymentsDTO>>> GetScheduledPaymentsAsync(long userId)
+        {
+            var response = new PayloadResponse<IEnumerable<ScheduledPaymentsDTO>>();
+
+            var scheduledPayments = await _scheduledPaymentDAO.GetUserSchedules(userId);
+
+            var payload = scheduledPayments.Select(x=> new ScheduledPaymentsDTO() { CurrentIteration= x.CurrentIteration, DateLastUpdated=x.DateLastUpdated, MaxIterations= x.MaxIterations, PaymentDetails =  })
         }
     }
 }

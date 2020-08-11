@@ -70,7 +70,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [HttpPost("scheduled")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> ScheduledTransfer([FromBody] ScheduledTransferRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
+        public async Task<IActionResult> ScheduledTransfer([FromBody] ScheduledPaymentRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.ScheduledTransferAsync(request, user.UserId);
             if (!result.IsSuccessful)
@@ -80,26 +80,26 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok(result.GetPayload());
         }
 
-        /// <summary>
-        /// Handles request to transfer to a beneficiary
-        /// </summary>
-        /// <param name="request"></param>
-        /// <param name="user"></param>
-        /// <returns></returns>
-        [HttpPost("beneficiary")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Transferred to beneficiary" })]
-        public async Task<IActionResult> BeneficiaryTransfer([FromBody] BeneficiaryTransferRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
-        {
-            var result = await _service.BeneficiaryTransferAsync(request, user.UserId);
-            if (!result.IsSuccessful)
-            {
-                return CreateResponse(result.Error, result.FaultType);
-            }
-            return Ok(result.GetPayload());
-        }
+        ///// <summary>
+        ///// Handles request to transfer to a beneficiary
+        ///// </summary>
+        ///// <param name="request"></param>
+        ///// <param name="user"></param>
+        ///// <returns></returns>
+        //[HttpPost("beneficiary")]
+        //[ProducesResponseType(StatusCodes.Status200OK)]
+        //[ProducesResponseType(StatusCodes.Status404NotFound)]
+        //[ServiceFilter(typeof(AuthFilter))]
+        //[TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Transferred to beneficiary" })]
+        //public async Task<IActionResult> BeneficiaryTransfer([FromBody] BeneficiaryTransferRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
+        //{
+        //    var result = await _service.BeneficiaryTransferAsync(request, user.UserId);
+        //    if (!result.IsSuccessful)
+        //    {
+        //        return CreateResponse(result.Error, result.FaultType);
+        //    }
+        //    return Ok(result.GetPayload());
+        //}
 
         /// <summary>
         /// Perform Multiple transfers

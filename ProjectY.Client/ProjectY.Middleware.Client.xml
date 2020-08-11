@@ -120,7 +120,7 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.PayBeneficiary(ProjectY.Middleware.Shared.DTOs.AirtimeRequest,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.BuySelfAirtime(ProjectY.Middleware.Shared.DTOs.AirtimeRequest,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Perform airtime recharge to a self
             </summary>

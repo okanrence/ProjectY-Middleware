@@ -19,7 +19,7 @@ namespace ProjectY.Middleware.Shared.DAO
         public async Task<long> Add(ScheduledPayment ScheduledPayment)
         {
             string query = @" INSERT INTO ScheduledPayments
-                                 (UserId,
+                                 (UserId,Reference,
                                   PaymentDetails,
                                   StartDate,
                                   MaxIterations,
@@ -32,7 +32,7 @@ namespace ProjectY.Middleware.Shared.DAO
                                   DateCreated)
                                 VALUES
                                 ( 
-                                  @UserId,
+                                  @UserId,Reference,
                                   @PaymentDetails,
                                   @StartDate,
                                   @MaxIterations,
@@ -57,6 +57,14 @@ namespace ProjectY.Middleware.Shared.DAO
                 UnitOfWorkSession?.GetDbTransaction());
         }
 
+        public async Task<IEnumerable<ScheduledPayment>> GetUserSchedules(long UserId)
+        {
+            string query = @"Select * from ScheduledPayments
+                                WHERE  UserId = @UserId;";
+            return await _dbConnection.QueryAsync<ScheduledPayment>(query, new { UserId },
+                  UnitOfWorkSession?.GetDbTransaction());
+        }
+
         public async Task<ScheduledPayment> Find(long Id)
         {
             string query = @"Select * from ScheduledPayments
@@ -64,6 +72,15 @@ namespace ProjectY.Middleware.Shared.DAO
             return await _dbConnection.QueryFirstOrDefaultAsync<ScheduledPayment>(query, new { Id },
                   UnitOfWorkSession?.GetDbTransaction());
         }
+
+        public async Task<ScheduledPayment> FindByReference(string Reference)
+        {
+            string query = @"Select * from ScheduledPayments
+                                WHERE Reference = @Reference";
+            return await _dbConnection.QueryFirstOrDefaultAsync<ScheduledPayment>(query, new { Reference },
+                  UnitOfWorkSession?.GetDbTransaction());
+        }
+
 
         public async Task Update(ScheduledPayment ScheduledPayment)
         {

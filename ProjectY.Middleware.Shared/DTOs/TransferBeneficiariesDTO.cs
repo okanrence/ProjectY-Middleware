@@ -9,6 +9,7 @@ namespace ProjectY.Middleware.Shared.DTOs
     {
         public string AccountName { get; set; }
         public string AccountId { get; set; }
+        public string BankCode { get; set; }
         public string Reference { get; set; }
         public string ProductName { get; set; }
         public string BillerName { get; set; }

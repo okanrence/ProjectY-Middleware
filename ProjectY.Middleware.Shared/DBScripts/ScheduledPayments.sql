@@ -9,6 +9,7 @@ GO
 CREATE TABLE [dbo].[ScheduledPayments](
 	[Id] [bigint] NOT NULL,
 	[UserId] [bigint] NOT NULL,
+	[Reference] [nvarchar](50) NOT NULL,
 	[PaymentDetails] [nvarchar](max) NOT NULL,
 	[StartDate] [datetime] NULL,
 	[MaxIterations] [int] NULL,

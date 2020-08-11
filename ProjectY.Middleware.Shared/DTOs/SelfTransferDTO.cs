@@ -8,5 +8,6 @@ namespace ProjectY.Middleware.Shared.DTOs
 {
     public class SelfTransferDTO : BaseTransferRequestDTO
     {
+
     }
 }

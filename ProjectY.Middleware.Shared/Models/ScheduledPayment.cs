@@ -7,6 +7,7 @@ namespace ProjectY.Middleware.Shared.Models
     public class ScheduledPayment : BaseModel
     {
         public long UserId { get; set; }
+        public string Reference { get; set; }
         public string PaymentDetails { get; set; }
         public DateTime StartDate { get; set; }
         public int MaxIterations { get; set; }
