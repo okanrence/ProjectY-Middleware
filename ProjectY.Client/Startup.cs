@@ -34,6 +34,7 @@ using ProjectY.Middleware.Shared.DAO.Implementations;
 using ProjectY.Middleware.Processors.Fakes;
 using ProjectY.Middleware.Processors.BankingService;
 using ProjectY.Middleware.Processors.AdService;
+using ProjectY.Middleware.Processors.AccountOpening;
 
 namespace ProjectY.Client
 {
@@ -99,28 +100,28 @@ namespace ProjectY.Client
 
             //Fakes
             services.AddScoped<IMessagePackProvider, FakeMessagePackProvider>();
-            services.AddScoped<IPostBridgeProcessor, FakePostBridgeProcessor>();
-            services.AddScoped<IBankingServicesProcessor, FakeBankingServicesProcessor>();
-            services.AddScoped<IBvnProcessor, FakeBVNServiceProcessor>();
+            //services.AddScoped<IPostBridgeProcessor, FakePostBridgeProcessor>();
+            //services.AddScoped<IBankingServicesProcessor, FakeBankingServicesProcessor>();
+           // services.AddScoped<IBvnProcessor, FakeBVNServiceProcessor>();
             services.AddScoped<ICodeGenerator, FakeCodeGenerator>();
-            services.AddScoped<IAccountOpeningProcessor, FakeAccountOpeningProcessor>();
-            services.AddScoped<IFipProcessor, FakeFipProcessor>();
+           // services.AddScoped<IAccountOpeningProcessor, FakeAccountOpeningProcessor>();
+           // services.AddScoped<IFipProcessor, FakeFipProcessor>();
             services.AddScoped<ISmsProcessor, FakeSmsSender>();
             //  services.AddScoped<IEmailProcessor, FakeEmailSender>();
-            services.AddScoped<IStatementProcessor, FakeStatementProcessor>();
+           // services.AddScoped<IStatementProcessor, FakeStatementProcessor>();
             services.AddScoped<IComplaintsProcessor, FakeComplaintsProcessor>();
             //  services.AddScoped<IBillPaymentsProcessor, FakeBillsPaymentProcessor>();
             services.AddScoped<IAdService, FakeAdProcessor>();
 
 
             //Concretes
-            //services.AddScoped<IPostBridgeProcessor, PostBridgeProvider>();
+            services.AddScoped<IPostBridgeProcessor, PostBridgeProcessor>();
             //services.AddScoped<IMessagePackProvider, MessagePackProvider>();
-            //services.AddScoped<IBvnProcessor, BvnServiceProvider>();
-            //services.AddScoped<IBankingServicesProcessor, BankServiceClient>();
+            services.AddScoped<IBvnProcessor, BvnProcessor>();
+            services.AddScoped<IBankingServicesProcessor, BankingServicesProcessor>();
             //services.AddScoped<ICodeGenerator, CodeGenerator>();
-            //services.AddScoped<IAccountOpeningProcessor, AccountOpeningProvider>();
-            //services.AddScoped<IFipProcessor, FipServiceProvider>();
+            services.AddScoped<IAccountOpeningProcessor, AccountOpeningProvider>();
+            services.AddScoped<IFipProcessor, FipServiceProvider>();
             //services.AddScoped<ISmsProcessor, SmsService>();
             services.AddScoped<IEmailProcessor, EmailSender>();
             //services.AddScoped<IStatementProcessor, StatementProcessor>();
@@ -143,6 +144,7 @@ namespace ProjectY.Client
             services.Configure<EmailSettings>(opt => Configuration.GetSection("EmailSettings").Bind(opt));
             services.Configure<BillPaymentSettings>(opt => Configuration.GetSection("BillPaymentSettings").Bind(opt));
             services.Configure<AdSettings>(opt => Configuration.GetSection("AdSettings").Bind(opt));
+            services.Configure<AccountOpeningSettings>(opt => Configuration.GetSection("AccountOpeningSettings").Bind(opt));
 
             //services.AddMemoryCache();
             services.AddDistributedSqlServerCache(options =>

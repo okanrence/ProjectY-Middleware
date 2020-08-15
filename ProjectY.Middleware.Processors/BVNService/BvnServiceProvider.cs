@@ -26,7 +26,8 @@ namespace ProjectY.Middleware.Processors.BVNService
         {
            
             _bnvSettings = bnvSettings.Value;
-            _factory = new ChannelFactory<IService>(new BasicHttpBinding(BasicHttpSecurityMode.Transport), new EndpointAddress(_bnvSettings.BaseUrl));
+            _factory = new ChannelFactory<IService>(new  BasicHttpsBinding(BasicHttpsSecurityMode.Transport), 
+                new EndpointAddress(_bnvSettings.BaseUrl));
             _factory.Credentials.ServiceCertificate.SslCertificateAuthentication =
                   new X509ServiceCertificateAuthentication()
                   {
@@ -34,9 +35,6 @@ namespace ProjectY.Middleware.Processors.BVNService
                       RevocationMode = System.Security.Cryptography.X509Certificates.X509RevocationMode.NoCheck
                   };
             _serviceProxy = _factory.CreateChannel();
-
-           
-
             _messageProvider = messageProvider;
             _logger = logger;
         }
@@ -44,9 +42,20 @@ namespace ProjectY.Middleware.Processors.BVNService
         public async Task<PayloadResponse<BvnDetailsDTO>> GetBvnDetailsAsync(string bvn)
         {
             var result = new PayloadResponse<BvnDetailsDTO>(false);
+            ValidatorResponse response = new ValidatorResponse();
+            try
+            {
+                 response = await _serviceProxy.ValidateBVNAsync(bvn);
+                _logger.LogInformation($"BVN Validation Response = {Newtonsoft.Json.JsonConvert.SerializeObject(response)}");
 
-            var response = await _serviceProxy.ValidateBVNAsync(bvn);
-            _logger.LogInformation($"BVN Validation Response = {Newtonsoft.Json.JsonConvert.SerializeObject(response)}");
+
+            }
+            catch (Exception e)
+            {
+                _logger.LogInformation($"Error at ValidateBVNAsync => {e.Message}=>{e.InnerException?.Message} ");
+                _logger.LogError("Error at ValidateBVNAsync", e);
+                throw;
+            }
 
             if (response?.Result == null)
             {

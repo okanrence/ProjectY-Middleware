@@ -179,7 +179,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// deactivate a scheduled payment
         /// </summary>
         /// <returns></returns>
-        [HttpPut("schedule/{reference}/stop")]
+        [HttpPut("schedule/{reference}/deactivate")]
         [ProducesResponseType(typeof(IEnumerable<ScheduledPaymentsDTO>), StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> StopSchedule([FromRoute] string reference, [FromQuery] AuthenticatedUserDTO user)

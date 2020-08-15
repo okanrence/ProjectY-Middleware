@@ -141,17 +141,17 @@ namespace ProjectY.Middleware.Background.Implementations
 
         public async Task ScheduledTransfers()
         {
-            var avaiableJobs = (await _jobDAO.GetScheduledTransferJobs()).ToList();
-            _logger.LogInformation($"available jobs => {avaiableJobs.Count()}");
-            if (!avaiableJobs.Any())
+            var availableJobs = (await _jobDAO.GetScheduledTransferJobs()).ToList();
+            _logger.LogInformation($"available jobs => {availableJobs.Count()}");
+            if (!availableJobs.Any())
             {
                 return;
 
             }
-            avaiableJobs.ForEach(x => { x.DateUpdated = DateTime.Now; x.Status = JobStatus.InProcess; });
-            await _jobDAO.Update(avaiableJobs);
+            availableJobs.ForEach(x => { x.DateUpdated = DateTime.Now; x.Status = JobStatus.InProcess; });
+            await _jobDAO.Update(availableJobs);
 
-            foreach (var job in avaiableJobs)
+            foreach (var job in availableJobs)
             {
                 var scheduledPayment = job.scheduledPayment;
                 var hashData = new StringBuilder(scheduledPayment.PaymentDetails).Append($":{scheduledPayment.UserId}").ToString();
