@@ -22,7 +22,7 @@ namespace ProjectY.Middleware.Core.StatementProcessor
         private readonly StatementServiceSettings _statementSettings;
         private const string DATE_FORMAT = "yyyy-MM-dd";
         internal const string _prefix = "ST";
-        private const int STATEMENT_FORMAT = 1; //PDF
+        private const int PDF_FORMAT = 1; //PDF
         public StatementProcessor(IOptions<StatementServiceSettings> statementSettingsProvider,
             IHttpClientFactory factory, ILogger<StatementProcessor> logger, IOptions<SystemSettings> settings)
         {
@@ -110,7 +110,7 @@ namespace ProjectY.Middleware.Core.StatementProcessor
                 RequestId = GenerateReference(),
                 Email = emailAddress,
                 Requester = accountNumber,
-                FormatTypeId = STATEMENT_FORMAT
+                FormatTypeId = PDF_FORMAT
             };
             var response = new BasicResponse(false);
             var serviceResponse = await PostMessage<BaseResponse, SendStatementRequest>(request, _statementSettings.SendStatementPath, _client);
@@ -158,6 +158,41 @@ namespace ProjectY.Middleware.Core.StatementProcessor
                 Narration = serviceResponse.Narration,
                 ReferenceNumber = serviceResponse.ReferenceNumber,
                 SourceAccountNumber = serviceResponse.SourceAccountNumber
+            };
+
+            response.SetPayload(payload);
+            response.IsSuccessful = true;
+            return response;
+        }
+
+        public async Task<PayloadResponse<PdfStatementResponseDTO>> GetPdfStatement(string accountNumber, DateTime start, DateTime end)
+        {
+            var request = new PdfStatementRequest(_settings.CountryId)
+            {
+                AccountNumber = accountNumber,
+                StartDate = start.ToString(DATE_FORMAT),
+                EndDate = end.ToString(DATE_FORMAT),
+                RequestId = GenerateReference(),
+                Requester = accountNumber,
+                FormatTypeId = PDF_FORMAT
+            };
+            var response = new PayloadResponse<PdfStatementResponseDTO>(false);
+
+            var serviceResponse = await PostMessage<PdfStatementResponse, PdfStatementRequest>(request, _statementSettings.PdfStatement, _client);
+
+            if (!serviceResponse.IsSuccessful())
+            {
+                response.Error = new ErrorResponse
+                {
+                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
+                };
+                return response;
+            }
+
+
+            var payload = new PdfStatementResponseDTO()
+            {
+                 Base64Statement = serviceResponse.Base64EncodedStatement
             };
 
             response.SetPayload(payload);

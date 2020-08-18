@@ -15,12 +15,4 @@ namespace ProjectY.Middleware.Processors.StatementProcessor
         public int FormatTypeId { get; set; }
         public string Email { get; set; }
     }
-
-    public enum STATEMENT_FORMAT
-    {
-        PDF = 1,
-        EXCEL = 2,
-        MT940 = 3
-    }
-
 }

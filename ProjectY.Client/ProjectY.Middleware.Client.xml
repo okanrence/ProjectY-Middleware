@@ -38,7 +38,15 @@
         </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.SendStatement(ProjectY.Middleware.Shared.DTOs.StatementRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
-            Send transactions history to customer
+            Send statement to customer
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.GetPdfStatement(ProjectY.Middleware.Shared.DTOs.StatementRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Download pdf statement
             </summary>
             <param name="request"></param>
             <param name="user"></param>

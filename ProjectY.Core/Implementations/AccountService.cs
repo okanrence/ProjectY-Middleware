@@ -301,5 +301,35 @@ namespace ProjectY.Middleware.Core.Implementations
             }
             return response;
         }
+
+        public async Task<PayloadResponse<PdfStatementResponseDTO>> GetPdfStatement(long userId, StatementRequestDTO request)
+        {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
+            var isValidStartDate = DateTime.TryParse(request.StartDate, out var dtStartDate);
+            var isValidEndDate = DateTime.TryParse(request.EndDate, out var dtEndDate);
+
+            if (!(isValidStartDate && isValidEndDate))
+            {
+                return ErrorResponse.Create<PayloadResponse<PdfStatementResponseDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT,
+                       ResponseCodes.INVALID_INPUT_PARAMETER, $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - Date");
+
+            }
+            var user = await _userDAO.Find(userId);
+
+            if (!(await _bankServiceProvider.AccountsBelongsToCustomer(user.Cif, request.AccountNumber)).IsSuccessful)
+            {
+                return ErrorResponse.Create<PayloadResponse<PdfStatementResponseDTO>>(FaultMode.INVALID_OBJECT_STATE,
+                       ResponseCodes.ACCOUNT_CUSTOMER_MISMATCH, _messageProvider.GetMessage(ResponseCodes.ACCOUNT_CUSTOMER_MISMATCH));
+            }
+
+            var response = await _statementProcessor.GetPdfStatement(request.AccountNumber, dtStartDate, dtEndDate);
+
+            if (!response.IsSuccessful)
+            {
+                response.Error.Description = _messageProvider.GetMessage(response.Error.ErrorCode);
+            }
+            return response;
+        }
     }
 }

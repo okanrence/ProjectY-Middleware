@@ -114,7 +114,7 @@ namespace ProjectY.Middleware.Client.Controllers
 
 
         /// <summary>
-        /// Send transactions history to customer
+        /// Send statement to customer
         /// </summary>
         /// <param name="request"></param>
         /// <param name="user"></param>
@@ -135,6 +135,31 @@ namespace ProjectY.Middleware.Client.Controllers
             }
             return Ok();
         }
+
+
+        /// <summary>
+        /// Download pdf statement
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        [HttpPost("statement/pdf")]
+        [ProducesResponseType(typeof(PdfStatementResponseDTO), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ServiceFilter(typeof(AuthFilter))]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Requested pdf statement" })]
+        public async Task<IActionResult> GetPdfStatement([FromBody] StatementRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.GetPdfStatement(user.UserId, request);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok();
+        }
+
 
         /// <summary>
         /// Create account exclusion

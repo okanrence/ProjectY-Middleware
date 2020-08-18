@@ -12,6 +12,7 @@ namespace ProjectY.Middleware.Core
         Task<BasicResponse> AddExclusionAsync(AccountExclusionRequestDTO request, long userId);
         Task<BasicResponse> RemoveExclusionAsync(AccountExclusionRequestDTO request, long userId);
         Task<PayloadResponse<IEnumerable<StatementRecordDTO>>> GetStatement(long userId, StatementRequestDTO request);
+        Task<PayloadResponse<PdfStatementResponseDTO>> GetPdfStatement(long userId, StatementRequestDTO request);
         Task<PayloadResponse<IEnumerable<StatementRecordDTO>>> GetStatement(long userId, string accountNumber);
         Task<BasicResponse> SendStatement(long userId, StatementRequestDTO request);
         Task<PayloadResponse<TransactionDetailsDTO>> GetTransactionDetails (long userId, string TranId,  DateTime tranDate);

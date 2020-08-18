@@ -8,6 +8,13 @@ namespace ProjectY.Middleware.Processors.Fakes
 {
     public class FakeStatementProcessor : IStatementProcessor
     {
+        public Task<PayloadResponse<PdfStatementResponseDTO>> GetPdfStatement(string accountNumber, DateTime start, DateTime end)
+        {
+            var response = new PayloadResponse<PdfStatementResponseDTO>(true);
+            response.SetPayload(new PdfStatementResponseDTO { Base64Statement = @"obviouslyafakebase64stringbuthelpmemanageitlikethat" });
+            return Task.FromResult(response);
+        }
+
         public Task<PayloadResponse<IEnumerable<StatementRecordDTO>>> GetStatement(string accountNumber, DateTime start, DateTime end)
         {
             var response = new PayloadResponse<IEnumerable<StatementRecordDTO>>(true);
