@@ -35,6 +35,7 @@ using ProjectY.Middleware.Processors.Fakes;
 using ProjectY.Middleware.Processors.BankingService;
 using ProjectY.Middleware.Processors.AdService;
 using ProjectY.Middleware.Processors.AccountOpening;
+using System.Text.Json.Serialization;
 
 namespace ProjectY.Client
 {
@@ -51,6 +52,12 @@ namespace ProjectY.Client
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddControllers();
+
+            services.AddMvc().AddJsonOptions(opt =>
+             {
+                 opt.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+                 opt.JsonSerializerOptions.IgnoreNullValues = true;
+             });
 
             services.AddScoped<IOnboardingService, OnboardingService>();
             services.AddScoped<IAuthenticationService, AuthenticationService>();

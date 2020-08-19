@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using ProjectY.Middleware.Client.Filters;
 using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Shared.DTOs;
+using ProjectY.Middleware.Shared.Models;
 
 namespace ProjectY.Middleware.Client.Controllers
 {
@@ -165,9 +166,9 @@ namespace ProjectY.Middleware.Client.Controllers
         [HttpGet("schedules")]
         [ProducesResponseType(typeof(IEnumerable<ScheduledPaymentsDTO>), StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> GetSchedule([FromQuery] AuthenticatedUserDTO user)
+        public async Task<IActionResult> GetSchedule([FromQuery] AuthenticatedUserDTO user, [FromQuery] ScheduleType? scheduleType = null)
         {
-            var result = await _service.GetScheduledPaymentsAsync(user.UserId);
+            var result = await _service.GetScheduledPaymentsAsync(user.UserId, scheduleType);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);

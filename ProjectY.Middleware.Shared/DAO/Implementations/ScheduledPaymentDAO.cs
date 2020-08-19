@@ -32,7 +32,7 @@ namespace ProjectY.Middleware.Shared.DAO
                                   DateCreated)
                                 VALUES
                                 ( 
-                                  @UserId,Reference,
+                                  @UserId,@Reference,
                                   @PaymentDetails,
                                   @StartDate,
                                   @MaxIterations,
@@ -62,6 +62,14 @@ namespace ProjectY.Middleware.Shared.DAO
             string query = @"Select * from ScheduledPayments
                                 WHERE  UserId = @UserId;";
             return await _dbConnection.QueryAsync<ScheduledPayment>(query, new { UserId },
+                  UnitOfWorkSession?.GetDbTransaction());
+        }
+
+        public async Task<IEnumerable<ScheduledPayment>> GetUserSchedules(long UserId, ScheduleType scheduleType)
+        {
+            string query = @"Select * from ScheduledPayments
+                                WHERE  UserId = @UserId and ScheduleType = @ScheduleType;";
+            return await _dbConnection.QueryAsync<ScheduledPayment>(query, new { UserId , scheduleType},
                   UnitOfWorkSession?.GetDbTransaction());
         }
 

@@ -14,5 +14,6 @@ namespace ProjectY.Middleware.Shared.DAO
         Task<ScheduledPayment> FindByReference(string Reference);
         Task Update(ScheduledPayment  scheduledPayment);
         Task<IEnumerable<ScheduledPayment>> GetUserSchedules(long UserId);
+        Task<IEnumerable<ScheduledPayment>> GetUserSchedules(long UserId, ScheduleType scheduleType);
     }
 }

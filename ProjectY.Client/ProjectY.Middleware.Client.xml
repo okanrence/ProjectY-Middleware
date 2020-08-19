@@ -303,7 +303,7 @@
             </summary>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.GetSchedule(ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.GetSchedule(ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO,System.Nullable{ProjectY.Middleware.Shared.Models.ScheduleType})">
             <summary>
             Get list of payment schedules
             </summary>

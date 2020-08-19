@@ -112,7 +112,6 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
 
-
         /// <summary>
         /// Send statement to customer
         /// </summary>

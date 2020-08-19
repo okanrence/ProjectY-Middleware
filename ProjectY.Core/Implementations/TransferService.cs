@@ -619,11 +619,23 @@ namespace ProjectY.Middleware.Core.Implementations
             return nextExecutionDate;
         }
 
-        public async Task<PayloadResponse<IEnumerable<ScheduledPaymentsDTO>>> GetScheduledPaymentsAsync(long userId)
+        public async Task<PayloadResponse<IEnumerable<ScheduledPaymentsDTO>>> GetScheduledPaymentsAsync(long userId, ScheduleType? scheduleType = null)
         {
             var response = new PayloadResponse<IEnumerable<ScheduledPaymentsDTO>>();
 
-            var scheduledPayments = await _scheduledPaymentDAO.GetUserSchedules(userId);
+            IEnumerable<ScheduledPayment> scheduledPayments;
+
+            if(scheduleType != null)
+            {
+                scheduledPayments = await _scheduledPaymentDAO.GetUserSchedules(userId, scheduleType.Value);
+
+            }
+            else
+            {
+                scheduledPayments = await _scheduledPaymentDAO.GetUserSchedules(userId);
+            }
+
+            scheduledPayments = await _scheduledPaymentDAO.GetUserSchedules(userId);
 
             if (!scheduledPayments.Any())
             {
@@ -634,7 +646,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            var payload = scheduledPayments.Select(x => new ScheduledPaymentsDTO() { CurrentIteration = x.CurrentIteration,  MaxIterations = x.MaxIterations, PaymentDetails = Util.DeserializeFromJson<BaseTransferRequestDTO>(x.PaymentDetails), Reference = x.Reference, ScheduleFrequency = x.ScheduleFrequency.ToString(), ScheduleType = x.ScheduleType.ToString(), StartDate = x.StartDate, DateCreated = x.DateCreated });
+            var payload = scheduledPayments.Select(x => new ScheduledPaymentsDTO() { CurrentIteration = x.CurrentIteration, MaxIterations = x.MaxIterations, PaymentDetails = Util.DeserializeFromJson<BaseTransferRequestDTO>(x.PaymentDetails), Reference = x.Reference, ScheduleFrequency = x.ScheduleFrequency.ToString(), ScheduleType = x.ScheduleType.ToString(), StartDate = x.StartDate, DateCreated = x.DateCreated });
 
             response.IsSuccessful = true;
             response.SetPayload(payload);
@@ -647,7 +659,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var schedule = await _scheduledPaymentDAO.FindByReference(reference);
 
-            if(schedule == null)
+            if (schedule == null)
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.REQUESTED_ENTITY_NOT_FOUND,
