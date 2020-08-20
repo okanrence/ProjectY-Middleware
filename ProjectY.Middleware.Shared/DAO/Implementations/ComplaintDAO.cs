@@ -43,10 +43,10 @@ namespace ProjectY.Middleware.Shared.DAO
             return complaintCreated;
         }
 
-        public async Task<Complaint> Find(Complaint complaint)
+        public async Task<Complaint> Find(string trackingNumber)
         {
-            var query = @"SELECT * FROM Complaints WHERE TrackingNumber = @TrackingNumber AND UserId = @UserId";
-            return await _dbConnection.QueryFirstOrDefaultAsync<Complaint>(query, new { complaint.UserId, complaint.TrackingNumber });
+            var query = @"SELECT * FROM Complaints WHERE TrackingNumber = @TrackingNumber";
+            return await _dbConnection.QueryFirstOrDefaultAsync<Complaint>(query, new Complaint { TrackingNumber = trackingNumber });
         }
 
         public async Task Update(Complaint complaint)

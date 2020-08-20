@@ -54,6 +54,7 @@ namespace ProjectY.Middleware.Shared.DTOs
         public const string CANNOT_REMOVE_LOGGED_IN_DEVICE = "E045";
         public const string DEVICE_NOT_FOUND = "E046";
         public const string RELEASE_DEVICE_NOT_STARTED = "E047";
+        public const string CARD_REQUEST_ERROR = "E048";
 
 
 

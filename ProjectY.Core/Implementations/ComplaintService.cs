@@ -198,13 +198,9 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            var complaint = new Complaint
-            {
-                UserId = userId,
-                TrackingNumber = request.TrackingNumber
-            };
 
-            var localComplaint = await _complaintDAO.Find(complaint);
+
+            var localComplaint = await _complaintDAO.Find(request.TrackingNumber);
             if (localComplaint == null)
             {
                 return ErrorResponse.Create<PayloadResponse<ComplaintStatusResponseDTO>>(
@@ -230,9 +226,10 @@ namespace ProjectY.Middleware.Core.Implementations
 
                 var serviceResponseValue = serviceResponse.GetPayload();
 
-                complaint.RealTimeStatus = serviceResponseValue.Status;
-                complaint.RealTimeStatusReason = serviceResponseValue.StatusReason;
-                await _complaintDAO.Update(complaint);
+                localComplaint.RealTimeStatus = serviceResponseValue.Status;
+                localComplaint.RealTimeStatusReason = serviceResponseValue.StatusReason;
+
+                await _complaintDAO.Update(localComplaint);
 
                 complaintResult.StatusReason = serviceResponseValue.StatusReason;
             }

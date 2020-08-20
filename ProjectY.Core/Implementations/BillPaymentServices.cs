@@ -18,7 +18,7 @@ using Hangfire;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
-    public class BillPaymentServices : IBillPaymentServices
+    public class BillPaymentServices : IBillPaymentService
     {
         private readonly IBillPaymentsProcessor _billPaymentsProcessor;
         private readonly IBillerCategoryDAO _billerCategoryDAO;

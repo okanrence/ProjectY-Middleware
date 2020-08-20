@@ -11,7 +11,7 @@ namespace ProjectY.Middleware.Shared.DAO
     {
         Task<long> Add(Complaint complaint);
         Task Update(Complaint complaint);
-        Task<Complaint> Find(Complaint complaint);
+        Task<Complaint> Find(string trackingNumber);
         Task<IEnumerable<Complaint>> FindByUserId(long userId);
         Task<IEnumerable<Complaint>> FindByDateRange(DateRangeDTO dateRange, long userId);
     }

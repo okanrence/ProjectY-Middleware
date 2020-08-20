@@ -15,10 +15,10 @@ namespace ProjectY.Middleware.Client.Controllers
     [Route("api/v1/bills")]
     public class BillPaymentsController : RootController
     {
-        private readonly IBillPaymentServices _service;
+        private readonly IBillPaymentService _service;
 
 
-        public BillPaymentsController(IBillPaymentServices service)
+        public BillPaymentsController(IBillPaymentService service)
         {
             _service = service;
         }

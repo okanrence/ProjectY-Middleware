@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Core
 {
-    public interface IBillPaymentServices
+    public interface IBillPaymentService
     {
        
         Task<PayloadResponse<IEnumerable<CategoryDTO>>> GetBillerCategoriesAsync();
