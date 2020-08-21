@@ -69,6 +69,7 @@ namespace ProjectY.Client
             services.AddScoped<IComplaintService, ComplaintService>();
             services.AddScoped<IBillPaymentService, BillPaymentServices>();
             services.AddScoped<IUserActivityService, UserActivityService>();
+            services.AddScoped<ICardService, CardsService>();
 
 
             // DAOs
@@ -93,6 +94,7 @@ namespace ProjectY.Client
             services.AddScoped<IAirtimeBillerDAO, AirtimeBillerDAO>();
             services.AddScoped<IUserActivityDAO, UserActivityDAO>();
             services.AddScoped<IScheduledPaymentDAO, ScheduledPaymentDAO>();
+            services.AddScoped<ICardRequestDAO, CardRequestDAO>();
 
             // Utilities
             services.AddScoped<ICryptoProvider, CryptoProvider>();
@@ -139,7 +141,7 @@ namespace ProjectY.Client
             //services.AddScoped<IComplaintsProcessor, ComplaintManagementServiceClient>();
             services.AddScoped<IBillPaymentsProcessor, BillPaymentsProcessor>();
             //services.AddScoped<IAdService, AdServiceClient>();
-            services.AddScoped<ICardRequestProcessor, CardServiceProcessor>();
+           // services.AddScoped<ICardRequestProcessor, CardServiceProcessor>();
 
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");

@@ -94,7 +94,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost("airtime/self")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
         [ServiceFilter(typeof(AuthFilter))]
         [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Recharged self" })]
         public async Task<IActionResult> BuySelfAirtime([FromBody] AirtimeRequest request, [FromQuery] AuthenticatedUserDTO user)

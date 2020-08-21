@@ -25,8 +25,8 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
         [ServiceFilter(typeof(AuthFilter))]
         [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Added beneficiary" })]
         public async Task<IActionResult> AddBeneficiary([FromBody] AddBeneficiaryRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
@@ -46,9 +46,9 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpGet("transfers")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [ServiceFilter(typeof(AuthFilter))]    
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+        [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> GetBeneficiaries([FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.GetBeneficiariesAsync(user.UserId);
@@ -66,8 +66,8 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPut("deactivate")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
         [ServiceFilter(typeof(AuthFilter))]
         [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Deactivated beneficiary" })]
         public async Task<IActionResult> DeactivateBeneficiary([FromBody] string beneficiaryReference)

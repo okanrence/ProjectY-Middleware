@@ -23,9 +23,7 @@ namespace ProjectY.Middleware.Shared.DAO
                                 AccountNumber,
                                 BranchCode,
                                 CardType,
-                                ConfirmationNumber,
                                 RequestStatus,
-                                ErrorMesssage,
                                 DateCreated
                              )
                              VALUES 
@@ -33,9 +31,7 @@ namespace ProjectY.Middleware.Shared.DAO
                                 @AccountNumber,
                                 @BranchCode,
                                 @CardType,
-                                @ConfirmationNumber,
                                 @RequestStatus,
-                                @ErrorMesssage,
                                 @DateCreated
                             );
                              SELECT SCOPE_IDENTITY()";
@@ -51,8 +47,8 @@ namespace ProjectY.Middleware.Shared.DAO
 
             string query = @"UPDATE CardRequests
                              SET ConfirmationNumber = @ConfirmationNumber,
-                                 Status = @Status,
-                                 ErrorMesssage = @ErrorMesssage
+                                 RequestStatus = @RequestStatus,
+                                 ErrorMessage = @ErrorMessage
                                 WHERE Id = @Id";
             await _dbConnection.ExecuteAsync(query,
                                             new Models.CardRequest

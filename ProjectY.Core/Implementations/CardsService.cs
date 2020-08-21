@@ -21,14 +21,17 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ILogger<CardsService> _logger;
         private readonly ICardRequestDAO _cardRequestDAO;
         private readonly IUserDAO _userDAO;
+        private readonly ICryptoProvider _cryptoProvider;
+
         public CardsService(ICardRequestProcessor cmProvider, IMessageProvider messageProvider, ILogger<CardsService> logger,
-                                          ICardRequestDAO cardRequestDAO, IUserDAO userDAO)
+                                          ICardRequestDAO cardRequestDAO, IUserDAO userDAO, ICryptoProvider cryptoProvider)
         {
             _processor = cmProvider;
             _messageProvider = messageProvider;
             _logger = logger;
             _cardRequestDAO = cardRequestDAO;
             _userDAO = userDAO;
+           _cryptoProvider = cryptoProvider;
         }
 
         public async Task<BasicResponse> RequestCard(Shared.DTOs.CardRequest request, long userId)
@@ -45,8 +48,17 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            // var user = await _userDAO.Find(userId);
+            var user = await _userDAO.Find(userId);
 
+            var validatePin = await ValidatePin(request.Pin, user.Pin, user.PinSalt);
+
+            if (!validatePin.IsSuccessful)
+            {
+                response.FaultType = validatePin.FaultType;
+                response.Error = validatePin.Error;
+                return response;
+
+            }
             var cardRequest = new Shared.Models.CardRequest
             {
                 UserId = userId,
@@ -70,6 +82,7 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 cardRequest.RequestStatus = Status.RequestFailed;
                 cardRequest.ErrorMessage = serviceResponse.Error?.Description;
+                cardRequest.ConfirmationNumber = string.Empty;
                 await _cardRequestDAO.Update(cardRequest);
 
                 return ErrorResponse.Create<PayloadResponse<CreateComplaintResponseDTO>>(
@@ -77,11 +90,29 @@ namespace ProjectY.Middleware.Core.Implementations
                         serviceResponse.Error.Description);
             }
 
+            cardRequest.ConfirmationNumber = serviceResponse.GetPayload().ConfirmationID;
             cardRequest.RequestStatus = Status.RequestLoggedSuccesfully;
+
             await _cardRequestDAO.Update(cardRequest);
 
             response.IsSuccessful = true;
 
+            return response;
+        }
+
+        private async Task<BasicResponse> ValidatePin(string Pin, string userPin, string userPinSalt)
+        {
+            var response = new BasicResponse(false);
+            var verifyPin = await _cryptoProvider.AreEqualAsync(Pin, userPin, userPinSalt);
+            if (!verifyPin)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.UNAUTHORIZED,
+                        ResponseCodes.INCORRECT_TRANSACTION_PIN,
+                        _messageProvider.GetMessage(ResponseCodes.INCORRECT_TRANSACTION_PIN));
+            }
+
+            response.IsSuccessful = true;
             return response;
         }
 

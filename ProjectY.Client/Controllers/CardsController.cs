@@ -25,9 +25,9 @@ namespace ProjectY.Middleware.Client.Controllers
         /// </summary>
         /// <param name="user"></param>
         /// <returns></returns>
-        [HttpGet("request")]
+        [HttpGet("requests")]
         [ProducesResponseType(typeof(IEnumerable<CardRequestStatusDTO>), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> GetCardRequests( [FromQuery] AuthenticatedUserDTO user)
         {
@@ -40,16 +40,18 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         /// <summary>
-        /// Get all complaints belonging to a customer
+        /// Request for card
         /// </summary>
         /// <param name="request"></param>
         /// <param name="user"></param>
         /// <returns></returns>
         [HttpPost("request")]
-        [ProducesResponseType(typeof(IEnumerable<CardRequest>), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ErrorResponse),StatusCodes.Status409Conflict)]
         [ServiceFilter(typeof(AuthFilter))]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "requested card" })]
+
         public async Task<IActionResult> RequestCard([FromBody] CardRequest request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.RequestCard(request, user.UserId);

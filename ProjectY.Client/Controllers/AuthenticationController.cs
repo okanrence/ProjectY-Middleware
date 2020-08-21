@@ -29,6 +29,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost()]
         [ProducesResponseType(typeof(LoginResponseDTO), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> Login([FromBody] LoginRequestDTO request)
         {
             var result = await _customerAuthentication.LoginAsync(request);
@@ -51,7 +52,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpPost]
         [Route("logout")]
-        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
         [ServiceFilter(typeof(AuthFilter))]
         [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Logged out" })]
         public async Task<IActionResult> Logout([FromQuery] AuthenticatedUserDTO user)

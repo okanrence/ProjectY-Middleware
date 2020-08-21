@@ -178,7 +178,7 @@
         </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.CardsController.RequestCard(ProjectY.Middleware.Shared.DTOs.CardRequest,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
-            Get all complaints belonging to a customer
+            Request for card
             </summary>
             <param name="request"></param>
             <param name="user"></param>
