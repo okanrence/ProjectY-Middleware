@@ -11,6 +11,8 @@ using System.Threading.Tasks;
 using ProjectY.Middleware.Shared.Services;
 using ProjectY.Middleware.Shared;
 using System.Linq;
+using ProjectY.Middleware.Processors;
+using Org.BouncyCastle.Ocsp;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -22,9 +24,10 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ICardRequestDAO _cardRequestDAO;
         private readonly IUserDAO _userDAO;
         private readonly ICryptoProvider _cryptoProvider;
+        private readonly IPostBridgeProcessor _postBridgeProvider;
 
         public CardsService(ICardRequestProcessor cmProvider, IMessageProvider messageProvider, ILogger<CardsService> logger,
-                                          ICardRequestDAO cardRequestDAO, IUserDAO userDAO, ICryptoProvider cryptoProvider)
+                                          ICardRequestDAO cardRequestDAO, IUserDAO userDAO, ICryptoProvider cryptoProvider, IPostBridgeProcessor postBridgeProvider)
         {
             _processor = cmProvider;
             _messageProvider = messageProvider;
@@ -32,17 +35,18 @@ namespace ProjectY.Middleware.Core.Implementations
             _cardRequestDAO = cardRequestDAO;
             _userDAO = userDAO;
            _cryptoProvider = cryptoProvider;
+            _postBridgeProvider = postBridgeProvider;
         }
 
-        public async Task<BasicResponse> RequestCard(Shared.DTOs.CardRequest request, long userId)
+        public async Task<PayloadResponse<CardResponseDTO>> RequestCard(Shared.DTOs.CardRequest request, long userId)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
-            var response = new BasicResponse(false);
+            var response = new PayloadResponse<CardResponseDTO>(false);
 
             if (!request.IsValid(out var sourceModel))
             {
-                return ErrorResponse.Create<BasicResponse>(
+                return ErrorResponse.Create<PayloadResponse<CardResponseDTO>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER,
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
@@ -85,7 +89,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 cardRequest.ConfirmationNumber = string.Empty;
                 await _cardRequestDAO.Update(cardRequest);
 
-                return ErrorResponse.Create<PayloadResponse<CreateComplaintResponseDTO>>(
+                return ErrorResponse.Create<PayloadResponse<CardResponseDTO>>(
                         FaultMode.SERVER, serviceResponse.Error.ErrorCode,
                         serviceResponse.Error.Description);
             }
@@ -134,5 +138,34 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
+        public async Task<BasicResponse> BlockCard(Shared.DTOs.BlockCardRequest request, long userId)
+        {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
+            var response = new BasicResponse(false);
+
+            if (!request.IsValid(out var sourceModel))
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+            };
+
+            var user = await _userDAO.Find(userId);
+
+            var validatePin = await ValidatePin(request.Pin, user.Pin, user.PinSalt);
+
+            if (!validatePin.IsSuccessful)
+            {
+                response.FaultType = validatePin.FaultType;
+                response.Error = validatePin.Error;
+                return response;
+
+            }
+
+            return await _postBridgeProvider.BlockCard(request.AccountNumber, request.CardPrefix, request.CardSuffix);
+
+        }
     }
 }

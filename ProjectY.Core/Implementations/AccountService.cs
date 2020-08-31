@@ -12,6 +12,7 @@ using ProjectY.Middleware.Processors;
 using ProjectY.Middleware.Shared;
 using ProjectY.Middleware.Shared.Services;
 using static ProjectY.Middleware.Shared.ApplicationConstants;
+using ProjectY.Middleware.Shared.DistributedCache;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -26,11 +27,12 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IUserDAO _userDAO;
         private readonly IAdService _adService;
         private readonly ICacheProvider _cacheProvider;
+        private readonly ICacheOptionsProvider _cacheOptionsProvider;
 
         public AccountService(
             IBankingServicesProcessor bankServiceProvider, IOptions<SystemSettings> settingsProvider, IAccountExclusionDAO accountExclusionDAO,
             IStatementProcessor statementProcessor, IMessageProvider messageProvider, ILogger<AccountService> logger, IUserDAO userDAO,
-            ISecretQuestionDAO secretQuestionDAO, ICryptoProvider cryptoProvider, IAdService adService, ICacheProvider cacheProvider
+            ISecretQuestionDAO secretQuestionDAO, ICryptoProvider cryptoProvider, IAdService adService, ICacheProvider cacheProvider, ICacheOptionsProvider cacheOptionsProvider
             ) : base(secretQuestionDAO, messageProvider, logger, cryptoProvider)
         {
             _bankServiceProvider = bankServiceProvider;
@@ -42,6 +44,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _userDAO = userDAO;
             _adService = adService;
             _cacheProvider = cacheProvider;
+            _cacheOptionsProvider = cacheOptionsProvider;
         }
 
         public async Task<BasicResponse> AddExclusionAsync(AccountExclusionRequestDTO request, long userId)
@@ -137,7 +140,9 @@ namespace ProjectY.Middleware.Core.Implementations
                     Email = _settings.FirstContactEmail
                 };
 
-                var cachedRmDetails = await _cacheProvider.Get<RmDetails>($"{CacheKeys.RELATIONSHIP_MANAGER}-{item.RelationshipManagerId}");
+                var rmCacheOptions = _cacheOptionsProvider.GetOptions(CacheEnum.RelationshipManager);
+
+                var cachedRmDetails = await _cacheProvider.Get<RmDetails>($"{rmCacheOptions.Identifier}-{item.RelationshipManagerId}");
                 if (cachedRmDetails != null)
                 {
                     item.RmDetails.Name = cachedRmDetails.Name;
@@ -154,7 +159,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         item.RmDetails.Name = rmDetails.Name;
                         item.RmDetails.Phone = rmDetails.Phone;
 
-                        await _cacheProvider.Set($"{CacheKeys.RELATIONSHIP_MANAGER}-{item.RelationshipManagerId}", rmDetails);
+                        await _cacheProvider.Set($"{rmCacheOptions.Identifier}-{item.RelationshipManagerId}", rmDetails, rmCacheOptions);
                     }
                 }
             };

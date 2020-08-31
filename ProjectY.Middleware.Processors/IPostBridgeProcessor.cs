@@ -10,6 +10,7 @@ namespace ProjectY.Middleware.Processors
     public interface IPostBridgeProcessor
     {
         Task<PayloadResponse<IEnumerable<AccountCardsDTO>>> GetAccountCardsAsync(string accountNumber);
+        Task<BasicResponse> BlockCard(string accountNumber, string panPrefix, string panSuffix);
         Task<BasicResponse> ValidateCardAsync(string accountNumber, string panPrefix, string panSuffix, string pin);
     }
 }

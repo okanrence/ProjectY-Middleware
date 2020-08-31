@@ -5,6 +5,7 @@ using ProjectY.Middleware.Shared.Models;
 
 namespace ProjectY.Middleware.Shared.DTOs
 {
+    [Serializable]
     public class BvnDetailsDTO
     {
         public string Bvn { get; set; }

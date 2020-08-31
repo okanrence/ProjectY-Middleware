@@ -7,27 +7,24 @@ using System.Runtime.Serialization.Formatters.Binary;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ProjectY.Middleware.Shared.Services
+namespace ProjectY.Middleware.Shared.DistributedCache
 {
     public class DistributedCacheProvider : ICacheProvider
     {
-
-
         private readonly IDistributedCache _cache;
-        private readonly SystemSettings _settings;
+        private readonly CachingSettings _settings;
 
-        public DistributedCacheProvider(IDistributedCache cache, IOptions<SystemSettings> settings)
+        public DistributedCacheProvider(IDistributedCache cache, IOptions<CachingSettings> settings)
         {
-            this._cache = cache;
+            _cache = cache;
             _settings = settings.Value;
         }
 
         public async Task<T> Get<T>(string key)
         {
-            if (!String.IsNullOrEmpty(key))
+            if (!string.IsNullOrEmpty(key))
             {
                 byte[] cached_data = await _cache.GetAsync(key);
-
                 if (cached_data != null)
                 {
                     // convert to object
@@ -50,14 +47,14 @@ namespace ProjectY.Middleware.Shared.Services
             }
         }
 
-        public async Task Set<T>(string Key, T entity, int? absoluteExpiryDays = null)
+        public async Task Set<T>(string Key, T entity, CacheOptions option)
         {
             if (entity != null && !string.IsNullOrEmpty(Key))
             {
-                //convert to byte array
                 byte[] data = GetBytes(entity);
                 var options = new DistributedCacheEntryOptions()
-                    .SetAbsoluteExpiration(TimeSpan.FromDays(absoluteExpiryDays ?? _settings.DefaultCacheExpiryDays));
+                    .SetAbsoluteExpiration(TimeSpan.FromSeconds(option.AbsoluteExpirySeconds ?? _settings.DefaultAbsoluteExpirySeconds))
+                    .SetSlidingExpiration(TimeSpan.FromSeconds(option.SlidingExpirySeconds ?? _settings.DefaultSlidingExpirySeconds));
 
                 await _cache.SetAsync(Key, data, options);
             }

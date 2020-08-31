@@ -18,12 +18,13 @@ namespace ProjectY.Middleware.Shared.Services
             return Convert.ToBase64String(image, Base64FormattingOptions.None);
         }
 
-        public async Task RemoveDocumentAsync(string file)
+        public Task RemoveDocumentAsync(string file)
         {
             if (File.Exists(file))
             {
                 File.Delete(file);
             }
+            return Task.CompletedTask;
         }
 
         public async Task<string> SaveDocumentAsync(string filePath, string fileName, string rawData)

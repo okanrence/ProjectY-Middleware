@@ -23,6 +23,7 @@ using ProjectY.Middleware.Processors;
 using ProjectY.Middleware.Shared.Services;
 using ProjectY.Middleware.Shared.DAO.Implementations;
 using ProjectY.Middleware.Processors.Fakes;
+using ProjectY.Middleware.Shared.DistributedCache;
 
 namespace ProjectY.Middleware.Tests
 {

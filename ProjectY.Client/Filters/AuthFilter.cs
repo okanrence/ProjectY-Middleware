@@ -69,11 +69,7 @@ namespace ProjectY.Middleware.Client.Filters
                 else
                 {
 
-                    context.Result = new ObjectResult(new ErrorResponse
-                    {
-                        ErrorCode = ResponseCodes.INVALID_SESSION_TOKEN,
-                        Description = _messageProvider.GetMessage(ResponseCodes.INVALID_SESSION_TOKEN)
-                    })
+                    context.Result = new ObjectResult(response.Error)
                     {
                         StatusCode = (int)HttpStatusCode.Unauthorized
                     };

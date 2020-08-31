@@ -23,6 +23,7 @@ using ProjectY.Middleware.Processors.AccountOpening;
 using ProjectY.Middleware.Processors.BankingService;
 using ProjectY.Middleware.Processors.BillPayments;
 using ProjectY.Middleware.Processors.ComplaintManagement;
+using ProjectY.Middleware.Shared.DistributedCache;
 using ProjectY.Middleware.Processors.EmailSender;
 using ProjectY.Middleware.Processors.Fakes;
 using ProjectY.Middleware.Processors.FIP;
@@ -73,6 +74,7 @@ namespace ProjectY.Middleware.Background
             services.AddScoped<IMessageProvider, MessageProvider>();
             services.AddScoped<IValidators, Validators>();
             services.AddScoped<ICacheProvider, DistributedCacheProvider>();
+            services.AddSingleton<ICacheOptionsProvider, CacheOptionsProvider>();
 
 
             //Fakes

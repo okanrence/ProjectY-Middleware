@@ -13,8 +13,9 @@ using ProjectY.Middleware.Shared;
 using ProjectY.Middleware.Processors.CardServices;
 using Org.BouncyCastle.Ocsp;
 using System.Linq;
+using ViaCard.Client;
 
-namespace ProjectY.Middleware.Processors.BVNService
+namespace ProjectY.Middleware.Processors
 {
     public class CardServiceProcessor : ICardRequestProcessor
     {
@@ -53,7 +54,7 @@ namespace ProjectY.Middleware.Processors.BVNService
                 {
                     Body = new OrderNewCardRequestBody()
                     {
-                        accountNumbers = new tempuri.org.ArrayOfString() { cardRequestDTO.AccountNumber },
+                        accountNumbers = new ArrayOfString() { cardRequestDTO.AccountNumber },
                         branchSol = cardRequestDTO.BranchCode,
                         cardTypeID = ((int)cardRequestDTO.CardType).ToString(),
                         channelID = _cardSettings.ChannelId,
@@ -72,13 +73,23 @@ namespace ProjectY.Middleware.Processors.BVNService
             }
             var response = serviceResponse?.Body?.OrderNewCardResult;
 
-            if (response?.SuccessfulAccountNumbers?.Length < 1)
+            if (response == null)
             {
-
                 result.FaultType = FaultMode.GATEWAY_ERROR;
                 result.Error = new ErrorResponse()
                 {
-                    ErrorCode = ResponseCodes.CARD_REQUEST_ERROR,
+                    ErrorCode = ResponseCodes.CARD_ERROR,
+                    Description = response.ErrorMsg
+                };
+                return result;
+            }
+
+            if (response.UnSuccessfulAccountNumbers != null && response.UnSuccessfulAccountNumbers.Length > 0)
+            {
+                result.FaultType = FaultMode.GATEWAY_ERROR;
+                result.Error = new ErrorResponse()
+                {
+                    ErrorCode = ResponseCodes.CARD_ERROR,
                     Description = response.ErrorMsg
                 };
                 return result;
@@ -86,7 +97,7 @@ namespace ProjectY.Middleware.Processors.BVNService
 
             var payload = new CardResponseDTO()
             {
-                 ConfirmationID = response.ConfirmationID
+                ConfirmationID = response.ConfirmationID
             };
             result.IsSuccessful = true;
 

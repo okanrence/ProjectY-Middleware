@@ -21,7 +21,7 @@ namespace ProjectY.Middleware.Shared
         public string FbnBankCode { get; set; }
         public int StatementOffset { get; set; }
         public int DeviceCount { get; set; }
-        public int DefaultCacheExpiryDays { get; set; }
+        public int DefaultCacheExpirySecconds { get; set; }
         public string FirstContactEmail { get; set; }
 
     }

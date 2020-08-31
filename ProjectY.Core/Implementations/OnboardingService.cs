@@ -13,6 +13,7 @@ using ProjectY.Middleware.Core.Processors;
 using ProjectY.Middleware.Processors;
 using ProjectY.Middleware.Shared;
 using ProjectY.Middleware.Shared.Services;
+using static ProjectY.Middleware.Shared.ApplicationConstants;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -29,16 +30,18 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IAccountOpeningProcessor _accountOpeningProvider;
         private readonly ICryptoProvider _cryptoProvider;
         private readonly IBankingServicesProcessor _bankServiceProccessor;
+        private readonly ICacheProvider _cacheProvider;
         private readonly IPostBridgeProcessor _postBridgeProvider;
         private readonly IDocumentDAO _documentDAO;
+        private readonly ICacheOptionsProvider _cacheOptionsProvider;
         private readonly SystemSettings _settings;
         private readonly IDocumentManager _documentManager;
 
         public OnboardingService(
             IBvnProcessor bvnServiceProvider, ILogger<OnboardingService> logger,
-            IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO, IDocumentManager documentManager, IDocumentDAO documentDAO, IOptions<SystemSettings> settings,
+            IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO, IDocumentManager documentManager, IDocumentDAO documentDAO, IOptions<SystemSettings> settings, ICacheOptionsProvider cacheOptionsProvider,
             IMessageProvider messageProvider, IUserDAO userDAO, IValidators validators, IAccountOpeningProcessor accountOpeningProvider,
-            ICryptoProvider cryptoProvider, IPostBridgeProcessor postBridgeProvider, IBankingServicesProcessor bankServiceProvider)
+            ICryptoProvider cryptoProvider, IPostBridgeProcessor postBridgeProvider, IBankingServicesProcessor bankServiceProvider, ICacheProvider cacheProvider)
         {
             _otpService = otpService;
             _secretQuestionDAO = secretQuestionDAO;
@@ -52,7 +55,9 @@ namespace ProjectY.Middleware.Core.Implementations
             _cryptoProvider = cryptoProvider;
             _postBridgeProvider = postBridgeProvider;
             _bankServiceProccessor = bankServiceProvider;
+            _cacheProvider = cacheProvider;
             _documentDAO = documentDAO;
+            _cacheOptionsProvider = cacheOptionsProvider;
             _settings = settings.Value;
             _documentManager = documentManager;
         }
@@ -264,6 +269,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<BvnDetailsDTO>> ValidateBvnAsync(string bvn, string dateOfBirth)
         {
+
             _logger.LogInformation($"{nameof(bvn)} => {bvn}; {nameof(dateOfBirth)} => {dateOfBirth}");
 
             var response = new PayloadResponse<BvnDetailsDTO>(false);
@@ -280,12 +286,26 @@ namespace ProjectY.Middleware.Core.Implementations
                 return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.BVN_ALREADY_REGISTERED, _messageProvider.GetMessage(ResponseCodes.BVN_ALREADY_REGISTERED));
             }
 
-            var result = await _bvnServiceProvider.GetBvnDetailsAsync(bvn);
-
-            if (!result.IsSuccessful)
+            var result = new PayloadResponse<BvnDetailsDTO>();
+            var cacheOptions = _cacheOptionsProvider.GetOptions(Shared.DistributedCache.CacheEnum.Bvn);
+            string bvnKey = $"{cacheOptions.Identifier}-{bvn}"; //generate a hash of this key
+            var cachedBvn = await _cacheProvider.Get<BvnDetailsDTO>(bvnKey);
+            if (cachedBvn != null)
             {
-                return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_BVN, _messageProvider.GetMessage(ResponseCodes.INVALID_BVN));
+                result.SetPayload(cachedBvn);
             }
+            else
+            {
+                result = await _bvnServiceProvider.GetBvnDetailsAsync(bvn);
+
+                if (!result.IsSuccessful)
+                {
+                    return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_BVN, _messageProvider.GetMessage(ResponseCodes.INVALID_BVN));
+                }
+
+                await _cacheProvider.Set(bvnKey, result.GetPayload(), cacheOptions); // store for a day
+            }
+
 
             var payload = result.GetPayload();
             DateTime bvnDob = Convert.ToDateTime(payload.DateOfBirth);

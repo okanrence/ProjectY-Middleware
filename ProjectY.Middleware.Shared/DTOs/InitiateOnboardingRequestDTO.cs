@@ -91,7 +91,7 @@ namespace ProjectY.Middleware.Shared.DTOs
             return true;
         }
 
-        public bool IsEmailPatternMatched(string email)
+        private bool IsEmailPatternMatched(string email)
         {
             //var pattern = @"/^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/";
             var pattern = @"^((\w+([-+.]\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*)\s*[,]{0,1}\s*)+$";

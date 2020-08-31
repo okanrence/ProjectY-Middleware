@@ -9,7 +9,8 @@ namespace ProjectY.Middleware.Core
 {
     public interface ICardService
     {
-        Task<BasicResponse> RequestCard(Shared.DTOs.CardRequest request, long userId);
+        Task<PayloadResponse<CardResponseDTO>> RequestCard(Shared.DTOs.CardRequest request, long userId);
         Task<PayloadResponse<IEnumerable<CardRequestStatusDTO>>> GetCardRequests(long userId);
+        Task<BasicResponse> BlockCard(Shared.DTOs.BlockCardRequest request, long userId );
     }
 }

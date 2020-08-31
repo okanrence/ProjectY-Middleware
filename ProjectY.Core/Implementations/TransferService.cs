@@ -32,13 +32,14 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IFipProcessor _fipServiceProvider;
         private readonly ICacheProvider _cacheProvider;
         private readonly IScheduledPaymentDAO _scheduledPaymentDAO;
+        private readonly ICacheOptionsProvider _cacheOptionsProvider;
         private readonly SystemSettings _settings;
         private const string FIRSTBANK = "First Bank Nigeria";
 
         public TransferService(IMessageProvider messageProvider, IBankingServicesProcessor bankServiceProvider, ILogger<TransferService> logger,
                                ICryptoProvider cryptoProvider, IUserDAO userDAO, ITransferDAO transferDAO, IBeneficiaryDAO beneficiaryDAO,
                                IJobDAO jobDAO, IFipProcessor fipServiceProvider, IOptions<SystemSettings> options, ICacheProvider cacheProvider,
-                               IScheduledPaymentDAO scheduledPaymentDAO
+                               IScheduledPaymentDAO scheduledPaymentDAO, ICacheOptionsProvider cacheOptionsProvider
             )
         {
             _messageProvider = messageProvider;
@@ -52,6 +53,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _fipServiceProvider = fipServiceProvider;
             _cacheProvider = cacheProvider;
             _scheduledPaymentDAO = scheduledPaymentDAO;
+            _cacheOptionsProvider = cacheOptionsProvider;
             _settings = options.Value;
         }
 
@@ -494,12 +496,13 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<IEnumerable<OtherBankDTO>>> GetBanksAsync()
         {
-            var banks = await _cacheProvider.Get<IEnumerable<OtherBankDTO>>(CacheKeys.OTHERBANKS);
+            var cacheOptions = _cacheOptionsProvider.GetOptions(Shared.DistributedCache.CacheEnum.Banks);
+            var banks = await _cacheProvider.Get<IEnumerable<OtherBankDTO>>(cacheOptions.Identifier);
 
             if (banks == null)
             {
                 banks = await _fipServiceProvider.GetBanksAsync();
-                await _cacheProvider.Set(CacheKeys.OTHERBANKS, banks);
+                await _cacheProvider.Set(cacheOptions.Identifier, banks,cacheOptions);
             }
 
             var response = new PayloadResponse<IEnumerable<OtherBankDTO>>(false);

@@ -16,16 +16,26 @@ namespace ProjectY.Middleware.Shared.DAO
     public class CacheDAO : ICacheDAO
     {
         private readonly IConfiguration _configuration;
-        public CacheDAO(IConfiguration configuration)
+        private readonly ICacheOptionsProvider _cacheOptionsProvider;
+
+        public CacheDAO(IConfiguration configuration, ICacheOptionsProvider cacheOptionsProvider)
         {
             _configuration = configuration;
+            _cacheOptionsProvider = cacheOptionsProvider;
         }
 
         public async Task DeleteBillPaymentCache()
         {
-            using SqlConnection db = new SqlConnection(_configuration.GetConnectionString("CacheConnection"));
+
+            var airtimeBillers = _cacheOptionsProvider.GetOptions(DistributedCache.CacheEnum.AirtimeBillers).Identifier;
+            var billers = _cacheOptionsProvider.GetOptions(DistributedCache.CacheEnum.Billers).Identifier;
+            var categories = _cacheOptionsProvider.GetOptions(DistributedCache.CacheEnum.Categories).Identifier;
+            var billerProducts = _cacheOptionsProvider.GetOptions(DistributedCache.CacheEnum.BillerProducts).Identifier;
+
+
+            using IDbConnection db = new SqlConnection(_configuration.GetConnectionString("CacheConnection"));
             db.Open();
-            await db.ExecuteAsync($"Delete from [dbo].[AppCache] where id in ('{CacheKeys.AIRTIME_BILLERS}','{CacheKeys.BILLERS}','{CacheKeys.CATEGORIES}') and id like '{CacheKeys.BILLER_PRODUCTS}%'");
+            await db.ExecuteAsync($"Delete from [dbo].[AppCache] where id in ('{airtimeBillers}','{billers}','{categories}') and id like '{billerProducts}%'");
             db.Close();
         }
 

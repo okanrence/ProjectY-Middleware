@@ -8,35 +8,35 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-[assembly: System.Runtime.Serialization.ContractNamespaceAttribute("http://tempuri.org/", ClrNamespace="tempuri.org")]
+[assembly: System.Runtime.Serialization.ContractNamespaceAttribute("http://tempuri.org/", ClrNamespace = "tempuri.org")]
 
-namespace tempuri.org
+namespace ViaCard.Client
 {
     using System.Runtime.Serialization;
-    
-    
+
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="ThirdPartyData", Namespace="http://tempuri.org/")]
+    [System.Runtime.Serialization.DataContractAttribute(Name = "ThirdPartyData", Namespace = "http://tempuri.org/")]
     public partial class ThirdPartyData : object, System.Runtime.Serialization.IExtensibleDataObject
     {
-        
+
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
+
         private string CardPANField;
-        
+
         private string AccountNumberField;
-        
+
         private string CardProfileField;
-        
+
         private string CardProfileIDField;
-        
+
         private string StatusField;
-        
+
         private string TypeField;
-        
+
         private string DateRequestedField;
-        
+
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
             get
@@ -48,8 +48,8 @@ namespace tempuri.org
                 this.extensionDataField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false)]
         public string CardPAN
         {
             get
@@ -61,8 +61,8 @@ namespace tempuri.org
                 this.CardPANField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=1)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 1)]
         public string AccountNumber
         {
             get
@@ -74,8 +74,8 @@ namespace tempuri.org
                 this.AccountNumberField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=2)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 2)]
         public string CardProfile
         {
             get
@@ -87,8 +87,8 @@ namespace tempuri.org
                 this.CardProfileField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=3)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 3)]
         public string CardProfileID
         {
             get
@@ -100,8 +100,8 @@ namespace tempuri.org
                 this.CardProfileIDField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=4)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 4)]
         public string Status
         {
             get
@@ -113,8 +113,8 @@ namespace tempuri.org
                 this.StatusField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=5)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 5)]
         public string Type
         {
             get
@@ -126,8 +126,8 @@ namespace tempuri.org
                 this.TypeField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=6)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 6)]
         public string DateRequested
         {
             get
@@ -140,38 +140,38 @@ namespace tempuri.org
             }
         }
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.CollectionDataContractAttribute(Name="ArrayOfString", Namespace="http://tempuri.org/", ItemName="string")]
+    [System.Runtime.Serialization.CollectionDataContractAttribute(Name = "ArrayOfString", Namespace = "http://tempuri.org/", ItemName = "string")]
     public class ArrayOfString : System.Collections.Generic.List<string>
     {
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="ThirdPartyDatawithExpiryDate", Namespace="http://tempuri.org/")]
+    [System.Runtime.Serialization.DataContractAttribute(Name = "ThirdPartyDatawithExpiryDate", Namespace = "http://tempuri.org/")]
     public partial class ThirdPartyDatawithExpiryDate : object, System.Runtime.Serialization.IExtensibleDataObject
     {
-        
+
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
+
         private string CardPANField;
-        
+
         private string AccountNumberField;
-        
+
         private string CardProfileField;
-        
+
         private string CardProfileIDField;
-        
+
         private string StatusField;
-        
+
         private string TypeField;
-        
+
         private string DateRequestedField;
-        
+
         private string ExpiryDateField;
-        
+
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
             get
@@ -183,8 +183,8 @@ namespace tempuri.org
                 this.extensionDataField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false)]
         public string CardPAN
         {
             get
@@ -196,8 +196,8 @@ namespace tempuri.org
                 this.CardPANField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=1)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 1)]
         public string AccountNumber
         {
             get
@@ -209,8 +209,8 @@ namespace tempuri.org
                 this.AccountNumberField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=2)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 2)]
         public string CardProfile
         {
             get
@@ -222,8 +222,8 @@ namespace tempuri.org
                 this.CardProfileField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=3)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 3)]
         public string CardProfileID
         {
             get
@@ -235,8 +235,8 @@ namespace tempuri.org
                 this.CardProfileIDField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=4)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 4)]
         public string Status
         {
             get
@@ -248,8 +248,8 @@ namespace tempuri.org
                 this.StatusField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=5)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 5)]
         public string Type
         {
             get
@@ -261,8 +261,8 @@ namespace tempuri.org
                 this.TypeField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=6)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 6)]
         public string DateRequested
         {
             get
@@ -274,8 +274,8 @@ namespace tempuri.org
                 this.DateRequestedField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=7)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 7)]
         public string ExpiryDate
         {
             get
@@ -288,31 +288,31 @@ namespace tempuri.org
             }
         }
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="ThirdPartyCardTypeData", Namespace="http://tempuri.org/")]
+    [System.Runtime.Serialization.DataContractAttribute(Name = "ThirdPartyCardTypeData", Namespace = "http://tempuri.org/")]
     public partial class ThirdPartyCardTypeData : object, System.Runtime.Serialization.IExtensibleDataObject
     {
-        
+
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
+
         private string CardProfileIDField;
-        
+
         private string CardProfileField;
-        
+
         private string CardCostField;
-        
+
         private string CardFeeField;
-        
+
         private string AccountPrefixesField;
-        
+
         private string ProductionTypeField;
-        
+
         private string MinimumBalanceField;
-        
+
         private string CurrencyField;
-        
+
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
             get
@@ -324,8 +324,8 @@ namespace tempuri.org
                 this.extensionDataField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false)]
         public string CardProfileID
         {
             get
@@ -337,8 +337,8 @@ namespace tempuri.org
                 this.CardProfileIDField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=1)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 1)]
         public string CardProfile
         {
             get
@@ -350,8 +350,8 @@ namespace tempuri.org
                 this.CardProfileField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=2)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 2)]
         public string CardCost
         {
             get
@@ -363,8 +363,8 @@ namespace tempuri.org
                 this.CardCostField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=3)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 3)]
         public string CardFee
         {
             get
@@ -376,8 +376,8 @@ namespace tempuri.org
                 this.CardFeeField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=4)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 4)]
         public string AccountPrefixes
         {
             get
@@ -389,8 +389,8 @@ namespace tempuri.org
                 this.AccountPrefixesField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=5)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 5)]
         public string ProductionType
         {
             get
@@ -402,8 +402,8 @@ namespace tempuri.org
                 this.ProductionTypeField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=6)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 6)]
         public string MinimumBalance
         {
             get
@@ -415,8 +415,8 @@ namespace tempuri.org
                 this.MinimumBalanceField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=7)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 7)]
         public string Currency
         {
             get
@@ -429,19 +429,19 @@ namespace tempuri.org
             }
         }
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="BlockCustomerCardResponse", Namespace="http://tempuri.org/")]
+    [System.Runtime.Serialization.DataContractAttribute(Name = "BlockCustomerCardResponse", Namespace = "http://tempuri.org/")]
     public partial class BlockCustomerCardResponse : object, System.Runtime.Serialization.IExtensibleDataObject
     {
-        
+
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
+
         private string CodeField;
-        
+
         private string DescriptionField;
-        
+
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
             get
@@ -453,8 +453,8 @@ namespace tempuri.org
                 this.extensionDataField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false)]
         public string Code
         {
             get
@@ -466,8 +466,8 @@ namespace tempuri.org
                 this.CodeField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false)]
         public string Description
         {
             get
@@ -480,23 +480,23 @@ namespace tempuri.org
             }
         }
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="NewCardRequest", Namespace="http://tempuri.org/")]
+    [System.Runtime.Serialization.DataContractAttribute(Name = "NewCardRequest", Namespace = "http://tempuri.org/")]
     public partial class NewCardRequest : object, System.Runtime.Serialization.IExtensibleDataObject
     {
-        
+
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
+
         private string ConfirmationIDField;
-        
+
         private string ErrorMsgField;
-        
-        private tempuri.org.SuccessfulAccounts[] SuccessfulAccountNumbersField;
-        
-        private tempuri.org.UnSuccessfulAccounts[] UnSuccessfulAccountNumbersField;
-        
+
+        private SuccessfulAccounts[] SuccessfulAccountNumbersField;
+
+        private UnSuccessfulAccounts[] UnSuccessfulAccountNumbersField;
+
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
             get
@@ -508,8 +508,8 @@ namespace tempuri.org
                 this.extensionDataField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false)]
         public string ConfirmationID
         {
             get
@@ -521,8 +521,8 @@ namespace tempuri.org
                 this.ConfirmationIDField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false)]
         public string ErrorMsg
         {
             get
@@ -534,9 +534,9 @@ namespace tempuri.org
                 this.ErrorMsgField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false)]
-        public tempuri.org.SuccessfulAccounts[] SuccessfulAccountNumbers
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false)]
+        public SuccessfulAccounts[] SuccessfulAccountNumbers
         {
             get
             {
@@ -547,9 +547,9 @@ namespace tempuri.org
                 this.SuccessfulAccountNumbersField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false)]
-        public tempuri.org.UnSuccessfulAccounts[] UnSuccessfulAccountNumbers
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false)]
+        public UnSuccessfulAccounts[] UnSuccessfulAccountNumbers
         {
             get
             {
@@ -561,19 +561,19 @@ namespace tempuri.org
             }
         }
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="SuccessfulAccounts", Namespace="http://tempuri.org/")]
+    [System.Runtime.Serialization.DataContractAttribute(Name = "SuccessfulAccounts", Namespace = "http://tempuri.org/")]
     public partial class SuccessfulAccounts : object, System.Runtime.Serialization.IExtensibleDataObject
     {
-        
+
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
+
         private string AccountNumberField;
-        
+
         private string ResponseField;
-        
+
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
             get
@@ -585,8 +585,8 @@ namespace tempuri.org
                 this.extensionDataField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false)]
         public string AccountNumber
         {
             get
@@ -598,8 +598,8 @@ namespace tempuri.org
                 this.AccountNumberField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false)]
         public string Response
         {
             get
@@ -612,19 +612,19 @@ namespace tempuri.org
             }
         }
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="UnSuccessfulAccounts", Namespace="http://tempuri.org/")]
+    [System.Runtime.Serialization.DataContractAttribute(Name = "UnSuccessfulAccounts", Namespace = "http://tempuri.org/")]
     public partial class UnSuccessfulAccounts : object, System.Runtime.Serialization.IExtensibleDataObject
     {
-        
+
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
+
         private string AccountNumberField;
-        
+
         private string ResponseField;
-        
+
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
             get
@@ -636,8 +636,8 @@ namespace tempuri.org
                 this.extensionDataField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false)]
         public string AccountNumber
         {
             get
@@ -649,8 +649,8 @@ namespace tempuri.org
                 this.AccountNumberField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false)]
         public string Response
         {
             get
@@ -663,35 +663,35 @@ namespace tempuri.org
             }
         }
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="CardAccountData", Namespace="http://tempuri.org/")]
+    [System.Runtime.Serialization.DataContractAttribute(Name = "CardAccountData", Namespace = "http://tempuri.org/")]
     public partial class CardAccountData : object, System.Runtime.Serialization.IExtensibleDataObject
     {
-        
+
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
+
         private string CardPANField;
-        
+
         private string AccountNumberField;
-        
+
         private string CardProfileField;
-        
+
         private string CardProfileIDField;
-        
+
         private string StatusField;
-        
+
         private string TypeField;
-        
+
         private string DateRequestedField;
-        
+
         private string DateApprovedField;
-        
+
         private string DateIssuedField;
-        
+
         private string ErrorMsgField;
-        
+
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
             get
@@ -703,8 +703,8 @@ namespace tempuri.org
                 this.extensionDataField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false)]
         public string CardPAN
         {
             get
@@ -716,8 +716,8 @@ namespace tempuri.org
                 this.CardPANField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=1)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 1)]
         public string AccountNumber
         {
             get
@@ -729,8 +729,8 @@ namespace tempuri.org
                 this.AccountNumberField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=2)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 2)]
         public string CardProfile
         {
             get
@@ -742,8 +742,8 @@ namespace tempuri.org
                 this.CardProfileField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=3)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 3)]
         public string CardProfileID
         {
             get
@@ -755,8 +755,8 @@ namespace tempuri.org
                 this.CardProfileIDField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=4)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 4)]
         public string Status
         {
             get
@@ -768,8 +768,8 @@ namespace tempuri.org
                 this.StatusField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=5)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 5)]
         public string Type
         {
             get
@@ -781,8 +781,8 @@ namespace tempuri.org
                 this.TypeField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=6)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 6)]
         public string DateRequested
         {
             get
@@ -794,8 +794,8 @@ namespace tempuri.org
                 this.DateRequestedField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=7)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 7)]
         public string DateApproved
         {
             get
@@ -807,8 +807,8 @@ namespace tempuri.org
                 this.DateApprovedField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=8)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 8)]
         public string DateIssued
         {
             get
@@ -820,8 +820,8 @@ namespace tempuri.org
                 this.DateIssuedField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=9)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 9)]
         public string ErrorMsg
         {
             get
@@ -834,37 +834,37 @@ namespace tempuri.org
             }
         }
     }
-    
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="CardAccountDataWithExpiryDate", Namespace="http://tempuri.org/")]
+    [System.Runtime.Serialization.DataContractAttribute(Name = "CardAccountDataWithExpiryDate", Namespace = "http://tempuri.org/")]
     public partial class CardAccountDataWithExpiryDate : object, System.Runtime.Serialization.IExtensibleDataObject
     {
-        
+
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
+
         private string CardPANField;
-        
+
         private string AccountNumberField;
-        
+
         private string CardProfileField;
-        
+
         private string CardProfileIDField;
-        
+
         private string StatusField;
-        
+
         private string TypeField;
-        
+
         private string DateRequestedField;
-        
+
         private string DateApprovedField;
-        
+
         private string DateIssuedField;
-        
+
         private string ErrorMsgField;
-        
+
         private string ExpiryDateField;
-        
+
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
             get
@@ -876,8 +876,8 @@ namespace tempuri.org
                 this.extensionDataField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false)]
         public string CardPAN
         {
             get
@@ -889,8 +889,8 @@ namespace tempuri.org
                 this.CardPANField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=1)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 1)]
         public string AccountNumber
         {
             get
@@ -902,8 +902,8 @@ namespace tempuri.org
                 this.AccountNumberField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=2)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 2)]
         public string CardProfile
         {
             get
@@ -915,8 +915,8 @@ namespace tempuri.org
                 this.CardProfileField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=3)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 3)]
         public string CardProfileID
         {
             get
@@ -928,8 +928,8 @@ namespace tempuri.org
                 this.CardProfileIDField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=4)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 4)]
         public string Status
         {
             get
@@ -941,8 +941,8 @@ namespace tempuri.org
                 this.StatusField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=5)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 5)]
         public string Type
         {
             get
@@ -954,8 +954,8 @@ namespace tempuri.org
                 this.TypeField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=6)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 6)]
         public string DateRequested
         {
             get
@@ -967,8 +967,8 @@ namespace tempuri.org
                 this.DateRequestedField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=7)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 7)]
         public string DateApproved
         {
             get
@@ -980,8 +980,8 @@ namespace tempuri.org
                 this.DateApprovedField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=8)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 8)]
         public string DateIssued
         {
             get
@@ -993,8 +993,8 @@ namespace tempuri.org
                 this.DateIssuedField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=9)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 9)]
         public string ErrorMsg
         {
             get
@@ -1006,8 +1006,8 @@ namespace tempuri.org
                 this.ErrorMsgField = value;
             }
         }
-        
-        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=10)]
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 10)]
         public string ExpiryDate
         {
             get
@@ -1020,1512 +1020,1513 @@ namespace tempuri.org
             }
         }
     }
-}
 
 
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ServiceModel.ServiceContractAttribute(ConfigurationName="ThirdPartyAPIServiceSoap")]
-public interface ThirdPartyAPIServiceSoap
-{
-    
-    // CODEGEN: Generating message contract since element name cardPan from namespace http://tempuri.org/ is not marked nillable
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/GetAccountsLinkedToCard", ReplyAction="*")]
-    GetAccountsLinkedToCardResponse GetAccountsLinkedToCard(GetAccountsLinkedToCardRequest request);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/GetAccountsLinkedToCard", ReplyAction="*")]
-    System.Threading.Tasks.Task<GetAccountsLinkedToCardResponse> GetAccountsLinkedToCardAsync(GetAccountsLinkedToCardRequest request);
-    
-    // CODEGEN: Generating message contract since element name customerAccounts from namespace http://tempuri.org/ is not marked nillable
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/GetCustomerCards", ReplyAction="*")]
-    GetCustomerCardsResponse GetCustomerCards(GetCustomerCardsRequest request);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/GetCustomerCards", ReplyAction="*")]
-    System.Threading.Tasks.Task<GetCustomerCardsResponse> GetCustomerCardsAsync(GetCustomerCardsRequest request);
-    
-    // CODEGEN: Generating message contract since element name customerAccounts from namespace http://tempuri.org/ is not marked nillable
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/GetCustomerCardsWithExpiryDate", ReplyAction="*")]
-    GetCustomerCardsWithExpiryDateResponse GetCustomerCardsWithExpiryDate(GetCustomerCardsWithExpiryDateRequest request);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/GetCustomerCardsWithExpiryDate", ReplyAction="*")]
-    System.Threading.Tasks.Task<GetCustomerCardsWithExpiryDateResponse> GetCustomerCardsWithExpiryDateAsync(GetCustomerCardsWithExpiryDateRequest request);
-    
-    // CODEGEN: Generating message contract since element name GetCardTypesResult from namespace http://tempuri.org/ is not marked nillable
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/GetCardTypes", ReplyAction="*")]
-    GetCardTypesResponse GetCardTypes(GetCardTypesRequest request);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/GetCardTypes", ReplyAction="*")]
-    System.Threading.Tasks.Task<GetCardTypesResponse> GetCardTypesAsync(GetCardTypesRequest request);
-    
-    // CODEGEN: Generating message contract since element name cardTypeID from namespace http://tempuri.org/ is not marked nillable
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/GetCardFeeForCardType", ReplyAction="*")]
-    GetCardFeeForCardTypeResponse GetCardFeeForCardType(GetCardFeeForCardTypeRequest request);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/GetCardFeeForCardType", ReplyAction="*")]
-    System.Threading.Tasks.Task<GetCardFeeForCardTypeResponse> GetCardFeeForCardTypeAsync(GetCardFeeForCardTypeRequest request);
-    
-    // CODEGEN: Generating message contract since element name cardPan from namespace http://tempuri.org/ is not marked nillable
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/BlockCard", ReplyAction="*")]
-    BlockCardResponse BlockCard(BlockCardRequest request);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/BlockCard", ReplyAction="*")]
-    System.Threading.Tasks.Task<BlockCardResponse> BlockCardAsync(BlockCardRequest request);
-    
-    // CODEGEN: Generating message contract since element name cardPan from namespace http://tempuri.org/ is not marked nillable
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/BlockTheCustomerCard", ReplyAction="*")]
-    BlockTheCustomerCardResponse BlockTheCustomerCard(BlockTheCustomerCardRequest request);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/BlockTheCustomerCard", ReplyAction="*")]
-    System.Threading.Tasks.Task<BlockTheCustomerCardResponse> BlockTheCustomerCardAsync(BlockTheCustomerCardRequest request);
-    
-    // CODEGEN: Generating message contract since element name cardTypeID from namespace http://tempuri.org/ is not marked nillable
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/OrderNewCard", ReplyAction="*")]
-    OrderNewCardResponse OrderNewCard(OrderNewCardRequest request);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/OrderNewCard", ReplyAction="*")]
-    System.Threading.Tasks.Task<OrderNewCardResponse> OrderNewCardAsync(OrderNewCardRequest request);
-    
-    // CODEGEN: Generating message contract since element name dateFrom from namespace http://tempuri.org/ is not marked nillable
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/GetCardAccount", ReplyAction="*")]
-    GetCardAccountResponse GetCardAccount(GetCardAccountRequest request);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/GetCardAccount", ReplyAction="*")]
-    System.Threading.Tasks.Task<GetCardAccountResponse> GetCardAccountAsync(GetCardAccountRequest request);
-    
-    // CODEGEN: Generating message contract since element name dateFrom from namespace http://tempuri.org/ is not marked nillable
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/GetCardAccountWithExpiryDate", ReplyAction="*")]
-    GetCardAccountWithExpiryDateResponse GetCardAccountWithExpiryDate(GetCardAccountWithExpiryDateRequest request);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/GetCardAccountWithExpiryDate", ReplyAction="*")]
-    System.Threading.Tasks.Task<GetCardAccountWithExpiryDateResponse> GetCardAccountWithExpiryDateAsync(GetCardAccountWithExpiryDateRequest request);
-    
-    // CODEGEN: Generating message contract since element name customerAccounts from namespace http://tempuri.org/ is not marked nillable
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/CardsIssued", ReplyAction="*")]
-    CardsIssuedResponse CardsIssued(CardsIssuedRequest request);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/CardsIssued", ReplyAction="*")]
-    System.Threading.Tasks.Task<CardsIssuedResponse> CardsIssuedAsync(CardsIssuedRequest request);
-    
-    // CODEGEN: Generating message contract since element name accountNumber from namespace http://tempuri.org/ is not marked nillable
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/CorporateAndPrepaidCardTypes", ReplyAction="*")]
-    CorporateAndPrepaidCardTypesResponse CorporateAndPrepaidCardTypes(CorporateAndPrepaidCardTypesRequest request);
-    
-    [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/CorporateAndPrepaidCardTypes", ReplyAction="*")]
-    System.Threading.Tasks.Task<CorporateAndPrepaidCardTypesResponse> CorporateAndPrepaidCardTypesAsync(CorporateAndPrepaidCardTypesRequest request);
-}
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class GetAccountsLinkedToCardRequest
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="GetAccountsLinkedToCard", Namespace="http://tempuri.org/", Order=0)]
-    public GetAccountsLinkedToCardRequestBody Body;
-    
-    public GetAccountsLinkedToCardRequest()
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ServiceModel.ServiceContractAttribute(ConfigurationName = "ThirdPartyAPIServiceSoap")]
+    public interface ThirdPartyAPIServiceSoap
     {
-    }
-    
-    public GetAccountsLinkedToCardRequest(GetAccountsLinkedToCardRequestBody Body)
-    {
-        this.Body = Body;
-    }
-}
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class GetAccountsLinkedToCardRequestBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
-    public string cardPan;
-    
-    public GetAccountsLinkedToCardRequestBody()
-    {
-    }
-    
-    public GetAccountsLinkedToCardRequestBody(string cardPan)
-    {
-        this.cardPan = cardPan;
-    }
-}
+        // CODEGEN: Generating message contract since element name cardPan from namespace http://tempuri.org/ is not marked nillable
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/GetAccountsLinkedToCard", ReplyAction = "*")]
+        GetAccountsLinkedToCardResponse GetAccountsLinkedToCard(GetAccountsLinkedToCardRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class GetAccountsLinkedToCardResponse
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="GetAccountsLinkedToCardResponse", Namespace="http://tempuri.org/", Order=0)]
-    public GetAccountsLinkedToCardResponseBody Body;
-    
-    public GetAccountsLinkedToCardResponse()
-    {
-    }
-    
-    public GetAccountsLinkedToCardResponse(GetAccountsLinkedToCardResponseBody Body)
-    {
-        this.Body = Body;
-    }
-}
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/GetAccountsLinkedToCard", ReplyAction = "*")]
+        System.Threading.Tasks.Task<GetAccountsLinkedToCardResponse> GetAccountsLinkedToCardAsync(GetAccountsLinkedToCardRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class GetAccountsLinkedToCardResponseBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
-    public tempuri.org.ThirdPartyData[] GetAccountsLinkedToCardResult;
-    
-    public GetAccountsLinkedToCardResponseBody()
-    {
-    }
-    
-    public GetAccountsLinkedToCardResponseBody(tempuri.org.ThirdPartyData[] GetAccountsLinkedToCardResult)
-    {
-        this.GetAccountsLinkedToCardResult = GetAccountsLinkedToCardResult;
-    }
-}
+        // CODEGEN: Generating message contract since element name customerAccounts from namespace http://tempuri.org/ is not marked nillable
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/GetCustomerCards", ReplyAction = "*")]
+        GetCustomerCardsResponse GetCustomerCards(GetCustomerCardsRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class GetCustomerCardsRequest
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="GetCustomerCards", Namespace="http://tempuri.org/", Order=0)]
-    public GetCustomerCardsRequestBody Body;
-    
-    public GetCustomerCardsRequest()
-    {
-    }
-    
-    public GetCustomerCardsRequest(GetCustomerCardsRequestBody Body)
-    {
-        this.Body = Body;
-    }
-}
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/GetCustomerCards", ReplyAction = "*")]
+        System.Threading.Tasks.Task<GetCustomerCardsResponse> GetCustomerCardsAsync(GetCustomerCardsRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class GetCustomerCardsRequestBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
-    public tempuri.org.ArrayOfString customerAccounts;
-    
-    public GetCustomerCardsRequestBody()
-    {
-    }
-    
-    public GetCustomerCardsRequestBody(tempuri.org.ArrayOfString customerAccounts)
-    {
-        this.customerAccounts = customerAccounts;
-    }
-}
+        // CODEGEN: Generating message contract since element name customerAccounts from namespace http://tempuri.org/ is not marked nillable
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/GetCustomerCardsWithExpiryDate", ReplyAction = "*")]
+        GetCustomerCardsWithExpiryDateResponse GetCustomerCardsWithExpiryDate(GetCustomerCardsWithExpiryDateRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class GetCustomerCardsResponse
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="GetCustomerCardsResponse", Namespace="http://tempuri.org/", Order=0)]
-    public GetCustomerCardsResponseBody Body;
-    
-    public GetCustomerCardsResponse()
-    {
-    }
-    
-    public GetCustomerCardsResponse(GetCustomerCardsResponseBody Body)
-    {
-        this.Body = Body;
-    }
-}
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/GetCustomerCardsWithExpiryDate", ReplyAction = "*")]
+        System.Threading.Tasks.Task<GetCustomerCardsWithExpiryDateResponse> GetCustomerCardsWithExpiryDateAsync(GetCustomerCardsWithExpiryDateRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class GetCustomerCardsResponseBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
-    public tempuri.org.ThirdPartyData[] GetCustomerCardsResult;
-    
-    public GetCustomerCardsResponseBody()
-    {
-    }
-    
-    public GetCustomerCardsResponseBody(tempuri.org.ThirdPartyData[] GetCustomerCardsResult)
-    {
-        this.GetCustomerCardsResult = GetCustomerCardsResult;
-    }
-}
+        // CODEGEN: Generating message contract since element name GetCardTypesResult from namespace http://tempuri.org/ is not marked nillable
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/GetCardTypes", ReplyAction = "*")]
+        GetCardTypesResponse GetCardTypes(GetCardTypesRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class GetCustomerCardsWithExpiryDateRequest
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="GetCustomerCardsWithExpiryDate", Namespace="http://tempuri.org/", Order=0)]
-    public GetCustomerCardsWithExpiryDateRequestBody Body;
-    
-    public GetCustomerCardsWithExpiryDateRequest()
-    {
-    }
-    
-    public GetCustomerCardsWithExpiryDateRequest(GetCustomerCardsWithExpiryDateRequestBody Body)
-    {
-        this.Body = Body;
-    }
-}
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/GetCardTypes", ReplyAction = "*")]
+        System.Threading.Tasks.Task<GetCardTypesResponse> GetCardTypesAsync(GetCardTypesRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class GetCustomerCardsWithExpiryDateRequestBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
-    public tempuri.org.ArrayOfString customerAccounts;
-    
-    public GetCustomerCardsWithExpiryDateRequestBody()
-    {
-    }
-    
-    public GetCustomerCardsWithExpiryDateRequestBody(tempuri.org.ArrayOfString customerAccounts)
-    {
-        this.customerAccounts = customerAccounts;
-    }
-}
+        // CODEGEN: Generating message contract since element name cardTypeID from namespace http://tempuri.org/ is not marked nillable
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/GetCardFeeForCardType", ReplyAction = "*")]
+        GetCardFeeForCardTypeResponse GetCardFeeForCardType(GetCardFeeForCardTypeRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class GetCustomerCardsWithExpiryDateResponse
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="GetCustomerCardsWithExpiryDateResponse", Namespace="http://tempuri.org/", Order=0)]
-    public GetCustomerCardsWithExpiryDateResponseBody Body;
-    
-    public GetCustomerCardsWithExpiryDateResponse()
-    {
-    }
-    
-    public GetCustomerCardsWithExpiryDateResponse(GetCustomerCardsWithExpiryDateResponseBody Body)
-    {
-        this.Body = Body;
-    }
-}
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/GetCardFeeForCardType", ReplyAction = "*")]
+        System.Threading.Tasks.Task<GetCardFeeForCardTypeResponse> GetCardFeeForCardTypeAsync(GetCardFeeForCardTypeRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class GetCustomerCardsWithExpiryDateResponseBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
-    public tempuri.org.ThirdPartyDatawithExpiryDate[] GetCustomerCardsWithExpiryDateResult;
-    
-    public GetCustomerCardsWithExpiryDateResponseBody()
-    {
-    }
-    
-    public GetCustomerCardsWithExpiryDateResponseBody(tempuri.org.ThirdPartyDatawithExpiryDate[] GetCustomerCardsWithExpiryDateResult)
-    {
-        this.GetCustomerCardsWithExpiryDateResult = GetCustomerCardsWithExpiryDateResult;
-    }
-}
+        // CODEGEN: Generating message contract since element name cardPan from namespace http://tempuri.org/ is not marked nillable
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/BlockCard", ReplyAction = "*")]
+        BlockCardResponse BlockCard(BlockCardRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class GetCardTypesRequest
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="GetCardTypes", Namespace="http://tempuri.org/", Order=0)]
-    public GetCardTypesRequestBody Body;
-    
-    public GetCardTypesRequest()
-    {
-    }
-    
-    public GetCardTypesRequest(GetCardTypesRequestBody Body)
-    {
-        this.Body = Body;
-    }
-}
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/BlockCard", ReplyAction = "*")]
+        System.Threading.Tasks.Task<BlockCardResponse> BlockCardAsync(BlockCardRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute()]
-public partial class GetCardTypesRequestBody
-{
-    
-    public GetCardTypesRequestBody()
-    {
-    }
-}
+        // CODEGEN: Generating message contract since element name cardPan from namespace http://tempuri.org/ is not marked nillable
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/BlockTheCustomerCard", ReplyAction = "*")]
+        BlockTheCustomerCardResponse BlockTheCustomerCard(BlockTheCustomerCardRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class GetCardTypesResponse
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="GetCardTypesResponse", Namespace="http://tempuri.org/", Order=0)]
-    public GetCardTypesResponseBody Body;
-    
-    public GetCardTypesResponse()
-    {
-    }
-    
-    public GetCardTypesResponse(GetCardTypesResponseBody Body)
-    {
-        this.Body = Body;
-    }
-}
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/BlockTheCustomerCard", ReplyAction = "*")]
+        System.Threading.Tasks.Task<BlockTheCustomerCardResponse> BlockTheCustomerCardAsync(BlockTheCustomerCardRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class GetCardTypesResponseBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
-    public tempuri.org.ThirdPartyCardTypeData[] GetCardTypesResult;
-    
-    public GetCardTypesResponseBody()
-    {
-    }
-    
-    public GetCardTypesResponseBody(tempuri.org.ThirdPartyCardTypeData[] GetCardTypesResult)
-    {
-        this.GetCardTypesResult = GetCardTypesResult;
-    }
-}
+        // CODEGEN: Generating message contract since element name cardTypeID from namespace http://tempuri.org/ is not marked nillable
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/OrderNewCard", ReplyAction = "*")]
+        OrderNewCardResponse OrderNewCard(OrderNewCardRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class GetCardFeeForCardTypeRequest
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="GetCardFeeForCardType", Namespace="http://tempuri.org/", Order=0)]
-    public GetCardFeeForCardTypeRequestBody Body;
-    
-    public GetCardFeeForCardTypeRequest()
-    {
-    }
-    
-    public GetCardFeeForCardTypeRequest(GetCardFeeForCardTypeRequestBody Body)
-    {
-        this.Body = Body;
-    }
-}
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/OrderNewCard", ReplyAction = "*")]
+        System.Threading.Tasks.Task<OrderNewCardResponse> OrderNewCardAsync(OrderNewCardRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class GetCardFeeForCardTypeRequestBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
-    public string cardTypeID;
-    
-    public GetCardFeeForCardTypeRequestBody()
-    {
-    }
-    
-    public GetCardFeeForCardTypeRequestBody(string cardTypeID)
-    {
-        this.cardTypeID = cardTypeID;
-    }
-}
+        // CODEGEN: Generating message contract since element name dateFrom from namespace http://tempuri.org/ is not marked nillable
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/GetCardAccount", ReplyAction = "*")]
+        GetCardAccountResponse GetCardAccount(GetCardAccountRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class GetCardFeeForCardTypeResponse
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="GetCardFeeForCardTypeResponse", Namespace="http://tempuri.org/", Order=0)]
-    public GetCardFeeForCardTypeResponseBody Body;
-    
-    public GetCardFeeForCardTypeResponse()
-    {
-    }
-    
-    public GetCardFeeForCardTypeResponse(GetCardFeeForCardTypeResponseBody Body)
-    {
-        this.Body = Body;
-    }
-}
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/GetCardAccount", ReplyAction = "*")]
+        System.Threading.Tasks.Task<GetCardAccountResponse> GetCardAccountAsync(GetCardAccountRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class GetCardFeeForCardTypeResponseBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
-    public tempuri.org.ThirdPartyCardTypeData GetCardFeeForCardTypeResult;
-    
-    public GetCardFeeForCardTypeResponseBody()
-    {
-    }
-    
-    public GetCardFeeForCardTypeResponseBody(tempuri.org.ThirdPartyCardTypeData GetCardFeeForCardTypeResult)
-    {
-        this.GetCardFeeForCardTypeResult = GetCardFeeForCardTypeResult;
-    }
-}
+        // CODEGEN: Generating message contract since element name dateFrom from namespace http://tempuri.org/ is not marked nillable
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/GetCardAccountWithExpiryDate", ReplyAction = "*")]
+        GetCardAccountWithExpiryDateResponse GetCardAccountWithExpiryDate(GetCardAccountWithExpiryDateRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class BlockCardRequest
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="BlockCard", Namespace="http://tempuri.org/", Order=0)]
-    public BlockCardRequestBody Body;
-    
-    public BlockCardRequest()
-    {
-    }
-    
-    public BlockCardRequest(BlockCardRequestBody Body)
-    {
-        this.Body = Body;
-    }
-}
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/GetCardAccountWithExpiryDate", ReplyAction = "*")]
+        System.Threading.Tasks.Task<GetCardAccountWithExpiryDateResponse> GetCardAccountWithExpiryDateAsync(GetCardAccountWithExpiryDateRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class BlockCardRequestBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
-    public string cardPan;
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=1)]
-    public string accountNumber;
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=2)]
-    public string hotlistReasonCode;
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=3)]
-    public string username;
-    
-    public BlockCardRequestBody()
-    {
-    }
-    
-    public BlockCardRequestBody(string cardPan, string accountNumber, string hotlistReasonCode, string username)
-    {
-        this.cardPan = cardPan;
-        this.accountNumber = accountNumber;
-        this.hotlistReasonCode = hotlistReasonCode;
-        this.username = username;
-    }
-}
+        // CODEGEN: Generating message contract since element name customerAccounts from namespace http://tempuri.org/ is not marked nillable
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/CardsIssued", ReplyAction = "*")]
+        CardsIssuedResponse CardsIssued(CardsIssuedRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class BlockCardResponse
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="BlockCardResponse", Namespace="http://tempuri.org/", Order=0)]
-    public BlockCardResponseBody Body;
-    
-    public BlockCardResponse()
-    {
-    }
-    
-    public BlockCardResponse(BlockCardResponseBody Body)
-    {
-        this.Body = Body;
-    }
-}
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/CardsIssued", ReplyAction = "*")]
+        System.Threading.Tasks.Task<CardsIssuedResponse> CardsIssuedAsync(CardsIssuedRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class BlockCardResponseBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
-    public string BlockCardResult;
-    
-    public BlockCardResponseBody()
-    {
-    }
-    
-    public BlockCardResponseBody(string BlockCardResult)
-    {
-        this.BlockCardResult = BlockCardResult;
-    }
-}
+        // CODEGEN: Generating message contract since element name accountNumber from namespace http://tempuri.org/ is not marked nillable
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/CorporateAndPrepaidCardTypes", ReplyAction = "*")]
+        CorporateAndPrepaidCardTypesResponse CorporateAndPrepaidCardTypes(CorporateAndPrepaidCardTypesRequest request);
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class BlockTheCustomerCardRequest
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="BlockTheCustomerCard", Namespace="http://tempuri.org/", Order=0)]
-    public BlockTheCustomerCardRequestBody Body;
-    
-    public BlockTheCustomerCardRequest()
-    {
+        [System.ServiceModel.OperationContractAttribute(Action = "http://tempuri.org/CorporateAndPrepaidCardTypes", ReplyAction = "*")]
+        System.Threading.Tasks.Task<CorporateAndPrepaidCardTypesResponse> CorporateAndPrepaidCardTypesAsync(CorporateAndPrepaidCardTypesRequest request);
     }
-    
-    public BlockTheCustomerCardRequest(BlockTheCustomerCardRequestBody Body)
-    {
-        this.Body = Body;
-    }
-}
 
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class BlockTheCustomerCardRequestBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
-    public string cardPan;
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=1)]
-    public string accountNumber;
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=2)]
-    public string hotlistReasonCode;
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=3)]
-    public string username;
-    
-    public BlockTheCustomerCardRequestBody()
-    {
-    }
-    
-    public BlockTheCustomerCardRequestBody(string cardPan, string accountNumber, string hotlistReasonCode, string username)
-    {
-        this.cardPan = cardPan;
-        this.accountNumber = accountNumber;
-        this.hotlistReasonCode = hotlistReasonCode;
-        this.username = username;
-    }
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class BlockTheCustomerCardResponse
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="BlockTheCustomerCardResponse", Namespace="http://tempuri.org/", Order=0)]
-    public BlockTheCustomerCardResponseBody Body;
-    
-    public BlockTheCustomerCardResponse()
-    {
-    }
-    
-    public BlockTheCustomerCardResponse(BlockTheCustomerCardResponseBody Body)
-    {
-        this.Body = Body;
-    }
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class BlockTheCustomerCardResponseBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
-    public tempuri.org.BlockCustomerCardResponse BlockTheCustomerCardResult;
-    
-    public BlockTheCustomerCardResponseBody()
-    {
-    }
-    
-    public BlockTheCustomerCardResponseBody(tempuri.org.BlockCustomerCardResponse BlockTheCustomerCardResult)
-    {
-        this.BlockTheCustomerCardResult = BlockTheCustomerCardResult;
-    }
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class OrderNewCardRequest
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="OrderNewCard", Namespace="http://tempuri.org/", Order=0)]
-    public OrderNewCardRequestBody Body;
-    
-    public OrderNewCardRequest()
-    {
-    }
-    
-    public OrderNewCardRequest(OrderNewCardRequestBody Body)
-    {
-        this.Body = Body;
-    }
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class OrderNewCardRequestBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(Order=0)]
-    public int channelID;
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=1)]
-    public string cardTypeID;
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=2)]
-    public tempuri.org.ArrayOfString accountNumbers;
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=3)]
-    public string branchSol;
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=4)]
-    public string username;
-    
-    public OrderNewCardRequestBody()
-    {
-    }
-    
-    public OrderNewCardRequestBody(int channelID, string cardTypeID, tempuri.org.ArrayOfString accountNumbers, string branchSol, string username)
-    {
-        this.channelID = channelID;
-        this.cardTypeID = cardTypeID;
-        this.accountNumbers = accountNumbers;
-        this.branchSol = branchSol;
-        this.username = username;
-    }
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class OrderNewCardResponse
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="OrderNewCardResponse", Namespace="http://tempuri.org/", Order=0)]
-    public OrderNewCardResponseBody Body;
-    
-    public OrderNewCardResponse()
-    {
-    }
-    
-    public OrderNewCardResponse(OrderNewCardResponseBody Body)
-    {
-        this.Body = Body;
-    }
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class OrderNewCardResponseBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
-    public tempuri.org.NewCardRequest OrderNewCardResult;
-    
-    public OrderNewCardResponseBody()
-    {
-    }
-    
-    public OrderNewCardResponseBody(tempuri.org.NewCardRequest OrderNewCardResult)
-    {
-        this.OrderNewCardResult = OrderNewCardResult;
-    }
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class GetCardAccountRequest
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="GetCardAccount", Namespace="http://tempuri.org/", Order=0)]
-    public GetCardAccountRequestBody Body;
-    
-    public GetCardAccountRequest()
-    {
-    }
-    
-    public GetCardAccountRequest(GetCardAccountRequestBody Body)
-    {
-        this.Body = Body;
-    }
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class GetCardAccountRequestBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
-    public string dateFrom;
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=1)]
-    public string dateTo;
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=2)]
-    public string Username;
-    
-    public GetCardAccountRequestBody()
-    {
-    }
-    
-    public GetCardAccountRequestBody(string dateFrom, string dateTo, string Username)
-    {
-        this.dateFrom = dateFrom;
-        this.dateTo = dateTo;
-        this.Username = Username;
-    }
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class GetCardAccountResponse
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="GetCardAccountResponse", Namespace="http://tempuri.org/", Order=0)]
-    public GetCardAccountResponseBody Body;
-    
-    public GetCardAccountResponse()
-    {
-    }
-    
-    public GetCardAccountResponse(GetCardAccountResponseBody Body)
-    {
-        this.Body = Body;
-    }
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class GetCardAccountResponseBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
-    public tempuri.org.CardAccountData[] GetCardAccountResult;
-    
-    public GetCardAccountResponseBody()
-    {
-    }
-    
-    public GetCardAccountResponseBody(tempuri.org.CardAccountData[] GetCardAccountResult)
-    {
-        this.GetCardAccountResult = GetCardAccountResult;
-    }
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class GetCardAccountWithExpiryDateRequest
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="GetCardAccountWithExpiryDate", Namespace="http://tempuri.org/", Order=0)]
-    public GetCardAccountWithExpiryDateRequestBody Body;
-    
-    public GetCardAccountWithExpiryDateRequest()
-    {
-    }
-    
-    public GetCardAccountWithExpiryDateRequest(GetCardAccountWithExpiryDateRequestBody Body)
-    {
-        this.Body = Body;
-    }
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class GetCardAccountWithExpiryDateRequestBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
-    public string dateFrom;
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=1)]
-    public string dateTo;
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=2)]
-    public string Username;
-    
-    public GetCardAccountWithExpiryDateRequestBody()
-    {
-    }
-    
-    public GetCardAccountWithExpiryDateRequestBody(string dateFrom, string dateTo, string Username)
-    {
-        this.dateFrom = dateFrom;
-        this.dateTo = dateTo;
-        this.Username = Username;
-    }
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class GetCardAccountWithExpiryDateResponse
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="GetCardAccountWithExpiryDateResponse", Namespace="http://tempuri.org/", Order=0)]
-    public GetCardAccountWithExpiryDateResponseBody Body;
-    
-    public GetCardAccountWithExpiryDateResponse()
-    {
-    }
-    
-    public GetCardAccountWithExpiryDateResponse(GetCardAccountWithExpiryDateResponseBody Body)
-    {
-        this.Body = Body;
-    }
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class GetCardAccountWithExpiryDateResponseBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
-    public tempuri.org.CardAccountDataWithExpiryDate[] GetCardAccountWithExpiryDateResult;
-    
-    public GetCardAccountWithExpiryDateResponseBody()
-    {
-    }
-    
-    public GetCardAccountWithExpiryDateResponseBody(tempuri.org.CardAccountDataWithExpiryDate[] GetCardAccountWithExpiryDateResult)
-    {
-        this.GetCardAccountWithExpiryDateResult = GetCardAccountWithExpiryDateResult;
-    }
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class CardsIssuedRequest
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="CardsIssued", Namespace="http://tempuri.org/", Order=0)]
-    public CardsIssuedRequestBody Body;
-    
-    public CardsIssuedRequest()
-    {
-    }
-    
-    public CardsIssuedRequest(CardsIssuedRequestBody Body)
-    {
-        this.Body = Body;
-    }
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class CardsIssuedRequestBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
-    public string customerAccounts;
-    
-    public CardsIssuedRequestBody()
-    {
-    }
-    
-    public CardsIssuedRequestBody(string customerAccounts)
-    {
-        this.customerAccounts = customerAccounts;
-    }
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class CardsIssuedResponse
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="CardsIssuedResponse", Namespace="http://tempuri.org/", Order=0)]
-    public CardsIssuedResponseBody Body;
-    
-    public CardsIssuedResponse()
-    {
-    }
-    
-    public CardsIssuedResponse(CardsIssuedResponseBody Body)
-    {
-        this.Body = Body;
-    }
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class CardsIssuedResponseBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
-    public tempuri.org.ThirdPartyData[] CardsIssuedResult;
-    
-    public CardsIssuedResponseBody()
-    {
-    }
-    
-    public CardsIssuedResponseBody(tempuri.org.ThirdPartyData[] CardsIssuedResult)
-    {
-        this.CardsIssuedResult = CardsIssuedResult;
-    }
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class CorporateAndPrepaidCardTypesRequest
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="CorporateAndPrepaidCardTypes", Namespace="http://tempuri.org/", Order=0)]
-    public CorporateAndPrepaidCardTypesRequestBody Body;
-    
-    public CorporateAndPrepaidCardTypesRequest()
-    {
-    }
-    
-    public CorporateAndPrepaidCardTypesRequest(CorporateAndPrepaidCardTypesRequestBody Body)
-    {
-        this.Body = Body;
-    }
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class CorporateAndPrepaidCardTypesRequestBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
-    public string accountNumber;
-    
-    public CorporateAndPrepaidCardTypesRequestBody()
-    {
-    }
-    
-    public CorporateAndPrepaidCardTypesRequestBody(string accountNumber)
-    {
-        this.accountNumber = accountNumber;
-    }
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.ServiceModel.MessageContractAttribute(IsWrapped=false)]
-public partial class CorporateAndPrepaidCardTypesResponse
-{
-    
-    [System.ServiceModel.MessageBodyMemberAttribute(Name="CorporateAndPrepaidCardTypesResponse", Namespace="http://tempuri.org/", Order=0)]
-    public CorporateAndPrepaidCardTypesResponseBody Body;
-    
-    public CorporateAndPrepaidCardTypesResponse()
-    {
-    }
-    
-    public CorporateAndPrepaidCardTypesResponse(CorporateAndPrepaidCardTypesResponseBody Body)
-    {
-        this.Body = Body;
-    }
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-[System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-[System.Runtime.Serialization.DataContractAttribute(Namespace="http://tempuri.org/")]
-public partial class CorporateAndPrepaidCardTypesResponseBody
-{
-    
-    [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=0)]
-    public string CorporateAndPrepaidCardTypesResult;
-    
-    public CorporateAndPrepaidCardTypesResponseBody()
-    {
-    }
-    
-    public CorporateAndPrepaidCardTypesResponseBody(string CorporateAndPrepaidCardTypesResult)
-    {
-        this.CorporateAndPrepaidCardTypesResult = CorporateAndPrepaidCardTypesResult;
-    }
-}
-
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-public interface ThirdPartyAPIServiceSoapChannel : ThirdPartyAPIServiceSoap, System.ServiceModel.IClientChannel
-{
-}
-
-[System.Diagnostics.DebuggerStepThroughAttribute()]
-[System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-public partial class ThirdPartyAPIServiceSoapClient : System.ServiceModel.ClientBase<ThirdPartyAPIServiceSoap>, ThirdPartyAPIServiceSoap
-{
-    
-    public ThirdPartyAPIServiceSoapClient()
-    {
-    }
-    
-    public ThirdPartyAPIServiceSoapClient(string endpointConfigurationName) : 
-            base(endpointConfigurationName)
-    {
-    }
-    
-    public ThirdPartyAPIServiceSoapClient(string endpointConfigurationName, string remoteAddress) : 
-            base(endpointConfigurationName, remoteAddress)
-    {
-    }
-    
-    public ThirdPartyAPIServiceSoapClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) : 
-            base(endpointConfigurationName, remoteAddress)
-    {
-    }
-    
-    public ThirdPartyAPIServiceSoapClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
-            base(binding, remoteAddress)
-    {
-    }
-    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    GetAccountsLinkedToCardResponse ThirdPartyAPIServiceSoap.GetAccountsLinkedToCard(GetAccountsLinkedToCardRequest request)
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class GetAccountsLinkedToCardRequest
     {
-        return base.Channel.GetAccountsLinkedToCard(request);
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "GetAccountsLinkedToCard", Namespace = "http://tempuri.org/", Order = 0)]
+        public GetAccountsLinkedToCardRequestBody Body;
+
+        public GetAccountsLinkedToCardRequest()
+        {
+        }
+
+        public GetAccountsLinkedToCardRequest(GetAccountsLinkedToCardRequestBody Body)
+        {
+            this.Body = Body;
+        }
     }
-    
-    public tempuri.org.ThirdPartyData[] GetAccountsLinkedToCard(string cardPan)
-    {
-        GetAccountsLinkedToCardRequest inValue = new GetAccountsLinkedToCardRequest();
-        inValue.Body = new GetAccountsLinkedToCardRequestBody();
-        inValue.Body.cardPan = cardPan;
-        GetAccountsLinkedToCardResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).GetAccountsLinkedToCard(inValue);
-        return retVal.Body.GetAccountsLinkedToCardResult;
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    System.Threading.Tasks.Task<GetAccountsLinkedToCardResponse> ThirdPartyAPIServiceSoap.GetAccountsLinkedToCardAsync(GetAccountsLinkedToCardRequest request)
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class GetAccountsLinkedToCardRequestBody
     {
-        return base.Channel.GetAccountsLinkedToCardAsync(request);
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 0)]
+        public string cardPan;
+
+        public GetAccountsLinkedToCardRequestBody()
+        {
+        }
+
+        public GetAccountsLinkedToCardRequestBody(string cardPan)
+        {
+            this.cardPan = cardPan;
+        }
     }
-    
-    public System.Threading.Tasks.Task<GetAccountsLinkedToCardResponse> GetAccountsLinkedToCardAsync(string cardPan)
-    {
-        GetAccountsLinkedToCardRequest inValue = new GetAccountsLinkedToCardRequest();
-        inValue.Body = new GetAccountsLinkedToCardRequestBody();
-        inValue.Body.cardPan = cardPan;
-        return ((ThirdPartyAPIServiceSoap)(this)).GetAccountsLinkedToCardAsync(inValue);
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    GetCustomerCardsResponse ThirdPartyAPIServiceSoap.GetCustomerCards(GetCustomerCardsRequest request)
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class GetAccountsLinkedToCardResponse
     {
-        return base.Channel.GetCustomerCards(request);
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "GetAccountsLinkedToCardResponse", Namespace = "http://tempuri.org/", Order = 0)]
+        public GetAccountsLinkedToCardResponseBody Body;
+
+        public GetAccountsLinkedToCardResponse()
+        {
+        }
+
+        public GetAccountsLinkedToCardResponse(GetAccountsLinkedToCardResponseBody Body)
+        {
+            this.Body = Body;
+        }
     }
-    
-    public tempuri.org.ThirdPartyData[] GetCustomerCards(tempuri.org.ArrayOfString customerAccounts)
-    {
-        GetCustomerCardsRequest inValue = new GetCustomerCardsRequest();
-        inValue.Body = new GetCustomerCardsRequestBody();
-        inValue.Body.customerAccounts = customerAccounts;
-        GetCustomerCardsResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).GetCustomerCards(inValue);
-        return retVal.Body.GetCustomerCardsResult;
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    System.Threading.Tasks.Task<GetCustomerCardsResponse> ThirdPartyAPIServiceSoap.GetCustomerCardsAsync(GetCustomerCardsRequest request)
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class GetAccountsLinkedToCardResponseBody
     {
-        return base.Channel.GetCustomerCardsAsync(request);
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 0)]
+        public ThirdPartyData[] GetAccountsLinkedToCardResult;
+
+        public GetAccountsLinkedToCardResponseBody()
+        {
+        }
+
+        public GetAccountsLinkedToCardResponseBody(ThirdPartyData[] GetAccountsLinkedToCardResult)
+        {
+            this.GetAccountsLinkedToCardResult = GetAccountsLinkedToCardResult;
+        }
     }
-    
-    public System.Threading.Tasks.Task<GetCustomerCardsResponse> GetCustomerCardsAsync(tempuri.org.ArrayOfString customerAccounts)
-    {
-        GetCustomerCardsRequest inValue = new GetCustomerCardsRequest();
-        inValue.Body = new GetCustomerCardsRequestBody();
-        inValue.Body.customerAccounts = customerAccounts;
-        return ((ThirdPartyAPIServiceSoap)(this)).GetCustomerCardsAsync(inValue);
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    GetCustomerCardsWithExpiryDateResponse ThirdPartyAPIServiceSoap.GetCustomerCardsWithExpiryDate(GetCustomerCardsWithExpiryDateRequest request)
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class GetCustomerCardsRequest
     {
-        return base.Channel.GetCustomerCardsWithExpiryDate(request);
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "GetCustomerCards", Namespace = "http://tempuri.org/", Order = 0)]
+        public GetCustomerCardsRequestBody Body;
+
+        public GetCustomerCardsRequest()
+        {
+        }
+
+        public GetCustomerCardsRequest(GetCustomerCardsRequestBody Body)
+        {
+            this.Body = Body;
+        }
     }
-    
-    public tempuri.org.ThirdPartyDatawithExpiryDate[] GetCustomerCardsWithExpiryDate(tempuri.org.ArrayOfString customerAccounts)
-    {
-        GetCustomerCardsWithExpiryDateRequest inValue = new GetCustomerCardsWithExpiryDateRequest();
-        inValue.Body = new GetCustomerCardsWithExpiryDateRequestBody();
-        inValue.Body.customerAccounts = customerAccounts;
-        GetCustomerCardsWithExpiryDateResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).GetCustomerCardsWithExpiryDate(inValue);
-        return retVal.Body.GetCustomerCardsWithExpiryDateResult;
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    System.Threading.Tasks.Task<GetCustomerCardsWithExpiryDateResponse> ThirdPartyAPIServiceSoap.GetCustomerCardsWithExpiryDateAsync(GetCustomerCardsWithExpiryDateRequest request)
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class GetCustomerCardsRequestBody
     {
-        return base.Channel.GetCustomerCardsWithExpiryDateAsync(request);
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 0)]
+        public ArrayOfString customerAccounts;
+
+        public GetCustomerCardsRequestBody()
+        {
+        }
+
+        public GetCustomerCardsRequestBody(ArrayOfString customerAccounts)
+        {
+            this.customerAccounts = customerAccounts;
+        }
     }
-    
-    public System.Threading.Tasks.Task<GetCustomerCardsWithExpiryDateResponse> GetCustomerCardsWithExpiryDateAsync(tempuri.org.ArrayOfString customerAccounts)
-    {
-        GetCustomerCardsWithExpiryDateRequest inValue = new GetCustomerCardsWithExpiryDateRequest();
-        inValue.Body = new GetCustomerCardsWithExpiryDateRequestBody();
-        inValue.Body.customerAccounts = customerAccounts;
-        return ((ThirdPartyAPIServiceSoap)(this)).GetCustomerCardsWithExpiryDateAsync(inValue);
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    GetCardTypesResponse ThirdPartyAPIServiceSoap.GetCardTypes(GetCardTypesRequest request)
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class GetCustomerCardsResponse
     {
-        return base.Channel.GetCardTypes(request);
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "GetCustomerCardsResponse", Namespace = "http://tempuri.org/", Order = 0)]
+        public GetCustomerCardsResponseBody Body;
+
+        public GetCustomerCardsResponse()
+        {
+        }
+
+        public GetCustomerCardsResponse(GetCustomerCardsResponseBody Body)
+        {
+            this.Body = Body;
+        }
     }
-    
-    public tempuri.org.ThirdPartyCardTypeData[] GetCardTypes()
-    {
-        GetCardTypesRequest inValue = new GetCardTypesRequest();
-        inValue.Body = new GetCardTypesRequestBody();
-        GetCardTypesResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).GetCardTypes(inValue);
-        return retVal.Body.GetCardTypesResult;
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    System.Threading.Tasks.Task<GetCardTypesResponse> ThirdPartyAPIServiceSoap.GetCardTypesAsync(GetCardTypesRequest request)
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class GetCustomerCardsResponseBody
     {
-        return base.Channel.GetCardTypesAsync(request);
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 0)]
+        public ThirdPartyData[] GetCustomerCardsResult;
+
+        public GetCustomerCardsResponseBody()
+        {
+        }
+
+        public GetCustomerCardsResponseBody(ThirdPartyData[] GetCustomerCardsResult)
+        {
+            this.GetCustomerCardsResult = GetCustomerCardsResult;
+        }
     }
-    
-    public System.Threading.Tasks.Task<GetCardTypesResponse> GetCardTypesAsync()
-    {
-        GetCardTypesRequest inValue = new GetCardTypesRequest();
-        inValue.Body = new GetCardTypesRequestBody();
-        return ((ThirdPartyAPIServiceSoap)(this)).GetCardTypesAsync(inValue);
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    GetCardFeeForCardTypeResponse ThirdPartyAPIServiceSoap.GetCardFeeForCardType(GetCardFeeForCardTypeRequest request)
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class GetCustomerCardsWithExpiryDateRequest
     {
-        return base.Channel.GetCardFeeForCardType(request);
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "GetCustomerCardsWithExpiryDate", Namespace = "http://tempuri.org/", Order = 0)]
+        public GetCustomerCardsWithExpiryDateRequestBody Body;
+
+        public GetCustomerCardsWithExpiryDateRequest()
+        {
+        }
+
+        public GetCustomerCardsWithExpiryDateRequest(GetCustomerCardsWithExpiryDateRequestBody Body)
+        {
+            this.Body = Body;
+        }
     }
-    
-    public tempuri.org.ThirdPartyCardTypeData GetCardFeeForCardType(string cardTypeID)
-    {
-        GetCardFeeForCardTypeRequest inValue = new GetCardFeeForCardTypeRequest();
-        inValue.Body = new GetCardFeeForCardTypeRequestBody();
-        inValue.Body.cardTypeID = cardTypeID;
-        GetCardFeeForCardTypeResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).GetCardFeeForCardType(inValue);
-        return retVal.Body.GetCardFeeForCardTypeResult;
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    System.Threading.Tasks.Task<GetCardFeeForCardTypeResponse> ThirdPartyAPIServiceSoap.GetCardFeeForCardTypeAsync(GetCardFeeForCardTypeRequest request)
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class GetCustomerCardsWithExpiryDateRequestBody
     {
-        return base.Channel.GetCardFeeForCardTypeAsync(request);
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 0)]
+        public ArrayOfString customerAccounts;
+
+        public GetCustomerCardsWithExpiryDateRequestBody()
+        {
+        }
+
+        public GetCustomerCardsWithExpiryDateRequestBody(ArrayOfString customerAccounts)
+        {
+            this.customerAccounts = customerAccounts;
+        }
     }
-    
-    public System.Threading.Tasks.Task<GetCardFeeForCardTypeResponse> GetCardFeeForCardTypeAsync(string cardTypeID)
-    {
-        GetCardFeeForCardTypeRequest inValue = new GetCardFeeForCardTypeRequest();
-        inValue.Body = new GetCardFeeForCardTypeRequestBody();
-        inValue.Body.cardTypeID = cardTypeID;
-        return ((ThirdPartyAPIServiceSoap)(this)).GetCardFeeForCardTypeAsync(inValue);
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    BlockCardResponse ThirdPartyAPIServiceSoap.BlockCard(BlockCardRequest request)
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class GetCustomerCardsWithExpiryDateResponse
     {
-        return base.Channel.BlockCard(request);
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "GetCustomerCardsWithExpiryDateResponse", Namespace = "http://tempuri.org/", Order = 0)]
+        public GetCustomerCardsWithExpiryDateResponseBody Body;
+
+        public GetCustomerCardsWithExpiryDateResponse()
+        {
+        }
+
+        public GetCustomerCardsWithExpiryDateResponse(GetCustomerCardsWithExpiryDateResponseBody Body)
+        {
+            this.Body = Body;
+        }
     }
-    
-    public string BlockCard(string cardPan, string accountNumber, string hotlistReasonCode, string username)
-    {
-        BlockCardRequest inValue = new BlockCardRequest();
-        inValue.Body = new BlockCardRequestBody();
-        inValue.Body.cardPan = cardPan;
-        inValue.Body.accountNumber = accountNumber;
-        inValue.Body.hotlistReasonCode = hotlistReasonCode;
-        inValue.Body.username = username;
-        BlockCardResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).BlockCard(inValue);
-        return retVal.Body.BlockCardResult;
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    System.Threading.Tasks.Task<BlockCardResponse> ThirdPartyAPIServiceSoap.BlockCardAsync(BlockCardRequest request)
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class GetCustomerCardsWithExpiryDateResponseBody
     {
-        return base.Channel.BlockCardAsync(request);
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 0)]
+        public ThirdPartyDatawithExpiryDate[] GetCustomerCardsWithExpiryDateResult;
+
+        public GetCustomerCardsWithExpiryDateResponseBody()
+        {
+        }
+
+        public GetCustomerCardsWithExpiryDateResponseBody(ThirdPartyDatawithExpiryDate[] GetCustomerCardsWithExpiryDateResult)
+        {
+            this.GetCustomerCardsWithExpiryDateResult = GetCustomerCardsWithExpiryDateResult;
+        }
     }
-    
-    public System.Threading.Tasks.Task<BlockCardResponse> BlockCardAsync(string cardPan, string accountNumber, string hotlistReasonCode, string username)
-    {
-        BlockCardRequest inValue = new BlockCardRequest();
-        inValue.Body = new BlockCardRequestBody();
-        inValue.Body.cardPan = cardPan;
-        inValue.Body.accountNumber = accountNumber;
-        inValue.Body.hotlistReasonCode = hotlistReasonCode;
-        inValue.Body.username = username;
-        return ((ThirdPartyAPIServiceSoap)(this)).BlockCardAsync(inValue);
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    BlockTheCustomerCardResponse ThirdPartyAPIServiceSoap.BlockTheCustomerCard(BlockTheCustomerCardRequest request)
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class GetCardTypesRequest
     {
-        return base.Channel.BlockTheCustomerCard(request);
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "GetCardTypes", Namespace = "http://tempuri.org/", Order = 0)]
+        public GetCardTypesRequestBody Body;
+
+        public GetCardTypesRequest()
+        {
+        }
+
+        public GetCardTypesRequest(GetCardTypesRequestBody Body)
+        {
+            this.Body = Body;
+        }
     }
-    
-    public tempuri.org.BlockCustomerCardResponse BlockTheCustomerCard(string cardPan, string accountNumber, string hotlistReasonCode, string username)
-    {
-        BlockTheCustomerCardRequest inValue = new BlockTheCustomerCardRequest();
-        inValue.Body = new BlockTheCustomerCardRequestBody();
-        inValue.Body.cardPan = cardPan;
-        inValue.Body.accountNumber = accountNumber;
-        inValue.Body.hotlistReasonCode = hotlistReasonCode;
-        inValue.Body.username = username;
-        BlockTheCustomerCardResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).BlockTheCustomerCard(inValue);
-        return retVal.Body.BlockTheCustomerCardResult;
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    System.Threading.Tasks.Task<BlockTheCustomerCardResponse> ThirdPartyAPIServiceSoap.BlockTheCustomerCardAsync(BlockTheCustomerCardRequest request)
+    [System.Runtime.Serialization.DataContractAttribute()]
+    public partial class GetCardTypesRequestBody
     {
-        return base.Channel.BlockTheCustomerCardAsync(request);
+
+        public GetCardTypesRequestBody()
+        {
+        }
     }
-    
-    public System.Threading.Tasks.Task<BlockTheCustomerCardResponse> BlockTheCustomerCardAsync(string cardPan, string accountNumber, string hotlistReasonCode, string username)
-    {
-        BlockTheCustomerCardRequest inValue = new BlockTheCustomerCardRequest();
-        inValue.Body = new BlockTheCustomerCardRequestBody();
-        inValue.Body.cardPan = cardPan;
-        inValue.Body.accountNumber = accountNumber;
-        inValue.Body.hotlistReasonCode = hotlistReasonCode;
-        inValue.Body.username = username;
-        return ((ThirdPartyAPIServiceSoap)(this)).BlockTheCustomerCardAsync(inValue);
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    OrderNewCardResponse ThirdPartyAPIServiceSoap.OrderNewCard(OrderNewCardRequest request)
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class GetCardTypesResponse
     {
-        return base.Channel.OrderNewCard(request);
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "GetCardTypesResponse", Namespace = "http://tempuri.org/", Order = 0)]
+        public GetCardTypesResponseBody Body;
+
+        public GetCardTypesResponse()
+        {
+        }
+
+        public GetCardTypesResponse(GetCardTypesResponseBody Body)
+        {
+            this.Body = Body;
+        }
     }
-    
-    public tempuri.org.NewCardRequest OrderNewCard(int channelID, string cardTypeID, tempuri.org.ArrayOfString accountNumbers, string branchSol, string username)
-    {
-        OrderNewCardRequest inValue = new OrderNewCardRequest();
-        inValue.Body = new OrderNewCardRequestBody();
-        inValue.Body.channelID = channelID;
-        inValue.Body.cardTypeID = cardTypeID;
-        inValue.Body.accountNumbers = accountNumbers;
-        inValue.Body.branchSol = branchSol;
-        inValue.Body.username = username;
-        OrderNewCardResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).OrderNewCard(inValue);
-        return retVal.Body.OrderNewCardResult;
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    System.Threading.Tasks.Task<OrderNewCardResponse> ThirdPartyAPIServiceSoap.OrderNewCardAsync(OrderNewCardRequest request)
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class GetCardTypesResponseBody
     {
-        return base.Channel.OrderNewCardAsync(request);
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 0)]
+        public ThirdPartyCardTypeData[] GetCardTypesResult;
+
+        public GetCardTypesResponseBody()
+        {
+        }
+
+        public GetCardTypesResponseBody(ThirdPartyCardTypeData[] GetCardTypesResult)
+        {
+            this.GetCardTypesResult = GetCardTypesResult;
+        }
     }
-    
-    public System.Threading.Tasks.Task<OrderNewCardResponse> OrderNewCardAsync(int channelID, string cardTypeID, tempuri.org.ArrayOfString accountNumbers, string branchSol, string username)
-    {
-        OrderNewCardRequest inValue = new OrderNewCardRequest();
-        inValue.Body = new OrderNewCardRequestBody();
-        inValue.Body.channelID = channelID;
-        inValue.Body.cardTypeID = cardTypeID;
-        inValue.Body.accountNumbers = accountNumbers;
-        inValue.Body.branchSol = branchSol;
-        inValue.Body.username = username;
-        return ((ThirdPartyAPIServiceSoap)(this)).OrderNewCardAsync(inValue);
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    GetCardAccountResponse ThirdPartyAPIServiceSoap.GetCardAccount(GetCardAccountRequest request)
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class GetCardFeeForCardTypeRequest
     {
-        return base.Channel.GetCardAccount(request);
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "GetCardFeeForCardType", Namespace = "http://tempuri.org/", Order = 0)]
+        public GetCardFeeForCardTypeRequestBody Body;
+
+        public GetCardFeeForCardTypeRequest()
+        {
+        }
+
+        public GetCardFeeForCardTypeRequest(GetCardFeeForCardTypeRequestBody Body)
+        {
+            this.Body = Body;
+        }
     }
-    
-    public tempuri.org.CardAccountData[] GetCardAccount(string dateFrom, string dateTo, string Username)
-    {
-        GetCardAccountRequest inValue = new GetCardAccountRequest();
-        inValue.Body = new GetCardAccountRequestBody();
-        inValue.Body.dateFrom = dateFrom;
-        inValue.Body.dateTo = dateTo;
-        inValue.Body.Username = Username;
-        GetCardAccountResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).GetCardAccount(inValue);
-        return retVal.Body.GetCardAccountResult;
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    System.Threading.Tasks.Task<GetCardAccountResponse> ThirdPartyAPIServiceSoap.GetCardAccountAsync(GetCardAccountRequest request)
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class GetCardFeeForCardTypeRequestBody
     {
-        return base.Channel.GetCardAccountAsync(request);
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 0)]
+        public string cardTypeID;
+
+        public GetCardFeeForCardTypeRequestBody()
+        {
+        }
+
+        public GetCardFeeForCardTypeRequestBody(string cardTypeID)
+        {
+            this.cardTypeID = cardTypeID;
+        }
     }
-    
-    public System.Threading.Tasks.Task<GetCardAccountResponse> GetCardAccountAsync(string dateFrom, string dateTo, string Username)
-    {
-        GetCardAccountRequest inValue = new GetCardAccountRequest();
-        inValue.Body = new GetCardAccountRequestBody();
-        inValue.Body.dateFrom = dateFrom;
-        inValue.Body.dateTo = dateTo;
-        inValue.Body.Username = Username;
-        return ((ThirdPartyAPIServiceSoap)(this)).GetCardAccountAsync(inValue);
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    GetCardAccountWithExpiryDateResponse ThirdPartyAPIServiceSoap.GetCardAccountWithExpiryDate(GetCardAccountWithExpiryDateRequest request)
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class GetCardFeeForCardTypeResponse
     {
-        return base.Channel.GetCardAccountWithExpiryDate(request);
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "GetCardFeeForCardTypeResponse", Namespace = "http://tempuri.org/", Order = 0)]
+        public GetCardFeeForCardTypeResponseBody Body;
+
+        public GetCardFeeForCardTypeResponse()
+        {
+        }
+
+        public GetCardFeeForCardTypeResponse(GetCardFeeForCardTypeResponseBody Body)
+        {
+            this.Body = Body;
+        }
     }
-    
-    public tempuri.org.CardAccountDataWithExpiryDate[] GetCardAccountWithExpiryDate(string dateFrom, string dateTo, string Username)
-    {
-        GetCardAccountWithExpiryDateRequest inValue = new GetCardAccountWithExpiryDateRequest();
-        inValue.Body = new GetCardAccountWithExpiryDateRequestBody();
-        inValue.Body.dateFrom = dateFrom;
-        inValue.Body.dateTo = dateTo;
-        inValue.Body.Username = Username;
-        GetCardAccountWithExpiryDateResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).GetCardAccountWithExpiryDate(inValue);
-        return retVal.Body.GetCardAccountWithExpiryDateResult;
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    System.Threading.Tasks.Task<GetCardAccountWithExpiryDateResponse> ThirdPartyAPIServiceSoap.GetCardAccountWithExpiryDateAsync(GetCardAccountWithExpiryDateRequest request)
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class GetCardFeeForCardTypeResponseBody
     {
-        return base.Channel.GetCardAccountWithExpiryDateAsync(request);
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 0)]
+        public ThirdPartyCardTypeData GetCardFeeForCardTypeResult;
+
+        public GetCardFeeForCardTypeResponseBody()
+        {
+        }
+
+        public GetCardFeeForCardTypeResponseBody(ThirdPartyCardTypeData GetCardFeeForCardTypeResult)
+        {
+            this.GetCardFeeForCardTypeResult = GetCardFeeForCardTypeResult;
+        }
     }
-    
-    public System.Threading.Tasks.Task<GetCardAccountWithExpiryDateResponse> GetCardAccountWithExpiryDateAsync(string dateFrom, string dateTo, string Username)
-    {
-        GetCardAccountWithExpiryDateRequest inValue = new GetCardAccountWithExpiryDateRequest();
-        inValue.Body = new GetCardAccountWithExpiryDateRequestBody();
-        inValue.Body.dateFrom = dateFrom;
-        inValue.Body.dateTo = dateTo;
-        inValue.Body.Username = Username;
-        return ((ThirdPartyAPIServiceSoap)(this)).GetCardAccountWithExpiryDateAsync(inValue);
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    CardsIssuedResponse ThirdPartyAPIServiceSoap.CardsIssued(CardsIssuedRequest request)
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class BlockCardRequest
     {
-        return base.Channel.CardsIssued(request);
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "BlockCard", Namespace = "http://tempuri.org/", Order = 0)]
+        public BlockCardRequestBody Body;
+
+        public BlockCardRequest()
+        {
+        }
+
+        public BlockCardRequest(BlockCardRequestBody Body)
+        {
+            this.Body = Body;
+        }
     }
-    
-    public tempuri.org.ThirdPartyData[] CardsIssued(string customerAccounts)
-    {
-        CardsIssuedRequest inValue = new CardsIssuedRequest();
-        inValue.Body = new CardsIssuedRequestBody();
-        inValue.Body.customerAccounts = customerAccounts;
-        CardsIssuedResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).CardsIssued(inValue);
-        return retVal.Body.CardsIssuedResult;
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    System.Threading.Tasks.Task<CardsIssuedResponse> ThirdPartyAPIServiceSoap.CardsIssuedAsync(CardsIssuedRequest request)
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class BlockCardRequestBody
     {
-        return base.Channel.CardsIssuedAsync(request);
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 0)]
+        public string cardPan;
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 1)]
+        public string accountNumber;
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 2)]
+        public string hotlistReasonCode;
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 3)]
+        public string username;
+
+        public BlockCardRequestBody()
+        {
+        }
+
+        public BlockCardRequestBody(string cardPan, string accountNumber, string hotlistReasonCode, string username)
+        {
+            this.cardPan = cardPan;
+            this.accountNumber = accountNumber;
+            this.hotlistReasonCode = hotlistReasonCode;
+            this.username = username;
+        }
     }
-    
-    public System.Threading.Tasks.Task<CardsIssuedResponse> CardsIssuedAsync(string customerAccounts)
-    {
-        CardsIssuedRequest inValue = new CardsIssuedRequest();
-        inValue.Body = new CardsIssuedRequestBody();
-        inValue.Body.customerAccounts = customerAccounts;
-        return ((ThirdPartyAPIServiceSoap)(this)).CardsIssuedAsync(inValue);
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    CorporateAndPrepaidCardTypesResponse ThirdPartyAPIServiceSoap.CorporateAndPrepaidCardTypes(CorporateAndPrepaidCardTypesRequest request)
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class BlockCardResponse
     {
-        return base.Channel.CorporateAndPrepaidCardTypes(request);
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "BlockCardResponse", Namespace = "http://tempuri.org/", Order = 0)]
+        public BlockCardResponseBody Body;
+
+        public BlockCardResponse()
+        {
+        }
+
+        public BlockCardResponse(BlockCardResponseBody Body)
+        {
+            this.Body = Body;
+        }
     }
-    
-    public string CorporateAndPrepaidCardTypes(string accountNumber)
-    {
-        CorporateAndPrepaidCardTypesRequest inValue = new CorporateAndPrepaidCardTypesRequest();
-        inValue.Body = new CorporateAndPrepaidCardTypesRequestBody();
-        inValue.Body.accountNumber = accountNumber;
-        CorporateAndPrepaidCardTypesResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).CorporateAndPrepaidCardTypes(inValue);
-        return retVal.Body.CorporateAndPrepaidCardTypesResult;
-    }
-    
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-    System.Threading.Tasks.Task<CorporateAndPrepaidCardTypesResponse> ThirdPartyAPIServiceSoap.CorporateAndPrepaidCardTypesAsync(CorporateAndPrepaidCardTypesRequest request)
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class BlockCardResponseBody
     {
-        return base.Channel.CorporateAndPrepaidCardTypesAsync(request);
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 0)]
+        public string BlockCardResult;
+
+        public BlockCardResponseBody()
+        {
+        }
+
+        public BlockCardResponseBody(string BlockCardResult)
+        {
+            this.BlockCardResult = BlockCardResult;
+        }
     }
-    
-    public System.Threading.Tasks.Task<CorporateAndPrepaidCardTypesResponse> CorporateAndPrepaidCardTypesAsync(string accountNumber)
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class BlockTheCustomerCardRequest
     {
-        CorporateAndPrepaidCardTypesRequest inValue = new CorporateAndPrepaidCardTypesRequest();
-        inValue.Body = new CorporateAndPrepaidCardTypesRequestBody();
-        inValue.Body.accountNumber = accountNumber;
-        return ((ThirdPartyAPIServiceSoap)(this)).CorporateAndPrepaidCardTypesAsync(inValue);
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "BlockTheCustomerCard", Namespace = "http://tempuri.org/", Order = 0)]
+        public BlockTheCustomerCardRequestBody Body;
+
+        public BlockTheCustomerCardRequest()
+        {
+        }
+
+        public BlockTheCustomerCardRequest(BlockTheCustomerCardRequestBody Body)
+        {
+            this.Body = Body;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class BlockTheCustomerCardRequestBody
+    {
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 0)]
+        public string cardPan;
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 1)]
+        public string accountNumber;
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 2)]
+        public string hotlistReasonCode;
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 3)]
+        public string username;
+
+        public BlockTheCustomerCardRequestBody()
+        {
+        }
+
+        public BlockTheCustomerCardRequestBody(string cardPan, string accountNumber, string hotlistReasonCode, string username)
+        {
+            this.cardPan = cardPan;
+            this.accountNumber = accountNumber;
+            this.hotlistReasonCode = hotlistReasonCode;
+            this.username = username;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class BlockTheCustomerCardResponse
+    {
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "BlockTheCustomerCardResponse", Namespace = "http://tempuri.org/", Order = 0)]
+        public BlockTheCustomerCardResponseBody Body;
+
+        public BlockTheCustomerCardResponse()
+        {
+        }
+
+        public BlockTheCustomerCardResponse(BlockTheCustomerCardResponseBody Body)
+        {
+            this.Body = Body;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class BlockTheCustomerCardResponseBody
+    {
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 0)]
+        public BlockCustomerCardResponse BlockTheCustomerCardResult;
+
+        public BlockTheCustomerCardResponseBody()
+        {
+        }
+
+        public BlockTheCustomerCardResponseBody(BlockCustomerCardResponse BlockTheCustomerCardResult)
+        {
+            this.BlockTheCustomerCardResult = BlockTheCustomerCardResult;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class OrderNewCardRequest
+    {
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "OrderNewCard", Namespace = "http://tempuri.org/", Order = 0)]
+        public OrderNewCardRequestBody Body;
+
+        public OrderNewCardRequest()
+        {
+        }
+
+        public OrderNewCardRequest(OrderNewCardRequestBody Body)
+        {
+            this.Body = Body;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class OrderNewCardRequestBody
+    {
+
+        [System.Runtime.Serialization.DataMemberAttribute(Order = 0)]
+        public int channelID;
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 1)]
+        public string cardTypeID;
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 2)]
+        public ArrayOfString accountNumbers;
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 3)]
+        public string branchSol;
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 4)]
+        public string username;
+
+        public OrderNewCardRequestBody()
+        {
+        }
+
+        public OrderNewCardRequestBody(int channelID, string cardTypeID, ArrayOfString accountNumbers, string branchSol, string username)
+        {
+            this.channelID = channelID;
+            this.cardTypeID = cardTypeID;
+            this.accountNumbers = accountNumbers;
+            this.branchSol = branchSol;
+            this.username = username;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class OrderNewCardResponse
+    {
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "OrderNewCardResponse", Namespace = "http://tempuri.org/", Order = 0)]
+        public OrderNewCardResponseBody Body;
+
+        public OrderNewCardResponse()
+        {
+        }
+
+        public OrderNewCardResponse(OrderNewCardResponseBody Body)
+        {
+            this.Body = Body;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class OrderNewCardResponseBody
+    {
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 0)]
+        public NewCardRequest OrderNewCardResult;
+
+        public OrderNewCardResponseBody()
+        {
+        }
+
+        public OrderNewCardResponseBody(NewCardRequest OrderNewCardResult)
+        {
+            this.OrderNewCardResult = OrderNewCardResult;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class GetCardAccountRequest
+    {
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "GetCardAccount", Namespace = "http://tempuri.org/", Order = 0)]
+        public GetCardAccountRequestBody Body;
+
+        public GetCardAccountRequest()
+        {
+        }
+
+        public GetCardAccountRequest(GetCardAccountRequestBody Body)
+        {
+            this.Body = Body;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class GetCardAccountRequestBody
+    {
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 0)]
+        public string dateFrom;
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 1)]
+        public string dateTo;
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 2)]
+        public string Username;
+
+        public GetCardAccountRequestBody()
+        {
+        }
+
+        public GetCardAccountRequestBody(string dateFrom, string dateTo, string Username)
+        {
+            this.dateFrom = dateFrom;
+            this.dateTo = dateTo;
+            this.Username = Username;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class GetCardAccountResponse
+    {
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "GetCardAccountResponse", Namespace = "http://tempuri.org/", Order = 0)]
+        public GetCardAccountResponseBody Body;
+
+        public GetCardAccountResponse()
+        {
+        }
+
+        public GetCardAccountResponse(GetCardAccountResponseBody Body)
+        {
+            this.Body = Body;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class GetCardAccountResponseBody
+    {
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 0)]
+        public CardAccountData[] GetCardAccountResult;
+
+        public GetCardAccountResponseBody()
+        {
+        }
+
+        public GetCardAccountResponseBody(CardAccountData[] GetCardAccountResult)
+        {
+            this.GetCardAccountResult = GetCardAccountResult;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class GetCardAccountWithExpiryDateRequest
+    {
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "GetCardAccountWithExpiryDate", Namespace = "http://tempuri.org/", Order = 0)]
+        public GetCardAccountWithExpiryDateRequestBody Body;
+
+        public GetCardAccountWithExpiryDateRequest()
+        {
+        }
+
+        public GetCardAccountWithExpiryDateRequest(GetCardAccountWithExpiryDateRequestBody Body)
+        {
+            this.Body = Body;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class GetCardAccountWithExpiryDateRequestBody
+    {
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 0)]
+        public string dateFrom;
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 1)]
+        public string dateTo;
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 2)]
+        public string Username;
+
+        public GetCardAccountWithExpiryDateRequestBody()
+        {
+        }
+
+        public GetCardAccountWithExpiryDateRequestBody(string dateFrom, string dateTo, string Username)
+        {
+            this.dateFrom = dateFrom;
+            this.dateTo = dateTo;
+            this.Username = Username;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class GetCardAccountWithExpiryDateResponse
+    {
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "GetCardAccountWithExpiryDateResponse", Namespace = "http://tempuri.org/", Order = 0)]
+        public GetCardAccountWithExpiryDateResponseBody Body;
+
+        public GetCardAccountWithExpiryDateResponse()
+        {
+        }
+
+        public GetCardAccountWithExpiryDateResponse(GetCardAccountWithExpiryDateResponseBody Body)
+        {
+            this.Body = Body;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class GetCardAccountWithExpiryDateResponseBody
+    {
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 0)]
+        public CardAccountDataWithExpiryDate[] GetCardAccountWithExpiryDateResult;
+
+        public GetCardAccountWithExpiryDateResponseBody()
+        {
+        }
+
+        public GetCardAccountWithExpiryDateResponseBody(CardAccountDataWithExpiryDate[] GetCardAccountWithExpiryDateResult)
+        {
+            this.GetCardAccountWithExpiryDateResult = GetCardAccountWithExpiryDateResult;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class CardsIssuedRequest
+    {
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "CardsIssued", Namespace = "http://tempuri.org/", Order = 0)]
+        public CardsIssuedRequestBody Body;
+
+        public CardsIssuedRequest()
+        {
+        }
+
+        public CardsIssuedRequest(CardsIssuedRequestBody Body)
+        {
+            this.Body = Body;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class CardsIssuedRequestBody
+    {
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 0)]
+        public string customerAccounts;
+
+        public CardsIssuedRequestBody()
+        {
+        }
+
+        public CardsIssuedRequestBody(string customerAccounts)
+        {
+            this.customerAccounts = customerAccounts;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class CardsIssuedResponse
+    {
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "CardsIssuedResponse", Namespace = "http://tempuri.org/", Order = 0)]
+        public CardsIssuedResponseBody Body;
+
+        public CardsIssuedResponse()
+        {
+        }
+
+        public CardsIssuedResponse(CardsIssuedResponseBody Body)
+        {
+            this.Body = Body;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class CardsIssuedResponseBody
+    {
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 0)]
+        public ThirdPartyData[] CardsIssuedResult;
+
+        public CardsIssuedResponseBody()
+        {
+        }
+
+        public CardsIssuedResponseBody(ThirdPartyData[] CardsIssuedResult)
+        {
+            this.CardsIssuedResult = CardsIssuedResult;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class CorporateAndPrepaidCardTypesRequest
+    {
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "CorporateAndPrepaidCardTypes", Namespace = "http://tempuri.org/", Order = 0)]
+        public CorporateAndPrepaidCardTypesRequestBody Body;
+
+        public CorporateAndPrepaidCardTypesRequest()
+        {
+        }
+
+        public CorporateAndPrepaidCardTypesRequest(CorporateAndPrepaidCardTypesRequestBody Body)
+        {
+            this.Body = Body;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class CorporateAndPrepaidCardTypesRequestBody
+    {
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 0)]
+        public string accountNumber;
+
+        public CorporateAndPrepaidCardTypesRequestBody()
+        {
+        }
+
+        public CorporateAndPrepaidCardTypesRequestBody(string accountNumber)
+        {
+            this.accountNumber = accountNumber;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.ServiceModel.MessageContractAttribute(IsWrapped = false)]
+    public partial class CorporateAndPrepaidCardTypesResponse
+    {
+
+        [System.ServiceModel.MessageBodyMemberAttribute(Name = "CorporateAndPrepaidCardTypesResponse", Namespace = "http://tempuri.org/", Order = 0)]
+        public CorporateAndPrepaidCardTypesResponseBody Body;
+
+        public CorporateAndPrepaidCardTypesResponse()
+        {
+        }
+
+        public CorporateAndPrepaidCardTypesResponse(CorporateAndPrepaidCardTypesResponseBody Body)
+        {
+            this.Body = Body;
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.Runtime.Serialization.DataContractAttribute(Namespace = "http://tempuri.org/")]
+    public partial class CorporateAndPrepaidCardTypesResponseBody
+    {
+
+        [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue = false, Order = 0)]
+        public string CorporateAndPrepaidCardTypesResult;
+
+        public CorporateAndPrepaidCardTypesResponseBody()
+        {
+        }
+
+        public CorporateAndPrepaidCardTypesResponseBody(string CorporateAndPrepaidCardTypesResult)
+        {
+            this.CorporateAndPrepaidCardTypesResult = CorporateAndPrepaidCardTypesResult;
+        }
+    }
+
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public interface ThirdPartyAPIServiceSoapChannel : ThirdPartyAPIServiceSoap, System.ServiceModel.IClientChannel
+    {
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public partial class ThirdPartyAPIServiceSoapClient : System.ServiceModel.ClientBase<ThirdPartyAPIServiceSoap>, ThirdPartyAPIServiceSoap
+    {
+
+        public ThirdPartyAPIServiceSoapClient()
+        {
+        }
+
+        public ThirdPartyAPIServiceSoapClient(string endpointConfigurationName) :
+                base(endpointConfigurationName)
+        {
+        }
+
+        public ThirdPartyAPIServiceSoapClient(string endpointConfigurationName, string remoteAddress) :
+                base(endpointConfigurationName, remoteAddress)
+        {
+        }
+
+        public ThirdPartyAPIServiceSoapClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) :
+                base(endpointConfigurationName, remoteAddress)
+        {
+        }
+
+        public ThirdPartyAPIServiceSoapClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) :
+                base(binding, remoteAddress)
+        {
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        GetAccountsLinkedToCardResponse ThirdPartyAPIServiceSoap.GetAccountsLinkedToCard(GetAccountsLinkedToCardRequest request)
+        {
+            return base.Channel.GetAccountsLinkedToCard(request);
+        }
+
+        public ThirdPartyData[] GetAccountsLinkedToCard(string cardPan)
+        {
+            GetAccountsLinkedToCardRequest inValue = new GetAccountsLinkedToCardRequest();
+            inValue.Body = new GetAccountsLinkedToCardRequestBody();
+            inValue.Body.cardPan = cardPan;
+            GetAccountsLinkedToCardResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).GetAccountsLinkedToCard(inValue);
+            return retVal.Body.GetAccountsLinkedToCardResult;
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<GetAccountsLinkedToCardResponse> ThirdPartyAPIServiceSoap.GetAccountsLinkedToCardAsync(GetAccountsLinkedToCardRequest request)
+        {
+            return base.Channel.GetAccountsLinkedToCardAsync(request);
+        }
+
+        public System.Threading.Tasks.Task<GetAccountsLinkedToCardResponse> GetAccountsLinkedToCardAsync(string cardPan)
+        {
+            GetAccountsLinkedToCardRequest inValue = new GetAccountsLinkedToCardRequest();
+            inValue.Body = new GetAccountsLinkedToCardRequestBody();
+            inValue.Body.cardPan = cardPan;
+            return ((ThirdPartyAPIServiceSoap)(this)).GetAccountsLinkedToCardAsync(inValue);
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        GetCustomerCardsResponse ThirdPartyAPIServiceSoap.GetCustomerCards(GetCustomerCardsRequest request)
+        {
+            return base.Channel.GetCustomerCards(request);
+        }
+
+        public ThirdPartyData[] GetCustomerCards(ArrayOfString customerAccounts)
+        {
+            GetCustomerCardsRequest inValue = new GetCustomerCardsRequest();
+            inValue.Body = new GetCustomerCardsRequestBody();
+            inValue.Body.customerAccounts = customerAccounts;
+            GetCustomerCardsResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).GetCustomerCards(inValue);
+            return retVal.Body.GetCustomerCardsResult;
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<GetCustomerCardsResponse> ThirdPartyAPIServiceSoap.GetCustomerCardsAsync(GetCustomerCardsRequest request)
+        {
+            return base.Channel.GetCustomerCardsAsync(request);
+        }
+
+        public System.Threading.Tasks.Task<GetCustomerCardsResponse> GetCustomerCardsAsync(ArrayOfString customerAccounts)
+        {
+            GetCustomerCardsRequest inValue = new GetCustomerCardsRequest();
+            inValue.Body = new GetCustomerCardsRequestBody();
+            inValue.Body.customerAccounts = customerAccounts;
+            return ((ThirdPartyAPIServiceSoap)(this)).GetCustomerCardsAsync(inValue);
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        GetCustomerCardsWithExpiryDateResponse ThirdPartyAPIServiceSoap.GetCustomerCardsWithExpiryDate(GetCustomerCardsWithExpiryDateRequest request)
+        {
+            return base.Channel.GetCustomerCardsWithExpiryDate(request);
+        }
+
+        public ThirdPartyDatawithExpiryDate[] GetCustomerCardsWithExpiryDate(ArrayOfString customerAccounts)
+        {
+            GetCustomerCardsWithExpiryDateRequest inValue = new GetCustomerCardsWithExpiryDateRequest();
+            inValue.Body = new GetCustomerCardsWithExpiryDateRequestBody();
+            inValue.Body.customerAccounts = customerAccounts;
+            GetCustomerCardsWithExpiryDateResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).GetCustomerCardsWithExpiryDate(inValue);
+            return retVal.Body.GetCustomerCardsWithExpiryDateResult;
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<GetCustomerCardsWithExpiryDateResponse> ThirdPartyAPIServiceSoap.GetCustomerCardsWithExpiryDateAsync(GetCustomerCardsWithExpiryDateRequest request)
+        {
+            return base.Channel.GetCustomerCardsWithExpiryDateAsync(request);
+        }
+
+        public System.Threading.Tasks.Task<GetCustomerCardsWithExpiryDateResponse> GetCustomerCardsWithExpiryDateAsync(ArrayOfString customerAccounts)
+        {
+            GetCustomerCardsWithExpiryDateRequest inValue = new GetCustomerCardsWithExpiryDateRequest();
+            inValue.Body = new GetCustomerCardsWithExpiryDateRequestBody();
+            inValue.Body.customerAccounts = customerAccounts;
+            return ((ThirdPartyAPIServiceSoap)(this)).GetCustomerCardsWithExpiryDateAsync(inValue);
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        GetCardTypesResponse ThirdPartyAPIServiceSoap.GetCardTypes(GetCardTypesRequest request)
+        {
+            return base.Channel.GetCardTypes(request);
+        }
+
+        public ThirdPartyCardTypeData[] GetCardTypes()
+        {
+            GetCardTypesRequest inValue = new GetCardTypesRequest();
+            inValue.Body = new GetCardTypesRequestBody();
+            GetCardTypesResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).GetCardTypes(inValue);
+            return retVal.Body.GetCardTypesResult;
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<GetCardTypesResponse> ThirdPartyAPIServiceSoap.GetCardTypesAsync(GetCardTypesRequest request)
+        {
+            return base.Channel.GetCardTypesAsync(request);
+        }
+
+        public System.Threading.Tasks.Task<GetCardTypesResponse> GetCardTypesAsync()
+        {
+            GetCardTypesRequest inValue = new GetCardTypesRequest();
+            inValue.Body = new GetCardTypesRequestBody();
+            return ((ThirdPartyAPIServiceSoap)(this)).GetCardTypesAsync(inValue);
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        GetCardFeeForCardTypeResponse ThirdPartyAPIServiceSoap.GetCardFeeForCardType(GetCardFeeForCardTypeRequest request)
+        {
+            return base.Channel.GetCardFeeForCardType(request);
+        }
+
+        public ThirdPartyCardTypeData GetCardFeeForCardType(string cardTypeID)
+        {
+            GetCardFeeForCardTypeRequest inValue = new GetCardFeeForCardTypeRequest();
+            inValue.Body = new GetCardFeeForCardTypeRequestBody();
+            inValue.Body.cardTypeID = cardTypeID;
+            GetCardFeeForCardTypeResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).GetCardFeeForCardType(inValue);
+            return retVal.Body.GetCardFeeForCardTypeResult;
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<GetCardFeeForCardTypeResponse> ThirdPartyAPIServiceSoap.GetCardFeeForCardTypeAsync(GetCardFeeForCardTypeRequest request)
+        {
+            return base.Channel.GetCardFeeForCardTypeAsync(request);
+        }
+
+        public System.Threading.Tasks.Task<GetCardFeeForCardTypeResponse> GetCardFeeForCardTypeAsync(string cardTypeID)
+        {
+            GetCardFeeForCardTypeRequest inValue = new GetCardFeeForCardTypeRequest();
+            inValue.Body = new GetCardFeeForCardTypeRequestBody();
+            inValue.Body.cardTypeID = cardTypeID;
+            return ((ThirdPartyAPIServiceSoap)(this)).GetCardFeeForCardTypeAsync(inValue);
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        BlockCardResponse ThirdPartyAPIServiceSoap.BlockCard(BlockCardRequest request)
+        {
+            return base.Channel.BlockCard(request);
+        }
+
+        public string BlockCard(string cardPan, string accountNumber, string hotlistReasonCode, string username)
+        {
+            BlockCardRequest inValue = new BlockCardRequest();
+            inValue.Body = new BlockCardRequestBody();
+            inValue.Body.cardPan = cardPan;
+            inValue.Body.accountNumber = accountNumber;
+            inValue.Body.hotlistReasonCode = hotlistReasonCode;
+            inValue.Body.username = username;
+            BlockCardResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).BlockCard(inValue);
+            return retVal.Body.BlockCardResult;
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<BlockCardResponse> ThirdPartyAPIServiceSoap.BlockCardAsync(BlockCardRequest request)
+        {
+            return base.Channel.BlockCardAsync(request);
+        }
+
+        public System.Threading.Tasks.Task<BlockCardResponse> BlockCardAsync(string cardPan, string accountNumber, string hotlistReasonCode, string username)
+        {
+            BlockCardRequest inValue = new BlockCardRequest();
+            inValue.Body = new BlockCardRequestBody();
+            inValue.Body.cardPan = cardPan;
+            inValue.Body.accountNumber = accountNumber;
+            inValue.Body.hotlistReasonCode = hotlistReasonCode;
+            inValue.Body.username = username;
+            return ((ThirdPartyAPIServiceSoap)(this)).BlockCardAsync(inValue);
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        BlockTheCustomerCardResponse ThirdPartyAPIServiceSoap.BlockTheCustomerCard(BlockTheCustomerCardRequest request)
+        {
+            return base.Channel.BlockTheCustomerCard(request);
+        }
+
+        public BlockCustomerCardResponse BlockTheCustomerCard(string cardPan, string accountNumber, string hotlistReasonCode, string username)
+        {
+            BlockTheCustomerCardRequest inValue = new BlockTheCustomerCardRequest();
+            inValue.Body = new BlockTheCustomerCardRequestBody();
+            inValue.Body.cardPan = cardPan;
+            inValue.Body.accountNumber = accountNumber;
+            inValue.Body.hotlistReasonCode = hotlistReasonCode;
+            inValue.Body.username = username;
+            BlockTheCustomerCardResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).BlockTheCustomerCard(inValue);
+            return retVal.Body.BlockTheCustomerCardResult;
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<BlockTheCustomerCardResponse> ThirdPartyAPIServiceSoap.BlockTheCustomerCardAsync(BlockTheCustomerCardRequest request)
+        {
+            return base.Channel.BlockTheCustomerCardAsync(request);
+        }
+
+        public System.Threading.Tasks.Task<BlockTheCustomerCardResponse> BlockTheCustomerCardAsync(string cardPan, string accountNumber, string hotlistReasonCode, string username)
+        {
+            BlockTheCustomerCardRequest inValue = new BlockTheCustomerCardRequest();
+            inValue.Body = new BlockTheCustomerCardRequestBody();
+            inValue.Body.cardPan = cardPan;
+            inValue.Body.accountNumber = accountNumber;
+            inValue.Body.hotlistReasonCode = hotlistReasonCode;
+            inValue.Body.username = username;
+            return ((ThirdPartyAPIServiceSoap)(this)).BlockTheCustomerCardAsync(inValue);
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        OrderNewCardResponse ThirdPartyAPIServiceSoap.OrderNewCard(OrderNewCardRequest request)
+        {
+            return base.Channel.OrderNewCard(request);
+        }
+
+        public NewCardRequest OrderNewCard(int channelID, string cardTypeID, ArrayOfString accountNumbers, string branchSol, string username)
+        {
+            OrderNewCardRequest inValue = new OrderNewCardRequest();
+            inValue.Body = new OrderNewCardRequestBody();
+            inValue.Body.channelID = channelID;
+            inValue.Body.cardTypeID = cardTypeID;
+            inValue.Body.accountNumbers = accountNumbers;
+            inValue.Body.branchSol = branchSol;
+            inValue.Body.username = username;
+            OrderNewCardResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).OrderNewCard(inValue);
+            return retVal.Body.OrderNewCardResult;
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<OrderNewCardResponse> ThirdPartyAPIServiceSoap.OrderNewCardAsync(OrderNewCardRequest request)
+        {
+            return base.Channel.OrderNewCardAsync(request);
+        }
+
+        public System.Threading.Tasks.Task<OrderNewCardResponse> OrderNewCardAsync(int channelID, string cardTypeID, ArrayOfString accountNumbers, string branchSol, string username)
+        {
+            OrderNewCardRequest inValue = new OrderNewCardRequest();
+            inValue.Body = new OrderNewCardRequestBody();
+            inValue.Body.channelID = channelID;
+            inValue.Body.cardTypeID = cardTypeID;
+            inValue.Body.accountNumbers = accountNumbers;
+            inValue.Body.branchSol = branchSol;
+            inValue.Body.username = username;
+            return ((ThirdPartyAPIServiceSoap)(this)).OrderNewCardAsync(inValue);
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        GetCardAccountResponse ThirdPartyAPIServiceSoap.GetCardAccount(GetCardAccountRequest request)
+        {
+            return base.Channel.GetCardAccount(request);
+        }
+
+        public CardAccountData[] GetCardAccount(string dateFrom, string dateTo, string Username)
+        {
+            GetCardAccountRequest inValue = new GetCardAccountRequest();
+            inValue.Body = new GetCardAccountRequestBody();
+            inValue.Body.dateFrom = dateFrom;
+            inValue.Body.dateTo = dateTo;
+            inValue.Body.Username = Username;
+            GetCardAccountResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).GetCardAccount(inValue);
+            return retVal.Body.GetCardAccountResult;
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<GetCardAccountResponse> ThirdPartyAPIServiceSoap.GetCardAccountAsync(GetCardAccountRequest request)
+        {
+            return base.Channel.GetCardAccountAsync(request);
+        }
+
+        public System.Threading.Tasks.Task<GetCardAccountResponse> GetCardAccountAsync(string dateFrom, string dateTo, string Username)
+        {
+            GetCardAccountRequest inValue = new GetCardAccountRequest();
+            inValue.Body = new GetCardAccountRequestBody();
+            inValue.Body.dateFrom = dateFrom;
+            inValue.Body.dateTo = dateTo;
+            inValue.Body.Username = Username;
+            return ((ThirdPartyAPIServiceSoap)(this)).GetCardAccountAsync(inValue);
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        GetCardAccountWithExpiryDateResponse ThirdPartyAPIServiceSoap.GetCardAccountWithExpiryDate(GetCardAccountWithExpiryDateRequest request)
+        {
+            return base.Channel.GetCardAccountWithExpiryDate(request);
+        }
+
+        public CardAccountDataWithExpiryDate[] GetCardAccountWithExpiryDate(string dateFrom, string dateTo, string Username)
+        {
+            GetCardAccountWithExpiryDateRequest inValue = new GetCardAccountWithExpiryDateRequest();
+            inValue.Body = new GetCardAccountWithExpiryDateRequestBody();
+            inValue.Body.dateFrom = dateFrom;
+            inValue.Body.dateTo = dateTo;
+            inValue.Body.Username = Username;
+            GetCardAccountWithExpiryDateResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).GetCardAccountWithExpiryDate(inValue);
+            return retVal.Body.GetCardAccountWithExpiryDateResult;
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<GetCardAccountWithExpiryDateResponse> ThirdPartyAPIServiceSoap.GetCardAccountWithExpiryDateAsync(GetCardAccountWithExpiryDateRequest request)
+        {
+            return base.Channel.GetCardAccountWithExpiryDateAsync(request);
+        }
+
+        public System.Threading.Tasks.Task<GetCardAccountWithExpiryDateResponse> GetCardAccountWithExpiryDateAsync(string dateFrom, string dateTo, string Username)
+        {
+            GetCardAccountWithExpiryDateRequest inValue = new GetCardAccountWithExpiryDateRequest();
+            inValue.Body = new GetCardAccountWithExpiryDateRequestBody();
+            inValue.Body.dateFrom = dateFrom;
+            inValue.Body.dateTo = dateTo;
+            inValue.Body.Username = Username;
+            return ((ThirdPartyAPIServiceSoap)(this)).GetCardAccountWithExpiryDateAsync(inValue);
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        CardsIssuedResponse ThirdPartyAPIServiceSoap.CardsIssued(CardsIssuedRequest request)
+        {
+            return base.Channel.CardsIssued(request);
+        }
+
+        public ThirdPartyData[] CardsIssued(string customerAccounts)
+        {
+            CardsIssuedRequest inValue = new CardsIssuedRequest();
+            inValue.Body = new CardsIssuedRequestBody();
+            inValue.Body.customerAccounts = customerAccounts;
+            CardsIssuedResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).CardsIssued(inValue);
+            return retVal.Body.CardsIssuedResult;
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<CardsIssuedResponse> ThirdPartyAPIServiceSoap.CardsIssuedAsync(CardsIssuedRequest request)
+        {
+            return base.Channel.CardsIssuedAsync(request);
+        }
+
+        public System.Threading.Tasks.Task<CardsIssuedResponse> CardsIssuedAsync(string customerAccounts)
+        {
+            CardsIssuedRequest inValue = new CardsIssuedRequest();
+            inValue.Body = new CardsIssuedRequestBody();
+            inValue.Body.customerAccounts = customerAccounts;
+            return ((ThirdPartyAPIServiceSoap)(this)).CardsIssuedAsync(inValue);
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        CorporateAndPrepaidCardTypesResponse ThirdPartyAPIServiceSoap.CorporateAndPrepaidCardTypes(CorporateAndPrepaidCardTypesRequest request)
+        {
+            return base.Channel.CorporateAndPrepaidCardTypes(request);
+        }
+
+        public string CorporateAndPrepaidCardTypes(string accountNumber)
+        {
+            CorporateAndPrepaidCardTypesRequest inValue = new CorporateAndPrepaidCardTypesRequest();
+            inValue.Body = new CorporateAndPrepaidCardTypesRequestBody();
+            inValue.Body.accountNumber = accountNumber;
+            CorporateAndPrepaidCardTypesResponse retVal = ((ThirdPartyAPIServiceSoap)(this)).CorporateAndPrepaidCardTypes(inValue);
+            return retVal.Body.CorporateAndPrepaidCardTypesResult;
+        }
+
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<CorporateAndPrepaidCardTypesResponse> ThirdPartyAPIServiceSoap.CorporateAndPrepaidCardTypesAsync(CorporateAndPrepaidCardTypesRequest request)
+        {
+            return base.Channel.CorporateAndPrepaidCardTypesAsync(request);
+        }
+
+        public System.Threading.Tasks.Task<CorporateAndPrepaidCardTypesResponse> CorporateAndPrepaidCardTypesAsync(string accountNumber)
+        {
+            CorporateAndPrepaidCardTypesRequest inValue = new CorporateAndPrepaidCardTypesRequest();
+            inValue.Body = new CorporateAndPrepaidCardTypesRequestBody();
+            inValue.Body.accountNumber = accountNumber;
+            return ((ThirdPartyAPIServiceSoap)(this)).CorporateAndPrepaidCardTypesAsync(inValue);
+        }
     }
 }

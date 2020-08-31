@@ -8,6 +8,6 @@ namespace ProjectY.Middleware.Shared
     public interface ICacheProvider
     {
         Task<T> Get<T>(string key);
-        Task Set<T>(string Key, T entity, int? absoluteExpiration = null);
+        Task Set<T>(string Key, T entity, CacheOptions options);
     }
 }

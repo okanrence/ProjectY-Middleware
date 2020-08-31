@@ -33,20 +33,20 @@ namespace ProjectY.Middleware.Processors.EmailSender
 
             mimeMessage.Subject = subject;
 
-            var htmlTemplate = await _cacheProvider.Get<string>(CacheKeys.EMAIL_TEMPLATE);
+            //  var htmlTemplate = await _cacheProvider.Get<string>(CacheKeys.EMAIL_TEMPLATE);
+
+            //if (string.IsNullOrEmpty(htmlTemplate))
+            //{
+            var htmlTemplate = await File.ReadAllTextAsync(_emailSettings.TemplatePath);
 
             if (string.IsNullOrEmpty(htmlTemplate))
             {
-                htmlTemplate = await File.ReadAllTextAsync(_emailSettings.TemplatePath);
-
-                if (string.IsNullOrEmpty(htmlTemplate))
-                {
-                    _logger.LogCritical("Could not find email template");
-                    return;
-                }
-                await _cacheProvider.Set(CacheKeys.EMAIL_TEMPLATE, htmlTemplate);
-
+                _logger.LogCritical("Could not find email template");
+                return;
             }
+            //  await _cacheProvider.Set(CacheKeys.EMAIL_TEMPLATE, htmlTemplate, );
+
+            // }
 
 
             htmlTemplate = htmlTemplate.Replace("{messageBody}", body);

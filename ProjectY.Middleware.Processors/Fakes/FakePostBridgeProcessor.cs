@@ -9,10 +9,10 @@ namespace ProjectY.Middleware.Processors.Fakes
 {
     public class FakePostBridgeProcessor : IPostBridgeProcessor
     {
-
-        public FakePostBridgeProcessor()
+        public Task<BasicResponse> BlockCard(string accountNumber, string panPrefix, string panSuffix)
         {
-           
+            return Task.FromResult(new BasicResponse(true));
+
         }
 
         public Task<PayloadResponse<IEnumerable<AccountCardsDTO>>> GetAccountCardsAsync(string accountNumber)

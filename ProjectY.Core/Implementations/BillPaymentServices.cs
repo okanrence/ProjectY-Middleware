@@ -29,6 +29,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ICryptoProvider _cryptoProvider;
         private readonly IBillerRevisionDAO _billerRevisionDAO;
         private readonly IAirtimeBillerDAO _airtimeBillerDAO;
+        private readonly ICacheOptionsProvider _cacheOptionsProvider;
         private readonly SystemSettings _settings;
         private readonly IMessageProvider _messageProvider;
         private readonly ILogger<BillPaymentServices> _logger;
@@ -36,7 +37,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IPaymentDAO _paymentDAO;
 
         public BillPaymentServices(IBillPaymentsProcessor billPaymentsProcessor, IBillerCategoryDAO billerCategoryDAO, IBeneficiaryDAO paymentBeneficiaryDAO, ICacheProvider cacheProvider,
-            IBillerProductDAO billerProductDAO, IBillerDAO billerDAO, IOptions<SystemSettings> settingsProvider, ICryptoProvider cryptoProvider, IBillerRevisionDAO billerRevisionDAO, IAirtimeBillerDAO airtimeBillerDAO,
+            IBillerProductDAO billerProductDAO, IBillerDAO billerDAO, IOptions<SystemSettings> settingsProvider, ICryptoProvider cryptoProvider, IBillerRevisionDAO billerRevisionDAO, IAirtimeBillerDAO airtimeBillerDAO, ICacheOptionsProvider cacheOptionsProvider,
           IMessageProvider messageProvider, ILogger<BillPaymentServices> logger, IUserDAO userDAO, IPaymentDAO paymentDAO)
         {
             _billPaymentsProcessor = billPaymentsProcessor;
@@ -48,6 +49,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _cryptoProvider = cryptoProvider;
             _billerRevisionDAO = billerRevisionDAO;
             _airtimeBillerDAO = airtimeBillerDAO;
+           _cacheOptionsProvider = cacheOptionsProvider;
             _settings = settingsProvider.Value;
             _messageProvider = messageProvider;
             _logger = logger;
@@ -57,7 +59,8 @@ namespace ProjectY.Middleware.Core.Implementations
         public async Task<PayloadResponse<IEnumerable<AirtimeBillerResponse>>> GetAirtimeBillersAsync()
         {
             var response = new PayloadResponse<IEnumerable<AirtimeBillerResponse>>();
-            var cachedBillers = await _cacheProvider.Get<IEnumerable<AirtimeBillerResponse>>(CacheKeys.AIRTIME_BILLERS);
+            var cacheOptions = _cacheOptionsProvider.GetOptions(Shared.DistributedCache.CacheEnum.AirtimeBillers);
+            var cachedBillers = await _cacheProvider.Get<IEnumerable<AirtimeBillerResponse>>(cacheOptions.Identifier);
 
             if (cachedBillers != null)
             {
@@ -75,7 +78,7 @@ namespace ProjectY.Middleware.Core.Implementations
             }
 
             var payload = localBillers.Select(x => new AirtimeBillerResponse() { Name = x.Name, PaymentCode = x.PaymentCode }).ToList();
-            await _cacheProvider.Set(CacheKeys.AIRTIME_BILLERS, payload);
+            await _cacheProvider.Set(cacheOptions.Identifier, payload, cacheOptions);
 
 
             response.IsSuccessful = true;
@@ -87,8 +90,9 @@ namespace ProjectY.Middleware.Core.Implementations
         public async Task<PayloadResponse<IEnumerable<CategoryDTO>>> GetBillerCategoriesAsync()
         {
             var response = new PayloadResponse<IEnumerable<CategoryDTO>>();
+            var cacheOptions = _cacheOptionsProvider.GetOptions(Shared.DistributedCache.CacheEnum.Categories);
 
-            var cachedCategories = await _cacheProvider.Get<IEnumerable<CategoryDTO>>(CacheKeys.CATEGORIES);
+            var cachedCategories = await _cacheProvider.Get<IEnumerable<CategoryDTO>>(cacheOptions.Identifier);
 
             if (cachedCategories != null)
             {
@@ -118,7 +122,7 @@ namespace ProjectY.Middleware.Core.Implementations
             }
 
             var newCache = serviceResponse.GetPayload();
-            await _cacheProvider.Set(CacheKeys.CATEGORIES, newCache.ToList());
+            await _cacheProvider.Set(cacheOptions.Identifier, newCache.ToList(), cacheOptions);
 
             return serviceResponse;
         }
@@ -127,7 +131,9 @@ namespace ProjectY.Middleware.Core.Implementations
         {
 
             var response = new PayloadResponse<IEnumerable<BillerProductDTO>>();
-            var cacheKey = $"{CacheKeys.BILLER_PRODUCTS}-{billerId}";
+            var cacheOptions = _cacheOptionsProvider.GetOptions(Shared.DistributedCache.CacheEnum.BillerProducts);
+
+            var cacheKey = $"{cacheOptions.Identifier}-{billerId}";
 
             var cachedProducts = (await _cacheProvider.Get<IEnumerable<BillerProductDTO>>(cacheKey));
 
@@ -143,7 +149,7 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 return ErrorResponse.Create<PayloadResponse<IEnumerable<BillerProductDTO>>>(FaultMode.INVALID_OBJECT_STATE, response.Error.ErrorCode, _messageProvider.GetMessage(response.Error.ErrorCode));
             }
-            await _cacheProvider.Set(cacheKey, response.GetPayload().ToList());
+            await _cacheProvider.Set(cacheKey, response.GetPayload().ToList(), cacheOptions);
 
             return response;
         }
@@ -152,7 +158,10 @@ namespace ProjectY.Middleware.Core.Implementations
         {
             var response = new PayloadResponse<IEnumerable<BillerDTO>>();
             var categoryBillers = new List<BillerDTO>();
-            var cachedBillers = (await _cacheProvider.Get<IEnumerable<BillerCategoryDTO>>(CacheKeys.BILLERS))?.FirstOrDefault(x => x.Id.Equals(categoryId))?.Billers.ToList();
+
+            var cacheOptions = _cacheOptionsProvider.GetOptions(Shared.DistributedCache.CacheEnum.Billers);
+
+            var cachedBillers = (await _cacheProvider.Get<IEnumerable<BillerCategoryDTO>>(cacheOptions.Identifier))?.FirstOrDefault(x => x.Id.Equals(categoryId))?.Billers.ToList();
 
             if (cachedBillers != null)
             {
@@ -161,7 +170,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 return response;
             }
 
-            BackgroundJob.Enqueue(() => CacheAllBillers());
+            BackgroundJob.Enqueue(() => CacheAllBillers(cacheOptions));
 
             var newBillersResponse = await _billPaymentsProcessor.GetBillers(categoryId);
 
@@ -196,14 +205,14 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task CacheAllBillers()
+        public async Task CacheAllBillers(CacheOptions options)
         {
             var newBillers = await _billPaymentsProcessor.GetBillers();
             if (newBillers.IsSuccessful)
             {
                 var payload = newBillers.GetPayload()?.ToList();
                 _logger.LogInformation($"payload => {payload}");
-                await _cacheProvider.Set(CacheKeys.BILLERS, payload);
+                await _cacheProvider.Set(options.Identifier, payload, options);
             }
         }
 
