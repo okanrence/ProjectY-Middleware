@@ -85,7 +85,8 @@ namespace ProjectY.Middleware.Processors.BankingService
                     BookBalance = account.BookBalance
                 },
                 RelationshipManagerId = account.RelationshipManagerId,
-                SolId = account.BranchCode
+                SolId = account.BranchCode,
+                IsDebitable = true
             };
 
             response.IsSuccessful = true;
@@ -250,7 +251,7 @@ namespace ProjectY.Middleware.Processors.BankingService
                 };
                 return response;
             }
-          
+
             response.IsSuccessful = serviceResponse.Account?.CustomerId == customerID;
             return response;
         }
