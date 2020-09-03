@@ -11,7 +11,6 @@ using System.Threading.Tasks;
 using ProjectY.Middleware.Processors;
 using ProjectY.Middleware.Shared;
 using ProjectY.Middleware.Shared.Services;
-using static ProjectY.Middleware.Shared.ApplicationConstants;
 using ProjectY.Middleware.Shared.DistributedCache;
 
 namespace ProjectY.Middleware.Core.Implementations
@@ -150,7 +149,16 @@ namespace ProjectY.Middleware.Core.Implementations
                 }
                 else
                 {
-                    var rmDetailsResponse = await _adService.GetStaffDetails(item.RelationshipManagerId);
+                    var rmDetailsResponse = new PayloadResponse<RmDetails>(false);
+                    try
+                    {
+                        rmDetailsResponse = await _adService.GetStaffDetails(item.RelationshipManagerId);
+
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError("Failed to Get Account Officer Details", ex);
+                    }
 
                     if (rmDetailsResponse.IsSuccessful)
                     {
@@ -163,7 +171,7 @@ namespace ProjectY.Middleware.Core.Implementations
                     }
                 }
             };
-            
+
 
             response.IsSuccessful = true;
             response.SetPayload(result);
@@ -275,12 +283,14 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<IEnumerable<StatementRecordDTO>>> GetStatement(long userId, string accountNumber)
         {
+            _logger.LogInformation($"AccountNumber : {accountNumber}");
+
             var user = await _userDAO.Find(userId);
 
             if (!(await _bankServiceProvider.AccountsBelongsToCustomer(user.Cif, accountNumber)).IsSuccessful)
             {
                 return ErrorResponse.Create<PayloadResponse<IEnumerable<StatementRecordDTO>>>(FaultMode.INVALID_OBJECT_STATE,
-                       ResponseCodes.ACCOUNT_CUSTOMER_MISMATCH, $"{_messageProvider.GetMessage(ResponseCodes.ACCOUNT_CUSTOMER_MISMATCH)} - Date");
+                       ResponseCodes.ACCOUNT_CUSTOMER_MISMATCH, $"{_messageProvider.GetMessage(ResponseCodes.ACCOUNT_CUSTOMER_MISMATCH)}");
             }
 
             var endDate = DateTime.UtcNow;
@@ -297,7 +307,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<TransactionDetailsDTO>> GetTransactionDetails(long userId, string tranId, DateTime tranDate)
         {
-            
+
             var response = await _statementProcessor.GetTransactionDetails(tranId, tranDate);
 
             if (!response.IsSuccessful)

@@ -81,6 +81,12 @@ namespace ProjectY.Middleware.Processors.Fakes
 
 
                     ["E999"] = "Opps, something went wrong. This is on us, please try again",
+
+
+
+                    ["AC05"] = "From our checks, you already have an account with us, Kindly onboard with your first bank card and account details",
+
+
                     
                 },
 

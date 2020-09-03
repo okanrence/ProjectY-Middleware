@@ -169,6 +169,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         ResponseCodes.INVALID_INPUT_PARAMETER, $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
+
             if (!request.IsExistingCustomer && await _userDAO.BvnIsRegistered(request.Bvn))
             {
                 return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE,
@@ -196,70 +197,18 @@ namespace ProjectY.Middleware.Core.Implementations
                        _messageProvider.GetMessage(ResponseCodes.INVALID_PASSWORD_FORMAT));
             }
 
-            var passwordSalt = await _cryptoProvider.GenerateSaltAsync();
-            var password = await _cryptoProvider.GenerateHashAsync(request.NewPassword.Password, passwordSalt);
-
-            var user = new User
-            {
-                Bvn = request.Bvn,
-                AccountNumber = request.AccountNumber ?? null,
-                Username = request.Username,
-                FirstName = request.FirstName,
-                MiddleName = request.MiddleName,
-                LastName = request.LastName,
-                EmailAddress = request.EmailAddress,
-                DateOfBirth = Convert.ToDateTime(request.DateOfBirth),
-                PhoneNumber = request.PhoneNumber,
-                Gender = request.Gender,
-                Title = request.Title,
-                Password = password,
-                PasswordSalt = passwordSalt,
-                FailedLoginCount = 0,
-                ProfileStatus = ProfileStatus.Inactive,
-                OnboardingStatus = OnboardingStatus.Started
-            };
-
-            var ticket = _userDAO.Begin();
-            _secretQuestionDAO.Join(ticket);
-            try
-            {
-                user.Id = await _userDAO.Add(user);
-
-                var securityQuestions = new List<SecretQuestion>();
-
-                foreach (var securityQuestion in request.SecretQuestions)
-                {
-                    var salt = await _cryptoProvider.GenerateSaltAsync();
-                    var hashedAnswer = await _cryptoProvider.GenerateHashAsync(securityQuestion.Answer.ToLower(), salt);
-                    SecretQuestion newSecurityQuestion = new SecretQuestion
-                    {
-                        Question = securityQuestion.Question.ToLower(),
-                        Answer = hashedAnswer,
-                        AnswerSalt = salt,
-                        UserId = user.Id,
-                        QuestionReference = Guid.NewGuid().ToString()
-                    };
-                    securityQuestions.Add(newSecurityQuestion);
-                }
-
-                await _secretQuestionDAO.AddMany(securityQuestions);
-                ticket.Commit();
-            }
-            catch (Exception e)
-            {
-                _logger.LogError(e, "Error starting onboarding for {0}", new[] { request.Username });
-                ticket.Rollback();
-                return ErrorResponse.Create<BasicResponse>(FaultMode.SERVER,
-                        ResponseCodes.GENERAL_ERROR, _messageProvider.GetMessage(ResponseCodes.GENERAL_ERROR));
-            }
-
             if (!request.IsExistingCustomer)
             {
                 var accountOpeningResponse = await _accountOpeningProvider.CreateAccountAsync(request.Bvn, request.PhoneNumber, request.DateOfBirth);
-                user.OnboardingStatus = OnboardingStatus.AccountCreated;
-                user.AccountNumber = accountOpeningResponse.GetPayload().AccountNumber;
-                await _userDAO.Update(user);
+                
+                if (!accountOpeningResponse.IsSuccessful) return accountOpeningResponse;
 
+                string accountNumber = accountOpeningResponse.GetPayload().AccountNumber;
+                await CreateUser(request, accountNumber);
+            }
+            else
+            {
+                await CreateUser(request);
             }
 
             response.IsSuccessful = true;
@@ -385,6 +334,71 @@ namespace ProjectY.Middleware.Core.Implementations
             }
             response.IsSuccessful = true;
             return response;
+        }
+
+
+        private async Task<PayloadResponse<User>> CreateUser(InitiateOnboardingRequestDTO request, string accountNumber = null)
+        {
+            var response = new PayloadResponse<User>(true);
+            var passwordSalt = await _cryptoProvider.GenerateSaltAsync();
+            var password = await _cryptoProvider.GenerateHashAsync(request.NewPassword.Password, passwordSalt);
+
+            var user = new User
+            {
+                Bvn = request.Bvn,
+                AccountNumber = request.IsExistingCustomer ? request.AccountNumber : accountNumber,
+                Username = request.Username,
+                FirstName = request.FirstName,
+                MiddleName = request.MiddleName,
+                LastName = request.LastName,
+                EmailAddress = request.EmailAddress,
+                DateOfBirth = Convert.ToDateTime(request.DateOfBirth),
+                PhoneNumber = request.PhoneNumber,
+                Gender = request.Gender,
+                Title = request.Title,
+                Password = password,
+                PasswordSalt = passwordSalt,
+                FailedLoginCount = 0,
+                ProfileStatus = ProfileStatus.Inactive,
+                OnboardingStatus = OnboardingStatus.Started
+            };
+
+            var ticket = _userDAO.Begin();
+            _secretQuestionDAO.Join(ticket);
+            try
+            {
+                user.Id = await _userDAO.Add(user);
+
+                var securityQuestions = new List<SecretQuestion>();
+
+                foreach (var securityQuestion in request.SecretQuestions)
+                {
+                    var salt = await _cryptoProvider.GenerateSaltAsync();
+                    var hashedAnswer = await _cryptoProvider.GenerateHashAsync(securityQuestion.Answer.ToLower(), salt);
+                    SecretQuestion newSecurityQuestion = new SecretQuestion
+                    {
+                        Question = securityQuestion.Question.ToLower(),
+                        Answer = hashedAnswer,
+                        AnswerSalt = salt,
+                        UserId = user.Id,
+                        QuestionReference = Guid.NewGuid().ToString()
+                    };
+                    securityQuestions.Add(newSecurityQuestion);
+                }
+
+                await _secretQuestionDAO.AddMany(securityQuestions);
+                ticket.Commit();
+
+                response.IsSuccessful = true;
+                response.SetPayload(user);
+                return response;
+            }
+            catch (Exception)
+            {
+                ticket.Rollback();
+                throw;
+            }
+
         }
     }
 }
