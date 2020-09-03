@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using ProjectY.Middleware.Client.Filters;
 using ProjectY.Middleware.Core;
+using ProjectY.Middleware.Processors.BankBranchServices;
 using ProjectY.Middleware.Shared.DTOs;
 
 namespace ProjectY.Middleware.Client.Controllers
@@ -83,6 +84,44 @@ namespace ProjectY.Middleware.Client.Controllers
                 return CreateResponse(result.Error, result.FaultType);
             }
             return Ok();
+        }
+
+        /// <summary>
+        /// Request to get list of states
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet("states")]
+        [ProducesResponseType(typeof(IEnumerable<StateDTO>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+        [ServiceFilter(typeof(AuthFilter))]
+
+        public async Task<IActionResult> GetStates()
+        {
+            var result = await _service.GetStatesAsync();
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+        }
+
+        /// <summary>
+        /// Request to get list of branches per state
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost("state/branches")]
+        [ProducesResponseType(typeof(IEnumerable<BranchDTO>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+        [ServiceFilter(typeof(AuthFilter))]
+
+        public async Task<IActionResult> GetBranches([FromBody] string stateCode)
+        {
+            var result = await _service.GetBranchesAsync(stateCode);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
         }
     }
 }

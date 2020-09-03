@@ -192,6 +192,18 @@
             <param name="user"></param>
             <returns></returns>
         </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.CardsController.GetStates">
+            <summary>
+            Request to get list of states
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.CardsController.GetBranches(System.String)">
+            <summary>
+            Request to get list of branches per state
+            </summary>
+            <returns></returns>
+        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.ComplaintController.GetComplaintStatus(ProjectY.Middleware.Shared.DTOs.ComplaintStatusRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Get the status of a complaint

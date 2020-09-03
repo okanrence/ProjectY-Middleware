@@ -1,5 +1,4 @@
 ﻿using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using ProjectY.Middleware.Shared.DAO;
 using ProjectY.Middleware.Shared.DTOs;
 using ProjectY.Middleware.Shared.Models;
@@ -12,7 +11,7 @@ using ProjectY.Middleware.Shared.Services;
 using ProjectY.Middleware.Shared;
 using System.Linq;
 using ProjectY.Middleware.Processors;
-using Org.BouncyCastle.Ocsp;
+using ProjectY.Middleware.Processors.BankBranchServices;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -25,9 +24,11 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IUserDAO _userDAO;
         private readonly ICryptoProvider _cryptoProvider;
         private readonly IPostBridgeProcessor _postBridgeProvider;
+        private readonly IBankBranchProcessor _bankBranchProcessor;
 
         public CardsService(ICardRequestProcessor cmProvider, IMessageProvider messageProvider, ILogger<CardsService> logger,
-                                          ICardRequestDAO cardRequestDAO, IUserDAO userDAO, ICryptoProvider cryptoProvider, IPostBridgeProcessor postBridgeProvider)
+                                          ICardRequestDAO cardRequestDAO, IUserDAO userDAO, ICryptoProvider cryptoProvider, 
+                                          IPostBridgeProcessor postBridgeProvider, IBankBranchProcessor bankBranchProcessor)
         {
             _processor = cmProvider;
             _messageProvider = messageProvider;
@@ -36,6 +37,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _userDAO = userDAO;
            _cryptoProvider = cryptoProvider;
             _postBridgeProvider = postBridgeProvider;
+            _bankBranchProcessor = bankBranchProcessor;
         }
 
         public async Task<PayloadResponse<CardResponseDTO>> RequestCard(Shared.DTOs.CardRequest request, long userId)
@@ -166,6 +168,52 @@ namespace ProjectY.Middleware.Core.Implementations
 
             return await _postBridgeProvider.BlockCard(request.AccountNumber, request.CardPrefix, request.CardSuffix);
 
+        }
+
+        public async Task<PayloadResponse<IEnumerable<StateDTO>>> GetStatesAsync()
+        {
+            var response = new PayloadResponse<IEnumerable<StateDTO>>(false);
+
+            var serviceResponse = await _bankBranchProcessor.GetStates();
+            if (!serviceResponse.IsSuccessful)
+            {
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<StateDTO>>>(
+                        FaultMode.SERVER, serviceResponse.Error.ErrorCode,
+                        serviceResponse.Error.Description);
+            }
+
+            var payload = serviceResponse.GetPayload().Select(e => new StateDTO { Code = e.Code, Name = e.Name });
+
+            response.IsSuccessful = true;
+            response.SetPayload(payload);
+            return response;
+        }
+
+        public async Task<PayloadResponse<IEnumerable<BranchDTO>>> GetBranchesAsync(string stateCode)
+        {
+            var response = new PayloadResponse<IEnumerable<BranchDTO>>(false);
+
+            if (!int.TryParse(stateCode, out int num))
+            {
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<BranchDTO>>>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - stateCode");
+            }
+
+            var serviceResponse = await _bankBranchProcessor.GetStates();
+            if (!serviceResponse.IsSuccessful)
+            {
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<BranchDTO>>>(
+                        FaultMode.SERVER, serviceResponse.Error.ErrorCode,
+                        serviceResponse.Error.Description);
+            }
+
+            var payload = serviceResponse.GetPayload().Select(e => new BranchDTO { Code = e.Code, Name = e.Name });
+
+            response.IsSuccessful = true;
+            response.SetPayload(payload);
+            return response;
         }
     }
 }

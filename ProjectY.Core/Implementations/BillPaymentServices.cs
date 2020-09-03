@@ -15,6 +15,7 @@ using ProjectY.Middleware.Shared;
 using static ProjectY.Middleware.Shared.ApplicationConstants;
 using ProjectY.Middleware.Shared.Services;
 using Hangfire;
+using ProjectY.Middleware.Shared.DistributedCache;
 
 namespace ProjectY.Middleware.Core.Implementations
 {

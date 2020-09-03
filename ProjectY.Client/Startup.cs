@@ -39,6 +39,8 @@ using System.Text.Json.Serialization;
 using ProjectY.Middleware.Processors.CardServices;
 using ProjectY.Middleware.Core.StatementProcessor;
 using ProjectY.Middleware.Shared.DistributedCache;
+using ProjectY.Middleware.Processors.BankBranchServices;
+using ProjectY.Middleware.Processors.BankingServices;
 
 namespace ProjectY.Client
 {
@@ -128,6 +130,7 @@ namespace ProjectY.Client
             ////services.AddSingleton<IBillPaymentsProcessor, FakeBillsPaymentProcessor>();
             //services.AddSingleton<IAdService, FakeAdProcessor>();
             //services.AddSingleton<ICardRequestProcessor, FakeCardRequestProcessor>();
+            services.AddSingleton<IBankBranchProcessor, FakeBankBranchProcessor>();
 
 
             //Concretes
@@ -145,6 +148,7 @@ namespace ProjectY.Client
             services.AddScoped<IBillPaymentsProcessor, BillPaymentsProcessor>();
             services.AddScoped<IAdService, AdServiceClient>();
             services.AddScoped<ICardRequestProcessor, CardServiceProcessor>();
+            //services.AddScoped<IBankBranchProcessor, BankBranchProcessor>();
 
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");
@@ -162,6 +166,7 @@ namespace ProjectY.Client
             services.Configure<AdSettings>(opt => Configuration.GetSection("AdSettings").Bind(opt));
             services.Configure<AccountOpeningSettings>(opt => Configuration.GetSection("AccountOpeningSettings").Bind(opt));
             services.Configure<CardServiceSettings>(opt => Configuration.GetSection("CardServiceSettings").Bind(opt));
+            services.Configure<FbnMobileUtilitySettings>(opt => Configuration.GetSection("FbnMobileUtilitySettings").Bind(opt));
 
             //services.AddMemoryCache();
             services.AddDistributedSqlServerCache(options =>
