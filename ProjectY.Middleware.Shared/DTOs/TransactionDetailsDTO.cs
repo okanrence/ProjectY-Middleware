@@ -14,6 +14,7 @@ namespace ProjectY.Middleware.Shared.DTOs
         public DateTime TranDate { get; set; }
         public string Narration { get; set; }
         public string ReferenceNumber { get; set; }
+        public string Currency { get; set; }
     }
 
 }

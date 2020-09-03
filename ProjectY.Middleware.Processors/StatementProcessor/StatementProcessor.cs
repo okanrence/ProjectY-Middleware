@@ -137,7 +137,7 @@ namespace ProjectY.Middleware.Core.StatementProcessor
             };
             var response = new PayloadResponse<TransactionDetailsDTO>(false);
 
-            var serviceResponse = await PostMessage<TransactionDetailsResponse, TransactionDetailsRequest>(request, _statementSettings.GetTranDetailsPath, _client);
+            var serviceResponse = await PostMessage<TransactionDetailsResponse, TransactionDetailsRequest>(request, _statementSettings.TranDetailsPath, _client);
 
             if (!serviceResponse.IsSuccessful())
             {
@@ -148,16 +148,18 @@ namespace ProjectY.Middleware.Core.StatementProcessor
                 return response;
             }
 
+            var sourceDetails = serviceResponse.TransactionDetails.FirstOrDefault(x => x.PartTranType == "D");
+            var beneficiaryDetails = serviceResponse.TransactionDetails.FirstOrDefault(x => x.PartTranType == "C");
             
             var payload = new TransactionDetailsDTO()
             {
-                TranDate = serviceResponse.TranDate,
-                Amount = serviceResponse.Amount,
-                DestinationAccountName = serviceResponse.DestinationAccountName,
-                DestinationAcountNumber = serviceResponse.DestinationAcountNumber,
-                Narration = serviceResponse.Narration,
-                ReferenceNumber = serviceResponse.ReferenceNumber,
-                SourceAccountNumber = serviceResponse.SourceAccountNumber
+                TranDate = sourceDetails.TranDate,
+                Amount = sourceDetails.TranAmount,
+                DestinationAccountName = beneficiaryDetails.AccountName,
+                DestinationAcountNumber = beneficiaryDetails.AccountNumber,
+                Narration = sourceDetails.TranParticular,
+                ReferenceNumber = sourceDetails.ReferenceNumber,
+                SourceAccountNumber = sourceDetails.AccountNumber
             };
 
             response.SetPayload(payload);

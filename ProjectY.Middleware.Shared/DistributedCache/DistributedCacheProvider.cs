@@ -35,7 +35,7 @@ namespace ProjectY.Middleware.Shared.DistributedCache
             }
             else
             {
-                throw new ArgumentNullException("Cache Key can't be null");
+                throw new ArgumentNullException("Cache key cannot be null");
             }
         }
 
@@ -60,7 +60,7 @@ namespace ProjectY.Middleware.Shared.DistributedCache
             }
             else
             {
-                throw new ArgumentNullException("Set Cache can't have null values");
+                throw new ArgumentNullException("Set cache cannot have null values");
             }
 
 
