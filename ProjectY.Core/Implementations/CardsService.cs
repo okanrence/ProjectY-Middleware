@@ -27,7 +27,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IBankBranchProcessor _bankBranchProcessor;
 
         public CardsService(ICardRequestProcessor cmProvider, IMessageProvider messageProvider, ILogger<CardsService> logger,
-                                          ICardRequestDAO cardRequestDAO, IUserDAO userDAO, ICryptoProvider cryptoProvider, 
+                                          ICardRequestDAO cardRequestDAO, IUserDAO userDAO, ICryptoProvider cryptoProvider,
                                           IPostBridgeProcessor postBridgeProvider, IBankBranchProcessor bankBranchProcessor)
         {
             _processor = cmProvider;
@@ -35,7 +35,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _logger = logger;
             _cardRequestDAO = cardRequestDAO;
             _userDAO = userDAO;
-           _cryptoProvider = cryptoProvider;
+            _cryptoProvider = cryptoProvider;
             _postBridgeProvider = postBridgeProvider;
             _bankBranchProcessor = bankBranchProcessor;
         }
@@ -182,7 +182,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         serviceResponse.Error.Description);
             }
 
-            var payload = serviceResponse.GetPayload().Select(e => new StateDTO { Code = e.Code, Name = e.Name });
+            var payload = serviceResponse.GetPayload().Select(e => new StateDTO { Code = e.Code, Name = e.Name }).OrderBy(x => x.Name);
 
             response.IsSuccessful = true;
             response.SetPayload(payload);
@@ -201,7 +201,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - stateCode");
             }
 
-            var serviceResponse = await _bankBranchProcessor.GetStates();
+            var serviceResponse = await _bankBranchProcessor.GetBranchesByState(stateCode);
             if (!serviceResponse.IsSuccessful)
             {
                 return ErrorResponse.Create<PayloadResponse<IEnumerable<BranchDTO>>>(
@@ -209,7 +209,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         serviceResponse.Error.Description);
             }
 
-            var payload = serviceResponse.GetPayload().Select(e => new BranchDTO { Code = e.Code, Name = e.Name });
+            var payload = serviceResponse.GetPayload().Select(e => new BranchDTO { Code = e.Code, Name = e.Name }).OrderBy(x => x.Name);
 
             response.IsSuccessful = true;
             response.SetPayload(payload);

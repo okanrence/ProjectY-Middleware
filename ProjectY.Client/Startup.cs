@@ -131,7 +131,7 @@ namespace ProjectY.Client
             services.AddSingleton<IBillPaymentsProcessor, FakeBillsPaymentProcessor>();
             services.AddSingleton<IAdService, FakeAdProcessor>();
             services.AddSingleton<ICardRequestProcessor, FakeCardRequestProcessor>();
-            services.AddSingleton<IBankBranchProcessor, FakeBankBranchProcessor>();
+            //services.AddSingleton<IBankBranchProcessor, FakeBankBranchProcessor>();
 
 
             //Concretes
@@ -149,7 +149,7 @@ namespace ProjectY.Client
             // services.AddScoped<IBillPaymentsProcessor, BillPaymentsProcessor>();
             // services.AddScoped<IAdService, AdServiceClient>();
             // services.AddScoped<ICardRequestProcessor, CardServiceProcessor>();
-            //services.AddScoped<IBankBranchProcessor, BankBranchProcessor>();
+            services.AddScoped<IBankBranchProcessor, BankBranchProcessor>();
 
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");
