@@ -17,7 +17,7 @@ namespace ProjectY.Middleware.Processors.BankBranchServices
         private readonly HttpClient _client;
         private readonly FbnMobileUtilitySettings _fbnMobileSettings;
         private readonly ILogger _logger;
-        internal const string _prefix = "FBN_M";
+        internal const string _prefix = "FU";
 
         public BankBranchProcessor(IOptions<FbnMobileUtilitySettings> fbnMobileSettings, IHttpClientFactory factory,
                                                 ILogger<FbnMobileUtilitySettings> logger)
@@ -39,19 +39,12 @@ namespace ProjectY.Middleware.Processors.BankBranchServices
             var rawResponse = await _client.GetAsync(path);
             var body = await rawResponse.Content.ReadAsStringAsync();
             _logger.LogInformation($"States/bank-branches Response : {body}");
-
-            try
+            if (!rawResponse.IsSuccessStatusCode)
             {
-                var result = Util.DeserializeFromJson<T>(body);
-
-                return result;
-            }
-            catch (Exception e)
-            {
-                _logger.LogInformation($"Error deserializing states/bank-branches response: {e}");
-                throw new Exception("Failed to deserialize states/bank-branches response.");
+                throw new Exception("Service invocation failure"); //TODO: Replace with gateway error
             }
 
+            return Util.DeserializeFromJson<T>(body);
         }
 
         public async Task<PayloadResponse<IEnumerable<BranchDTO>>> GetBranchesByState(string stateCode)
@@ -63,7 +56,7 @@ namespace ProjectY.Middleware.Processors.BankBranchServices
             {
                 response.Error = new ErrorResponse
                 {
-                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}",
+                    ErrorCode = $"{_prefix}-{serviceResponse.ResponseCode}",
                     Description = serviceResponse.ResponseMessage
                 };
                 return response;
@@ -89,7 +82,7 @@ namespace ProjectY.Middleware.Processors.BankBranchServices
             {
                 response.Error = new ErrorResponse
                 {
-                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}",
+                    ErrorCode = $"{_prefix}-{serviceResponse.ResponseCode}",
                     Description = serviceResponse.ResponseMessage
                 };
                 return response;

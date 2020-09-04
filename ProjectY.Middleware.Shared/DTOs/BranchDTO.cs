@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace ProjectY.Middleware.Processors.BankBranchServices
+namespace ProjectY.Middleware.Shared.DTOs
 {
-    public class StateAndBranchBaseDTO
+    public class BranchDTO
     {
         public string Code { get; set; }
         public string Name { get; set; }
