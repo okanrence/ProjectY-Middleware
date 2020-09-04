@@ -92,8 +92,6 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <returns></returns>
         [HttpGet("states")]
         [ProducesResponseType(typeof(IEnumerable<StateDTO>), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
-        [ServiceFilter(typeof(AuthFilter))]
 
         public async Task<IActionResult> GetStates()
         {
@@ -109,12 +107,10 @@ namespace ProjectY.Middleware.Client.Controllers
         /// Request to get list of branches per state
         /// </summary>
         /// <returns></returns>
-        [HttpPost("state/branches")]
+        [HttpGet("state/branches/{stateCode}")]
         [ProducesResponseType(typeof(IEnumerable<BranchDTO>), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
-        [ServiceFilter(typeof(AuthFilter))]
 
-        public async Task<IActionResult> GetBranches([FromBody] string stateCode)
+        public async Task<IActionResult> GetBranches([FromRoute] string stateCode)
         {
             var result = await _service.GetBranchesAsync(stateCode);
             if (!result.IsSuccessful)
