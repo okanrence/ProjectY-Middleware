@@ -7,6 +7,6 @@ namespace ProjectY.Middleware.Processors.BankBranchServices
 {
     public class BranchesResponse : BaseResponse
     {
-        public IEnumerable<BranchDTO> Branches { get; set; }
+        public IEnumerable<BankDetailsResponse> Branches { get; set; }
     }
 }
