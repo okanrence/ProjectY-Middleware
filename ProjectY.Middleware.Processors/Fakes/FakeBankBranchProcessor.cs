@@ -9,38 +9,38 @@ namespace ProjectY.Middleware.Processors.Fakes
 {
     public class FakeBankBranchProcessor : IBankBranchProcessor
     {
-        public Task<PayloadResponse<IEnumerable<BranchDTO>>> GetBranchesByState(string stateCode)
+        public Task<PayloadResponse<IEnumerable<BankDetailsResponse>>> GetBranchesByState(string stateCode)
         {
-            var response = new PayloadResponse<IEnumerable<BranchDTO>>(true);
+            var response = new PayloadResponse<IEnumerable<BankDetailsResponse>>(true);
 
-            var states = new List<BranchDTO>()
+            var states = new List<BankDetailsResponse>()
             {
-                new BranchDTO{Name = "Apapa Branch & IPMAN Cash Centre", Code = "104"},
-                new BranchDTO{Name = "MOBIL ROAD", Code = "106 "},
-                new BranchDTO{Name = "EPE", Code = "145"},
-                new BranchDTO{Name = "IGANMU", Code = "191"},
-                new BranchDTO{Name = "Marina", Code = "230"}
+                new BankDetailsResponse{Name = "Apapa Branch & IPMAN Cash Centre", Code = "104"},
+                new BankDetailsResponse{Name = "MOBIL ROAD", Code = "106 "},
+                new BankDetailsResponse{Name = "EPE", Code = "145"},
+                new BankDetailsResponse{Name = "IGANMU", Code = "191"},
+                new BankDetailsResponse{Name = "Marina", Code = "230"}
             };
 
             response.SetPayload(states);
             return Task.FromResult(response);
         }
 
-        public Task<PayloadResponse<IEnumerable<StateDTO>>> GetStates()
+        public Task<PayloadResponse<IEnumerable<StateDetailsResponse>>> GetStates()
         {
-            var response = new PayloadResponse<IEnumerable<StateDTO>>(true);
+            var response = new PayloadResponse<IEnumerable<StateDetailsResponse>>(true);
 
-            var states = new List<StateDTO>()
+            var states = new List<StateDetailsResponse>()
             {
-                new StateDTO{Name = "ABIA", Code = "23"},
-                new StateDTO{Name = "ADAMAWA", Code = "04"},
-                new StateDTO{Name = "AKWA-IBOM", Code = "01"},
-                new StateDTO{Name = "ANAMBRA", Code = "02"},
-                new StateDTO{Name = "BAUCHI", Code = "03"},
-                new StateDTO{Name = "BAYELSA", Code = "32"},
-                new StateDTO{Name = "BENUE", Code = "05"},
-                new StateDTO{Name = "BORNO", Code = "06"},
-                new StateDTO{Name = "LAGOS", Code = "15"},
+                new StateDetailsResponse{Name = "ABIA", Code = "23"},
+                new StateDetailsResponse{Name = "ADAMAWA", Code = "04"},
+                new StateDetailsResponse{Name = "AKWA-IBOM", Code = "01"},
+                new StateDetailsResponse{Name = "ANAMBRA", Code = "02"},
+                new StateDetailsResponse{Name = "BAUCHI", Code = "03"},
+                new StateDetailsResponse{Name = "BAYELSA", Code = "32"},
+                new StateDetailsResponse{Name = "BENUE", Code = "05"},
+                new StateDetailsResponse{Name = "BORNO", Code = "06"},
+                new StateDetailsResponse{Name = "LAGOS", Code = "15"},
             };
 
             response.SetPayload(states);

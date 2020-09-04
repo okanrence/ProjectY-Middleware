@@ -47,25 +47,25 @@ namespace ProjectY.Middleware.Processors.BankBranchServices
             return Util.DeserializeFromJson<T>(body);
         }
 
-        public async Task<PayloadResponse<IEnumerable<BranchDTO>>> GetBranchesByState(string stateCode)
+        public async Task<PayloadResponse<IEnumerable<BankDetailsResponse>>> GetBranchesByState(string stateCode)
         {
-            var response = new PayloadResponse<IEnumerable<BranchDTO>>(false); 
+            var response = new PayloadResponse<IEnumerable<BankDetailsResponse>>(false); 
 
             var serviceResponse = await GetMessage<BranchesResponse>($"GetBranches?request.Statecode={stateCode}");
             if (!serviceResponse.IsSuccessful())
             {
                 response.Error = new ErrorResponse
                 {
-                    ErrorCode = $"{_prefix}-{serviceResponse.ResponseCode}",
+                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}",
                     Description = serviceResponse.ResponseMessage
                 };
                 return response;
             }
 
-            var branches = new List<BranchDTO>();
+            var branches = new List<BankDetailsResponse>();
             foreach (var branch in serviceResponse.Branches)
             {
-                branches.Add(new BranchDTO { Code = branch.Code, Name = branch.Name });
+                branches.Add(new BankDetailsResponse { Code = branch.Code, Name = branch.Name });
             }
 
             response.IsSuccessful = true;
@@ -73,25 +73,25 @@ namespace ProjectY.Middleware.Processors.BankBranchServices
             return response;
         }
 
-        public async Task<PayloadResponse<IEnumerable<StateDTO>>> GetStates()
+        public async Task<PayloadResponse<IEnumerable<StateDetailsResponse>>> GetStates()
         {
-            var response = new PayloadResponse<IEnumerable<StateDTO>>(false);
+            var response = new PayloadResponse<IEnumerable<StateDetailsResponse>>(false);
 
             var serviceResponse = await GetMessage<StatesResponse>("GetStates");
             if (!serviceResponse.IsSuccessful())
             {
                 response.Error = new ErrorResponse
                 {
-                    ErrorCode = $"{_prefix}-{serviceResponse.ResponseCode}",
+                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}",
                     Description = serviceResponse.ResponseMessage
                 };
                 return response;
             }
 
-            var states = new List<StateDTO>();
+            var states = new List<StateDetailsResponse>();
             foreach (var state in serviceResponse.States)
             {
-                states.Add(new StateDTO { Code = state.Code, Name = state.Name });
+                states.Add(new StateDetailsResponse { Code = state.Code, Name = state.Name });
             }
 
             response.IsSuccessful = true;

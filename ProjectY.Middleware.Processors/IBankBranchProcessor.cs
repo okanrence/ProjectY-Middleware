@@ -9,7 +9,7 @@ namespace ProjectY.Middleware.Processors
 {
     public interface IBankBranchProcessor
     {
-        Task<PayloadResponse<IEnumerable<StateDTO>>> GetStates();
-        Task<PayloadResponse<IEnumerable<BranchDTO>>> GetBranchesByState(string stateCode);
+        Task<PayloadResponse<IEnumerable<StateDetailsResponse>>> GetStates();
+        Task<PayloadResponse<IEnumerable<BankDetailsResponse>>> GetBranchesByState(string stateCode);
     }
 }
