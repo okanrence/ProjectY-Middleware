@@ -130,6 +130,9 @@ namespace ProjectY.Middleware.Core.Implementations
 
             ticket.Commit();
 
+            //Pre-fetch some resources user might need here and store in cache
+            //eg  beneficiaries, statement, **list of accounts**, list of cards
+
             var loginResponseDTO = new LoginResponseDTO
             {
                 AuthToken = CustomerSession.AuthToken,
