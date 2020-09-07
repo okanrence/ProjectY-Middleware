@@ -94,6 +94,7 @@ namespace ProjectY.Middleware.Core.Implementations
             var ticket = _userDAO.Begin();
             _deviceDAO.Join(ticket);
             _documentDAO.Join(ticket);
+
             try
             {
                 var bankDetails = await _bankServiceProccessor.GetAccountAsync(user.AccountNumber);
@@ -113,6 +114,7 @@ namespace ProjectY.Middleware.Core.Implementations
                     }
 
                 }
+
                 user.Cif = bankDetails.GetPayload().Cif;
 
                 var file = await _documentManager.SaveDocumentAsync(filePath, fileName, request.Signature.RawData);
@@ -127,18 +129,16 @@ namespace ProjectY.Middleware.Core.Implementations
 
                 user.ProfileStatus = ProfileStatus.Active;
                 user.OnboardingStatus = OnboardingStatus.Completed;
-                //Commented out at the instance of the tester
+
+                //Intentional
                 //var device = new Device
                 //{
-                //    DateCreated = DateTime.UtcNow,
                 //    DeviceId = request.DeviceId,
-                //    IsActive = true,
                 //    UserId = user.Id,
                 //    Model = request.DeviceModel
                 //};
+               // await _deviceDAO.Add(device);
 
-
-                //await _deviceDAO.Add(device);
                 await _documentDAO.Add(signatureDocument);
                 await _userDAO.Update(user);
                 ticket.Commit();

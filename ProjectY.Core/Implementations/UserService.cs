@@ -431,13 +431,6 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND)}");
             }
 
-            //var device = await _deviceDAO.Find(request.DeviceId);
-            //if (device?.User == null || device.UserId != user.Id)
-            //{
-            //    //If the device is not tied to any user it cant be used to change secret question.
-            //    return ErrorResponse.Create<PayloadResponse<InitiatePasswordResetResponseDTO>>(FaultMode.UNAUTHORIZED,
-            //                     ResponseCodes.DEVICE_MISMATCH, _messageProvider.GetMessage(ResponseCodes.DEVICE_MISMATCH));
-            //}
 
             var validateCardResult = await _postBridgeProvider.ValidateCardAsync(
                                         user.AccountNumber, request.CardPanPrefix,
@@ -575,7 +568,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND)}");
             }
 
-            var deviceActivationValidation = await DeviceActivationCommonValidation(request.DeviceId, user.Id);
+            var deviceActivationValidation = await ValidateDevice(request.DeviceId, user.Id);
 
             if (!deviceActivationValidation.IsSuccessful)
             {
@@ -620,7 +613,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND)}");
             }
 
-            var deviceActivationValidation = await DeviceActivationCommonValidation(request.DeviceId, user.Id);
+            var deviceActivationValidation = await ValidateDevice(request.DeviceId, user.Id);
 
             if (!deviceActivationValidation.IsSuccessful)
             {
@@ -653,7 +646,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        private async Task<BasicResponse> DeviceActivationCommonValidation(string deviceId, long userId)
+        private async Task<BasicResponse> ValidateDevice(string deviceId, long userId)
         {
             var response = new BasicResponse(false);
 
