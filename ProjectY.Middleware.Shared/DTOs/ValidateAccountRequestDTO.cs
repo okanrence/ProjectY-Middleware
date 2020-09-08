@@ -21,12 +21,7 @@ namespace ProjectY.Middleware.Shared.DTOs
 
         public bool IsNumber(string stringNumber)
         {
-            var result = int.TryParse(stringNumber, out int number);
-            if (!result)
-            {
-                return false;
-            }
-            return true;
+           return long.TryParse(stringNumber, out long number);
         }
     }
 }

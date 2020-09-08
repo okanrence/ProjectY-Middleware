@@ -53,7 +53,6 @@ namespace ProjectY.Middleware.Processors.AccountOpening
                 return ErrorResponse.Create<PayloadResponse<NewAccountDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, responseCode, _messageProvider.GetMessage(responseCode));
             }
 
-
             result.IsSuccessful = true;
             result.SetPayload(new NewAccountDTO { AccountNumber = response.AccountNo });
             return result;

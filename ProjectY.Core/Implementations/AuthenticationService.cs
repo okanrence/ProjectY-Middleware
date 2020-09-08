@@ -87,6 +87,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         ResponseCodes.ACCOUNT_DISABLED,
                         _messageProvider.GetMessage(ResponseCodes.ACCOUNT_DISABLED));
             }
+
             //Commented on request of the tester.
             //var device = await _deviceDAO.Find(request.DeviceId);
             //if (device != null)
@@ -129,6 +130,9 @@ namespace ProjectY.Middleware.Core.Implementations
             await _userDAO.Update(user);
 
             ticket.Commit();
+
+            //Pre-fetch some resources user might need here and store in cache
+            //eg  beneficiaries, statement, **list of accounts**, list of cards
 
             var loginResponseDTO = new LoginResponseDTO
             {

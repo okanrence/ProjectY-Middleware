@@ -8,7 +8,7 @@ namespace ProjectY.Middleware.Shared.DTOs
     public class CardValidationDTO
     {
         public string CardPanPrefix { get; set; }
-        public string CardPanSuffix { get; set; }
+        public string CardPanSurfix { get; set; }
         public string CardPin { get; set; }
 
         public bool IsValid(out string sourceModel)
@@ -20,7 +20,7 @@ namespace ProjectY.Middleware.Shared.DTOs
                 sourceModel = "Card Pan Prefix";
                 return false;
             }
-            if (string.IsNullOrEmpty(CardPanSuffix) || CardPanSuffix.Length != 4 || !CardPanSuffix.Any(c => char.IsDigit(c)))
+            if (string.IsNullOrEmpty(CardPanSurfix) || CardPanSurfix.Length != 4 || !CardPanSurfix.Any(c => char.IsDigit(c)))
             {
                 sourceModel = "Card Pan Suffix";
                 return false;

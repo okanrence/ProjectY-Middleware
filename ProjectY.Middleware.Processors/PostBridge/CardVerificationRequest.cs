@@ -7,7 +7,7 @@ namespace ProjectY.Middleware.Processors.PostBridge
 
     public class CardVerificationRequest
     {
-        public List<KeyValue> KeyValues { get; set; }
+        public List<KeyValue> KeyValueList { get; set; }
     }
     public class KeyValue
     {

@@ -117,36 +117,36 @@ namespace ProjectY.Client
 
             //Fakes
             services.AddSingleton<IMessagePackProvider, FakeMessagePackProvider>();
-            services.AddSingleton<IPostBridgeProcessor, FakePostBridgeProcessor>();
-            services.AddSingleton<IBvnProcessor, FakeBVNServiceProcessor>();
+            //services.AddSingleton<IPostBridgeProcessor, FakePostBridgeProcessor>();
+            //services.AddSingleton<IBvnProcessor, FakeBVNServiceProcessor>();
             services.AddSingleton<IBankingServicesProcessor, FakeBankingServicesProcessor>();
             services.AddSingleton<ICodeGenerator, FakeCodeGenerator>();
-            services.AddSingleton<IAccountOpeningProcessor, FakeAccountOpeningProcessor>();
-            services.AddSingleton<IFipProcessor, FakeFipProcessor>();
+            //services.AddSingleton<IAccountOpeningProcessor, FakeAccountOpeningProcessor>();
+            //services.AddSingleton<IFipProcessor, FakeFipProcessor>();
             services.AddSingleton<ISmsProcessor, FakeSmsSender>();
             services.AddSingleton<IEmailProcessor, FakeEmailSender>();
-            services.AddSingleton<IStatementProcessor, FakeStatementProcessor>();
-            services.AddSingleton<IComplaintsProcessor, FakeComplaintsProcessor>();
-            services.AddSingleton<IBillPaymentsProcessor, FakeBillsPaymentProcessor>();
-            services.AddSingleton<IAdService, FakeAdProcessor>();
-            services.AddSingleton<ICardRequestProcessor, FakeCardRequestProcessor>();
+            //services.AddSingleton<IStatementProcessor, FakeStatementProcessor>();
+            //services.AddSingleton<IComplaintsProcessor, FakeComplaintsProcessor>();
+            //services.AddSingleton<IBillPaymentsProcessor, FakeBillsPaymentProcessor>();
+            //services.AddSingleton<IAdService, FakeAdProcessor>();
+            //services.AddSingleton<ICardRequestProcessor, FakeCardRequestProcessor>();
 
 
             //Concretes
-            //// services.AddScoped<IMessagePackProvider, MessagePackProvider>();
-            // services.AddScoped<IPostBridgeProcessor, PostBridgeProcessor>();
-            // services.AddScoped<IBvnProcessor, BvnProcessor>();
+            // services.AddScoped<IMessagePackProvider, MessagePackProvider>();
+            services.AddScoped<IPostBridgeProcessor, PostBridgeProcessor>();
+            services.AddScoped<IBvnProcessor, BvnProcessor>();
             //services.AddScoped<IBankingServicesProcessor, BankingServicesProcessor>();
-            // // services.AddScoped<ICodeGenerator, CodeGenerator>();
-            // services.AddScoped<IAccountOpeningProcessor, AccountOpeningProvider>();
-            // services.AddScoped<IFipProcessor, FipServiceProvider>();
-            // //services.AddScoped<ISmsProcessor, SmsSender>();
-            //// services.AddScoped<IEmailProcessor, EmailSender>();
-            // services.AddScoped<IStatementProcessor, StatementProcessor>();
-            // services.AddScoped<IComplaintsProcessor, ComplaintManagementServiceClient>();
-            // services.AddScoped<IBillPaymentsProcessor, BillPaymentsProcessor>();
-            // services.AddScoped<IAdService, AdServiceClient>();
-            // services.AddScoped<ICardRequestProcessor, CardServiceProcessor>();
+            // services.AddScoped<ICodeGenerator, CodeGenerator>();
+            services.AddScoped<IAccountOpeningProcessor, AccountOpeningProvider>();
+            services.AddScoped<IFipProcessor, FipServiceProvider>();
+            //services.AddScoped<ISmsProcessor, SmsSender>();
+            // services.AddScoped<IEmailProcessor, EmailSender>();
+            services.AddScoped<IStatementProcessor, StatementProcessor>();
+            services.AddScoped<IComplaintsProcessor, ComplaintManagementServiceClient>();
+            services.AddScoped<IBillPaymentsProcessor, BillPaymentsProcessor>();
+            services.AddScoped<IAdService, AdServiceClient>();
+            services.AddScoped<ICardRequestProcessor, CardServiceProcessor>();
 
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");
@@ -268,6 +268,6 @@ namespace ProjectY.Client
 
         }
 
-       
+
     }
 }
