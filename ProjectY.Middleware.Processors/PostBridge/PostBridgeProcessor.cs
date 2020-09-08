@@ -26,10 +26,9 @@ namespace ProjectY.Middleware.Processors.PostBridge
         private readonly IMessageProvider _messageProvider;
         private readonly ILogger<PostBridgeProcessor> _logger;
         private const string POSITILION_SUCCESS_CODE = "00";
-        private const string PANKEY = "CardPAN",
-            PINKEY = "Pin",
-            VERIFIER_SUCCESS_CODE = "00",
-            RESPONSE_CODE_KEY = "ResponseCode";
+        private const string PANKEY = "CardPAN", PINKEY = "Pin";
+
+        internal const string _prefix = "PVC";
 
 
         private readonly HttpClient _client;
@@ -37,7 +36,7 @@ namespace ProjectY.Middleware.Processors.PostBridge
         {
 
             _settings = settings.Value;
-            _factory = new ChannelFactory<IService>(new BasicHttpBinding(BasicHttpSecurityMode.Transport), new EndpointAddress(_settings.PostillionUrl));
+            _factory = new ChannelFactory<IService>(new BasicHttpBinding(BasicHttpSecurityMode.None), new EndpointAddress(_settings.PostillionUrl));
             _factory.Credentials.ServiceCertificate.SslCertificateAuthentication =
                new X509ServiceCertificateAuthentication()
                {
@@ -90,46 +89,41 @@ namespace ProjectY.Middleware.Processors.PostBridge
 
         }
 
-        private async Task<BasicResponse> PostRequest<U>(U request, string path)
+        private async Task<BasicResponse> ValidateCardPin(string pan, string pin)
         {
+            var request = new CardVerificationRequest
+            {
+                KeyValueList = new List<KeyValue>() { new KeyValue() { Key = PANKEY, Value = pan},
+                    new KeyValue() { Key = PINKEY, Value = pin } }
+            };
+
             var response = new BasicResponse(false);
 
             var input = Util.SerializeAsJson(request);
+            _logger.LogInformation($"ValidatePinResponse => {input}");
             var message = new StringContent(input, Encoding.UTF8, "application/json");
 
-            var rawResponse = await _client.PostAsync(path, message);
-            _logger.LogInformation($"ValidatePinResponse => {Newtonsoft.Json.JsonConvert.SerializeObject(rawResponse)}");
+            var rawResponse = await _client.PostAsync("validate", message);
 
-            var result = Util.DeserializeFromJson<Dictionary<string, string>>(await rawResponse.Content.ReadAsStringAsync());
+            var body = await rawResponse.Content.ReadAsStringAsync();
+            _logger.LogInformation($"ValidatePinResponse => {body}");
 
-            if (rawResponse.IsSuccessStatusCode)
+            if (!rawResponse.IsSuccessStatusCode)
             {
-                response.IsSuccessful = VERIFIER_SUCCESS_CODE.Equals(result[RESPONSE_CODE_KEY]);
+                throw new Exception("PVC Service invocation failure"); //TODO: Replace with gateway error
+            }
+            var serviceResponse = Util.DeserializeFromJson<CardVerificationResponse>(body);
 
-            }
-            else
+            if (!serviceResponse.IsSuccessful())
             {
-                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.POSTILLON_ERROR, _messageProvider.GetMessage(ResponseCodes.POSTILLON_ERROR)); //TODO:Return actual error from service
+                response.Error = new ErrorResponse
+                {
+                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
+                };
+                return response;
             }
+            response.IsSuccessful = true;
             return response;
-        }
-        private async Task<BasicResponse> ValidateCardPin(string pan, string pin)
-        {
-            var request = new CardVerificationRequest();
-            request.KeyValues.Add(new KeyValue
-            {
-                Key = PANKEY,
-                Value = pan
-            });
-
-            request.KeyValues.Add(new KeyValue
-            {
-                Key = PINKEY,
-                Value = pin
-            });
-
-
-            return await PostRequest(request, "validate");
 
         }
 

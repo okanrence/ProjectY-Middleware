@@ -61,17 +61,16 @@ namespace ProjectY.Middleware.Processors.BankingService
             };
 
             var response = new PayloadResponse<BankAccountDTO>(false);
-            var serviceResponse = await PostMessage<AccountDetailsResponse, AccountDetailsRequest>(request, "account/get-account-details");
-            if (!serviceResponse.IsSuccessful())
+            var account = await PostMessage<AccountResponse, AccountDetailsRequest>(request, "account/get-account-details");
+            if (!account.IsSuccessful())
             {
                 response.Error = new ErrorResponse
                 {
-                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
+                    ErrorCode = $"{_prefix}{account.ResponseCode}"
                 };
                 return response;
             }
 
-            var account = serviceResponse.Account;
             var result = new BankAccountDTO
             {
                 Cif = account.CustomerId,
@@ -184,10 +183,11 @@ namespace ProjectY.Middleware.Processors.BankingService
                 DateOfBirth = serviceResponse.DateOfBirth,
                 EmailAddress = serviceResponse.Email,
                 FirstName = serviceResponse.FirstName,
-                Gender = serviceResponse.Gender,
+                Gender = serviceResponse.Gender == "F" ? "Female" : "Male",
                 LastName = serviceResponse.LastName,
                 MiddleName = serviceResponse.MiddleName,
-                PhoneNumber = serviceResponse.MobileNo
+                PhoneNumber = serviceResponse.MobileNo,
+                CustomerId = serviceResponse.CustomerId
             };
 
             response.IsSuccessful = true;
@@ -243,7 +243,7 @@ namespace ProjectY.Middleware.Processors.BankingService
                 RequestId = GenerateReference()
             };
             var response = new BasicResponse(false);
-            var serviceResponse = await PostMessage<AccountDetailsResponse, AccountDetailsRequest>(request, "account/get-account-details");
+            var serviceResponse = await PostMessage<AccountResponse, AccountDetailsRequest>(request, "account/get-account-details");
             if (!serviceResponse.IsSuccessful())
             {
                 response.Error = new ErrorResponse
@@ -253,7 +253,7 @@ namespace ProjectY.Middleware.Processors.BankingService
                 return response;
             }
 
-            response.IsSuccessful = serviceResponse.Account?.CustomerId == customerID;
+            response.IsSuccessful = serviceResponse?.CustomerId == customerID;
             return response;
         }
 
