@@ -49,11 +49,11 @@ namespace ProjectY.Middleware.Shared.DTOs
                 sourceModel = "FirstName";
                 return false;
             }
-            if (string.IsNullOrEmpty(EmailAddress) || !IsEmailPatternMatched(EmailAddress))
-            {
-                sourceModel = "Email Address";
-                return false;
-            }
+            //if (string.IsNullOrEmpty(EmailAddress) || !IsEmailPatternMatched(EmailAddress))
+            //{
+            //    sourceModel = "Email Address";
+            //    return false;
+            //}
             if (!IsExistingCustomer && string.IsNullOrEmpty(Bvn))
             {
                 sourceModel = "BVN";

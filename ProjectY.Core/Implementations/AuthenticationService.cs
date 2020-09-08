@@ -87,6 +87,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         ResponseCodes.ACCOUNT_DISABLED,
                         _messageProvider.GetMessage(ResponseCodes.ACCOUNT_DISABLED));
             }
+
             //Commented on request of the tester.
             //var device = await _deviceDAO.Find(request.DeviceId);
             //if (device != null)

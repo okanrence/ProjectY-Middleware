@@ -13,7 +13,8 @@ namespace ProjectY.Middleware.Shared.DistributedCache
         BillerProducts,
         Billers,
         AirtimeBillers,
-        Categories
+        Categories,
+        UserAccount
     }
 
 
@@ -71,6 +72,13 @@ namespace ProjectY.Middleware.Shared.DistributedCache
                 Identifier = "rm",
                 AbsoluteExpirySeconds = 86400 * 10,
                 SlidingExpirySeconds = 864000 * 3 //30 days
+            });
+
+            _cacheOptions.Add(CacheEnum.UserAccount, new CacheOptions()
+            {
+                Identifier = "ACCT",
+                AbsoluteExpirySeconds = 600,
+                SlidingExpirySeconds = 600
             });
 
 

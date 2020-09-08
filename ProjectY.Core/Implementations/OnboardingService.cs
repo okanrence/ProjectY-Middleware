@@ -97,7 +97,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             try
             {
-                var bankDetails = await _bankServiceProccessor.GetAccountAsync(user.AccountNumber);
+                var bankDetails = await GetCustomer(user.AccountNumber);
 
                 if (!bankDetails.IsSuccessful)
                 {
@@ -115,7 +115,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
                 }
 
-                user.Cif = bankDetails.GetPayload().Cif;
+                user.Cif = bankDetails.GetPayload().CustomerId;
 
                 var file = await _documentManager.SaveDocumentAsync(filePath, fileName, request.Signature.RawData);
 
@@ -137,7 +137,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 //    UserId = user.Id,
                 //    Model = request.DeviceModel
                 //};
-               // await _deviceDAO.Add(device);
+                // await _deviceDAO.Add(device);
 
                 await _documentDAO.Add(signatureDocument);
                 await _userDAO.Update(user);
@@ -200,7 +200,7 @@ namespace ProjectY.Middleware.Core.Implementations
             if (!request.IsExistingCustomer)
             {
                 var accountOpeningResponse = await _accountOpeningProvider.CreateAccountAsync(request.Bvn, request.PhoneNumber, request.DateOfBirth);
-                
+
                 if (!accountOpeningResponse.IsSuccessful) return accountOpeningResponse;
 
                 string accountNumber = accountOpeningResponse.GetPayload().AccountNumber;
@@ -235,26 +235,12 @@ namespace ProjectY.Middleware.Core.Implementations
                 return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.BVN_ALREADY_REGISTERED, _messageProvider.GetMessage(ResponseCodes.BVN_ALREADY_REGISTERED));
             }
 
-            var result = new PayloadResponse<BvnDetailsDTO>();
-            var cacheOptions = _cacheOptionsProvider.GetOptions(Shared.DistributedCache.CacheEnum.Bvn);
-            string bvnKey = $"{cacheOptions.Identifier}-{bvn}"; //generate a hash of this key
-            var cachedBvn = await _cacheProvider.Get<BvnDetailsDTO>(bvnKey);
-            if (cachedBvn != null)
+            var result = await GetBvn(bvn);
+
+            if (!result.IsSuccessful)
             {
-                result.SetPayload(cachedBvn);
+                return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_BVN, _messageProvider.GetMessage(ResponseCodes.INVALID_BVN));
             }
-            else
-            {
-                result = await _bvnServiceProvider.GetBvnDetailsAsync(bvn);
-
-                if (!result.IsSuccessful)
-                {
-                    return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_BVN, _messageProvider.GetMessage(ResponseCodes.INVALID_BVN));
-                }
-
-                await _cacheProvider.Set(bvnKey, result.GetPayload(), cacheOptions); // store for a day
-            }
-
 
             var payload = result.GetPayload();
             DateTime bvnDob = Convert.ToDateTime(payload.DateOfBirth);
@@ -277,6 +263,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<ValidateAccountResponseDTO>> ValidateAccountAsync(ValidateAccountRequestDTO request)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var response = new PayloadResponse<ValidateAccountResponseDTO>();
 
             if (!request.IsValid(out var sourceModel))
@@ -287,17 +275,22 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            var validateCardResult = await _postBridgeProvider.ValidateCardAsync(
-                                        request.AccountNumber, request.CardPanPrefix,
-                                        request.CardPanSuffix, request.CardPin
-                                        );
+            var validateCardResultTask = _postBridgeProvider.ValidateCardAsync(
+                                       request.AccountNumber, request.CardPanPrefix,
+                                       request.CardPanSurfix, request.CardPin
+                                       );
+
+            var customerDetailsResponseTask = GetCustomer(request.AccountNumber);
+            await Task.WhenAll(validateCardResultTask, customerDetailsResponseTask);
+
+            var validateCardResult = await validateCardResultTask;
 
             if (!validateCardResult.IsSuccessful)
             {
                 return ErrorResponse.Create<PayloadResponse<ValidateAccountResponseDTO>>(validateCardResult.FaultType, validateCardResult.Error.ErrorCode, _messageProvider.GetMessage(validateCardResult.Error.ErrorCode));
             }
 
-            var customerDetailsResponse = await _bankServiceProccessor.GetCustomerAsync(request.AccountNumber);
+            var customerDetailsResponse = await customerDetailsResponseTask;
             if (!customerDetailsResponse.IsSuccessful)
             {
                 return ErrorResponse.Create<PayloadResponse<ValidateAccountResponseDTO>>(customerDetailsResponse.FaultType, customerDetailsResponse.Error.ErrorCode, _messageProvider.GetMessage(customerDetailsResponse.Error.ErrorCode));
@@ -337,6 +330,54 @@ namespace ProjectY.Middleware.Core.Implementations
         }
 
 
+        private async Task<PayloadResponse<CustomerDetailsDTO>> GetCustomer(string accountNumber)
+        {
+            var response = new PayloadResponse<CustomerDetailsDTO>(false);
+
+            var cacheOptions = _cacheOptionsProvider.GetOptions(Shared.DistributedCache.CacheEnum.UserAccount);
+            var cacheKey = $"{cacheOptions.Identifier}{accountNumber}";
+            var customer = await _cacheProvider.Get<CustomerDetailsDTO>(cacheKey);
+            if (customer != null)
+            {
+                response.IsSuccessful = true;
+                response.SetPayload(customer);
+                return response;
+            }
+
+            var serviceResponse = await _bankServiceProccessor.GetCustomerAsync(accountNumber);
+
+            if (serviceResponse.IsSuccessful)
+            {
+                await _cacheProvider.Set(cacheKey, serviceResponse.GetPayload(), cacheOptions);
+            }
+
+            return serviceResponse;
+        }
+
+        private async Task<PayloadResponse<BvnDetailsDTO>> GetBvn(string bvn)
+        {
+            var result = new PayloadResponse<BvnDetailsDTO>();
+            var cacheOptions = _cacheOptionsProvider.GetOptions(Shared.DistributedCache.CacheEnum.Bvn);
+            string bvnKey = $"{cacheOptions.Identifier}{bvn}"; //generate a hash of this key
+            var cachedBvn = await _cacheProvider.Get<BvnDetailsDTO>(bvnKey);
+            if (cachedBvn != null)
+            {
+                result.IsSuccessful = true;
+                result.SetPayload(cachedBvn);
+                return result;
+            }
+
+            result = await _bvnServiceProvider.GetBvnDetailsAsync(bvn);
+
+            if (result.IsSuccessful)
+            {
+                await _cacheProvider.Set(bvnKey, result.GetPayload(), cacheOptions); // store for a day
+            }
+
+            return result;
+
+
+        }
         private async Task<PayloadResponse<User>> CreateUser(InitiateOnboardingRequestDTO request, string accountNumber = null)
         {
             var response = new PayloadResponse<User>(true);

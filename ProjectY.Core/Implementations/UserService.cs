@@ -434,7 +434,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var validateCardResult = await _postBridgeProvider.ValidateCardAsync(
                                         user.AccountNumber, request.CardPanPrefix,
-                                        request.CardPanSuffix, request.CardPin
+                                        request.CardPanSurfix, request.CardPin
                                         );
             if (!validateCardResult.IsSuccessful)
             {
