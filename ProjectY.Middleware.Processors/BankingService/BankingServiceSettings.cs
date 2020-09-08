@@ -10,6 +10,5 @@ namespace ProjectY.Middleware.Processors.BankingService
         public string AppId { get; set; }
         public string AppKey { get; set; }
         public int Timeout { get; set; }
-        public string RequestId { get; set; }
     }
 }

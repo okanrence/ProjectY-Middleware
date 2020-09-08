@@ -82,6 +82,18 @@
             <param name="user"></param>
             <returns></returns>
         </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.BankUtilityController.GetStates">
+            <summary>
+            Request to get list of states
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.BankUtilityController.GetBranches(System.String)">
+            <summary>
+            Request to get list of branches per state
+            </summary>
+            <returns></returns>
+        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.BeneficiaryController.AddBeneficiary(ProjectY.Middleware.Shared.DTOs.AddBeneficiaryRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Handles request to add a new beneficiary for a user
@@ -190,18 +202,6 @@
             </summary>
             <param name="request"></param>
             <param name="user"></param>
-            <returns></returns>
-        </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.CardsController.GetStates">
-            <summary>
-            Request to get list of states
-            </summary>
-            <returns></returns>
-        </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.CardsController.GetBranches(System.String)">
-            <summary>
-            Request to get list of branches per state
-            </summary>
             <returns></returns>
         </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.ComplaintController.GetComplaintStatus(ProjectY.Middleware.Shared.DTOs.ComplaintStatusRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">

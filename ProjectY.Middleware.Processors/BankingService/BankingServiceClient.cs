@@ -306,7 +306,7 @@ namespace ProjectY.Middleware.Processors.BankingService
             var response = new PayloadResponse<IEnumerable<BranchDetailsResponse>>(false);
             var request = new BranchesRequest(_settings.CountryId)
             {
-                RequestId = _fiSettings.RequestId
+                RequestId = GenerateReference()
             };
 
             var serviceResponse = await PostMessage<BranchesResponse, BranchesRequest>(request, "enquiry/get-branches");
