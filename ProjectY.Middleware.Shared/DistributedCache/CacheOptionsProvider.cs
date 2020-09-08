@@ -13,7 +13,8 @@ namespace ProjectY.Middleware.Shared.DistributedCache
         BillerProducts,
         Billers,
         AirtimeBillers,
-        Categories
+        Categories,
+        BankBranches
     }
 
 
@@ -72,9 +73,13 @@ namespace ProjectY.Middleware.Shared.DistributedCache
                 AbsoluteExpirySeconds = 86400 * 10,
                 SlidingExpirySeconds = 864000 * 3 //30 days
             });
-
-
-
+            
+            _cacheOptions.Add(CacheEnum.BankBranches, new CacheOptions()
+            {
+                Identifier = "bank-branches",
+                AbsoluteExpirySeconds = 864000 * 3,
+                SlidingExpirySeconds = 864000 * 3 //30 days
+            });
 
         }
         public CacheOptions GetOptions(CacheEnum key)

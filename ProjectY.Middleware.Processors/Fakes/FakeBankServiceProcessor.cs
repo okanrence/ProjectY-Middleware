@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using ProjectY.Middleware.Processors;
+using ProjectY.Middleware.Processors.BankingService;
 
 namespace ProjectY.Middleware.Processors.Fakes
 {
@@ -214,6 +215,24 @@ namespace ProjectY.Middleware.Processors.Fakes
             var response = new PayloadResponse<string>(true);
             response.SetPayload("22141234567");
 
+            return Task.FromResult(response);
+        }
+
+        public Task<PayloadResponse<IEnumerable<BranchDetailsResponse>>> GetBranches()
+        {
+            var response = new PayloadResponse<IEnumerable<BranchDetailsResponse>>(true);
+
+            var branches = new List<BranchDetailsResponse>()
+            {
+                new BranchDetailsResponse{BranchCode = "459", BranchName = "IBADAN APATA BRANCH", StateCode ="19", StateName ="OYO"},
+                new BranchDetailsResponse{BranchCode = "241", BranchName = "LAGOS (FED. SECRETRIAT) BRANCH", StateCode ="15", StateName ="LAGOS"},
+                new BranchDetailsResponse{BranchCode = "230", BranchName = "Marina", StateCode ="15", StateName ="LAGOS"},
+                new BranchDetailsResponse{BranchCode = "191", BranchName = "Iganmu", StateCode ="15", StateName ="LAGOS"},
+                new BranchDetailsResponse{BranchCode = "258", BranchName = "DUTSE BRANCH", StateCode ="26", StateName ="JIGAWA"},
+                new BranchDetailsResponse{BranchCode = "364", BranchName = "YOLA MARKET BRANCH", StateCode ="04", StateName ="ADAMAWA"}
+            };
+
+            response.SetPayload(branches);
             return Task.FromResult(response);
         }
     }

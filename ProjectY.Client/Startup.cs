@@ -138,7 +138,7 @@ namespace ProjectY.Client
             //// services.AddScoped<IMessagePackProvider, MessagePackProvider>();
             // services.AddScoped<IPostBridgeProcessor, PostBridgeProcessor>();
             // services.AddScoped<IBvnProcessor, BvnProcessor>();
-            //// services.AddScoped<IBankingServicesProcessor, BankingServicesProcessor>();
+            //services.AddScoped<IBankingServicesProcessor, BankingServicesProcessor>();
             // // services.AddScoped<ICodeGenerator, CodeGenerator>();
             // services.AddScoped<IAccountOpeningProcessor, AccountOpeningProvider>();
             // services.AddScoped<IFipProcessor, FipServiceProvider>();

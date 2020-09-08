@@ -12,6 +12,8 @@ using ProjectY.Middleware.Shared;
 using System.Linq;
 using ProjectY.Middleware.Processors;
 using ProjectY.Middleware.Processors.BankBranchServices;
+using ProjectY.Middleware.Shared.DistributedCache;
+using ProjectY.Middleware.Processors.BankingService;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -25,10 +27,15 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ICryptoProvider _cryptoProvider;
         private readonly IPostBridgeProcessor _postBridgeProvider;
         private readonly IBankBranchProcessor _bankBranchProcessor;
+        private readonly IBankingServicesProcessor _bankingServicesProcessor;
+        private readonly ICacheProvider _cacheProvider;
+        private readonly ICacheOptionsProvider _cacheOptionsProvider;
 
         public CardsService(ICardRequestProcessor cmProvider, IMessageProvider messageProvider, ILogger<CardsService> logger,
                                           ICardRequestDAO cardRequestDAO, IUserDAO userDAO, ICryptoProvider cryptoProvider,
-                                          IPostBridgeProcessor postBridgeProvider, IBankBranchProcessor bankBranchProcessor)
+                                          IPostBridgeProcessor postBridgeProvider, IBankBranchProcessor bankBranchProcessor,
+                                          IBankingServicesProcessor bankingServicesProcessor, ICacheProvider cacheProvider,
+                                          ICacheOptionsProvider cacheOptionsProvider)
         {
             _processor = cmProvider;
             _messageProvider = messageProvider;
@@ -37,7 +44,10 @@ namespace ProjectY.Middleware.Core.Implementations
             _userDAO = userDAO;
             _cryptoProvider = cryptoProvider;
             _postBridgeProvider = postBridgeProvider;
+            _bankingServicesProcessor = bankingServicesProcessor;
             _bankBranchProcessor = bankBranchProcessor;
+            _cacheProvider = cacheProvider;
+            _cacheOptionsProvider = cacheOptionsProvider;
         }
 
         public async Task<PayloadResponse<CardResponseDTO>> RequestCard(Shared.DTOs.CardRequest request, long userId)
@@ -174,15 +184,32 @@ namespace ProjectY.Middleware.Core.Implementations
         {
             var response = new PayloadResponse<IEnumerable<StateDTO>>(false);
 
-            var serviceResponse = await _bankBranchProcessor.GetStates();
-            if (!serviceResponse.IsSuccessful)
-            {
-                return ErrorResponse.Create<PayloadResponse<IEnumerable<StateDTO>>>(
-                        FaultMode.SERVER, serviceResponse.Error.ErrorCode,
-                        serviceResponse.Error.Description);
-            }
+            IEnumerable<StateDTO> payload = null;
 
-            var payload = serviceResponse.GetPayload().Select(e => new StateDTO { Code = e.Code, Name = e.Name }).OrderBy(x => x.Name);
+            var cacheOptions = _cacheOptionsProvider.GetOptions(CacheEnum.BankBranches);
+            var cachedBranches = await _cacheProvider.Get<IEnumerable<BranchDetailsResponse>>(cacheOptions.Identifier);
+
+            if (cachedBranches != null)
+            {
+                var states = cachedBranches.Distinct(new ItemEqualityComparer()).ToList();
+                payload = states.Select(x => new StateDTO { Name = x.StateName, Code = x.StateCode }).ToList();
+            }
+            else
+            {
+                var serviceResponse = await _bankingServicesProcessor.GetBranches();
+                if (!serviceResponse.IsSuccessful)
+                {
+                    return ErrorResponse.Create<PayloadResponse<IEnumerable<StateDTO>>>(
+                            FaultMode.SERVER, serviceResponse.Error.ErrorCode,
+                            serviceResponse.Error.Description);
+                }
+
+                var newCacheBranches = serviceResponse.GetPayload();
+                await _cacheProvider.Set(cacheOptions.Identifier, newCacheBranches.ToList(), cacheOptions);
+
+                var states = newCacheBranches.Distinct(new ItemEqualityComparer()).ToList();
+                payload = states.Select(x => new StateDTO { Code = x.StateCode, Name = x.StateName }).ToList();                
+            }
 
             response.IsSuccessful = true;
             response.SetPayload(payload);
@@ -191,7 +218,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<IEnumerable<BranchDTO>>> GetBranchesAsync(string stateCode)
         {
-            var response = new PayloadResponse<IEnumerable<BranchDTO>>(false);
+            var response = new PayloadResponse<IEnumerable<BranchDTO>>(false);            
 
             if (!int.TryParse(stateCode, out int num))
             {
@@ -201,19 +228,51 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - stateCode");
             }
 
-            var serviceResponse = await _bankBranchProcessor.GetBranchesByState(stateCode);
-            if (!serviceResponse.IsSuccessful)
+            IEnumerable<BranchDTO> payload = null;
+
+            var cacheOptions = _cacheOptionsProvider.GetOptions(CacheEnum.BankBranches);
+            var cachedBranches = await _cacheProvider.Get<IEnumerable<BranchDetailsResponse>>(cacheOptions.Identifier);
+
+            if (cachedBranches != null)
             {
-                return ErrorResponse.Create<PayloadResponse<IEnumerable<BranchDTO>>>(
-                        FaultMode.SERVER, serviceResponse.Error.ErrorCode,
-                        serviceResponse.Error.Description);
+                var branches = cachedBranches.Where(x => x.StateCode == stateCode);
+                payload = branches.Select(x => new BranchDTO { Code = x.BranchCode, Name = x.BranchName }).ToList();
+            }
+            else
+            {
+                var serviceResponse = await _bankingServicesProcessor.GetBranches();
+                if (!serviceResponse.IsSuccessful)
+                {
+                    return ErrorResponse.Create<PayloadResponse<IEnumerable<BranchDTO>>>(
+                            FaultMode.SERVER, serviceResponse.Error.ErrorCode,
+                            serviceResponse.Error.Description);
+                }
+
+                var newCacheBranches = serviceResponse.GetPayload();
+                await _cacheProvider.Set(cacheOptions.Identifier, newCacheBranches.ToList(), cacheOptions);
+
+                payload = newCacheBranches.Where(x => x.StateCode == stateCode)
+                                          .Select(x => new BranchDTO { Code = x.BranchCode, Name = x.BranchName })
+                                          .OrderBy(x => x.Name).ToList();
             }
 
-            var payload = serviceResponse.GetPayload().Select(e => new BranchDTO { Code = e.Code, Name = e.Name }).OrderBy(x => x.Name);
 
             response.IsSuccessful = true;
             response.SetPayload(payload);
             return response;
+        }
+    }
+
+    public class ItemEqualityComparer : IEqualityComparer<BranchDetailsResponse>
+    {
+        public bool Equals(BranchDetailsResponse x, BranchDetailsResponse y)
+        {
+            return x.StateName == y.StateName; ;
+        }
+
+        public int GetHashCode(BranchDetailsResponse obj)
+        {
+            return obj.StateName.GetHashCode();
         }
     }
 }

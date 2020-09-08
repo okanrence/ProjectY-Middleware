@@ -99,6 +99,7 @@ namespace ProjectY.Middleware.Processors.BankingService
         {
             return Guid.NewGuid().ToString();
         }
+
         public async Task<PayloadResponse<NameEnquiryResponseDTO>> AccountEnquiryAsync(string accountNumber)
         {
             var response = new PayloadResponse<NameEnquiryResponseDTO>(false);
@@ -297,6 +298,37 @@ namespace ProjectY.Middleware.Processors.BankingService
             }
             response.IsSuccessful = true;
             response.SetPayload(serviceResponse.Bvn);
+            return response;
+        }
+
+        public async Task<PayloadResponse<IEnumerable<BranchDetailsResponse>>> GetBranches()
+        {
+            var response = new PayloadResponse<IEnumerable<BranchDetailsResponse>>(false);
+            var request = new BranchesRequest(_settings.CountryId)
+            {
+                RequestId = _fiSettings.RequestId
+            };
+
+            var serviceResponse = await PostMessage<BranchesResponse, BranchesRequest>(request, "enquiry/get-branches");
+            if (!serviceResponse.IsSuccessful())
+            {
+                response.Error = new ErrorResponse
+                {
+                    ErrorCode = $"{_prefix}{serviceResponse.ResponseCode}"
+                };
+                return response;
+            }
+
+            var branches = serviceResponse.Branches.Select(x => new BranchDetailsResponse
+            {
+                BranchCode = x.BranchCode,
+                BranchName = x.BranchName,
+                StateCode = x.StateCode,
+                StateName = x.StateName
+            });
+
+            response.IsSuccessful = true;
+            response.SetPayload(branches);
             return response;
         }
     }

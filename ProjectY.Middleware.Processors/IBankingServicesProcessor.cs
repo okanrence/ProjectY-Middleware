@@ -1,4 +1,5 @@
-﻿using ProjectY.Middleware.Shared.DTOs;
+﻿using ProjectY.Middleware.Processors.BankingService;
+using ProjectY.Middleware.Shared.DTOs;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -16,6 +17,7 @@ namespace ProjectY.Middleware.Processors
         Task<PayloadResponse<CustomerDetailsDTO>> GetCustomerAsync(string accountNumber);
         Task<BasicResponse> AccountsBelongsToCustomer(string customerID, string sourceAccountNumber);
         Task<BasicResponse> AccountsBelongsToCustomer(string customerID, string sourceAccount, string destinationAccount);
+        Task<PayloadResponse<IEnumerable<BranchDetailsResponse>>> GetBranches();
 
     }
 }
