@@ -40,6 +40,7 @@ using ProjectY.Middleware.Processors.CardServices;
 using ProjectY.Middleware.Core.StatementProcessor;
 using ProjectY.Middleware.Shared.DistributedCache;
 using ProjectY.Middleware.Processors.StatementProcessor;
+using ProjectY.Middleware.Shared.Fakes;
 
 namespace ProjectY.Client
 {
@@ -107,7 +108,7 @@ namespace ProjectY.Client
             services.AddScoped<IOtpService, OtpService>();
             services.AddScoped<IDocumentManager, DocumentManager>();
             //services.AddScoped(typeof(ICacheProvider<>), typeof(DistibutedCacheProvider<>));
-            services.AddScoped<ICacheProvider, DistributedCacheProvider>();
+            //services.AddScoped<ICacheProvider, DistributedCacheProvider>();
             services.AddSingleton<ICacheOptionsProvider, CacheOptionsProvider>();
 
             services.AddScoped<INotificationService, NotificationService>();
@@ -130,6 +131,7 @@ namespace ProjectY.Client
             //services.AddSingleton<IBillPaymentsProcessor, FakeBillsPaymentProcessor>();
             //services.AddSingleton<IAdService, FakeAdProcessor>();
             //services.AddSingleton<ICardRequestProcessor, FakeCardRequestProcessor>();
+            services.AddScoped<ICacheProvider, FakeDistributedCacheProvider>();
 
 
             //Concretes
