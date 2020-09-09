@@ -114,12 +114,13 @@ namespace ProjectY.Client
 
             //Filters
             services.AddScoped<AuthFilter>();
+            services.AddScoped<UserActivityFilter>();
 
             //Fakes
             services.AddSingleton<IMessagePackProvider, FakeMessagePackProvider>();
             //services.AddSingleton<IPostBridgeProcessor, FakePostBridgeProcessor>();
             //services.AddSingleton<IBvnProcessor, FakeBVNServiceProcessor>();
-            services.AddSingleton<IBankingServicesProcessor, FakeBankingServicesProcessor>();
+            //services.AddSingleton<IBankingServicesProcessor, FakeBankingServicesProcessor>();
             services.AddSingleton<ICodeGenerator, FakeCodeGenerator>();
             //services.AddSingleton<IAccountOpeningProcessor, FakeAccountOpeningProcessor>();
             //services.AddSingleton<IFipProcessor, FakeFipProcessor>();
@@ -136,7 +137,7 @@ namespace ProjectY.Client
             // services.AddScoped<IMessagePackProvider, MessagePackProvider>();
             services.AddScoped<IPostBridgeProcessor, PostBridgeProcessor>();
             services.AddScoped<IBvnProcessor, BvnProcessor>();
-            //services.AddScoped<IBankingServicesProcessor, BankingServicesProcessor>();
+            services.AddScoped<IBankingServicesProcessor, BankingServicesProcessor>();
             // services.AddScoped<ICodeGenerator, CodeGenerator>();
             services.AddScoped<IAccountOpeningProcessor, AccountOpeningProvider>();
             services.AddScoped<IFipProcessor, FipServiceProvider>();
