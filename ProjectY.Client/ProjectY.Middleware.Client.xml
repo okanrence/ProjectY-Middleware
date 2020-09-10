@@ -249,6 +249,13 @@
             <param name="request"></param>
             <returns></returns>
         </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.AddPhoto(ProjectY.Middleware.Shared.DTOs.PhotoDTO)">
+            <summary>
+            Add Photo
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.ValidateBvn(ProjectY.Middleware.Shared.DTOs.ValidateBvnDTO)">
             <summary>
             Validate BVN

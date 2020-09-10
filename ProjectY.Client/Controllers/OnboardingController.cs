@@ -71,6 +71,30 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         /// <summary>
+        /// Add Photo
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPut("photo")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public async Task<IActionResult> AddPhoto([FromBody] PhotoDTO request)
+        {
+            var result = await _service.AddPhoto(request);
+
+            _ = _userActivityService.AddByUsername(
+                   request.Username, "Added Photo",
+                   result.IsSuccessful ? UserActivityResult.Successful.ToString() : UserActivityResult.Failed.ToString(),
+                   result.Error?.Description);
+
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok();
+        }
+
+
+        /// <summary>
         /// Validate BVN
         /// </summary>
         /// <param name="request"></param>

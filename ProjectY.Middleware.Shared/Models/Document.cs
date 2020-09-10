@@ -18,7 +18,7 @@ namespace ProjectY.Middleware.Shared.Models
 
     public enum DocumentType
     {
-        PICTURE,
+        PICTURE = 1,
         IDENTIFICATION,
         SIGNATURE
     }

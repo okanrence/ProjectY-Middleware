@@ -37,6 +37,7 @@ namespace ProjectY.Middleware.Shared.Models
     {
         Started = 1,
         AccountCreated,
+        PhotoAdded,
         Completed
     }
 

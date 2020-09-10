@@ -11,6 +11,7 @@ namespace ProjectY.Middleware.Core
     {
         Task<BasicResponse> InitiateOnboardingAsync(InitiateOnboardingRequestDTO request);
         Task<PayloadResponse<BvnDetailsDTO>> ValidateBvnAsync(string bvn, string dateOfBirth);
+        Task<BasicResponse> AddPhoto(PhotoDTO request);
         Task<BasicResponse> CompleteOnboardingAsync(CompleteOnboardingDTO request);
         Task<PayloadResponse<ValidateAccountResponseDTO>> ValidateAccountAsync(ValidateAccountRequestDTO request);
         Task<BasicResponse> UsernameIsAvailableAsync(string username);

@@ -97,7 +97,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             try
             {
-                var bankDetails = await GetCustomer(user.AccountNumber);
+                var bankDetails = await GetCustomerAsync(user.AccountNumber);
 
                 if (!bankDetails.IsSuccessful)
                 {
@@ -205,11 +205,11 @@ namespace ProjectY.Middleware.Core.Implementations
                 if (!accountOpeningResponse.IsSuccessful) return accountOpeningResponse;
 
                 string accountNumber = accountOpeningResponse.GetPayload().AccountNumber;
-                await CreateUser(request, accountNumber);
+                await CreateUserAsync(request, accountNumber);
             }
             else
             {
-                await CreateUser(request);
+                await CreateUserAsync(request);
             }
 
             response.IsSuccessful = true;
@@ -236,7 +236,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 return ErrorResponse.Create<PayloadResponse<BvnDetailsDTO>>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.BVN_ALREADY_REGISTERED, _messageProvider.GetMessage(ResponseCodes.BVN_ALREADY_REGISTERED));
             }
 
-            var result = await GetBvn(bvn);
+            var result = await GetBvnAsync(bvn);
 
             if (!result.IsSuccessful)
             {
@@ -281,7 +281,7 @@ namespace ProjectY.Middleware.Core.Implementations
                                        request.CardPanSurfix, request.CardPin
                                        );
 
-            var customerDetailsResponseTask = GetCustomer(request.AccountNumber);
+            var customerDetailsResponseTask = GetCustomerAsync(request.AccountNumber);
             await Task.WhenAll(validateCardResultTask, customerDetailsResponseTask);
 
             var validateCardResult = await validateCardResultTask;
@@ -331,7 +331,7 @@ namespace ProjectY.Middleware.Core.Implementations
         }
 
 
-        private async Task<PayloadResponse<CustomerDetailsDTO>> GetCustomer(string accountNumber)
+        private async Task<PayloadResponse<CustomerDetailsDTO>> GetCustomerAsync(string accountNumber)
         {
             var response = new PayloadResponse<CustomerDetailsDTO>(false);
 
@@ -355,7 +355,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return serviceResponse;
         }
 
-        private async Task<PayloadResponse<BvnDetailsDTO>> GetBvn(string bvn)
+        private async Task<PayloadResponse<BvnDetailsDTO>> GetBvnAsync(string bvn)
         {
             var result = new PayloadResponse<BvnDetailsDTO>();
             var cacheOptions = _cacheOptionsProvider.GetOptions(Shared.DistributedCache.CacheEnum.Bvn);
@@ -379,7 +379,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
 
         }
-        private async Task<PayloadResponse<User>> CreateUser(InitiateOnboardingRequestDTO request, string accountNumber = null)
+        private async Task<PayloadResponse<User>> CreateUserAsync(InitiateOnboardingRequestDTO request, string accountNumber = null)
         {
             var response = new PayloadResponse<User>(true);
             var passwordSalt = await _cryptoProvider.GenerateSaltAsync();
@@ -441,6 +441,82 @@ namespace ProjectY.Middleware.Core.Implementations
                 throw;
             }
 
+        }
+
+        public async Task<BasicResponse> AddPhoto(PhotoDTO request)
+        {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
+            var response = new BasicResponse();
+
+            if (request.IsValid(out var sourceModel) == false)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+            };
+
+            var user = await _userDAO.FindByUsername(request.Username);
+            if (user == null)
+            {
+                return ErrorResponse.Create<BasicResponse>(FaultMode.REQUESTED_ENTITY_NOT_FOUND, ResponseCodes.USER_NOT_FOUND,
+                        $"{_messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND)}");
+            };
+
+         
+            var docType = DocumentType.PICTURE;
+
+           
+
+            var photo = await _documentDAO.Find(user.Id, docType);
+
+            var ticket = _userDAO.Begin();
+          
+            if (photo != null)
+            {
+               await _documentManager.UpdateDocumentAsync(photo.Path, request.Photo.RawData);
+                user.OnboardingStatus = OnboardingStatus.PhotoAdded;
+                await _userDAO.Update(user);
+                ticket.Commit();
+            }
+            else
+            {
+                var reference = Guid.NewGuid().ToString();
+                var fileName = $"{reference}.{request.Photo.Extension}";
+                var filePath = $"{_settings.SelfieDirectory}{Path.DirectorySeparatorChar}{user.Id}";
+                var file = await _documentManager.SaveDocumentAsync(filePath, fileName, request.Photo.RawData);
+
+                try
+                {
+                    _documentDAO.Join(ticket);
+                    await _documentDAO.Add(new Document
+                    {
+                        Path = file,
+                        Reference = reference,
+                        UserId = user.Id,
+                        Type = docType,
+                    });
+
+                    user.OnboardingStatus = OnboardingStatus.PhotoAdded;
+                    await _userDAO.Update(user);
+                    ticket.Commit();
+
+                }
+                catch (Exception e)
+                {
+                    _logger.LogError(e, "Error adding photo for {0}", new[] { request.Username });
+                    _ = _documentManager.RemoveDocumentAsync($"{filePath}{Path.DirectorySeparatorChar}{fileName}");
+                    ticket.Rollback();
+                    return ErrorResponse.Create<BasicResponse>(FaultMode.SERVER,
+                            ResponseCodes.GENERAL_ERROR, _messageProvider.GetMessage(ResponseCodes.GENERAL_ERROR));
+                }
+            }
+
+           
+
+            response.IsSuccessful = true;
+            return response;
         }
     }
 }
