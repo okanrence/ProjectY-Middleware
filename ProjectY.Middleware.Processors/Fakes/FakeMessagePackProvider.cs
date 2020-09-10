@@ -53,7 +53,7 @@ namespace ProjectY.Middleware.Processors.Fakes
                     ["E021"] = "This device is has been disabled",
                     ["E022"] = "This device is already registered to another user",
                     ["E023"] = "Answer is incorrect",
-                    ["E024"] = "We could not retrieve your cards",
+                    ["E024"] = "We encountered an error while trying to retrieve your cards. Please retry",
                     ["E025"] = "Card service error",
                     ["E026"] = "No matching cards.",
                     ["E027"] = "Seems this account is invalid. Please check and try again.",
@@ -76,7 +76,8 @@ namespace ProjectY.Middleware.Processors.Fakes
                     ["E044"] = "This device already belongs to this user.",
                     ["E045"] = "Sorry you can not release the device you are currently logged in with.",
                     ["E046"] = "Device was not found",
-                    ["E047"] = "The process to release a device have not been initiated for this device",
+                    ["E047"] = "Opps, one of our systems seem to have suffered a glitch. Please retry",
+                   
 
 
 
@@ -86,6 +87,10 @@ namespace ProjectY.Middleware.Processors.Fakes
 
                     ["AC05"] = "From our checks, you already have an account with us, Kindly onboard with your first bank card and account details",
 
+                    ["PVC55"] = "Naaa..that pin is not quite right, try to remember the correct one",
+
+
+                    ["PT1002"] = "We didn't find any cards for your account, we really tried",
 
                     
                 },

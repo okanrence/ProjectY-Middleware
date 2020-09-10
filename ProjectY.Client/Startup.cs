@@ -108,7 +108,6 @@ namespace ProjectY.Client
             services.AddScoped<IOtpService, OtpService>();
             services.AddScoped<IDocumentManager, DocumentManager>();
             //services.AddScoped(typeof(ICacheProvider<>), typeof(DistibutedCacheProvider<>));
-            //services.AddScoped<ICacheProvider, DistributedCacheProvider>();
             services.AddSingleton<ICacheOptionsProvider, CacheOptionsProvider>();
 
             services.AddScoped<INotificationService, NotificationService>();
@@ -132,7 +131,7 @@ namespace ProjectY.Client
             //services.AddSingleton<IBillPaymentsProcessor, FakeBillsPaymentProcessor>();
             //services.AddSingleton<IAdService, FakeAdProcessor>();
             //services.AddSingleton<ICardRequestProcessor, FakeCardRequestProcessor>();
-            services.AddScoped<ICacheProvider, FakeDistributedCacheProvider>();
+            //services.AddScoped<ICacheProvider, FakeDistributedCacheProvider>();
 
 
             //Concretes
@@ -150,6 +149,7 @@ namespace ProjectY.Client
             services.AddScoped<IBillPaymentsProcessor, BillPaymentsProcessor>();
             services.AddScoped<IAdService, AdServiceClient>();
             services.AddScoped<ICardRequestProcessor, CardServiceProcessor>();
+            services.AddScoped<ICacheProvider, DistributedCacheProvider>();
 
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");

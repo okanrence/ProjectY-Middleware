@@ -747,8 +747,8 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 return ErrorResponse.Create<PayloadResponse<InitiateDeviceReleaseResponseDTO>>(
                         FaultMode.REQUESTED_ENTITY_NOT_FOUND,
-                        ResponseCodes.RELEASE_DEVICE_NOT_STARTED,
-                        _messageProvider.GetMessage(ResponseCodes.RELEASE_DEVICE_NOT_STARTED));
+                        ResponseCodes.REQUEST_NOT_FOUND,
+                        _messageProvider.GetMessage(ResponseCodes.REQUEST_NOT_FOUND));
             }
 
             var validateAnswerResponse = await ValidateAnswer(request.Answer);

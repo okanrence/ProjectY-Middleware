@@ -199,7 +199,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (!request.IsExistingCustomer)
             {
-                var accountOpeningResponse = await _accountOpeningProvider.CreateAccountAsync(request.Bvn, request.PhoneNumber, request.DateOfBirth);
+                var accountOpeningResponse = await _accountOpeningProvider.CreateAccountAsync(request.Bvn, request.PhoneNumber,
+                    DateTime.Parse(request.DateOfBirth).ToString("MM/dd/yyyy"));
 
                 if (!accountOpeningResponse.IsSuccessful) return accountOpeningResponse;
 
