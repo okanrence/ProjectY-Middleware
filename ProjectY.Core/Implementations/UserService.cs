@@ -330,6 +330,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             user.Password = newPasswordHash;
             user.PasswordSalt = newPasswordSalt;
+            user.ResetFailedLoginCount();
 
             await _userDAO.Update(user);
 

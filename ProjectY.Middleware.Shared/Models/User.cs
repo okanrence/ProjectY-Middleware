@@ -31,7 +31,11 @@ namespace ProjectY.Middleware.Shared.Models
 
         public ProfileStatus ProfileStatus { get; set; }
         public OnboardingStatus OnboardingStatus { get; set; }
+
+        public void ResetFailedLoginCount() => FailedLoginCount = 0;
     }
+
+
 
     public enum OnboardingStatus
     {
@@ -45,8 +49,8 @@ namespace ProjectY.Middleware.Shared.Models
     {
         Inactive,
         Active,
-      //  Locked,
+        //  Locked,
         Disabled
-    }  
+    }
 }
 
