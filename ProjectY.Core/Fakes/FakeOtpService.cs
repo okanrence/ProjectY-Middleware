@@ -21,6 +21,7 @@ namespace ProjectY.Middleware.Core.Fakes
 
         public Task<BasicResponse> SendOtpAsync(string phoneNumber, OtpPurpose otpPurpose)
         {
+           
             return Task.FromResult(new BasicResponse(true));
         }
 
@@ -36,6 +37,7 @@ namespace ProjectY.Middleware.Core.Fakes
             }
 
             result.IsSuccessful = true;
+           
             return Task.FromResult(result);
 
         }

@@ -121,6 +121,19 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var user = await _userDAO.Find(userId);
 
+            var cacheOptions = _cacheOptionsProvider.GetOptions(CacheEnum.PrefetchedAccounts);
+            var cacheKey = $"{cacheOptions.Identifier}-{userId}";
+            var cachedAccounts = await _cacheProvider.Get<IEnumerable<BankAccountDTO>>(cacheKey);
+
+            if (cachedAccounts != null)
+            {
+                response.SetPayload(cachedAccounts);
+                response.IsSuccessful = true;
+                return response;
+            }
+
+
+
             var accountsResponse = await _bankServiceProvider.GetAccountsAsync(user.Cif);
             if (!accountsResponse.IsSuccessful)
             {
@@ -134,6 +147,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             foreach (var item in result)
             {
+                if (string.IsNullOrEmpty(item.RelationshipManagerId)) continue;
                 item.RmDetails = new RmDetails
                 {
                     Email = _settings.FirstContactEmail

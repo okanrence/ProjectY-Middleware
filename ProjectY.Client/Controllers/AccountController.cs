@@ -156,7 +156,7 @@ namespace ProjectY.Middleware.Client.Controllers
             {
                 return CreateResponse(result.Error, result.FaultType);
             }
-            return Ok();
+            return Ok(result.GetPayload());
         }
 
 

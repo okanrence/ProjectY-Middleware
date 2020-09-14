@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Hangfire;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProjectY.Middleware.Shared;
@@ -17,27 +19,34 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IUserDAO _userDAO;
         private readonly IMessageProvider _messageProvider;
         private readonly IDeviceDAO _deviceDAO;
+        private readonly IAccountService _accountService;
         private readonly ICryptoProvider _cryptoProvider;
         private readonly ISessionDAO _sessionDAO;
         private readonly SystemSettings _settings;
         private readonly ILogger<AuthenticationService> _logger;
+        private readonly ICacheOptionsProvider _cacheOptionsProvider;
+        private readonly ICacheProvider _cacheProvider;
 
         public AuthenticationService(IUserDAO userDAO,
-                                      ICryptoProvider cryptoProvider, ILogger<AuthenticationService> logger,
-                                      IMessageProvider messageProvider, IDeviceDAO deviceDAO,
+                                      ICryptoProvider cryptoProvider, ILogger<AuthenticationService> logger, ICacheOptionsProvider cacheOptionsProvider, ICacheProvider cacheProvider,
+                                      IMessageProvider messageProvider, IDeviceDAO deviceDAO, IAccountService accountService,
                                       ISessionDAO sessionDAO, IOptions<SystemSettings> settingsProvider)
         {
             _userDAO = userDAO;
             _cryptoProvider = cryptoProvider;
             _messageProvider = messageProvider;
             _deviceDAO = deviceDAO;
+            _accountService = accountService;
             _sessionDAO = sessionDAO;
             _settings = settingsProvider.Value;
             _logger = logger;
+            _cacheOptionsProvider = cacheOptionsProvider;
+            _cacheProvider = cacheProvider;
         }
         public async Task<PayloadResponse<LoginResponseDTO>> LoginAsync(LoginRequestDTO request)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var response = new PayloadResponse<LoginResponseDTO>();
 
             if (request.IsValid(out var sourceModel) == false)
@@ -65,7 +74,8 @@ namespace ProjectY.Middleware.Core.Implementations
                         _messageProvider.GetMessage(ResponseCodes.ACCOUNT_LOCKED));
             }
 
-           
+            GetUserAccountsAsync(user.Id);
+
 
             var verifyPassword = await _cryptoProvider.AreEqualAsync(request.Password, user.Password, user.PasswordSalt);
             if (!verifyPassword)
@@ -152,6 +162,20 @@ namespace ProjectY.Middleware.Core.Implementations
             response.SetPayload(loginResponseDTO);
 
             return response;
+        }
+
+        public async void GetUserAccountsAsync(long userId)
+        {
+            var cacheOptions = _cacheOptionsProvider.GetOptions(Shared.DistributedCache.CacheEnum.PrefetchedAccounts);
+            var cacheKey = $"{cacheOptions.Identifier}-{userId}";
+            var cachedAccounts = await _cacheProvider.Get<IEnumerable<BankAccountDTO>>(cacheKey);
+
+            if (cachedAccounts != null)
+            {
+                var accounts = await _accountService.GetUserAccountsAsync(userId);
+                if (accounts.IsSuccessful) await _cacheProvider.Set(cacheKey, accounts.GetPayload().ToList(), cacheOptions);
+            }
+
         }
 
         private async Task<PayloadResponse<LoginResponseDTO>> AddDeviceIfAllowed(long userId)
