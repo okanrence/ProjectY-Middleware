@@ -108,19 +108,20 @@ namespace ProjectY.Client
             services.AddScoped<IOtpService, OtpService>();
             services.AddScoped<IDocumentManager, DocumentManager>();
             //services.AddScoped(typeof(ICacheProvider<>), typeof(DistibutedCacheProvider<>));
-            //services.AddScoped<ICacheProvider, DistributedCacheProvider>();
+            services.AddScoped<ICacheProvider, DistributedCacheProvider>();
             services.AddSingleton<ICacheOptionsProvider, CacheOptionsProvider>();
 
             services.AddScoped<INotificationService, NotificationService>();
 
             //Filters
             services.AddScoped<AuthFilter>();
+            services.AddScoped<UserActivityFilter>();
 
             //Fakes
             services.AddSingleton<IMessagePackProvider, FakeMessagePackProvider>();
             //services.AddSingleton<IPostBridgeProcessor, FakePostBridgeProcessor>();
             //services.AddSingleton<IBvnProcessor, FakeBVNServiceProcessor>();
-            services.AddSingleton<IBankingServicesProcessor, FakeBankingServicesProcessor>();
+            //services.AddSingleton<IBankingServicesProcessor, FakeBankingServicesProcessor>();
             services.AddSingleton<ICodeGenerator, FakeCodeGenerator>();
             //services.AddSingleton<IAccountOpeningProcessor, FakeAccountOpeningProcessor>();
             //services.AddSingleton<IFipProcessor, FakeFipProcessor>();
@@ -131,14 +132,14 @@ namespace ProjectY.Client
             //services.AddSingleton<IBillPaymentsProcessor, FakeBillsPaymentProcessor>();
             //services.AddSingleton<IAdService, FakeAdProcessor>();
             //services.AddSingleton<ICardRequestProcessor, FakeCardRequestProcessor>();
-            services.AddScoped<ICacheProvider, FakeDistributedCacheProvider>();
+            //services.AddScoped<ICacheProvider, FakeDistributedCacheProvider>();
 
 
             //Concretes
             // services.AddScoped<IMessagePackProvider, MessagePackProvider>();
             services.AddScoped<IPostBridgeProcessor, PostBridgeProcessor>();
             services.AddScoped<IBvnProcessor, BvnProcessor>();
-            //services.AddScoped<IBankingServicesProcessor, BankingServicesProcessor>();
+            services.AddScoped<IBankingServicesProcessor, BankingServicesProcessor>();
             // services.AddScoped<ICodeGenerator, CodeGenerator>();
             services.AddScoped<IAccountOpeningProcessor, AccountOpeningProvider>();
             services.AddScoped<IFipProcessor, FipServiceProvider>();
@@ -149,6 +150,7 @@ namespace ProjectY.Client
             services.AddScoped<IBillPaymentsProcessor, BillPaymentsProcessor>();
             services.AddScoped<IAdService, AdServiceClient>();
             services.AddScoped<ICardRequestProcessor, CardServiceProcessor>();
+            services.AddScoped<ICacheProvider, DistributedCacheProvider>();
 
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");

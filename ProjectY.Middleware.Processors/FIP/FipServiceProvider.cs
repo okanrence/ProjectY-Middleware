@@ -122,10 +122,13 @@ namespace ProjectY.Middleware.Processors.FIP
         public async Task<IEnumerable<OtherBankDTO>> GetBanksAsync()
         {
             var response = new PayloadResponse<IEnumerable<OtherBankDTO>>(false);
-            var header = new HeaderRequest();
-            header.AliasID = new Random().Next(0, 100000000).ToString();
-            header.RelationshipName = header.AliasID;
-            header.TraceID = _fipSettings.TraceID + new Random().Next(0, 100000000);
+            var random = new Random().Next(0, 100000000).ToString();
+            var header = new HeaderRequest
+            {
+                AliasID = random,
+                RelationshipName = random,
+                TraceID = _fipSettings.TraceID + new Random().Next(0, 100000000)
+            };
 
             _logger.LogInformation("Initiating FIP Get bank list");
 
@@ -139,8 +142,8 @@ namespace ProjectY.Middleware.Processors.FIP
                 };
             }
 
-           return fipResponse.Select(x => new OtherBankDTO() { BankCode = x.Code, BankName = x.Name });
-          
+            return fipResponse.Select(x => new OtherBankDTO() { BankCode = x.Code, BankName = x.Name }).ToList();
+
         }
     }
 }

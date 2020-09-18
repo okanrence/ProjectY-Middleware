@@ -41,6 +41,8 @@ namespace ProjectY.Middleware.Processors.AccountOpening
 
         public async Task<PayloadResponse<NewAccountDTO>> CreateAccountAsync(string bvn, string mobileNumber, string DateOfBirth)
         {
+            _logger.LogInformation($"BVN =>{bvn}; mobileNumber => {mobileNumber}; DateOfBirth=> {DateOfBirth}");
+
             var result = new PayloadResponse<NewAccountDTO>(false);
             var response = await _serviceProxy.CreateAccountWithBVNAsync(mobileNumber, bvn, DateOfBirth);
             _logger.LogInformation($"CreateAccountWithBVNAsync Response = {Newtonsoft.Json.JsonConvert.SerializeObject(response)}");

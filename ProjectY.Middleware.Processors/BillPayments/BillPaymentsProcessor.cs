@@ -46,6 +46,7 @@ namespace ProjectY.Middleware.Processors.BillPayments
 
 
             var body = await rawResponse.Content.ReadAsStringAsync();
+
             _logger.LogInformation($"BMS Response : {body}");
             if (!rawResponse.IsSuccessStatusCode)
             {
@@ -61,12 +62,16 @@ namespace ProjectY.Middleware.Processors.BillPayments
 
             var body = await rawResponse.Content.ReadAsStringAsync();
             _logger.LogInformation($"BMS Response : {body}");
+
+            var builder = new StringBuilder(body);
+            builder = builder.Replace("&", "and");
+
             if (!rawResponse.IsSuccessStatusCode)
             {
                 throw new Exception("Service invocation failure");
             }
 
-            return Util.DeserializeAsXml<T>(body);
+            return Util.DeserializeAsXml<T>(builder.ToString());
 
         }
 
@@ -94,7 +99,7 @@ namespace ProjectY.Middleware.Processors.BillPayments
         {
             var request = new Billers.GetBillersRequest()
             {
-               
+
                 TerminalId = _billPaymentsSettings.TerminalId
             };
 
@@ -114,7 +119,7 @@ namespace ProjectY.Middleware.Processors.BillPayments
                 return response;
             }
 
-            var payload = serviceResponse.BillerList?.Categories?.Select(x => new BillerCategoryDTO() {  Id=x.Id, Description=x.Description, Billers = x.Biller.Select(b => new BillerDTO() { CurrencyCode = b.CurrencyCode, Id = b.Id, CurrencySymbol = b.CurrencySymbol, CustomerField1 = b.CustomerField1, CustomerField2 = b.CustomerField2, CustomSectionUrl = b.CustomSectionUrl, LogoUrl = b.LogoUrl, Name = b.Name, Narration = b.Narration, QuickTellerSiteUrlName = b.QuickTellerSiteUrlName, ShortName = b.ShortName, SupportEmail = b.SupportEmail, Surcharge = b.Surcharge }).ToArray() });
+            var payload = serviceResponse.BillerList?.Categories?.Select(x => new BillerCategoryDTO() { Id = x.Id, Description = x.Description, Billers = x.Biller.Select(b => new BillerDTO() { CurrencyCode = b.CurrencyCode, Id = b.Id, CurrencySymbol = b.CurrencySymbol, CustomerField1 = b.CustomerField1, CustomerField2 = b.CustomerField2, CustomSectionUrl = b.CustomSectionUrl, LogoUrl = b.LogoUrl, Name = b.Name, Narration = b.Narration, QuickTellerSiteUrlName = b.QuickTellerSiteUrlName, ShortName = b.ShortName, SupportEmail = b.SupportEmail, Surcharge = b.Surcharge }).ToArray() });
 
             response.IsSuccessful = true;
             response.SetPayload(payload);

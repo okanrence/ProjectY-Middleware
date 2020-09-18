@@ -11,7 +11,7 @@ namespace ProjectY.Middleware.Shared.DAO
         Task Add(Document document);
         Task Update(Document document);
         Task<Document> Find(string reference);
-        Task<Document> Find(long customerId, DocumentType documentType);
-        Task<bool> HasDocument(long customer_id, DocumentType documentType);
+        Task<Document> Find(long userId, DocumentType documentType);
+        Task<bool> HasDocument(long userId, DocumentType documentType);
     }
 }

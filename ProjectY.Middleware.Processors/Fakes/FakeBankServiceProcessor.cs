@@ -169,7 +169,7 @@ namespace ProjectY.Middleware.Processors.Fakes
             {
                 DateOfBirth = Convert.ToDateTime("10-05-1933"),
                 EmailAddress = "jane@doe.com",
-                FirstName = "OLanrewaju",
+                FirstName = "Olanrewaju",
                 Gender = "Male",
                 LastName = "Okanrende",
                 MiddleName = "Opeyemi",

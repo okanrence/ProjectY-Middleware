@@ -24,7 +24,8 @@ namespace ProjectY.Middleware.Shared.Models
     public enum ScheduleType
     {
         Transfer= 1,
-        BillPayment
+        BillPayment,
+        Airtime
     }
 
     public enum ScheduleFrequency

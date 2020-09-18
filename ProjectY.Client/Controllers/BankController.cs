@@ -10,11 +10,11 @@ using ProjectY.Middleware.Shared.DTOs;
 namespace ProjectY.Middleware.Client.Controllers
 {
     [ApiController]
-    [Route("api/v1/bank-utility")]
-    public class BankUtilityController : RootController
+    [Route("api/v1/bank")]
+    public class BankController : RootController
     {
         private readonly IBankUtilityService _service;
-        public BankUtilityController(IBankUtilityService bankUtilityService)
+        public BankController(IBankUtilityService bankUtilityService)
         {
             _service = bankUtilityService;
         }
@@ -40,7 +40,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// Request to get list of branches per state
         /// </summary>
         /// <returns></returns>
-        [HttpGet("state/branches/{stateCode}")]
+        [HttpGet("branches/{stateCode}")]
         [ProducesResponseType(typeof(IEnumerable<BranchDTO>), StatusCodes.Status200OK)]
 
         public async Task<IActionResult> GetBranches([FromRoute] string stateCode)

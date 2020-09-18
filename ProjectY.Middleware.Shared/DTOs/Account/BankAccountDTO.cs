@@ -5,6 +5,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Shared.DTOs
 {
+    [Serializable]
     public class BankAccountDTO
     {
         public string Number { get; set; }

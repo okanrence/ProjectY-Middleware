@@ -638,8 +638,6 @@ namespace ProjectY.Middleware.Core.Implementations
                 scheduledPayments = await _scheduledPaymentDAO.GetUserSchedules(userId);
             }
 
-            scheduledPayments = await _scheduledPaymentDAO.GetUserSchedules(userId);
-
             if (!scheduledPayments.Any())
             {
                 return ErrorResponse.Create<PayloadResponse<IEnumerable<ScheduledPaymentsDTO>>>(

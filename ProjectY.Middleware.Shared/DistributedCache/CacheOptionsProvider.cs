@@ -15,7 +15,8 @@ namespace ProjectY.Middleware.Shared.DistributedCache
         AirtimeBillers,
         Categories,
         UserAccount,
-        BankBranches
+        BankBranches,
+        PrefetchedAccounts
     }
 
 
@@ -87,6 +88,13 @@ namespace ProjectY.Middleware.Shared.DistributedCache
                 Identifier = "branchlist",
                 AbsoluteExpirySeconds = 864000 * 30,
                 SlidingExpirySeconds = 864000
+            });
+
+            _cacheOptions.Add(CacheEnum.PrefetchedAccounts, new CacheOptions()
+            {
+                Identifier = "preAct",
+                AbsoluteExpirySeconds = 180,
+                SlidingExpirySeconds = 120
             });
 
         }

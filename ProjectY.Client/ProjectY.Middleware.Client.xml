@@ -82,13 +82,13 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.BankUtilityController.GetStates">
+        <member name="M:ProjectY.Middleware.Client.Controllers.BankController.GetStates">
             <summary>
             Request to get list of states
             </summary>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.BankUtilityController.GetBranches(System.String)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.BankController.GetBranches(System.String)">
             <summary>
             Request to get list of branches per state
             </summary>
@@ -245,6 +245,13 @@
         <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.CompleteOnboarding(ProjectY.Middleware.Shared.DTOs.CompleteOnboardingDTO)">
             <summary>
             Complete Onboarding
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.AddPhoto(ProjectY.Middleware.Shared.DTOs.PhotoDTO)">
+            <summary>
+            Add Photo
             </summary>
             <param name="request"></param>
             <returns></returns>
