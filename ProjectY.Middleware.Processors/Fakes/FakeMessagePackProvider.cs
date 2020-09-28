@@ -91,8 +91,10 @@ namespace ProjectY.Middleware.Processors.Fakes
 
 
                     ["PT1002"] = "We didn't find any cards for your account, we really tried",
+                   
+                    ["BMS900A9"] = "Invalid device number",
 
-                    
+                   
                 },
 
             };

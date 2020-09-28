@@ -39,7 +39,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _postBridgeProvider = postBridgeProvider;
         }
 
-        public async Task<PayloadResponse<CardResponseDTO>> RequestCard(Shared.DTOs.CardRequest request, long userId)
+        public async Task<BasicResponse> RequestCard(Shared.DTOs.CardRequest request, long userId)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 

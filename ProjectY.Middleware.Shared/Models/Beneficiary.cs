@@ -14,7 +14,7 @@ namespace ProjectY.Middleware.Shared.Models
         public string BillerName { get; set; }
         public string Email { get; set; }
         public string PhoneNumber { get; set; }
-        public long BillerId { get; set; }
+        public string BillerId { get; set; }
         public string ProductCode { get; set; }
         public BeneficiaryType BeneficiaryType { get; set; }
         public bool IsActive { get; set; }

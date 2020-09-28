@@ -77,25 +77,17 @@ namespace ProjectY.Middleware.Processors.FIP
         {
             var response = new BasicResponse(false);
 
-            var charges = new CustomAccountCharges();
-
             var header = new HeaderRequest();
-            var fipRequest = new SDCPARAMCUSTOMACCOUNTCHARGES();
+            var fipRequest = new SDCPARAM();
 
             header.AliasID = request.SourceAccountCif;
             header.RelationshipName = request.SourceAccountCif;
             header.TraceID = request.Reference;
 
-            charges.BANK_COMM = new KeyValuePair<string, decimal>(_fipSettings.IncomeAccountNumber, _fipSettings.NIBSSCommission);
-            charges.NIP_COMM = _fipSettings.NIBSSCommission;
-            charges.VAT = _fipSettings.NIBSSVAT;
-            charges.NIP_VAT = _fipSettings.NIBSSVAT;
-
             fipRequest.AuditId = Convert.ToInt64(request.Reference);
             fipRequest.Channel = _fipSettings.ChannelID;
             fipRequest.CreditAcctName = request.BeneficiaryName;
             fipRequest.CreditAcctNumber = request.BeneficiaryAccountNumber;
-            fipRequest.customAccountCharges = charges;
             fipRequest.DebitAcctName = request.SourceAccountName;
             fipRequest.DebitAcctNumber = request.SourceAccountNumber;
             fipRequest.DestBankCode = request.BeneficiaryBankCode;
@@ -104,7 +96,7 @@ namespace ProjectY.Middleware.Processors.FIP
             fipRequest.SolId = request.SourceAccountSolId;
             fipRequest.Value = Convert.ToDouble(request.Amount);
 
-            var nipResponse = await _serviceProxy.SingleDirectCreditCustomAccountChargesAsync(fipRequest);
+            var nipResponse = await _serviceProxy.SingleDirectCreditAsync(fipRequest);
 
             if (nipResponse.RespCode != FIP_SUCCESS_CODE)
             {
@@ -144,6 +136,16 @@ namespace ProjectY.Middleware.Processors.FIP
 
             return fipResponse.Select(x => new OtherBankDTO() { BankCode = x.Code, BankName = x.Name }).ToList();
 
+        }
+
+        public async Task<PayloadResponse<double>> GetApplicableChargesAsync(double amount)
+        {
+            var response = new PayloadResponse<double>(false);
+            _logger.LogInformation("Initiating FIP Get applicable charge");
+            var charge = await _serviceProxy.ApplicableChargeAsync(amount);
+            response.IsSuccessful = true;
+            response.SetPayload(charge);
+            return response;
         }
     }
 }

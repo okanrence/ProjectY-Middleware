@@ -237,6 +237,7 @@ namespace ProjectY.Middleware.Core.Implementations
             };
 
             var user = await _userDAO.Find(userId);
+            request.Amount /= 100;
 
             var payment = new Payment
             {
@@ -284,9 +285,9 @@ namespace ProjectY.Middleware.Core.Implementations
             var billPaymentDTO = new BillPaymentRequestDTO()
             {
                 Amount = request.Amount,
-                CustomerEmail = request.CustomerEmail,
+                CustomerEmail = user.EmailAddress, 
                 CustomerId = request.CustomerId,
-                CustomerMobile = request.CustomerMobile,
+                CustomerMobile = user.PhoneNumber,
                 PaymentCode = request.PaymentCode,
                 Reference = payment.ServerReference.ToString(),
                 SourceAccountNumber = request.SourceAccountNumber,

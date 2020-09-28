@@ -20,7 +20,6 @@ namespace ProjectY.Middleware.Client.Controllers
             _service = service;
         }
 
-
         /// <summary>
         /// Get all accounts belonging to a customer
         /// </summary>
@@ -42,7 +41,7 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
 
-          /// <summary>
+        /// <summary>
         /// Get recent transaction history on account
         /// </summary>
         /// <param name="accountNumber"></param>
@@ -72,7 +71,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <param name="tranDate"></param>
         /// <param name="user"></param>
         /// <returns></returns>
-        [HttpGet("{tranId}/{tranDate}transaction")]
+        [HttpGet("{tranId}/{tranDate}/transaction")]
         [ProducesResponseType(typeof(IEnumerable<StatementRecordDTO>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]

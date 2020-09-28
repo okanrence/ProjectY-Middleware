@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Client.Filters;
 using ProjectY.Middleware.Core;
 using ProjectY.Middleware.Shared.DTOs;
+using ProjectY.Middleware.Shared.Services;
 
 namespace ProjectY.Middleware.Client.Controllers
 {
@@ -16,11 +17,12 @@ namespace ProjectY.Middleware.Client.Controllers
     public class BillPaymentsController : RootController
     {
         private readonly IBillPaymentService _service;
+        private readonly ILogger<BillPaymentsController> logger;
 
-
-        public BillPaymentsController(IBillPaymentService service)
+        public BillPaymentsController(IBillPaymentService service,ILogger<BillPaymentsController> logger)
         {
             _service = service;
+            this.logger = logger;
         }
 
         /// <summary>
@@ -35,6 +37,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Paid bill" })]
         public async Task<IActionResult> PayBills([FromBody] AuthenticatedBillPayment request, [FromQuery] AuthenticatedUserDTO user)
         {
+            logger.LogInformation($"BILLPAY {nameof(request)} => {Util.SerializeAsJson(request)}");
             var result = await _service.PayBillAsync(request, user.UserId);
             if (!result.IsSuccessful)
             {
@@ -75,7 +78,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [HttpPost("airtime")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Paid bill" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Bought airtime" })]
         public async Task<IActionResult> BuyAirtime([FromBody] AuthenticatedAirtimeRequest request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.BuyAirtimeAsync(request, user.UserId);

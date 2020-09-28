@@ -9,6 +9,13 @@ namespace ProjectY.Middleware.Processors.Fakes
 {
     public class FakeFipProcessor : IFipProcessor
     {
+        public Task<PayloadResponse<double>> GetApplicableChargesAsync(double amount)
+        {
+            var response = new PayloadResponse<double>(true);
+            response.SetPayload(53.50);
+            return Task.FromResult(response);
+        }
+
         public Task<IEnumerable<OtherBankDTO>> GetBanksAsync()
         {
             var otherBanks = new List<OtherBankDTO>()

@@ -11,5 +11,6 @@ namespace ProjectY.Middleware.Processors
         Task<PayloadResponse<NameEnquiryResponseDTO>> NameEnquiryAsync(string accountNumber, string bankCode);
         Task<BasicResponse> TransferAsync(ExternalTransferDTO request);
         Task<IEnumerable<OtherBankDTO>> GetBanksAsync();
+        Task<PayloadResponse<double>> GetApplicableChargesAsync(double amount);
     }
 }

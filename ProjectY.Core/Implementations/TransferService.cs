@@ -59,6 +59,9 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<TransferResponseDTO>> TransferAsync(AuthenticatedTransfer request, long userId)
         {
+
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
             var response = new PayloadResponse<TransferResponseDTO>(false);
 
             if (request.IsValid(out var sourceModel) == false)
@@ -79,6 +82,7 @@ namespace ProjectY.Middleware.Core.Implementations
                        _messageProvider.GetMessage(ResponseCodes.NO_PIN));
 
             }
+            
             var validatePin = await ValidatePin(request.Pin, user.Pin, user.PinSalt);
 
             if (!validatePin.IsSuccessful)
@@ -175,8 +179,10 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
 
         }
+
         private async Task<BasicResponse> ValidatePin(string Pin, string userPin, string userPinSalt)
         {
+            _logger.LogInformation($"{Pin}=>{userPin}=>{userPinSalt}");
             var response = new BasicResponse(false);
             var verifyPin = await _cryptoProvider.AreEqualAsync(Pin, userPin, userPinSalt);
             if (!verifyPin)
@@ -682,6 +688,17 @@ namespace ProjectY.Middleware.Core.Implementations
 
             response.IsSuccessful = true;
 
+            return response;
+        }
+
+        public async Task<PayloadResponse<TransferChargesResponse>> GetApplicableChargeAsync(double amount)
+        {
+            var response = new PayloadResponse<TransferChargesResponse>(false);
+
+            var charge = await _fipServiceProvider.GetApplicableChargesAsync(amount);
+            var payload = new TransferChargesResponse() { Charge = Convert.ToDecimal(charge) };
+            response.IsSuccessful = true;
+            response.SetPayload(payload);
             return response;
         }
     }

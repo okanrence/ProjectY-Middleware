@@ -13,7 +13,7 @@ namespace ProjectY.Middleware.Shared.DTOs
         public string Reference { get; set; }
         public string ProductName { get; set; }
         public string BillerName { get; set; }
-        public long BillerId { get; set; }
+        public string BillerId { get; set; }
         public string ProductCode { get; set; }
         public BeneficiaryType BeneficiaryType { get; set; }
 
