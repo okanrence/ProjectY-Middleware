@@ -184,7 +184,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.OLD_PIN_MATCH,
-                        _messageProvider.GetMessage(ResponseCodes.OLD_PIN_MATCH));
+                        _messageProvider.GetMessage(ResponseCodes.INVALID_PIN_FORMAT));
 
             }
 

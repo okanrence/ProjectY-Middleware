@@ -49,7 +49,7 @@ namespace ProjectY.Middleware.Client.Filters
                 activityResult = UserActivityResult.Failed.ToString();
                 resultDescription = x.Description;
             }
-            _ = _userActivityService.Add(user.UserId, ActivityType, activityResult, resultDescription);
+            await _userActivityService.Add(user.UserId, ActivityType, activityResult, resultDescription);
         }
     }
 }

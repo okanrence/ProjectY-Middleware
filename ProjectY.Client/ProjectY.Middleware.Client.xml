@@ -188,6 +188,13 @@
             <param name="user"></param>
             <returns></returns>
         </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.CardsController.GetCustomerCards(ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Get the customer cards
+            </summary>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.CardsController.RequestCard(ProjectY.Middleware.Shared.DTOs.CardRequest,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Request for card
@@ -342,6 +349,12 @@
         <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.GetBanks">
             <summary>
             Get list of other banks
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.TransferController.GetBanks(System.String)">
+            <summary>
+            Get list of other banks by account number
             </summary>
             <returns></returns>
         </member>

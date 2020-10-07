@@ -9,7 +9,7 @@ namespace ProjectY.Middleware.Processors
     public interface IFipProcessor
     {
         Task<PayloadResponse<NameEnquiryResponseDTO>> NameEnquiryAsync(string accountNumber, string bankCode);
-        Task<BasicResponse> TransferAsync(ExternalTransferDTO request);
+        Task<PayloadResponse<string>> TransferAsync(ExternalTransferDTO request);
         Task<IEnumerable<OtherBankDTO>> GetBanksAsync();
         Task<PayloadResponse<double>> GetApplicableChargesAsync(double amount);
     }

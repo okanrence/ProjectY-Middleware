@@ -14,6 +14,7 @@ using System.ServiceModel.Security;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using ProjectY.Middleware.Shared.Services;
 
 namespace ProjectY.Middleware.Processors.FIP
 {
@@ -51,31 +52,31 @@ namespace ProjectY.Middleware.Processors.FIP
 
             request.AcctNumber = accountNumber;
             request.Channel = _fipSettings.ChannelID;
-            request.DestBankCode = bankCode;
+            request.DestBankCode = _fipSettings.UseTestBankCodes ? $"999{bankCode}" : bankCode;
             request.Header = header;
 
-            _logger.LogInformation("Initiating FIP name lookup. Bank = {0}, account = {1}", bankCode, accountNumber);
+            _logger.LogInformation($"Initiating FIP name lookup. Request => {Util.SerializeAsJson(request)}");
 
             var fipResponse = await _serviceProxy.SingleNameEnquiryAsync(request);
-
-            _logger.LogInformation("FIP name lookup response. Bank = {0}, account = {1}. Code = {2}",
-                                bankCode, accountNumber, fipResponse.RespCode);
+            _logger.LogInformation($"FIP name lookup. Response => {Util.SerializeAsJson(fipResponse)}");
 
             if (fipResponse.RespCode != FIP_SUCCESS_CODE)
             {
                 response.Error = new ErrorResponse
                 {
-                    ErrorCode = fipResponse.RespCode.ToString()
+                    ErrorCode = fipResponse.RespCode.ToString(), Description = fipResponse.Response
                 };
+
+                return response;
             }
             response.IsSuccessful = true;
             response.SetPayload(new NameEnquiryResponseDTO { Name = fipResponse.AcctName });
             return response;
         }
 
-        public async Task<BasicResponse> TransferAsync(ExternalTransferDTO request)
+        public async Task<PayloadResponse<string>> TransferAsync(ExternalTransferDTO request)
         {
-            var response = new BasicResponse(false);
+            var response = new PayloadResponse<string>(false);
 
             var header = new HeaderRequest();
             var fipRequest = new SDCPARAM();
@@ -90,13 +91,15 @@ namespace ProjectY.Middleware.Processors.FIP
             fipRequest.CreditAcctNumber = request.BeneficiaryAccountNumber;
             fipRequest.DebitAcctName = request.SourceAccountName;
             fipRequest.DebitAcctNumber = request.SourceAccountNumber;
-            fipRequest.DestBankCode = request.BeneficiaryBankCode;
+            fipRequest.DestBankCode = _fipSettings.UseTestBankCodes ? $"999{request.BeneficiaryBankCode}" : request.BeneficiaryBankCode;
             fipRequest.Header = header;
             fipRequest.Narration = request.Narration;
             fipRequest.SolId = request.SourceAccountSolId;
             fipRequest.Value = Convert.ToDouble(request.Amount);
+            _logger.LogInformation($"Initiating FIP SingleDirectCredit. Request => {Util.SerializeAsJson(request)}");
 
             var nipResponse = await _serviceProxy.SingleDirectCreditAsync(fipRequest);
+            _logger.LogInformation($"FIP SingleDirectCredit. Response => {Util.SerializeAsJson(nipResponse)}");
 
             if (nipResponse.RespCode != FIP_SUCCESS_CODE)
             {
@@ -105,9 +108,11 @@ namespace ProjectY.Middleware.Processors.FIP
                 {
                     ErrorCode = nipResponse.RespCode.ToString()
                 };
+
+                return response;
             }
             response.IsSuccessful = true;
-
+            response.SetPayload(nipResponse.Session);
             return response;
         }
 
@@ -141,8 +146,9 @@ namespace ProjectY.Middleware.Processors.FIP
         public async Task<PayloadResponse<double>> GetApplicableChargesAsync(double amount)
         {
             var response = new PayloadResponse<double>(false);
-            _logger.LogInformation("Initiating FIP Get applicable charge");
+            _logger.LogInformation($"Initiating FIP Get applicable charge for amount => {amount}");
             var charge = await _serviceProxy.ApplicableChargeAsync(amount);
+            _logger.LogInformation($"Get applicable charge. Response => {charge}");
             response.IsSuccessful = true;
             response.SetPayload(charge);
             return response;

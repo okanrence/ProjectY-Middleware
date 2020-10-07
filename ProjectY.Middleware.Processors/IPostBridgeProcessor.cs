@@ -12,5 +12,6 @@ namespace ProjectY.Middleware.Processors
         Task<PayloadResponse<IEnumerable<AccountCardsDTO>>> GetAccountCardsAsync(string accountNumber);
         Task<BasicResponse> BlockCard(string accountNumber, string panPrefix, string panSuffix);
         Task<BasicResponse> ValidateCardAsync(string accountNumber, string panPrefix, string panSuffix, string pin);
+        Task<PayloadResponse<IEnumerable<CustomerCardsDto>>> GetCardsOnAccountsAsync(string[] accountNumbers);
     }
 }

@@ -28,6 +28,20 @@ namespace ProjectY.Middleware.Processors.Fakes
             return Task.FromResult(response);
         }
 
+        public Task<PayloadResponse<IEnumerable<CustomerCardsDto>>> GetCardsOnAccountsAsync(string[] accountNumbers)
+        {
+            var result = new List<CustomerCardsDto>
+            {
+                new CustomerCardsDto  {  MaskedPan = "2342 42XX XXXX XXXX 9113" },
+                new CustomerCardsDto  {  MaskedPan = "2342 42XX XXXX XXXX 9112" },
+                new CustomerCardsDto  {  MaskedPan = "2342 42XX XXXX XXXX 9115" },
+            };
+
+            var response = new PayloadResponse<IEnumerable<CustomerCardsDto>>(true);
+            response.SetPayload(result);
+            return Task.FromResult(response);
+        }
+
         public Task<BasicResponse> ValidateCardAsync(string accountNumber, string prefix, string suffix, string pin)
         {
             return Task.FromResult(new BasicResponse(true));

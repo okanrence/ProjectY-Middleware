@@ -82,7 +82,7 @@ namespace ProjectY.Middleware.Core.Implementations
                        _messageProvider.GetMessage(ResponseCodes.NO_PIN));
 
             }
-            
+
             var validatePin = await ValidatePin(request.Pin, user.Pin, user.PinSalt);
 
             if (!validatePin.IsSuccessful)
@@ -152,7 +152,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 transfer.ErrorCode = transferResponse.Error.ErrorCode;
                 await _transferDAO.Update(transfer);
 
-                return ErrorResponse.Create<PayloadResponse<TransferResponseDTO>>(FaultMode.INVALID_OBJECT_STATE, transferResponse.Error.ErrorCode, _messageProvider.GetMessage(transferResponse.Error.ErrorCode));
+                return ErrorResponse.Create<PayloadResponse<TransferResponseDTO>>(FaultMode.INVALID_OBJECT_STATE, transferResponse.Error.ErrorCode, transferResponse.Error.Description);
             }
             if (saveBeneficiary)
             {
@@ -414,7 +414,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var transferRequests = request.Transfers.Select(x => new MultipleTransferDTO() { Amount = x.Amount, ClientReference = x.ClientReference, Narration = x.Narration, DestinationAccountId = x.DestinationAccountId, DestinationAccountName = x.DestinationAccountName, DestinationBankCode = x.DestinationBankCode, SourceAccountId = x.SourceAccountId, SaveBeneficiary = x.SaveBeneficiary }).ToList();
 
-            transferRequests.ForEach(x => BackgroundJob.Enqueue(() => MultipleTransferAsync(x, userId, user.Cif)));
+            transferRequests.ForEach(x => BackgroundJob.Enqueue(() => MultipleTransferJobAsync(x, userId, user.Cif)));
 
             var payload = new MultipleTransferResponseDTO { Message = "Transfers In Progress..." };
             response.SetPayload(payload);
@@ -422,7 +422,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task MultipleTransferAsync(MultipleTransferDTO request, long userId, string cif)
+        public async Task MultipleTransferJobAsync(MultipleTransferDTO request, long userId, string cif)
         {
             try
             {
@@ -508,7 +508,7 @@ namespace ProjectY.Middleware.Core.Implementations
             if (banks == null)
             {
                 banks = await _fipServiceProvider.GetBanksAsync();
-                await _cacheProvider.Set(cacheOptions.Identifier, banks,cacheOptions);
+                await _cacheProvider.Set(cacheOptions.Identifier, banks, cacheOptions);
             }
 
             var response = new PayloadResponse<IEnumerable<OtherBankDTO>>(false);
@@ -634,7 +634,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             IEnumerable<ScheduledPayment> scheduledPayments;
 
-            if(scheduleType != null)
+            if (scheduleType != null)
             {
                 scheduledPayments = await _scheduledPaymentDAO.GetUserSchedules(userId, scheduleType.Value);
 
@@ -700,6 +700,54 @@ namespace ProjectY.Middleware.Core.Implementations
             response.IsSuccessful = true;
             response.SetPayload(payload);
             return response;
+        }
+
+
+        public async Task<PayloadResponse<IEnumerable<OtherBankDTO>>> Decode(string accountNumber)
+        {
+            var response = new PayloadResponse<IEnumerable<OtherBankDTO>>(false);
+
+            if (string.IsNullOrEmpty(accountNumber) || accountNumber.Length != 10)
+            {
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<OtherBankDTO>>>(
+                      FaultMode.CLIENT_INVALID_ARGUMENT,
+                      ResponseCodes.INVALID_INPUT_PARAMETER,
+                      $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - AccountNumber");
+            }
+           
+            var checkDigit = (int)char.GetNumericValue(accountNumber[9]);
+            var banksResponse = await GetBanksAsync();
+            if (!banksResponse.IsSuccessful)
+            {
+                return banksResponse;
+            }
+            var accountDigits = accountNumber.Select(a => (int)char.GetNumericValue(a)).ToArray();
+            var payload = banksResponse.GetPayload().Where(a =>
+            {
+                var bankDigits = a.BankCode.Select(b => (int)char.GetNumericValue(b)).ToArray();
+                var sum = 3 * bankDigits[0] + 7 * bankDigits[1] + 3 * bankDigits[2]
+                                 + 3 * accountDigits[0] + 7 * accountDigits[1] + 3 * accountDigits[2]
+                                  + 3 * accountDigits[3] + 7 * accountDigits[4] + 3 * accountDigits[5]
+                                  + 3 * accountDigits[6] + 7 * accountDigits[7] + 3 * accountDigits[8];
+                int result = 10 - sum % 10;
+                if (result == 10)
+                {
+                    result = 0;
+                }
+
+                return result == checkDigit;
+            }).Select(b => new OtherBankDTO
+            {
+                BankCode = b.BankCode,
+                BankName = b.BankName
+            });
+
+            response.IsSuccessful = true;
+            response.SetPayload(payload);
+
+            return response;
+
+
         }
     }
 }

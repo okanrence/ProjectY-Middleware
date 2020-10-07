@@ -37,6 +37,17 @@ namespace ProjectY.Middleware.Shared.Services
             return phonenumber;
         }
 
+        public static string MaskPan(string pan)
+        {
+            var firstDigits = pan.Substring(0, 6);
+            var lastDigits = pan.Substring(pan.Length - 4, 4);
+
+            var requiredMask = new string('X', pan.Length - firstDigits.Length - lastDigits.Length);
+
+            var maskedString = string.Concat(firstDigits, requiredMask, lastDigits);
+            return Regex.Replace(maskedString, ".{4}", "$0 ").Trim();
+        }
+
         public static string SerializeAsJson<T>(T item)
         {
             return JsonConvert.SerializeObject(item);

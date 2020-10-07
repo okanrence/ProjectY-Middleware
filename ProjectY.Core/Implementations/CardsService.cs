@@ -25,10 +25,11 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IUserDAO _userDAO;
         private readonly ICryptoProvider _cryptoProvider;
         private readonly IPostBridgeProcessor _postBridgeProvider;
+        private readonly IBankingServicesProcessor _bankingServicesProcessor;
 
         public CardsService(ICardRequestProcessor cmProvider, IMessageProvider messageProvider, ILogger<CardsService> logger,
                                           ICardRequestDAO cardRequestDAO, IUserDAO userDAO, ICryptoProvider cryptoProvider,
-                                          IPostBridgeProcessor postBridgeProvider)
+                                          IPostBridgeProcessor postBridgeProvider, IBankingServicesProcessor bankingServicesProcessor)
         {
             _processor = cmProvider;
             _messageProvider = messageProvider;
@@ -37,6 +38,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _userDAO = userDAO;
             _cryptoProvider = cryptoProvider;
             _postBridgeProvider = postBridgeProvider;
+            _bankingServicesProcessor = bankingServicesProcessor;
         }
 
         public async Task<BasicResponse> RequestCard(Shared.DTOs.CardRequest request, long userId)
@@ -105,10 +107,10 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        private async Task<BasicResponse> ValidatePin(string Pin, string userPin, string userPinSalt)
+        private async Task<BasicResponse> ValidatePin(string pin, string userPin, string userPinSalt)
         {
             var response = new BasicResponse(false);
-            var verifyPin = await _cryptoProvider.AreEqualAsync(Pin, userPin, userPinSalt);
+            var verifyPin = await _cryptoProvider.AreEqualAsync(pin, userPin, userPinSalt);
             if (!verifyPin)
             {
                 return ErrorResponse.Create<BasicResponse>(
@@ -126,6 +128,13 @@ namespace ProjectY.Middleware.Core.Implementations
             var response = new PayloadResponse<IEnumerable<CardRequestStatusDTO>>(false);
 
             var requests = await _cardRequestDAO.FindByUserId(userId);
+
+            if (!requests.Any())
+            {
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<CardRequestStatusDTO>>>(
+                     FaultMode.SERVER, ResponseCodes.REQUEST_NOT_FOUND,
+                      _messageProvider.GetMessage(ResponseCodes.REQUEST_NOT_FOUND));
+            }
             var payload = requests.Select(e => new CardRequestStatusDTO
             {
                 AccountNumber = e.AccountNumber,
@@ -167,6 +176,38 @@ namespace ProjectY.Middleware.Core.Implementations
 
             return await _postBridgeProvider.BlockCard(request.AccountNumber, request.CardPrefix, request.CardSuffix);
 
+        }
+
+        public async Task<PayloadResponse<IEnumerable<CustomerCardsDto>>> GetCustomerCards(long userId)
+        {
+            var response = new PayloadResponse<IEnumerable<CustomerCardsDto>>(false);
+
+            var user = await _userDAO.Find(userId);
+
+            var accountsResponse = await _bankingServicesProcessor.GetAccountsAsync(user.Cif);
+
+            if (!accountsResponse.IsSuccessful)
+            {
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<CustomerCardsDto>>>(
+                                    FaultMode.SERVER, accountsResponse.Error.ErrorCode,
+                                     _messageProvider.GetMessage(accountsResponse.Error.ErrorCode));
+            }
+
+            var accountNumbers = accountsResponse.GetPayload().Select(x => x.Number).ToArray();
+
+            var cardListResponse = await _postBridgeProvider.GetCardsOnAccountsAsync(accountNumbers);
+
+            if (!cardListResponse.IsSuccessful)
+            {
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<CustomerCardsDto>>>(
+                                    FaultMode.SERVER, cardListResponse.Error.ErrorCode,
+                                     _messageProvider.GetMessage(cardListResponse.Error.ErrorCode));
+
+            }
+
+            response.IsSuccessful = true;
+            response.SetPayload(cardListResponse.GetPayload());
+            return response;
         }
     }
 }
