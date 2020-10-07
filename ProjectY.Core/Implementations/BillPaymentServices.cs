@@ -321,7 +321,7 @@ namespace ProjectY.Middleware.Core.Implementations
                     BeneficiaryType = BeneficiaryType.BillPayments
                 };
 
-                await _paymentBeneficiaryDAO.Add(beneficiary);
+                await _paymentBeneficiaryDAO.Add(beneficiary).ConfigureAwait(false);
             }
             var payload = paymentResponse.GetPayload();
             payment.PaymentStatus = (PaymentStatus)payload.Status; //Danger!
@@ -343,7 +343,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 return ErrorResponse.Create<PayloadResponse<CustomerValidationDTO>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER,
-                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - Customer Id.");
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - Customer Id");
             }
 
             var response = await _billPaymentsProcessor.ValidateCustomer(customerId);
@@ -396,80 +396,6 @@ namespace ProjectY.Middleware.Core.Implementations
             return await PayBillAsync(payment, userId);
 
         }
-
-        //public async Task<BasicResponse> PaySelfAsync(BillPaymentRequest request, long userId)
-        //{
-        //    _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
-
-        //    var response = new BasicResponse(false);
-
-        //    if (request.IsValid(out var sourceModel) == false)
-        //    {
-        //        return ErrorResponse.Create<BasicResponse>(
-        //                FaultMode.CLIENT_INVALID_ARGUMENT,
-        //                ResponseCodes.INVALID_INPUT_PARAMETER,
-        //                $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
-        //    };
-
-        //    var user = await _userDAO.Find(userId);
-
-        //    var payment = new Payment
-        //    {
-        //        UserId = userId,
-        //        SourceAccountNumber = request.SourceAccountNumber,
-        //        BillerId = request.BillerId,
-        //        PaymentCode = request.PaymentCode,
-        //        Amount = request.Amount,
-        //        Narration = "Sample Narration", //get narratiuon format
-        //        ClientReference = request.ClientReference,
-        //        PaymentStatus = PaymentStatus.Pending,
-        //        PaymentType = PaymentType.BillPayment,
-        //        ServerReference = GenerateServerReference()
-        //    };
-
-        //    payment.Id = await _paymentDAO.Add(payment);
-
-        //    if (string.IsNullOrEmpty(user.Pin))
-        //    {
-        //        return ErrorResponse.Create<BasicResponse>(
-        //               FaultMode.INVALID_OBJECT_STATE,
-        //               ResponseCodes.NO_PIN,
-        //               _messageProvider.GetMessage(ResponseCodes.NO_PIN));
-        //    }
-
-        //    var billPaymentDTO = new BillPaymentRequestDTO()
-        //    {
-        //        Amount = request.Amount,
-        //        CustomerEmail = request.CustomerEmail,
-        //        CustomerId = request.CustomerId,
-        //        CustomerMobile = request.CustomerMobile,
-        //        PaymentCode = request.PaymentCode,
-        //        Reference = payment.ServerReference.ToString(),
-        //        SourceAccountNumber = request.SourceAccountNumber,
-        //        Narration = payment.Narration
-        //    };
-
-        //    var paymentResponse = await _billPaymentsProcessor.SendPaymentAdvice(billPaymentDTO);
-
-
-        //    if (!paymentResponse.IsSuccessful)
-        //    {
-        //        payment.PaymentStatus = PaymentStatus.Failed;
-        //        payment.ErrorCode = paymentResponse.Error.ErrorCode;
-        //        await _paymentDAO.Update(payment);
-
-        //        return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, paymentResponse.Error.ErrorCode, _messageProvider.GetMessage(paymentResponse.Error.ErrorCode));
-        //    }
-
-        //    var payload = paymentResponse.GetPayload();
-        //    payment.PaymentStatus = (PaymentStatus)payload.Status;
-        //    await _paymentDAO.Update(payment);
-
-        //    response.IsSuccessful = true;
-        //    return response;
-
-        //}
-
 
 
         public async Task<BasicResponse> BuyAirtimeAsync(AuthenticatedAirtimeRequest request, long userId)
@@ -566,7 +492,7 @@ namespace ProjectY.Middleware.Core.Implementations
                     Reference = Guid.NewGuid().ToString(),
                     BeneficiaryType = BeneficiaryType.BillPayments
                 };
-                await _paymentBeneficiaryDAO.Add(beneficiary);
+                await _paymentBeneficiaryDAO.Add(beneficiary).ConfigureAwait(false);
             }
             var payload = paymentResponse.GetPayload();
             payment.PaymentStatus = (PaymentStatus)payload.Status; //Danger!
@@ -590,7 +516,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            var user = await _userDAO.Find(userId);
+           var user = await _userDAO.Find(userId);
 
             var payment = new Payment
             {
@@ -602,7 +528,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 ClientReference = request.ClientReference,
                 PaymentStatus = PaymentStatus.Pending,
                 PaymentType = PaymentType.BillPayment,
-                BeneficiaryCustomerId = request.CustomerId,
+                BeneficiaryCustomerId = user.PhoneNumber,
                 ServerReference = GenerateServerReference()
             };
 
@@ -640,80 +566,6 @@ namespace ProjectY.Middleware.Core.Implementations
             response.IsSuccessful = true;
             return response;
         }
-
-
-        //public async Task RefreshLocalCache()
-        //{
-        //    if (await ShouldUpdate())
-        //    {
-        //        //Refresh Biller Categories
-        //        var categoriesModel = new List<BillerCategory>();
-        //        var billersModel = new List<Biller>();
-        //        var billerCategoriesResponse = await _billPaymentsProcessor.GetBillerCategories();
-        //        if (!billerCategoriesResponse.IsSuccessful)
-        //        {
-        //            return;
-        //        }
-
-        //        var categoriesPayload = billerCategoriesResponse.GetPayload();
-        //        if (categoriesPayload.Any())
-        //        {
-        //            categoriesModel = categoriesPayload.Select(x => new BillerCategory { Description = x.Description, BillerCategoryId = x.Id, Name = x.Name })
-        //                .ToList();
-
-        //            await _billerCategoryDAO.Truncate();
-        //            await _billerCategoryDAO.AddMany(categoriesModel);
-        //        }
-
-        //        //Refresh Billers
-        //        foreach (var category in categoriesModel)
-        //        {
-        //            var billerResponse = await _billPaymentsProcessor.GetBillers(category.BillerCategoryId);
-        //            if (!billerResponse.IsSuccessful)
-        //            {
-        //                continue;
-        //            }
-
-        //            var billersPayload = billerResponse.GetPayload();
-        //            if (!billersPayload.Any())
-        //            {
-        //                continue;
-        //            }
-
-        //            await _billerCategoryDAO.Truncate();
-
-        //            var localBillers = billersPayload.Select(x => new Biller { BillerId = x.Id, CategoryId = x.CategoryId, Name = x.Name, CurrencyCode = x.CurrencyCode, CurrencySymbol = x.CurrencySymbol, CustomerField1 = x.CustomerField1, CustomerField2 = x.CustomerField2, CustomSectionUrl = x.CustomSectionUrl, LogoUrl = x.LogoUrl, Narration = x.Narration, ShortName = x.ShortName, SupportEmail = x.SupportEmail, Surcharge = x.Surcharge });
-
-
-        //            await _billerDAO.AddMany(localBillers);
-        //            billersModel.AddRange(localBillers);
-        //        }
-
-        //        //Refresh PaymentItems
-        //        foreach (var biller in billersModel)
-        //        {
-        //            var itemResponse = await _billPaymentsProcessor.GetPaymentItems(biller.BillerId);
-        //            if (!itemResponse.IsSuccessful)
-        //            {
-        //                continue;
-        //            }
-
-        //            var itemsPayload = itemResponse.GetPayload();
-
-        //            if (!itemsPayload.Any())
-        //            {
-        //                continue;
-        //            }
-
-        //            await _billerProductDAO.Truncate();
-
-        //            var localItems = itemsPayload.Select(x => new BillerProduct { BillerId = x.BillerId, Amount = x.Amount, AmountType = x.AmountType, BillerCategoryId = x.BillerCategoryId, BillerName = x.BillerName, BillerType = x.BillerType, Code = x.Code, ConsumerIdField = x.ConsumerIdField, CurrencyCode = x.CurrencyCode, IsAmountFixed = x.IsAmountFixed, ItemFee = x.ItemFee, Name = x.Name, PaymentCode = x.ProductCode, BillerProductId = x.Id });
-
-        //            await _billerProductDAO.AddMany(localItems);
-        //        }
-
-        //    }
-        //}
 
     }
 }
