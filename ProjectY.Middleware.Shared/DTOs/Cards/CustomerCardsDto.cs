@@ -6,6 +6,8 @@ namespace ProjectY.Middleware.Shared.DTOs
 {
     public class CustomerCardsDto
     {
-        public string MaskedPan { get; set; }
+        public string Pan { get; set; }
+
+        public string CardType { get; set; }
     }
 }

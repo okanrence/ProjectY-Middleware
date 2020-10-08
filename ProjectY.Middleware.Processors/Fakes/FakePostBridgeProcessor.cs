@@ -9,7 +9,7 @@ namespace ProjectY.Middleware.Processors.Fakes
 {
     public class FakePostBridgeProcessor : IPostBridgeProcessor
     {
-        public Task<BasicResponse> BlockCard(string accountNumber, string panPrefix, string panSuffix)
+        public Task<BasicResponse> BlockCard(string pan)
         {
             return Task.FromResult(new BasicResponse(true));
 
@@ -32,9 +32,9 @@ namespace ProjectY.Middleware.Processors.Fakes
         {
             var result = new List<CustomerCardsDto>
             {
-                new CustomerCardsDto  {  MaskedPan = "2342 42XX XXXX XXXX 9113" },
-                new CustomerCardsDto  {  MaskedPan = "2342 42XX XXXX XXXX 9112" },
-                new CustomerCardsDto  {  MaskedPan = "2342 42XX XXXX XXXX 9115" },
+                new CustomerCardsDto  {  Pan = "5061098765321350321" },
+                new CustomerCardsDto  {  Pan = "54992398765321359163" },
+                new CustomerCardsDto  {  Pan = "4270118765321359145" },
             };
 
             var response = new PayloadResponse<IEnumerable<CustomerCardsDto>>(true);

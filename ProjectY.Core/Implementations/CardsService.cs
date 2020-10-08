@@ -26,6 +26,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ICryptoProvider _cryptoProvider;
         private readonly IPostBridgeProcessor _postBridgeProvider;
         private readonly IBankingServicesProcessor _bankingServicesProcessor;
+        private readonly IDictionary<string, string> _cardSchemes;
 
         public CardsService(ICardRequestProcessor cmProvider, IMessageProvider messageProvider, ILogger<CardsService> logger,
                                           ICardRequestDAO cardRequestDAO, IUserDAO userDAO, ICryptoProvider cryptoProvider,
@@ -39,8 +40,27 @@ namespace ProjectY.Middleware.Core.Implementations
             _cryptoProvider = cryptoProvider;
             _postBridgeProvider = postBridgeProvider;
             _bankingServicesProcessor = bankingServicesProcessor;
+            _cardSchemes = CardSchemes();
+
+
         }
 
+        private IDictionary<string, string> CardSchemes()
+        { 
+            //move this to an external datasource
+            return new Dictionary<string, string>()
+            {
+                ["506105"] = "Verve",
+                ["549923"] = "Mastercard",
+                ["427011"] = "Visa",
+                ["519878"] = "Mastercard",
+                ["470655"] = "Visa",
+                ["470651"] = "Visa",
+                ["470652"] = "Visa",
+                ["470653"] = "Visa"
+
+            };
+        }
         public async Task<BasicResponse> RequestCard(Shared.DTOs.CardRequest request, long userId)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
@@ -148,7 +168,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<BasicResponse> BlockCard(Shared.DTOs.BlockCardRequest request, long userId)
+        public async Task<BasicResponse> BlockCard(BlockCardRequest request, long userId)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
@@ -164,7 +184,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var user = await _userDAO.Find(userId);
 
-            var validatePin = await ValidatePin(request.Pin, user.Pin, user.PinSalt);
+            var validatePin = await ValidatePin(request.TransactionPin, user.Pin, user.PinSalt);
 
             if (!validatePin.IsSuccessful)
             {
@@ -174,7 +194,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
-            return await _postBridgeProvider.BlockCard(request.AccountNumber, request.CardPrefix, request.CardSuffix);
+            return await _postBridgeProvider.BlockCard(request.CardPan);
 
         }
 
@@ -205,9 +225,18 @@ namespace ProjectY.Middleware.Core.Implementations
 
             }
 
+            var payload = cardListResponse.GetPayload();
+
+            foreach (var item in payload)
+            {
+                item.CardType = _cardSchemes[item.Pan.Substring(0, 6)];
+            }
+
             response.IsSuccessful = true;
-            response.SetPayload(cardListResponse.GetPayload());
+            response.SetPayload(payload);
             return response;
         }
+
+
     }
 }
