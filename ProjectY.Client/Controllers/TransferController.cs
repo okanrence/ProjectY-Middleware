@@ -162,7 +162,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// Get list of other banks by account number
         /// </summary>
         /// <returns></returns>
-        [HttpGet("banks/{accountNumber}")]
+        [HttpGet("banks/{accountNumber}/decode")]
         [ProducesResponseType(typeof(IEnumerable<OtherBankDTO>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetBanks([FromRoute] string accountNumber)
         {
