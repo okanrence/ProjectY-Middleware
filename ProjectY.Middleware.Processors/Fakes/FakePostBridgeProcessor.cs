@@ -32,8 +32,8 @@ namespace ProjectY.Middleware.Processors.Fakes
         {
             var result = new List<CustomerCardsDto>
             {
-                new CustomerCardsDto  {  Pan = "5061098765321350321" },
-                new CustomerCardsDto  {  Pan = "54992398765321359163" },
+                new CustomerCardsDto  {  Pan = "5061058765321350321" },
+                new CustomerCardsDto  {  Pan = "5499239876532135916" },
                 new CustomerCardsDto  {  Pan = "4270118765321359145" },
             };
 

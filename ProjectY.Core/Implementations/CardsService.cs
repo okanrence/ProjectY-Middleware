@@ -26,7 +26,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ICryptoProvider _cryptoProvider;
         private readonly IPostBridgeProcessor _postBridgeProvider;
         private readonly IBankingServicesProcessor _bankingServicesProcessor;
-        private readonly IDictionary<string, string> _cardSchemes;
+        private readonly Dictionary<string, string> _cardSchemes;
 
         public CardsService(ICardRequestProcessor cmProvider, IMessageProvider messageProvider, ILogger<CardsService> logger,
                                           ICardRequestDAO cardRequestDAO, IUserDAO userDAO, ICryptoProvider cryptoProvider,
@@ -45,7 +45,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
         }
 
-        private IDictionary<string, string> CardSchemes()
+        private Dictionary<string, string> CardSchemes()
         { 
             //move this to an external datasource
             return new Dictionary<string, string>()
@@ -229,7 +229,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             foreach (var item in payload)
             {
-                item.CardType = _cardSchemes[item.Pan.Substring(0, 6)];
+                item.CardType = _cardSchemes.GetValueOrDefault(item.Pan.Substring(0, 6));
             }
 
             response.IsSuccessful = true;
