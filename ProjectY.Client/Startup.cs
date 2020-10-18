@@ -167,7 +167,8 @@ namespace ProjectY.Client
                 services.AddScoped<IBillPaymentsProcessor, BillPaymentsProcessor>();
                 services.AddScoped<IAdService, AdServiceClient>();
                 services.AddScoped<ICardRequestProcessor, CardServiceProcessor>();
-                services.AddScoped<ICacheProvider, DistributedCacheProvider>();
+                //services.AddScoped<ICacheProvider, DistributedCacheProvider>();
+                services.AddScoped<ICacheProvider, FakeDistributedCacheProvider>();
 
             }
 
