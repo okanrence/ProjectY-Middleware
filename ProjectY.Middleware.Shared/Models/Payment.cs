@@ -11,7 +11,7 @@ namespace ProjectY.Middleware.Shared.Models
         public string SourceAccountNumber { get; set; }
         public string PaymentCode { get; set; }
         public string BeneficiaryCustomerId { get; set; }
-        public long BillerId { get; set; }
+        public string BillerId { get; set; }
         public decimal Amount { get; set; }
         public string Narration { get; set; }
         public string ClientReference { get; set; }

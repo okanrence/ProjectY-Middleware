@@ -158,6 +158,23 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok(result.GetPayload());
         }
 
+        /// <summary>
+        /// Get list of other banks by account number
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet("banks/{accountNumber}/decode")]
+        [ProducesResponseType(typeof(IEnumerable<OtherBankDTO>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetBanks([FromRoute] string accountNumber)
+        {
+            var result = await _service.Decode(accountNumber);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+        }
+
+
 
         /// <summary>
         /// Get list of payment schedules

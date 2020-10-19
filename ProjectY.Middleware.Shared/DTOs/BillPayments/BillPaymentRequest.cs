@@ -8,7 +8,7 @@ namespace ProjectY.Middleware.Shared.DTOs
     {
         public decimal Amount { get; set; }
         public string PaymentCode { get; set; }
-        public long BillerId { get; set; }
+        public string BillerId { get; set; }
         public string ProductName { get; set; }
         public string BillerName { get; set; }
         public string ClientReference { get; set; }

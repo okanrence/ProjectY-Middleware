@@ -52,7 +52,7 @@ namespace ProjectY.Middleware.Processors.Fakes
                     ["E020"] = "This device has not been registered to your profile",
                     ["E021"] = "This device is has been disabled",
                     ["E022"] = "This device is already registered to another user",
-                    ["E023"] = "Answer is incorrect",
+                    ["E023"] = "The security answer is not quite right, try to remeber the correct one.",
                     ["E024"] = "We encountered an error while trying to retrieve your cards. Please retry",
                     ["E025"] = "Card service error",
                     ["E026"] = "No matching cards.",
@@ -66,7 +66,7 @@ namespace ProjectY.Middleware.Processors.Fakes
                     ["E034"] = "Username is already in use",
                     ["E035"] = "Phonenumber is already in use",
                     ["E036"] = "No secret questions found...quite strange!",
-                    ["E037"] = "This bvn is already associated with a profile",
+                    ["E037"] = "Hmmm, look like this BVN has already onboarded. Please login to the app with your credentials",
                     ["E038"] = "Account mismatch",
                     ["E039"] = "The beneficiary was not found",
                     ["E040"] = "The complaint was not found",
@@ -91,8 +91,10 @@ namespace ProjectY.Middleware.Processors.Fakes
 
 
                     ["PT1002"] = "We didn't find any cards for your account, we really tried",
+                   
+                    ["BMS900A9"] = "Invalid device number",
 
-                    
+                   
                 },
 
             };

@@ -48,7 +48,7 @@ namespace ProjectY.Middleware.Background.Implementations
         public async Task<BasicResponse> DoTransferAsync(BaseTransferRequestDTO request, User user)
         {
             var response = new BasicResponse(false);
-
+            string transferReference = string.Empty;
             var isIntraBank = request.DestinationBankCode == _settings.FbnBankCode;
 
             var transfer = new Transfer
@@ -75,7 +75,9 @@ namespace ProjectY.Middleware.Background.Implementations
             }
             else
             {
-                transferResponse = await ProcessExternalTransfer(request, user.Cif, transfer.ServerReference);
+              var  interBankResponse = await ProcessExternalTransfer(request, user.Cif, transfer.ServerReference);
+                transferReference = interBankResponse.IsSuccessful ? interBankResponse.GetPayload() : string.Empty;
+                transferResponse = (BasicResponse)interBankResponse;
             }
 
             if (!transferResponse.IsSuccessful)
@@ -87,6 +89,7 @@ namespace ProjectY.Middleware.Background.Implementations
             }
 
             transfer.TransferStatus = TransferStatus.Successful;
+            //transfer.TransferReference = transferReference;
             await _transferDAO.Update(transfer);
             response.IsSuccessful = true;
 
@@ -108,9 +111,9 @@ namespace ProjectY.Middleware.Background.Implementations
         }
 
 
-        public async Task<BasicResponse> ProcessExternalTransfer(BaseTransferRequestDTO request, string cif, string serverReference)
+        public async Task<PayloadResponse<string>> ProcessExternalTransfer(BaseTransferRequestDTO request, string cif, string serverReference)
         {
-            var response = new BasicResponse(false);
+            var response = new PayloadResponse<string>(false);
             var sourceAccountDetailsResponse = await _bankProcessor.GetAccountAsync(request.SourceAccountId);
 
             if (!sourceAccountDetailsResponse.IsSuccessful)
@@ -135,8 +138,7 @@ namespace ProjectY.Middleware.Background.Implementations
                 Narration = request.Narration
             };
 
-            var transferResponse = await _fipProcessor.TransferAsync(tranferRequest);
-            return transferResponse;
+            return  await _fipProcessor.TransferAsync(tranferRequest);
         }
 
         public async Task ScheduledTransfers()

@@ -39,6 +39,26 @@ namespace ProjectY.Middleware.Client.Controllers
             return Ok(result.GetPayload());
         }
 
+
+        /// <summary>
+        /// Get the customer cards
+        /// </summary>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        [HttpGet()]
+        [ProducesResponseType(typeof(IEnumerable<CustomerCardsDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+        [ServiceFilter(typeof(AuthFilter))]
+        public async Task<IActionResult> GetCustomerCards([FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.GetCustomerCards(user.UserId);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+        }
+
         /// <summary>
         /// Request for card
         /// </summary>
@@ -59,7 +79,7 @@ namespace ProjectY.Middleware.Client.Controllers
             {
                 return CreateResponse(result.Error, result.FaultType);
             }
-            return Ok(result.GetPayload());
+            return Ok();
         }
 
         /// <summary>

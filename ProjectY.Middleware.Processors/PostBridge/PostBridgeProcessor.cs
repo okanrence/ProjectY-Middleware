@@ -54,40 +54,53 @@ namespace ProjectY.Middleware.Processors.PostBridge
 
         public async Task<PayloadResponse<IEnumerable<AccountCardsDTO>>> GetAccountCardsAsync(string accountNumber)
         {
-            try
+            var result = new PayloadResponse<IEnumerable<AccountCardsDTO>>();
+            var response = await _serviceProxy.GetActiveCardsLinkedToAccountAsync(accountNumber);
+
+            _logger.LogInformation($"GetActiveCardsLinkedToAccountAsync Response = {Newtonsoft.Json.JsonConvert.SerializeObject(response)}");
+
+            if (response.ResponseCode != POSITILION_SUCCESS_CODE)
             {
-                var result = new PayloadResponse<IEnumerable<AccountCardsDTO>>();
-                var response = await _serviceProxy.GetActiveCardsLinkedToAccountAsync(accountNumber);
-
-                _logger.LogInformation($"GetActiveCardsLinkedToAccountAsync Response = {Newtonsoft.Json.JsonConvert.SerializeObject(response)}");
-
-                if (response.ResponseCode != POSITILION_SUCCESS_CODE)
-                {
-                    return ErrorResponse.Create<PayloadResponse<IEnumerable<AccountCardsDTO>>>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.NO_CARDS_FOUND, _messageProvider.GetMessage(ResponseCodes.NO_CARDS_FOUND));
-                }
-
-                if (response.Cards == null || !response.Cards.Any())
-                {
-                    return ErrorResponse.Create<PayloadResponse<IEnumerable<AccountCardsDTO>>>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.NO_CARDS_FOUND, _messageProvider.GetMessage(ResponseCodes.NO_CARDS_FOUND));
-                }
-
-                var accountCards = response.Cards.Select(y => new AccountCardsDTO { CardPan = y.cardPan, CardStatus = y.cardStatus });
-                result.IsSuccessful = true;
-                result.SetPayload(accountCards);
-                return result;
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<AccountCardsDTO>>>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.NO_CARDS_FOUND, _messageProvider.GetMessage(ResponseCodes.NO_CARDS_FOUND));
             }
-            catch (Exception e)
+
+            if (response.Cards == null || !response.Cards.Any())
             {
-                _logger.LogInformation($"Error At GetAccountCards => {e.Message}");
-                _logger.LogInformation($"Error At GetAccountCards => {e.StackTrace}");
-                _logger.LogInformation($"Error At GetAccountCards => {e.InnerException}");
-                _logger.LogInformation($"Error At GetAccountCards => {e.InnerException?.Message}");
-                _logger.LogInformation($"Error At GetAccountCards => {e.InnerException?.StackTrace}");
-
-                throw e;
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<AccountCardsDTO>>>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.NO_CARDS_FOUND, _messageProvider.GetMessage(ResponseCodes.NO_CARDS_FOUND));
             }
+
+            var accountCards = response.Cards.Select(y => new AccountCardsDTO { CardPan = y.cardPan, CardStatus = y.cardStatus });
+            result.IsSuccessful = true;
+            result.SetPayload(accountCards);
+            return result;
 
         }
+
+        public async Task<PayloadResponse<IEnumerable<CustomerCardsDto>>> GetCardsOnAccountsAsync(string[] accountNumbers)
+        {
+            var result = new PayloadResponse<IEnumerable<CustomerCardsDto>>();
+            var response = await _serviceProxy.GetActiveCardsLinkedToMulitpleAccountsAsync(accountNumbers);
+
+            _logger.LogInformation($"GetActiveCardsLinkedToMulitpleAccountsAsync Response = {Newtonsoft.Json.JsonConvert.SerializeObject(response)}");
+
+            if (response.ResponseCode != POSITILION_SUCCESS_CODE)
+            {
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<CustomerCardsDto>>>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.NO_CARDS_FOUND, _messageProvider.GetMessage(ResponseCodes.NO_CARDS_FOUND));
+            }
+
+            if (response.Cards == null || !response.Cards.Any())
+            {
+                return ErrorResponse.Create<PayloadResponse<IEnumerable<CustomerCardsDto>>>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.NO_CARDS_FOUND, _messageProvider.GetMessage(ResponseCodes.NO_CARDS_FOUND));
+            }
+
+            var accountCards = response.Cards.Select(x => new CustomerCardsDto { Pan = Util.MaskPan(x.cardPan) });
+            result.IsSuccessful = true;
+            result.SetPayload(accountCards);
+            return result;
+
+        }
+
+
 
         private async Task<BasicResponse> ValidateCardPin(string pan, string pin)
         {
@@ -148,25 +161,25 @@ namespace ProjectY.Middleware.Processors.PostBridge
             return await ValidateCardPin(matchingCard.CardPan, pin);
         }
 
-        public async Task<BasicResponse> BlockCard(string accountNumber, string panPrefix, string panSuffix)
+        public async Task<BasicResponse> BlockCard(string pan)
         {
             var result = new BasicResponse(false);
 
-            var accountCardsResponse = await GetAccountCardsAsync(accountNumber);
-            if (!accountCardsResponse.IsSuccessful)
-            {
-                return accountCardsResponse;
-            }
+            //var accountCardsResponse = await GetAccountCardsAsync(accountNumber);
+            //if (!accountCardsResponse.IsSuccessful)
+            //{
+            //    return accountCardsResponse;
+            //}
 
-            var matchingCard = accountCardsResponse.GetPayload().FirstOrDefault(c => c.CardPan.StartsWith(panPrefix, StringComparison.Ordinal)
-                                                    && c.CardPan.EndsWith(panSuffix, StringComparison.Ordinal));
+            //var matchingCard = accountCardsResponse.GetPayload().FirstOrDefault(c => c.CardPan.StartsWith(panPrefix, StringComparison.Ordinal)
+            //                                        && c.CardPan.EndsWith(panSuffix, StringComparison.Ordinal));
 
-            if (matchingCard == null || string.IsNullOrEmpty(matchingCard.CardPan))
-            {
-                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.CARD_MISMATCH, _messageProvider.GetMessage(ResponseCodes.CARD_MISMATCH));
-            }
+            //if (matchingCard == null || string.IsNullOrEmpty(matchingCard.CardPan))
+            //{
+            //    return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.CARD_MISMATCH, _messageProvider.GetMessage(ResponseCodes.CARD_MISMATCH));
+            //}
 
-            var response = await _serviceProxy.HotlistCardAsync(matchingCard.CardPan);
+            var response = await _serviceProxy.HotlistCardAsync(pan);
 
             _logger.LogInformation($"ValidatePinResponse => {Newtonsoft.Json.JsonConvert.SerializeObject(response)}");
 

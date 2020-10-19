@@ -1,8 +1,10 @@
 ﻿using Dapper;
+using Microsoft.Data.SqlClient;
 using ProjectY.Middleware.Shared.Models;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -16,18 +18,26 @@ namespace ProjectY.Middleware.Shared.DAO
         }
         public async Task Add(Beneficiary beneficiary)
         {
-            string sql = @"INSERT INTO Beneficiaries (UserId, AccountId, AccountName, BankCode, ProductName, ProductCode, BillerId, BillerName, BeneficiaryType, Email, PhoneNumber, IsActive, DateCreated, Reference) 
+            try
+            {
+                string sql = @"INSERT INTO Beneficiaries (UserId, AccountId, AccountName, BankCode, ProductName, ProductCode, BillerId, BillerName, BeneficiaryType, Email, PhoneNumber, IsActive, DateCreated, Reference) 
                         Values 
-                            (@UserId, @AccountId, @AccountName, @BankCode, @ProductName, @ProductCode, @BillerId, @BillerName, @BeneficiaryType, @Email, @PhoneNumber, @IsActive, @DateCreated, @Reference)";
+                   (@UserId, @AccountId, @AccountName, @BankCode, @ProductName, @ProductCode, @BillerId, @BillerName, @BeneficiaryType, @Email, @PhoneNumber, @IsActive, @DateCreated, @Reference)";
 
-            await _dbConnection.ExecuteAsync(sql, beneficiary, UnitOfWorkSession?.GetDbTransaction());
+                await _dbConnection.ExecuteAsync(sql, beneficiary, UnitOfWorkSession?.GetDbTransaction());
+            }
+            catch (SqlException)
+            { 
+                //do nothing
+            }
+            
         }
 
         public async Task Deactivate(Beneficiary beneficiary)
         {
             string sql = @"UPDATE Beneficiaries SET
-                            DateUpdated = @DateUpdated, 
-                            IsActive = @IsActive
+                           DateUpdated = @DateUpdated, 
+                           IsActive = @IsActive
                            WHERE Id = @Id";
             await _dbConnection.ExecuteAsync(sql, beneficiary, UnitOfWorkSession?.GetDbTransaction());
         }

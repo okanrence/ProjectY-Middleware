@@ -97,7 +97,7 @@ namespace ProjectY.Middleware.Core.Implementations
             var serviceResponse = await _bankingServicesProcessor.GetBranches();
             if (serviceResponse.IsSuccessful)
             {
-                await _cacheProvider.Set(cacheOptions.Identifier, serviceResponse.GetPayload(), cacheOptions);
+                await _cacheProvider.Set(cacheOptions.Identifier, serviceResponse.GetPayload().ToList(), cacheOptions); ;
             }
 
             return serviceResponse;

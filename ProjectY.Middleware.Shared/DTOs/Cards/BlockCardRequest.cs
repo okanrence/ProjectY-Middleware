@@ -6,34 +6,20 @@ namespace ProjectY.Middleware.Shared.DTOs
 {
     public class BlockCardRequest
     {
-        public string CardPrefix { get; set; }
-        public string CardSuffix { get; set; }
-        public string AccountNumber { get; set; }
-        public string Pin { get; set; }
+        public string CardPan { get; set; }
+        public string TransactionPin { get; set; }
         public bool IsValid(out string problemSource)
         {
             problemSource = string.Empty;
-            if (string.IsNullOrEmpty(AccountNumber))
+            if (string.IsNullOrEmpty(CardPan))
             {
-                problemSource = "Account Number";
+                problemSource = "Card Pan";
                 return false;
             }
 
-            if (string.IsNullOrEmpty(CardPrefix))
+            if (string.IsNullOrEmpty(TransactionPin))
             {
-                problemSource = "Card Prefix";
-                return false;
-            }
-
-            if (string.IsNullOrEmpty(CardSuffix))
-            {
-                problemSource = "Card Suffix";
-                return false;
-            }
-
-            if (string.IsNullOrEmpty(Pin))
-            {
-                problemSource = "Pin";
+                problemSource = "Transaction Pin";
                 return false;
             }
 

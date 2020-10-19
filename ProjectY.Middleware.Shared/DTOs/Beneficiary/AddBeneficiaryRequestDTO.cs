@@ -10,7 +10,7 @@ namespace ProjectY.Middleware.Shared.DTOs
         public string AccountId { get; set; }
         public string AccountName { get; set; }
         public string BankCode { get; set; }
-        public long BillerId { get; set; }
+        public string BillerId { get; set; }
         public string BillerName { get; set; }
         public string ProductName { get; set; }
         public string ProductCode { get; set; }
@@ -45,7 +45,7 @@ namespace ProjectY.Middleware.Shared.DTOs
             }
             if (BeneficiaryType.Equals(BeneficiaryType.BillPayments))
             {
-                if (!(BillerId > 0))
+                if (string.IsNullOrEmpty(BillerId))
                 {
                     sourceModel = "Biller Id";
                     return false;

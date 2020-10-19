@@ -42,10 +42,11 @@ namespace ProjectY.Middleware.Processors.BVNService
         public async Task<PayloadResponse<BvnDetailsDTO>> GetBvnDetailsAsync(string bvn)
         {
             var result = new PayloadResponse<BvnDetailsDTO>(false);
-            ValidatorResponse response = new ValidatorResponse();
+          
+            ValidatorResponse response;
             try
             {
-                 response = await _serviceProxy.ValidateBVNAsync(bvn);
+                response = await _serviceProxy.ValidateBVNAsync(bvn);
                 _logger.LogInformation($"BVN Validation Response = {Newtonsoft.Json.JsonConvert.SerializeObject(response)}");
 
 

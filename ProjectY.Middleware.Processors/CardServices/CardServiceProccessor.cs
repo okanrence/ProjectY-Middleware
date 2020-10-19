@@ -79,7 +79,7 @@ namespace ProjectY.Middleware.Processors
                 result.Error = new ErrorResponse()
                 {
                     ErrorCode = ResponseCodes.CARD_ERROR,
-                    Description = response.ErrorMsg
+                    Description =_messageProvider.GetMessage(ResponseCodes.CARD_ERROR)
                 };
                 return result;
             }
@@ -90,7 +90,7 @@ namespace ProjectY.Middleware.Processors
                 result.Error = new ErrorResponse()
                 {
                     ErrorCode = ResponseCodes.CARD_ERROR,
-                    Description = response.ErrorMsg
+                    Description = response.UnSuccessfulAccountNumbers.FirstOrDefault().Response
                 };
                 return result;
             }
