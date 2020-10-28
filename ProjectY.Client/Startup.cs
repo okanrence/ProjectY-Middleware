@@ -78,28 +78,29 @@ namespace ProjectY.Client
 
 
             // DAOs
-            services.AddScoped<IUserDAO, UserDAO>();
-            services.AddScoped<IOtpDAO, OtpDAO>();
-            services.AddScoped<ISecretQuestionDAO, SecretQuestionDAO>();
-            services.AddScoped<ISessionDAO, SessionDAO>();
-            services.AddScoped<IDeviceDAO, DeviceDAO>();
-            services.AddScoped<IDocumentDAO, DocumentDAO>();
-            services.AddScoped<IPaymentDAO, PaymentDAO>();
-            services.AddScoped<IAccountExclusionDAO, AccountExclusionDAO>();
-            services.AddScoped<IBeneficiaryDAO, BeneficiaryDAO>();
-            services.AddScoped<IComplaintDAO, ComplaintDAO>();
-            services.AddScoped<ITransferDAO, TransferDAO>();
-            services.AddScoped<IBillerCategoryDAO, BillerCategoryDAO>();
-            services.AddScoped<IBillerDAO, BillerDAO>();
-            services.AddScoped<IBillerProductDAO, BillerProductDAO>();
-            services.AddScoped<IBillerRevisionDAO, BillerRevisionDAO>();
-            services.AddScoped<IPaymentDAO, PaymentDAO>();
-            services.AddScoped<IReleasedDeviceDAO, ReleasedDeviceDAO>();
-            services.AddScoped<IJobDAO, JobDAO>();
-            services.AddScoped<IAirtimeBillerDAO, AirtimeBillerDAO>();
-            services.AddScoped<IUserActivityDAO, UserActivityDAO>();
-            services.AddScoped<IScheduledPaymentDAO, ScheduledPaymentDAO>();
-            services.AddScoped<ICardRequestDAO, CardRequestDAO>();
+            services.AddTransient<IUserDAO, UserDAO>();
+            services.AddTransient<IOtpDAO, OtpDAO>();
+            services.AddTransient<ISecretQuestionDAO, SecretQuestionDAO>();
+            services.AddTransient<ISessionDAO, SessionDAO>();
+            services.AddTransient<IDeviceDAO, DeviceDAO>();
+            services.AddTransient<IDocumentDAO, DocumentDAO>();
+            services.AddTransient<IPaymentDAO, PaymentDAO>();
+            services.AddTransient<IAccountExclusionDAO, AccountExclusionDAO>();
+            services.AddTransient<IBeneficiaryDAO, BeneficiaryDAO>();
+            services.AddTransient<IComplaintDAO, ComplaintDAO>();
+            services.AddTransient<ITransferDAO, TransferDAO>();
+            services.AddTransient<IBillerCategoryDAO, BillerCategoryDAO>();
+            services.AddTransient<IBillerDAO, BillerDAO>();
+            services.AddTransient<IBillerProductDAO, BillerProductDAO>();
+            services.AddTransient<IBillerRevisionDAO, BillerRevisionDAO>();
+            services.AddTransient<IPaymentDAO, PaymentDAO>();
+            services.AddTransient<IReleasedDeviceDAO, ReleasedDeviceDAO>();
+            services.AddTransient<IJobDAO, JobDAO>();
+            services.AddTransient<IAirtimeBillerDAO, AirtimeBillerDAO>();
+            services.AddTransient<IUserActivityDAO, UserActivityDAO>();
+            services.AddTransient<IScheduledPaymentDAO, ScheduledPaymentDAO>();
+            services.AddTransient<ICardRequestDAO, CardRequestDAO>();
+            services.AddTransient<INotificationContentDAO, NotificationContentDAO>();
 
             // Utilities
             services.AddScoped<ICryptoProvider, CryptoProvider>();
@@ -111,6 +112,7 @@ namespace ProjectY.Client
             services.AddSingleton<ICacheOptionsProvider, CacheOptionsProvider>();
 
             services.AddScoped<INotificationService, NotificationService>();
+            services.AddSingleton<ITemplateProvider, TemplateProvider>();
 
             //Filters
             services.AddScoped<AuthFilter>();
@@ -130,13 +132,14 @@ namespace ProjectY.Client
                 services.AddSingleton<IAccountOpeningProcessor, FakeAccountOpeningProcessor>();
                 services.AddSingleton<IFipProcessor, FakeFipProcessor>();
                 services.AddSingleton<ISmsProcessor, FakeSmsSender>();
+               // services.AddScoped<IEmailProcessor, EmailSender>();
                 services.AddSingleton<IEmailProcessor, FakeEmailSender>();
                 services.AddSingleton<IStatementProcessor, FakeStatementProcessor>();
                 services.AddSingleton<IComplaintsProcessor, FakeComplaintsProcessor>();
                 services.AddSingleton<IBillPaymentsProcessor, FakeBillsPaymentProcessor>();
                 services.AddSingleton<IAdService, FakeAdProcessor>();
                 services.AddSingleton<ICardRequestProcessor, FakeCardRequestProcessor>();
-                services.AddScoped<ICacheProvider, FakeDistributedCacheProvider>();
+                services.AddSingleton<ICacheProvider, FakeDistributedCacheProvider>();
 
             }
             else
@@ -159,22 +162,16 @@ namespace ProjectY.Client
                 //services.AddScoped<ISmsProcessor, SmsSender>();
                 services.AddSingleton<ISmsProcessor, FakeSmsSender>();
 
-                // services.AddScoped<IEmailProcessor, EmailSender>();
-                services.AddSingleton<IEmailProcessor, FakeEmailSender>();
+                 services.AddScoped<IEmailProcessor, EmailSender>();
 
                 services.AddScoped<IStatementProcessor, StatementProcessor>();
                 services.AddScoped<IComplaintsProcessor, ComplaintManagementServiceClient>();
                 services.AddScoped<IBillPaymentsProcessor, BillPaymentsProcessor>();
                 services.AddScoped<IAdService, AdServiceClient>();
                 services.AddScoped<ICardRequestProcessor, CardServiceProcessor>();
-                //services.AddScoped<ICacheProvider, DistributedCacheProvider>();
-                services.AddScoped<ICacheProvider, FakeDistributedCacheProvider>();
+                services.AddScoped<ICacheProvider, DistributedCacheProvider>();
 
             }
-
-
-
-
 
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");
@@ -193,6 +190,7 @@ namespace ProjectY.Client
             services.Configure<AccountOpeningSettings>(opt => Configuration.GetSection("AccountOpeningSettings").Bind(opt));
             services.Configure<CardServiceSettings>(opt => Configuration.GetSection("CardServiceSettings").Bind(opt));
             services.Configure<StatementServiceSettings>(opt => Configuration.GetSection("StatementServiceSettings").Bind(opt));
+            services.Configure<TemplateSettings>(opt => Configuration.GetSection("TemplateSettings").Bind(opt));
 
             //services.AddMemoryCache();
             services.AddDistributedSqlServerCache(options =>
@@ -265,6 +263,7 @@ namespace ProjectY.Client
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
+
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();

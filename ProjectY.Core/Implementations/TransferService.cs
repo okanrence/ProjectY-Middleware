@@ -16,6 +16,7 @@ using ProjectY.Middleware.Shared.Services;
 using Hangfire;
 using Org.BouncyCastle.Ocsp;
 using NLog.Time;
+using ProjectY.Middleware.Shared.Enums;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -378,15 +379,15 @@ namespace ProjectY.Middleware.Core.Implementations
             return await DoTransferAsync(transferRequest, user, false);
         }
 
-        public async Task<PayloadResponse<MultipleTransferResponseDTO>> MultipleTransferAsync(MultipleTransferRequestDTO request, long userId)
+        public async Task<PayloadResponse<MultipleTransferResponse>> MultipleTransferAsync(MultipleTransferRequestDTO request, long userId)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
-            var response = new PayloadResponse<MultipleTransferResponseDTO>(false);
+            var response = new PayloadResponse<MultipleTransferResponse>(false);
 
             if (request.IsValid(out var sourceModel) == false)
             {
-                return ErrorResponse.Create<PayloadResponse<MultipleTransferResponseDTO>>(
+                return ErrorResponse.Create<PayloadResponse<MultipleTransferResponse>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER,
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
@@ -396,7 +397,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (string.IsNullOrEmpty(user.Pin))
             {
-                return ErrorResponse.Create<PayloadResponse<MultipleTransferResponseDTO>>(
+                return ErrorResponse.Create<PayloadResponse<MultipleTransferResponse>>(
                        FaultMode.INVALID_OBJECT_STATE,
                        ResponseCodes.NO_PIN,
                        _messageProvider.GetMessage(ResponseCodes.NO_PIN));
@@ -412,11 +413,21 @@ namespace ProjectY.Middleware.Core.Implementations
                 return response;
             }
 
-            var transferRequests = request.Transfers.Select(x => new MultipleTransferDTO() { Amount = x.Amount, ClientReference = x.ClientReference, Narration = x.Narration, DestinationAccountId = x.DestinationAccountId, DestinationAccountName = x.DestinationAccountName, DestinationBankCode = x.DestinationBankCode, SourceAccountId = x.SourceAccountId, SaveBeneficiary = x.SaveBeneficiary }).ToList();
+            var transferRequests = request.Transfers.Select(x => new MultipleTransferDTO()
+            {
+                Amount = x.Amount,
+                ClientReference = x.ClientReference,
+                Narration = x.Narration,
+                DestinationAccountId = x.DestinationAccountId,
+                DestinationAccountName = x.DestinationAccountName,
+                DestinationBankCode = x.DestinationBankCode,
+                SourceAccountId = x.SourceAccountId,
+                SaveBeneficiary = x.SaveBeneficiary
+            }).ToList();
 
             transferRequests.ForEach(x => BackgroundJob.Enqueue(() => MultipleTransferJobAsync(x, userId, user.Cif)));
 
-            var payload = new MultipleTransferResponseDTO { Message = "Transfers In Progress..." };
+            var payload = new MultipleTransferResponse { Message = "Transfers In Progress..." };
             response.SetPayload(payload);
             response.IsSuccessful = true;
             return response;
@@ -714,7 +725,7 @@ namespace ProjectY.Middleware.Core.Implementations
                       ResponseCodes.INVALID_INPUT_PARAMETER,
                       $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} - AccountNumber");
             }
-           
+
             var checkDigit = (int)char.GetNumericValue(accountNumber[9]);
             var banksResponse = await GetBanksAsync();
             if (!banksResponse.IsSuccessful)

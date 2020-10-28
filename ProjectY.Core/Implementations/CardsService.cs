@@ -13,6 +13,7 @@ using System.Linq;
 using ProjectY.Middleware.Processors;
 using ProjectY.Middleware.Shared.DistributedCache;
 using ProjectY.Middleware.Processors.BankingService;
+using ProjectY.Middleware.Shared.Enums;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -92,7 +93,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 AccountNumber = request.AccountNumber,
                 BranchCode = request.BranchCode,
                 CardType = request.CardType,
-                RequestStatus = Status.Pending
+                RequestStatus = CardStatus.Pending
             };
 
             cardRequest.Id = await _cardRequestDAO.Add(cardRequest);
@@ -107,7 +108,7 @@ namespace ProjectY.Middleware.Core.Implementations
             var serviceResponse = await _processor.RequestCard(cardRequestDTO);
             if (!serviceResponse.IsSuccessful)
             {
-                cardRequest.RequestStatus = Status.RequestFailed;
+                cardRequest.RequestStatus = CardStatus.RequestFailed;
                 cardRequest.ErrorMessage = serviceResponse.Error?.Description;
                 cardRequest.ConfirmationNumber = string.Empty;
                 await _cardRequestDAO.Update(cardRequest);
@@ -118,7 +119,7 @@ namespace ProjectY.Middleware.Core.Implementations
             }
 
             cardRequest.ConfirmationNumber = serviceResponse.GetPayload().ConfirmationID;
-            cardRequest.RequestStatus = Status.RequestLoggedSuccesfully;
+            cardRequest.RequestStatus = CardStatus.RequestLoggedSuccesfully;
 
             await _cardRequestDAO.Update(cardRequest);
 

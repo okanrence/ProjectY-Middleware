@@ -109,7 +109,7 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <param name="user"></param>
         /// <returns></returns>
         [HttpPost("multiple")]
-        [ProducesResponseType(typeof(MultipleTransferResponseDTO), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(MultipleTransferResponse), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ServiceFilter(typeof(AuthFilter))]
         [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Transferred multiple" })]

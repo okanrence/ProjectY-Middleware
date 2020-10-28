@@ -17,39 +17,37 @@ namespace ProjectY.Middleware.Processors.EmailSender
         private readonly EmailSettings _emailSettings;
         private readonly ILogger<EmailSender> _logger;
         private readonly ICacheProvider _cacheProvider;
+        private readonly ITemplateProvider _templateProvider;
 
-        public EmailSender(IOptions<EmailSettings> emailSettings, ILogger<EmailSender> logger, ICacheProvider cacheProvider)
+        public EmailSender(IOptions<EmailSettings> emailSettings, ILogger<EmailSender> logger, 
+            ICacheProvider cacheProvider, ITemplateProvider templateProvider)
         {
             _emailSettings = emailSettings.Value;
             _logger = logger;
             _cacheProvider = cacheProvider;
+            _templateProvider = templateProvider;
         }
 
         public async Task SendEmailAsync(string email, string subject, string body)
         {
+            email = "olanrewaju.o.okanrende@firstbanknigeria.com";  //i no fit speak english abeg
+
             var mimeMessage = new MimeMessage();
             mimeMessage.From.Add(new MailboxAddress(_emailSettings.SenderName, _emailSettings.SenderEmail));
             mimeMessage.To.Add(new MailboxAddress(email, email));
 
             mimeMessage.Subject = subject;
 
-            //  var htmlTemplate = await _cacheProvider.Get<string>(CacheKeys.EMAIL_TEMPLATE);
 
-            //if (string.IsNullOrEmpty(htmlTemplate))
-            //{
-            var htmlTemplate = await File.ReadAllTextAsync(_emailSettings.TemplatePath);
+            var htmlTemplate = await _templateProvider.GetContent("Default");
 
             if (string.IsNullOrEmpty(htmlTemplate))
             {
                 _logger.LogCritical("Could not find email template");
                 return;
             }
-            //  await _cacheProvider.Set(CacheKeys.EMAIL_TEMPLATE, htmlTemplate, );
 
-            // }
-
-
-            htmlTemplate = htmlTemplate.Replace("{messageBody}", body);
+            htmlTemplate = htmlTemplate.Replace("{{messageBody}}", body);
 
             var builder = new BodyBuilder { HtmlBody = htmlTemplate };
             mimeMessage.Body = builder.ToMessageBody();

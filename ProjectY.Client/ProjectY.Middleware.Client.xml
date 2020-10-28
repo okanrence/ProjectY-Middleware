@@ -19,7 +19,7 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.GetTransactions(System.String,System.DateTime,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.AccountController.GetTransactions(System.String,System.String,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Get transaction history with date-range
             </summary>
@@ -124,6 +124,22 @@
             <param name="user"></param>
             <returns></returns>
         </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.MultipleAirtime(ProjectY.Middleware.Shared.DTOs.MultipleAirtimeRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Multiple airtime transfers
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.MultipleBillPayment(ProjectY.Middleware.Shared.DTOs.MultipleBillPaymentRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Multiple airtime transfers
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.PayBeneficiary(ProjectY.Middleware.Shared.DTOs.BeneficiaryBillPayment,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Perform Bill Payment to a beneficiary
@@ -135,6 +151,22 @@
         <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.BuyAirtime(ProjectY.Middleware.Shared.DTOs.AuthenticatedAirtimeRequest,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
             <summary>
             Perform airtime recharge
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.ScheduleAirtime(ProjectY.Middleware.Shared.DTOs.ScheduledAirtimeRequestDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Scheduled airtime request
+            </summary>
+            <param name="request"></param>
+            <param name="user"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.BillPaymentsController.ScheduleBillPayment(ProjectY.Middleware.Shared.DTOs.ScheduledBillPaymentDTO,ProjectY.Middleware.Shared.DTOs.AuthenticatedUserDTO)">
+            <summary>
+            Schedule Bill Payment
             </summary>
             <param name="request"></param>
             <param name="user"></param>

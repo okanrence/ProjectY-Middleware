@@ -12,7 +12,7 @@ namespace ProjectY.Middleware.Core
         Task<PayloadResponse<IEnumerable<OtherBankDTO>>> GetBanksAsync();
         Task<PayloadResponse<TransferResponseDTO>> TransferAsync(AuthenticatedTransfer request, long userId);
         Task<PayloadResponse<TransferResponseDTO>> SelfTransferAsync(SelfTransferDTO request, long userId);
-        Task<PayloadResponse<MultipleTransferResponseDTO>> MultipleTransferAsync(MultipleTransferRequestDTO request, long userId);
+        Task<PayloadResponse<MultipleTransferResponse>> MultipleTransferAsync(MultipleTransferRequestDTO request, long userId);
         Task<PayloadResponse<NameEnquiryResponseDTO>> GetAccountNameAsync(string accountNumber, string bankCode);
         Task<PayloadResponse<TransferResponseDTO>> BeneficiaryTransferAsync(BeneficiaryTransferRequestDTO request, long userId);
         Task<PayloadResponse<TransferResponseDTO>> ScheduledTransferAsync(ScheduledPaymentRequestDTO request, long userId);

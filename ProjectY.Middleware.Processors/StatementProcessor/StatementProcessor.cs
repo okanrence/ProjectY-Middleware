@@ -71,7 +71,8 @@ namespace ProjectY.Middleware.Core.StatementProcessor
                     Description = $"{item.Narration}{extraNarration}",
                     Date = DateTime.Parse(item.PostedDate),
                     IsCredit = item.DrCr == "C",
-                    PostedDate = DateTime.Parse(item.PostedDate)
+                    PostedDate = item.PostedDate, 
+                    TranId = item.TranId
                 });
 
             }
@@ -128,12 +129,12 @@ namespace ProjectY.Middleware.Core.StatementProcessor
             return response;
         }
 
-        public async Task<PayloadResponse<TransactionDetailsDTO>> GetTransactionDetails(string tranId, DateTime tranDate)
+        public async Task<PayloadResponse<TransactionDetailsDTO>> GetTransactionDetails(string tranId, string tranDate)
         {
             var request = new TransactionDetailsRequest(_settings.CountryId)
             {
                 TranId = tranId,
-                TranDate = tranDate.ToString(DATE_FORMAT),
+                TranDate = tranDate,
             };
             var response = new PayloadResponse<TransactionDetailsDTO>(false);
 
@@ -159,7 +160,7 @@ namespace ProjectY.Middleware.Core.StatementProcessor
                 DestinationAcountNumber = beneficiaryDetails.AccountNumber,
                 Narration = sourceDetails.TranParticular,
                 ReferenceNumber = sourceDetails.ReferenceNumber,
-                SourceAccountNumber = sourceDetails.AccountNumber
+                //SourceAccountNumber = sourceDetails.AccountNumber
             };
 
             response.SetPayload(payload);

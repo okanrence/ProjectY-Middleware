@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ProjectY.Middleware.Shared.Enums;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -22,9 +23,5 @@ namespace ProjectY.Middleware.Shared.Models
         public string Reference { get; set; }
     }
 
-    public enum BeneficiaryType
-    {
-        Transfers = 1,
-        BillPayments
-    }
+   
 }

@@ -16,9 +16,15 @@ namespace ProjectY.Middleware.Core
         Task<PayloadResponse<IEnumerable<BillerProductDTO>>> GetBillerProductsAsync(string billerId);
         Task<PayloadResponse<IEnumerable<BillerProductDTO>>> GetRecentBillerProductsAsync(string billerId, long userId);
         Task<PayloadResponse<CustomerValidationDTO>> ValidateCustomerAsync(string customerId);
-        Task<BasicResponse> PayBillAsync(AuthenticatedBillPayment request, long userId);
-        Task<BasicResponse> BuyAirtimeAsync(AuthenticatedAirtimeRequest request, long userId);
-        Task<BasicResponse> PayBeneficiaryAsync(BeneficiaryBillPayment request, long userId);
-        Task<BasicResponse> BuySelfAirtimeAsync(AirtimeRequest request, long userId);
+        Task<PayloadResponse<BillPaymentResponse>> PayBillAsync(AuthenticatedBillPayment request, long userId);
+        Task<PayloadResponse<BillPaymentResponse>> BuyAirtimeAsync(AuthenticatedAirtimeRequest request, long userId);
+        Task<PayloadResponse<BillPaymentResponse>> PayBeneficiaryAsync(BeneficiaryBillPayment request, long userId);
+        Task<PayloadResponse<BillPaymentResponse>> BuySelfAirtimeAsync(AirtimeRequest request, long userId);
+        Task<PayloadResponse<BillPaymentResponse>> ScheduledAirtimeAsync(ScheduledAirtimeRequestDTO request, long userId);
+        Task<PayloadResponse<BillPaymentResponse>> ScheduledBillPaymentAsync(ScheduledBillPaymentDTO request, long userId);
+        Task<PayloadResponse<MultipleAirtimeResponse>> MultipleAirtimeAsync(MultipleAirtimeRequestDTO request, long userId);
+        Task<PayloadResponse<MultipleBillPaymentResponse>> MultipleBillPaymentAsync(MultipleBillPaymentRequestDTO request, long userId);
+
+
     }
 }

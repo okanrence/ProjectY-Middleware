@@ -10,5 +10,8 @@ namespace ProjectY.Middleware.Background
     {
         //[AutomaticRetry(Attempts = 0)]
         Task RefreshBillersCache();
+
+        Task ScheduledAirtimePayments();
+        Task ScheduledBillPayments();
     }
 }
