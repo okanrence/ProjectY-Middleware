@@ -93,7 +93,7 @@ namespace ProjectY.Middleware.Shared.DAO
 
         public async Task<User> FindByUsername(string username)
         {
-         _dbConnection.Open();
+            if (_dbConnection.State == ConnectionState.Closed) _dbConnection.Open();
             return await _dbConnection.
                 QueryFirstOrDefaultAsync<User>
                 ("SELECT * FROM Users c WHERE c.Username = @Username",
@@ -103,6 +103,7 @@ namespace ProjectY.Middleware.Shared.DAO
 
         public async Task<bool> UsernameIsAvailable(string username)
         {
+            if (_dbConnection.State == ConnectionState.Closed) _dbConnection.Open();
             return await _dbConnection.QueryFirstOrDefaultAsync<string>("SELECT username FROM Users c WHERE c.Username = @Username",
                    new User { Username = username }) == null;
         }

@@ -53,29 +53,29 @@ namespace ProjectY.Middleware.Client
 
 
             // DAOs
-            services.AddTransient<IUserDAO, UserDAO>();
-            services.AddTransient<IOtpDAO, OtpDAO>();
-            services.AddTransient<ISecretQuestionDAO, SecretQuestionDAO>();
-            services.AddTransient<ISessionDAO, SessionDAO>();
-            services.AddTransient<IDeviceDAO, DeviceDAO>();
-            services.AddTransient<IDocumentDAO, DocumentDAO>();
-            services.AddTransient<IPaymentDAO, PaymentDAO>();
-            services.AddTransient<IAccountExclusionDAO, AccountExclusionDAO>();
-            services.AddTransient<IBeneficiaryDAO, BeneficiaryDAO>();
-            services.AddTransient<IComplaintDAO, ComplaintDAO>();
-            services.AddTransient<ITransferDAO, TransferDAO>();
-            services.AddTransient<IBillerCategoryDAO, BillerCategoryDAO>();
-            services.AddTransient<IBillerDAO, BillerDAO>();
-            services.AddTransient<IBillerProductDAO, BillerProductDAO>();
-            services.AddTransient<IBillerRevisionDAO, BillerRevisionDAO>();
-            services.AddTransient<IPaymentDAO, PaymentDAO>();
-            services.AddTransient<IReleasedDeviceDAO, ReleasedDeviceDAO>();
-            services.AddTransient<IJobDAO, JobDAO>();
-            services.AddTransient<IAirtimeBillerDAO, AirtimeBillerDAO>();
-            services.AddTransient<IUserActivityDAO, UserActivityDAO>();
-            services.AddTransient<IScheduledPaymentDAO, ScheduledPaymentDAO>();
-            services.AddTransient<ICardRequestDAO, CardRequestDAO>();
-            services.AddTransient<INotificationContentDAO, NotificationContentDAO>();
+            services.AddScoped<IUserDAO, UserDAO>();
+            services.AddScoped<IOtpDAO, OtpDAO>();
+            services.AddScoped<ISecretQuestionDAO, SecretQuestionDAO>();
+            services.AddScoped<ISessionDAO, SessionDAO>();
+            services.AddScoped<IDeviceDAO, DeviceDAO>();
+            services.AddScoped<IDocumentDAO, DocumentDAO>();
+            services.AddScoped<IPaymentDAO, PaymentDAO>();
+            services.AddScoped<IAccountExclusionDAO, AccountExclusionDAO>();
+            services.AddScoped<IBeneficiaryDAO, BeneficiaryDAO>();
+            services.AddScoped<IComplaintDAO, ComplaintDAO>();
+            services.AddScoped<ITransferDAO, TransferDAO>();
+            services.AddScoped<IBillerCategoryDAO, BillerCategoryDAO>();
+            services.AddScoped<IBillerDAO, BillerDAO>();
+            services.AddScoped<IBillerProductDAO, BillerProductDAO>();
+            services.AddScoped<IBillerRevisionDAO, BillerRevisionDAO>();
+            services.AddScoped<IPaymentDAO, PaymentDAO>();
+            services.AddScoped<IReleasedDeviceDAO, ReleasedDeviceDAO>();
+            services.AddScoped<IJobDAO, JobDAO>();
+            services.AddScoped<IAirtimeBillerDAO, AirtimeBillerDAO>();
+            services.AddScoped<IUserActivityDAO, UserActivityDAO>();
+            services.AddScoped<IScheduledPaymentDAO, ScheduledPaymentDAO>();
+            services.AddScoped<ICardRequestDAO, CardRequestDAO>();
+            services.AddScoped<INotificationContentDAO, NotificationContentDAO>();
 
             // Utilities
             services.AddScoped<ICryptoProvider, CryptoProvider>();

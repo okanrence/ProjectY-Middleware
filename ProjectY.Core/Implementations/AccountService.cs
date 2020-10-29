@@ -156,10 +156,7 @@ namespace ProjectY.Middleware.Core.Implementations
             foreach (var item in result)
             {
                 if (string.IsNullOrEmpty(item.RelationshipManagerId)) continue;
-                item.RmDetails = new RmDetails
-                {
-                    Email = _settings.FirstContactEmail
-                };
+                item.RmDetails = new RmDetails();
 
                 var rmCacheOptions = _cacheOptionsProvider.GetOptions(CacheEnum.RelationshipManager);
 
@@ -168,6 +165,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 {
                     item.RmDetails.Name = cachedRmDetails.Name;
                     item.RmDetails.Phone = cachedRmDetails.Phone;
+                    item.RmDetails.Email = cachedRmDetails.Email;
                 }
                 else
                 {
@@ -188,6 +186,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
                         item.RmDetails.Name = rmDetails.Name;
                         item.RmDetails.Phone = rmDetails.Phone;
+                        item.RmDetails.Email = rmDetails.Email ?? _settings.FirstContactEmail;
 
                         await _cacheProvider.Set($"{rmCacheOptions.Identifier}-{item.RelationshipManagerId}", rmDetails, rmCacheOptions);
                     }

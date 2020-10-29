@@ -11,7 +11,7 @@ namespace ProjectY.Middleware.Client
 {
     public static class HttpHandlers
     {
-        public static void AddHandlers(this IServiceCollection services)
+        public static void AddHttpHandlers(this IServiceCollection services)
         {
             services.AddHttpClient("HttpMessageHandler").ConfigurePrimaryHttpMessageHandler(() =>
             {

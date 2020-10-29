@@ -47,7 +47,7 @@ namespace ProjectY.Client
                 options.TableName = "AppCache";
             });
 
-            services.AddHandlers();
+            services.AddHttpHandlers();
 
             services.AddHangfire(configuration => configuration
              .SetDataCompatibilityLevel(CompatibilityLevel.Version_170)
