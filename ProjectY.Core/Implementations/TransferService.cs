@@ -36,6 +36,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ICacheOptionsProvider _cacheOptionsProvider;
         private readonly SystemSettings _settings;
         private const string FIRSTBANK = "First Bank Nigeria";
+        private const string TransactionType = "Transfer";
 
         public TransferService(IMessageProvider messageProvider, IBankingServicesProcessor bankServiceProvider, ILogger<TransferService> logger,
                                ICryptoProvider cryptoProvider, IUserDAO userDAO, ITransferDAO transferDAO, IBeneficiaryDAO beneficiaryDAO,
@@ -173,7 +174,8 @@ namespace ProjectY.Middleware.Core.Implementations
                 SourceAccountId = request.SourceAccountId,
                 TransferDate = DateTime.Now.ToString("dd-MMM-yyyy hh:mm:ss tt"),
                 DestinationBank = isIntraBank ? FIRSTBANK : (await GetBanksAsync()).GetPayload()?.FirstOrDefault(x => x.BankCode == request.DestinationBankCode)?.BankName,
-                TransferStatus = TransferResponseStatus.Successful.ToString()
+                TransferStatus = TransferResponseStatus.Successful.ToString(),
+                TransactionType = TransactionType
             };
             response.SetPayload(payload);
 
@@ -317,7 +319,9 @@ namespace ProjectY.Middleware.Core.Implementations
                 Narration = request.Narration,
                 SourceAccountId = request.SourceAccountId,
                 TransferDate = DateTime.Now.ToString("dd-MMM-yyyy hh:mm:ss tt"),
-                DestinationBank = FIRSTBANK
+                DestinationBank = FIRSTBANK,
+                TransactionType = TransactionType
+
             };
             response.SetPayload(payload);
             response.IsSuccessful = true;

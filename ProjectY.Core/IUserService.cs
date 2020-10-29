@@ -16,13 +16,14 @@ namespace ProjectY.Middleware.Core
         Task<PayloadResponse<InitiatePinResetResponseDTO>> InitiatePinResetAsync(long userId);
         Task<BasicResponse> CompletePasswordResetAsync(CompletePasswordResetDTO request);
         Task<PayloadResponse<InitiatePasswordResetResponseDTO>> InitiatePasswordResetAsync(InitiatePasswordResetRequestDTO request);
-        Task<BasicResponse> InitiateSecreteQuestionResetAsync(InitiateSecretQuestionResetRequestDTO request);
+        Task<BasicResponse> CardSecreteQuestionResetAsync(CardSecretQuestionResetRequestDTO request);
         Task<BasicResponse> CompleteSecreteQuestionResetAsync(CompleteSecretQuestionResetRequestDTO request);
         Task<PayloadResponse<IEnumerable<GetDevicesResponseDTO>>> GetDevicesAsync(long userId, string deviceId);
         Task<PayloadResponse<InitiateDeviceActivationResponseDTO>> InitiateDeviceActivationAsync(InitiateDeviceActivationRequestDTO request);
         Task<BasicResponse> CompleteDeviceActivationAsync(CompleteDeviceActivationRequestDTO request);
         Task<PayloadResponse<InitiateDeviceReleaseResponseDTO>> InitiateDeviceReleaseAsync(InitiateDeviceReleaseRequestDTO request, AuthenticatedUserDTO user);
         Task<BasicResponse> CompleteDeviceReleaseAsync(CompleteDeviceReleaseRequestDTO request, AuthenticatedUserDTO user);
-        Task<PayloadResponse<QuestionDTO>> GetSingleSecretQuestionAsync(long userId);
+        Task<PayloadResponse<QuestionDTO>> GetSecretQuestionAsync(long userId);
+        Task<BasicResponse> BvnSecreteQuestionResetAsync(BvnSecretQuestionResetRequestDTO request);
     }
 }

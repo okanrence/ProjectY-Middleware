@@ -5,7 +5,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Shared.DTOs
 {
-    public class InitiateSecretQuestionResetRequestDTO : CardValidationDto
+    public class CardSecretQuestionResetRequestDTO : CardValidationDto
     {
         public string Username { get; set; }
         public string DeviceId { get; set; }

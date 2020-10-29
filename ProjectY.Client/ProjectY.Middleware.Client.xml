@@ -452,9 +452,16 @@
             <param name="user"></param>
             <returns></returns>
         </member>
-        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.InitiateSecretQuestionReset(ProjectY.Middleware.Shared.DTOs.InitiateSecretQuestionResetRequestDTO)">
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.CardSecretQuestionReset(ProjectY.Middleware.Shared.DTOs.CardSecretQuestionResetRequestDTO)">
             <summary>
-            Initiate Secret Question Reset
+            Initiate Secret Question Reset Using Card
+            </summary>
+            <param name="request"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.UserController.BvnSecretQuestionReset(ProjectY.Middleware.Shared.DTOs.BvnSecretQuestionResetRequestDTO)">
+            <summary>
+            Initiate Secret Question Reset Using Bvn
             </summary>
             <param name="request"></param>
             <returns></returns>

@@ -393,9 +393,8 @@ namespace ProjectY.Middleware.Core.Implementations
             }
 
             return result;
-
-
         }
+
         private async Task<PayloadResponse<User>> CreateUserAsync(InitiateOnboardingRequestDTO request, string accountNumber = null)
         {
             var response = new PayloadResponse<User>(true);

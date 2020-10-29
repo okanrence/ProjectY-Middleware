@@ -11,6 +11,7 @@ using ProjectY.Middleware.Processors;
 using Microsoft.Extensions.Options;
 using ProjectY.Middleware.Shared;
 using ProjectY.Middleware.Shared.Services;
+using ProjectY.Middleware.Core.Processors;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -25,13 +26,17 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ISecretQuestionDAO _secretQuestionDAO;
         private readonly IDeviceDAO _deviceDAO;
         private readonly IReleasedDeviceDAO _releasedDeviceDAO;
+        private readonly ICacheOptionsProvider _cacheOptionsProvider;
+        private readonly ICacheProvider _cacheProvider;
+        private readonly IBvnProcessor _bvnProcessor;
         private readonly IPostBridgeProcessor _postBridgeProvider;
         private readonly SystemSettings _settings;
 
         public UserService(
                     IMessageProvider messageProvider, IValidators validators, ILogger<UserService> logger,
                    IUserDAO userDAO, ICryptoProvider cryptoProvider, IPostBridgeProcessor postBridgeProcessor,
-                    IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO, IReleasedDeviceDAO releasedDeviceDAO,
+                    IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO,
+                    IReleasedDeviceDAO releasedDeviceDAO, ICacheOptionsProvider cacheOptionsProvider, ICacheProvider cacheProvider, IBvnProcessor bvnProcessor,
                     IOptions<SystemSettings> settings) : base(secretQuestionDAO, messageProvider, logger, cryptoProvider)
         {
             _userDAO = userDAO;
@@ -43,6 +48,9 @@ namespace ProjectY.Middleware.Core.Implementations
             _secretQuestionDAO = secretQuestionDAO;
             _deviceDAO = deviceDAO;
             _releasedDeviceDAO = releasedDeviceDAO;
+            _cacheOptionsProvider = cacheOptionsProvider;
+            _cacheProvider = cacheProvider;
+            _bvnProcessor = bvnProcessor;
             _postBridgeProvider = postBridgeProcessor;
             _settings = settings.Value;
         }
@@ -249,7 +257,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
 
             var question = await GetSecretQuestion(user.Id);
-           
+
             var result = new InitiatePasswordResetResponseDTO
             {
                 PhoneNumber = user.PhoneNumber,
@@ -409,7 +417,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<BasicResponse> InitiateSecreteQuestionResetAsync(InitiateSecretQuestionResetRequestDTO request)
+        public async Task<BasicResponse> CardSecreteQuestionResetAsync(CardSecretQuestionResetRequestDTO request)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
@@ -449,6 +457,96 @@ namespace ProjectY.Middleware.Core.Implementations
 
             response.IsSuccessful = true;
             return response;
+        }
+
+        public async Task<BasicResponse> BvnSecreteQuestionResetAsync(BvnSecretQuestionResetRequestDTO request)
+        {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
+            var response = new BasicResponse(false);
+
+            if (request.IsValid(out var sourceModel) == false)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+            };
+
+
+            var isValidDob = DateTime.TryParse(request.DateOfBirth, out var dtDob);
+            if (!isValidDob)
+            {
+                return ErrorResponse.Create<BasicResponse>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_INPUT_PARAMETER, _messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER));
+            }
+
+            var user = await _userDAO.FindByUsername(request.Username);
+            if (user == null)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.REQUESTED_ENTITY_NOT_FOUND,
+                        ResponseCodes.USER_NOT_FOUND,
+                        $"{_messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND)}");
+            }
+
+
+            var bvnValidationResult = await GetBvnAsync(request.Bvn);
+
+            if (!bvnValidationResult.IsSuccessful)
+            {
+                return ErrorResponse.Create<BasicResponse>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_BVN, _messageProvider.GetMessage(ResponseCodes.INVALID_BVN));
+            }
+
+            var payload = bvnValidationResult.GetPayload();
+            DateTime bvnDob = Convert.ToDateTime(payload.DateOfBirth);
+
+            if (!dtDob.Equals(bvnDob))
+            {
+                return ErrorResponse.Create<BasicResponse>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_BVN, _messageProvider.GetMessage(ResponseCodes.INVALID_BVN));
+            }
+
+            if (string.IsNullOrEmpty(payload.PhoneNumber))
+            {
+                return ErrorResponse.Create<BasicResponse>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.NO_PHONE_NUMBER_FOUND, _messageProvider.GetMessage(ResponseCodes.NO_PHONE_NUMBER_FOUND));
+            }
+
+            await _otpService.SendOtpAsync(payload.PhoneNumber, OtpPurpose.ONBOARDING);
+
+            if (!bvnValidationResult.IsSuccessful)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        bvnValidationResult.FaultType,
+                        bvnValidationResult.Error.ErrorCode,
+                        _messageProvider.GetMessage(bvnValidationResult.Error.ErrorCode));
+            }
+
+            await _otpService.SendOtpAsync(user.PhoneNumber, OtpPurpose.QUESTIONS_RESET);
+
+            response.IsSuccessful = true;
+            return response;
+        }
+
+        private async Task<PayloadResponse<BvnDetailsDTO>> GetBvnAsync(string bvn)
+        {
+            var result = new PayloadResponse<BvnDetailsDTO>();
+            var cacheOptions = _cacheOptionsProvider.GetOptions(Shared.DistributedCache.CacheEnum.Bvn);
+            string bvnKey = $"{cacheOptions.Identifier}{bvn}"; //generate a hash of this key
+            var cachedBvn = await _cacheProvider.Get<BvnDetailsDTO>(bvnKey);
+            if (cachedBvn != null)
+            {
+                result.IsSuccessful = true;
+                result.SetPayload(cachedBvn);
+                return result;
+            }
+
+            result = await _bvnProcessor.GetBvnDetailsAsync(bvn);
+
+            if (result.IsSuccessful)
+            {
+                await _cacheProvider.Set(bvnKey, result.GetPayload(), cacheOptions); // store for a day
+            }
+
+            return result;
         }
 
         public async Task<BasicResponse> CompleteSecreteQuestionResetAsync(CompleteSecretQuestionResetRequestDTO request)
@@ -515,7 +613,7 @@ namespace ProjectY.Middleware.Core.Implementations
             }
             catch (Exception e)
             {
-                _logger.LogError("Error resetting secret questions: {0}", e );
+                _logger.LogError("Error resetting secret questions: {0}", e);
                 ticket.Rollback();
                 return ErrorResponse.Create<BasicResponse>(FaultMode.SERVER,
                         ResponseCodes.GENERAL_ERROR, _messageProvider.GetMessage(ResponseCodes.GENERAL_ERROR));
@@ -533,7 +631,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             List<GetDevicesResponseDTO> getDevicesResponseDTO = new List<GetDevicesResponseDTO>();
             var deviceResponse = new GetDevicesResponseDTO();
-            
+
             foreach (var device in devices)
             {
                 deviceResponse.DeviceModel = device.Model;
@@ -581,8 +679,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
             var initiateActivateDeviceResponseDTO = new InitiateDeviceActivationResponseDTO
             {
-                    QuestionReference = question.QuestionReference,
-                    Question = question.Question               
+                QuestionReference = question.QuestionReference,
+                Question = question.Question
             };
 
             await _otpService.SendOtpAsync(user.PhoneNumber, OtpPurpose.ADD_DEVICE);
@@ -773,7 +871,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<QuestionDTO>> GetSingleSecretQuestionAsync(long userId)
+        public async Task<PayloadResponse<QuestionDTO>> GetSecretQuestionAsync(long userId)
         {
             var response = new PayloadResponse<QuestionDTO>(false);
             var question = await GetSecretQuestion(userId);

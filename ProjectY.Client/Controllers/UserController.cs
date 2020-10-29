@@ -181,20 +181,20 @@ namespace ProjectY.Middleware.Client.Controllers
         }
 
         /// <summary>
-        /// Initiate Secret Question Reset
+        /// Initiate Secret Question Reset Using Card
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        [HttpPost("questions/reset")]
+        [HttpPost("questions/card/reset")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> InitiateSecretQuestionReset(InitiateSecretQuestionResetRequestDTO request)
+        public async Task<IActionResult> CardSecretQuestionReset(CardSecretQuestionResetRequestDTO request)
         {
-            var result = await _service.InitiateSecreteQuestionResetAsync(request);
+            var result = await _service.CardSecreteQuestionResetAsync(request);
 
             _ = _userActivityService.AddByUsername(
-                   request.Username, "Initiated SecretQuestion reset",
+                   request.Username, "Initiated SecretQuestion reset using card",
                    result.IsSuccessful ? UserActivityResult.Successful.ToString() : UserActivityResult.Failed.ToString(),
                    result.Error?.Description);
 
@@ -204,6 +204,33 @@ namespace ProjectY.Middleware.Client.Controllers
             }
             return Ok();
         }
+
+
+        /// <summary>
+        /// Initiate Secret Question Reset Using Bvn
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPost("questions/bvn/reset")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> BvnSecretQuestionReset(BvnSecretQuestionResetRequestDTO request)
+        {
+            var result = await _service.BvnSecreteQuestionResetAsync(request);
+
+            _ = _userActivityService.AddByUsername(
+                   request.Username, "Initiated SecretQuestion reset using Bvn",
+                   result.IsSuccessful ? UserActivityResult.Successful.ToString() : UserActivityResult.Failed.ToString(),
+                   result.Error?.Description);
+
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok();
+        }
+
 
         /// <summary>
         /// Complete Secret Question Reset
@@ -350,7 +377,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ServiceFilter(typeof(AuthFilter))]
         public async Task<IActionResult> GetSingleSecretQuestion([FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.GetSingleSecretQuestionAsync(user.UserId);
+            var result = await _service.GetSecretQuestionAsync(user.UserId);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);

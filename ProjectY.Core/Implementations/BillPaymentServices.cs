@@ -40,6 +40,8 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IPaymentDAO _paymentDAO;
         private readonly IScheduledPaymentDAO _scheduledPaymentDAO;
 
+        private const string AirtimeTransactionType = "Airtime";
+        private const string BillsTransactionType = "Bills Payment";
         public BillPaymentServices(IBillPaymentsProcessor billPaymentsProcessor, IBillerCategoryDAO billerCategoryDAO, IBeneficiaryDAO paymentBeneficiaryDAO, ICacheProvider cacheProvider,
             IBillerProductDAO billerProductDAO, IBillerDAO billerDAO, IOptions<SystemSettings> settingsProvider, ICryptoProvider cryptoProvider, IBillerRevisionDAO billerRevisionDAO,
             IAirtimeBillerDAO airtimeBillerDAO, ICacheOptionsProvider cacheOptionsProvider, IJobDAO jobDAO,
@@ -315,21 +317,24 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (request.SaveBeneficiary)
             {
-                var beneficiary = new Beneficiary
+                BackgroundJob.Enqueue(() => SaveBillBeneficiary(request, userId));
+            }
+
+            if (request.IsScheduled)
+            {
+                var scheduleInformation = request.ScheduleInformation;
+                var schedule = new ScheduledBillPaymentDTO()
                 {
-                    UserId = userId,
-                    AccountId = request.CustomerId,
-                    BillerId = request.BillerId,
-                    BillerName = request.BillerName,
-                    ProductCode = request.PaymentCode,
-                    ProductName = request.ProductName,
-                    IsActive = true,
-                    Reference = Guid.NewGuid().ToString(),
-                    BeneficiaryType = BeneficiaryType.BillPayments
+                    Iterations = scheduleInformation.Iterations,
+                    OneTimePaymentDate = scheduleInformation.OneTimePaymentDate,
+                    PaymentDescription = scheduleInformation.PaymentDescription,
+                    PaymentFrequency = scheduleInformation.PaymentFrequency,
+                    PaymentDetails = request
                 };
 
-                await _paymentBeneficiaryDAO.Add(beneficiary).ConfigureAwait(false);
+                BackgroundJob.Enqueue(() => CreateBillPaymentSchedule(schedule, userId));
             }
+
             var servicePayload = paymentResponse.GetPayload();
             payment.PaymentStatus = (PaymentStatus)servicePayload.Status; //Danger!
             await _paymentDAO.Update(payment);
@@ -343,12 +348,31 @@ namespace ProjectY.Middleware.Core.Implementations
                 PaymentDate = DateTime.Now.ToString("dd-MMM-yyyy hh:mm:ss tt"),
                 Status = TransferResponseStatus.Successful.ToString(),
                 SourceAccountNumber = request.SourceAccountNumber,
+                TransactionType = BillsTransactionType
             };
 
 
             response.IsSuccessful = true;
             response.SetPayload(payload);
             return response;
+        }
+
+        private async Task SaveBillBeneficiary(AuthenticatedBillPayment request, long userId)
+        {
+            var beneficiary = new Beneficiary
+            {
+                UserId = userId,
+                AccountId = request.CustomerId,
+                BillerId = request.BillerId,
+                BillerName = request.BillerName,
+                ProductCode = request.PaymentCode,
+                ProductName = request.ProductName,
+                IsActive = true,
+                Reference = Guid.NewGuid().ToString(),
+                BeneficiaryType = BeneficiaryType.BillPayments
+            };
+
+            await _paymentBeneficiaryDAO.Add(beneficiary).ConfigureAwait(false);
         }
 
         private long GenerateServerReference()
@@ -503,8 +527,25 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (request.SaveBeneficiary)
             {
-                await SaveBeneficiary(request, userId).ConfigureAwait(false);
+                BackgroundJob.Enqueue(() => SaveAirtimeBeneficiary(request, userId));
             }
+
+            if (request.IsScheduled)
+            {
+                var scheduleInformation = request.ScheduleInformation;
+                var schedule = new ScheduledAirtimeRequestDTO()
+                {
+                    Iterations = scheduleInformation.Iterations,
+                    OneTimePaymentDate = scheduleInformation.OneTimePaymentDate,
+                    PaymentDescription = scheduleInformation.PaymentDescription,
+                    PaymentFrequency = scheduleInformation.PaymentFrequency,
+                    PaymentDetails = request
+                };
+
+                BackgroundJob.Enqueue(() => CreateAirtimeSchedule(schedule, userId));
+            }
+
+
             var serviceResponse = paymentResponse.GetPayload();
             payment.PaymentStatus = (PaymentStatus)serviceResponse.Status; //Danger!
             await _paymentDAO.Update(payment);
@@ -518,6 +559,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 PaymentDate = DateTime.Now.ToString("dd-MMM-yyyy hh:mm:ss tt"),
                 Status = TransferResponseStatus.Successful.ToString(),
                 SourceAccountNumber = request.SourceAccountNumber,
+                TransactionType = AirtimeTransactionType
             };
 
             response.IsSuccessful = true;
@@ -525,7 +567,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        private async Task SaveBeneficiary(AirtimeRequest request, long userId)
+        private async Task SaveAirtimeBeneficiary(AirtimeRequest request, long userId)
         {
             var beneficiary = new Beneficiary
             {
@@ -923,7 +965,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
                 if (request.SaveBeneficiary)
                 {
-                    await SaveBeneficiary(request, userId).ConfigureAwait(false);
+                    await SaveAirtimeBeneficiary(request, userId).ConfigureAwait(false);
                 }
             }
             catch (Exception e)
@@ -1061,7 +1103,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         Reference = Guid.NewGuid().ToString(),
                         BeneficiaryType = BeneficiaryType.BillPayments
                     };
-                    await _paymentBeneficiaryDAO.Add(beneficiary).ConfigureAwait(false); 
+                    await _paymentBeneficiaryDAO.Add(beneficiary).ConfigureAwait(false);
                 }
             }
             catch (Exception e)

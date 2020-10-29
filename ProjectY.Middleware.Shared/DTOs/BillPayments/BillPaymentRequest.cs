@@ -17,6 +17,9 @@ namespace ProjectY.Middleware.Shared.DTOs
         public string CustomerMobile { get; set; }
         public string CustomerEmail { get; set; }
 
+        public bool IsScheduled { get; set; }
+        public ScheduleBaseDTO ScheduleInformation { get; set; }
+
         public bool IsValid(out string problemSource)
         {
             problemSource = string.Empty;
@@ -49,6 +52,12 @@ namespace ProjectY.Middleware.Shared.DTOs
             if (string.IsNullOrEmpty(ProductName))
             {
                 problemSource = "Product Name";
+                return false;
+            }
+
+
+            if (IsScheduled && !ScheduleInformation.IsValid(out problemSource))
+            {
                 return false;
             }
 
