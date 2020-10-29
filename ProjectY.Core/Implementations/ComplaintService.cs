@@ -258,7 +258,10 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 TrackingNumber = e.TrackingNumber,
                 ComplaintType = e.ComplaintType,
-                Description = e.Description
+                Category = e.CategoryName,
+                Description = e.Description,
+                Status = e.RealTimeStatus,
+                TransactionAmount = e.TransactionAmount
             });
 
             response.IsSuccessful = true;
@@ -293,7 +296,10 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 TrackingNumber = e.TrackingNumber,
                 ComplaintType = e.ComplaintType,
-                Description = e.Description
+                Category = e.CategoryName,
+                Description = e.Description,
+                Status = e.RealTimeStatus,
+                TransactionAmount= e.TransactionAmount
             });
 
             response.IsSuccessful = true;
