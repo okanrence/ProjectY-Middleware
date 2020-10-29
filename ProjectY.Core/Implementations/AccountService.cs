@@ -156,47 +156,53 @@ namespace ProjectY.Middleware.Core.Implementations
             foreach (var item in result)
             {
                 if (string.IsNullOrEmpty(item.RelationshipManagerId)) continue;
-                item.RmDetails = new RmDetails();
 
-                var rmCacheOptions = _cacheOptionsProvider.GetOptions(CacheEnum.RelationshipManager);
-
-                var cachedRmDetails = await _cacheProvider.Get<RmDetails>($"{rmCacheOptions.Identifier}-{item.RelationshipManagerId}");
-                if (cachedRmDetails != null)
-                {
-                    item.RmDetails.Name = cachedRmDetails.Name;
-                    item.RmDetails.Phone = cachedRmDetails.Phone;
-                    item.RmDetails.Email = cachedRmDetails.Email;
-                }
-                else
-                {
-                    var rmDetailsResponse = new PayloadResponse<RmDetails>(false);
-                    try
-                    {
-                        rmDetailsResponse = await _adService.GetStaffDetails(item.RelationshipManagerId);
-
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogError("Failed to Get Account Officer Details", ex);
-                    }
-
-                    if (rmDetailsResponse.IsSuccessful)
-                    {
-                        var rmDetails = rmDetailsResponse.GetPayload();
-
-                        item.RmDetails.Name = rmDetails.Name;
-                        item.RmDetails.Phone = rmDetails.Phone;
-                        item.RmDetails.Email = rmDetails.Email ?? _settings.FirstContactEmail;
-
-                        await _cacheProvider.Set($"{rmCacheOptions.Identifier}-{item.RelationshipManagerId}", rmDetails, rmCacheOptions);
-                    }
-                }
+                await AppendAccountOfficer(item);
             };
 
 
             response.IsSuccessful = true;
             response.SetPayload(result);
             return response;
+        }
+
+        private async Task AppendAccountOfficer(BankAccountDTO item)
+        {
+            item.RmDetails = new RmDetails();
+
+            var rmCacheOptions = _cacheOptionsProvider.GetOptions(CacheEnum.RelationshipManager);
+
+            var cachedRmDetails = await _cacheProvider.Get<RmDetails>($"{rmCacheOptions.Identifier}-{item.RelationshipManagerId}");
+            if (cachedRmDetails != null)
+            {
+                item.RmDetails.Name = cachedRmDetails.Name;
+                item.RmDetails.Phone = cachedRmDetails.Phone;
+                item.RmDetails.Email = cachedRmDetails.Email;
+            }
+            else
+            {
+                var rmDetailsResponse = new PayloadResponse<RmDetails>(false);
+                try
+                {
+                    rmDetailsResponse = await _adService.GetStaffDetails(item.RelationshipManagerId);
+
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError("Failed to Get Account Officer Details", ex);
+                }
+
+                if (rmDetailsResponse.IsSuccessful)
+                {
+                    var rmDetails = rmDetailsResponse.GetPayload();
+
+                    item.RmDetails.Name = rmDetails.Name;
+                    item.RmDetails.Phone = rmDetails.Phone;
+                    item.RmDetails.Email = rmDetails.Email ?? _settings.FirstContactEmail;
+
+                    await _cacheProvider.Set($"{rmCacheOptions.Identifier}-{item.RelationshipManagerId}", rmDetails, rmCacheOptions);
+                }
+            }
         }
 
         public async Task<BasicResponse> RemoveExclusionAsync(AccountExclusionRequestDTO request, long userId)
