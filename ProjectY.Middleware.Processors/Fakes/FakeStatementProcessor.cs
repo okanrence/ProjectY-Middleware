@@ -19,31 +19,46 @@ namespace ProjectY.Middleware.Processors.Fakes
                 {
                     Amount = 12.5M,
                     Date = start,
-                    Description = "Transfer to John Doe"
+                    Description = "Transfer to John Doe",
+                    TranId = "M1240",
+                    IsCredit = false,
+                    PostedDate = start.ToString("dd-MMM-yyyy")
                 },
                 new StatementRecordDTO
                 {
                     Amount = 1.34M,
                     Date = start,
-                    Description = "Interest earned"
+                    Description = "Interest earned",
+                     TranId = "  M1244",
+                    IsCredit = true,
+                    PostedDate = start.ToString("dd-MMM-yyyy")
                 },
                 new StatementRecordDTO
                 {
                     Amount = 0.94M,
                     Date = start,
-                    Description = "Account maintenance charges"
+                    Description = "Account maintenance charges",
+                     TranId = "M74",
+                    IsCredit = false,
+                    PostedDate = start.ToString("dd-MMM-yyyy")
                 },
                 new StatementRecordDTO
                 {
                     Amount = 1.5M,
                     Date = start,
-                    Description = "Airtime recharge"
+                    Description = "Airtime recharge",
+                    TranId = "M12774",
+                    IsCredit = false,
+                    PostedDate = start.ToString("dd-MMM-yyyy")
                 },
                 new StatementRecordDTO
                 {
                     Amount = 5M,
                     Date = start,
-                    Description = "Bill payment- Shell Filling station"
+                    Description = "Bill payment- Shell Filling station",
+                    TranId = "2478",
+                    IsCredit = false,
+                    PostedDate = start.ToString("dd-MMM-yyyy")
                 }
             };
 
@@ -51,7 +66,7 @@ namespace ProjectY.Middleware.Processors.Fakes
             return Task.FromResult(response);
         }
 
-        public Task<PayloadResponse<TransactionDetailsDTO>> GetTransactionDetails(string tranId, DateTime tranDate)
+        public Task<PayloadResponse<TransactionDetailsDTO>> GetTransactionDetails(string tranId, string tranDate)
         {
             var response = new PayloadResponse<TransactionDetailsDTO>(true);
 
@@ -62,8 +77,9 @@ namespace ProjectY.Middleware.Processors.Fakes
                 DestinationAcountNumber = "2032211229",
                 Narration = "Test Transaction",
                 ReferenceNumber = "DIG/PY/989729711",
-                SourceAccountNumber = "312312313",
-                TranDate = DateTime.Now.AddDays(-3)
+                //SourceAccountNumber = "312312313",
+                TranDate = DateTime.Now.AddDays(-3),
+                BankName = "GTB"
             };
 
             response.SetPayload(payload);

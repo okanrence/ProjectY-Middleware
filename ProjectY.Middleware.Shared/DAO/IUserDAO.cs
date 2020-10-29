@@ -10,6 +10,7 @@ namespace ProjectY.Middleware.Shared.DAO
         Task<User> Find(long Id); 
         Task<User> FindByEmail(string email); 
         Task<User> FindByPhoneNumber(string phoneNumber);
+        Task<User> FindByCustomerId(string customerId);
         Task<User> FindByUsername(string username);
         Task<bool> UsernameIsAvailable(string username);
         Task Update(User user);

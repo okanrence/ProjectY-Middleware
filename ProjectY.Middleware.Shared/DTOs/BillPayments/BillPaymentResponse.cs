@@ -1,0 +1,20 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace ProjectY.Middleware.Shared.DTOs
+{
+    public class BillPaymentResponse
+    {
+        public decimal Amount { get; set; }
+        public string ProductName { get; set; }
+        public string BillerName { get; set; }
+        public string SourceAccountNumber { get; set; }
+        public string CustomerId { get; set; }
+        public string CustomerMobile { get; set; }
+        public string CustomerEmail { get; set; }
+        public string PaymentDate { get; set; }
+        public string Status { get; set; }
+        public string TransactionType { get; set; }
+    }
+}

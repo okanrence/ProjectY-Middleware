@@ -14,7 +14,7 @@ namespace ProjectY.Middleware.Processors.Fakes
     {
         private readonly IEnumerable<BankAccountDTO> _accounts;
         private readonly IDictionary<string, IEnumerable<BankAccountDTO>> _customerAccounts;
-        const string cif1 = "B001";
+        const string cif1 = "230043034";
         public FakeBankingServicesProcessor()
         {
             _accounts = FakeAccounts();
@@ -179,6 +179,7 @@ namespace ProjectY.Middleware.Processors.Fakes
                 Gender = "Male",
                 LastName = "Okanrende",
                 MiddleName = "Opeyemi",
+                CustomerId = "230043034",
                 PhoneNumber = "080290343212"
             };
             var response = new PayloadResponse<CustomerDetailsDTO>(true);

@@ -1,4 +1,4 @@
-﻿using ProjectY.Middleware.Shared.Models;
+﻿using ProjectY.Middleware.Shared.Enums;
 using System;
 using System.Collections.Generic;
 using System.Text;

@@ -4,7 +4,7 @@ using System.Text;
 
 namespace ProjectY.Middleware.Shared.DTOs
 {
-    public class MultipleTransferResponseDTO
+    public class MultipleAirtimeResponse
     {
         public string Message { get; set; }
     }

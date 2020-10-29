@@ -1,4 +1,5 @@
-﻿using ProjectY.Middleware.Processors;
+﻿using Hangfire;
+using ProjectY.Middleware.Processors;
 using ProjectY.Middleware.Processors.BankingService;
 using ProjectY.Middleware.Shared;
 using ProjectY.Middleware.Shared.DistributedCache;
@@ -18,7 +19,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ICacheProvider _cacheProvider;
         private readonly ICacheOptionsProvider _cacheOptionsProvider;
         private readonly IMessageProvider _messageProvider;
-        public BankUtilityService(IBankingServicesProcessor bankingServicesProcessor, ICacheProvider cacheProvider,
+        public BankUtilityService(IBankingServicesProcessor bankingServicesProcessor, ICacheProvider cacheProvider, 
                                   ICacheOptionsProvider cacheOptionsProvider, IMessageProvider messageProvider)
         {
             _bankingServicesProcessor = bankingServicesProcessor;
@@ -60,7 +61,6 @@ namespace ProjectY.Middleware.Core.Implementations
         public async Task<PayloadResponse<IEnumerable<StateDTO>>> GetStatesAsync()
         {
             var response = new PayloadResponse<IEnumerable<StateDTO>>(false);
-
 
             var serviceResponse = await GetBranches();
             if (!serviceResponse.IsSuccessful)

@@ -34,19 +34,61 @@ namespace ProjectY.Middleware.Client.Controllers
         [HttpPost("pay")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Paid bill" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Made bill payment" })]
         public async Task<IActionResult> PayBills([FromBody] AuthenticatedBillPayment request, [FromQuery] AuthenticatedUserDTO user)
         {
-            logger.LogInformation($"BILLPAY {nameof(request)} => {Util.SerializeAsJson(request)}");
             var result = await _service.PayBillAsync(request, user.UserId);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);
             }
-            return Ok();
+            return Ok(result.GetPayload());
         }
 
-       
+        /// <summary>
+        /// Multiple airtime transfers
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        [HttpPost("airtime/multiple")]
+        [ProducesResponseType(typeof(MultipleAirtimeResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ServiceFilter(typeof(AuthFilter))]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Made multiple airtime payments" })]
+        public async Task<IActionResult> MultipleAirtime([FromBody] MultipleAirtimeRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.MultipleAirtimeAsync(request, user.UserId);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+        }
+
+
+        /// <summary>
+        /// Multiple airtime transfers
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        [HttpPost("multiple")]
+        [ProducesResponseType(typeof(MultipleBillPaymentResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ServiceFilter(typeof(AuthFilter))]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Made multiple bill payments" })]
+        public async Task<IActionResult> MultipleBillPayment([FromBody] MultipleBillPaymentRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.MultipleBillPaymentAsync(request, user.UserId);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+
+        }
+
 
         /// <summary>
         /// Perform Bill Payment to a beneficiary
@@ -58,7 +100,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Paid beneficiary bill" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Made bill payment to beneficiary " })]
         public async Task<IActionResult> PayBeneficiary([FromBody] BeneficiaryBillPayment request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.PayBeneficiaryAsync(request, user.UserId);
@@ -66,8 +108,10 @@ namespace ProjectY.Middleware.Client.Controllers
             {
                 return CreateResponse(result.Error, result.FaultType);
             }
-            return Ok();
+            return Ok(result.GetPayload());
         }
+
+
 
         /// <summary>
         /// Perform airtime recharge
@@ -78,7 +122,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [HttpPost("airtime")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ServiceFilter(typeof(AuthFilter))]
-        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Bought airtime" })]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Made airtime payment" })]
         public async Task<IActionResult> BuyAirtime([FromBody] AuthenticatedAirtimeRequest request, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.BuyAirtimeAsync(request, user.UserId);
@@ -86,8 +130,51 @@ namespace ProjectY.Middleware.Client.Controllers
             {
                 return CreateResponse(result.Error, result.FaultType);
             }
-            return Ok();
+            return Ok(result.GetPayload());
         }
+
+
+        /// <summary>
+        /// Scheduled airtime request
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        [HttpPost("airtime/scheduled")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ServiceFilter(typeof(AuthFilter))]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Scheduled airtime purchase" })]
+        public async Task<IActionResult> ScheduleAirtime([FromBody] ScheduledAirtimeRequestDTO request, [FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.ScheduledAirtimeAsync(request, user.UserId);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+        }
+
+
+        /// <summary>
+        /// Schedule Bill Payment
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        [HttpPost("scheduled")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ServiceFilter(typeof(AuthFilter))]
+        [TypeFilter(typeof(UserActivityFilter), Arguments = new object[] { "Scheduled bill payment" })]
+        public async Task<IActionResult> ScheduleBillPayment([FromBody] ScheduledBillPaymentDTO request, [FromQuery] AuthenticatedUserDTO user)
+        {
+            var result = await _service.ScheduledBillPaymentAsync(request, user.UserId);
+            if (!result.IsSuccessful)
+            {
+                return CreateResponse(result.Error, result.FaultType);
+            }
+            return Ok(result.GetPayload());
+        }
+
 
         /// <summary>
         /// Perform airtime recharge to a self

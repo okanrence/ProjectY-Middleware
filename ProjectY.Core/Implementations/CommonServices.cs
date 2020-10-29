@@ -60,16 +60,14 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<QuestionDTO> GetSecretQuestion(long userId)
         {
-            var questions = await _secretQuestionDAO.FindByUserId(userId);
-            var questionsList = questions.ToList();
+            var questions = (await _secretQuestionDAO.FindByUserId(userId)).ToArray();
 
-            Random random = new Random();
-            var questionIndex = (random.Next(1, questionsList.Count)) - 1;
+            var questionIndex = (new Random().Next(1, questions.Length)) - 1;
 
             var questionDTO = new QuestionDTO
             {
-                QuestionReference = questionsList[questionIndex].QuestionReference,
-                Question = questionsList[questionIndex].Question
+                QuestionReference = questions[questionIndex].QuestionReference,
+                Question = questions[questionIndex].Question
 
             };
 

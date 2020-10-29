@@ -16,6 +16,7 @@ using static ProjectY.Middleware.Shared.ApplicationConstants;
 using ProjectY.Middleware.Shared.Services;
 using Hangfire;
 using ProjectY.Middleware.Shared.DistributedCache;
+using ProjectY.Middleware.Shared.Enums;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -31,15 +32,20 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IBillerRevisionDAO _billerRevisionDAO;
         private readonly IAirtimeBillerDAO _airtimeBillerDAO;
         private readonly ICacheOptionsProvider _cacheOptionsProvider;
+        private readonly IJobDAO _jobDAO;
         private readonly SystemSettings _settings;
         private readonly IMessageProvider _messageProvider;
         private readonly ILogger<BillPaymentServices> _logger;
         private readonly IUserDAO _userDAO;
         private readonly IPaymentDAO _paymentDAO;
+        private readonly IScheduledPaymentDAO _scheduledPaymentDAO;
 
+        private const string AirtimeTransactionType = "Airtime";
+        private const string BillsTransactionType = "Bills Payment";
         public BillPaymentServices(IBillPaymentsProcessor billPaymentsProcessor, IBillerCategoryDAO billerCategoryDAO, IBeneficiaryDAO paymentBeneficiaryDAO, ICacheProvider cacheProvider,
-            IBillerProductDAO billerProductDAO, IBillerDAO billerDAO, IOptions<SystemSettings> settingsProvider, ICryptoProvider cryptoProvider, IBillerRevisionDAO billerRevisionDAO, IAirtimeBillerDAO airtimeBillerDAO, ICacheOptionsProvider cacheOptionsProvider,
-          IMessageProvider messageProvider, ILogger<BillPaymentServices> logger, IUserDAO userDAO, IPaymentDAO paymentDAO)
+            IBillerProductDAO billerProductDAO, IBillerDAO billerDAO, IOptions<SystemSettings> settingsProvider, ICryptoProvider cryptoProvider, IBillerRevisionDAO billerRevisionDAO,
+            IAirtimeBillerDAO airtimeBillerDAO, ICacheOptionsProvider cacheOptionsProvider, IJobDAO jobDAO,
+          IMessageProvider messageProvider, ILogger<BillPaymentServices> logger, IUserDAO userDAO, IPaymentDAO paymentDAO, IScheduledPaymentDAO scheduledPaymentDAO)
         {
             _billPaymentsProcessor = billPaymentsProcessor;
             _billerCategoryDAO = billerCategoryDAO;
@@ -50,12 +56,14 @@ namespace ProjectY.Middleware.Core.Implementations
             _cryptoProvider = cryptoProvider;
             _billerRevisionDAO = billerRevisionDAO;
             _airtimeBillerDAO = airtimeBillerDAO;
-           _cacheOptionsProvider = cacheOptionsProvider;
+            _cacheOptionsProvider = cacheOptionsProvider;
+            _jobDAO = jobDAO;
             _settings = settingsProvider.Value;
             _messageProvider = messageProvider;
             _logger = logger;
             _userDAO = userDAO;
             _paymentDAO = paymentDAO;
+            _scheduledPaymentDAO = scheduledPaymentDAO;
         }
         public async Task<PayloadResponse<IEnumerable<AirtimeBillerResponse>>> GetAirtimeBillersAsync()
         {
@@ -222,15 +230,15 @@ namespace ProjectY.Middleware.Core.Implementations
             throw new NotImplementedException();
         }
 
-        public async Task<BasicResponse> PayBillAsync(AuthenticatedBillPayment request, long userId)
+        public async Task<PayloadResponse<BillPaymentResponse>> PayBillAsync(AuthenticatedBillPayment request, long userId)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
-            var response = new BasicResponse(false);
+            var response = new PayloadResponse<BillPaymentResponse>(false);
 
             if (request.IsValid(out var sourceModel) == false)
             {
-                return ErrorResponse.Create<BasicResponse>(
+                return ErrorResponse.Create<PayloadResponse<BillPaymentResponse>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER,
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
@@ -250,7 +258,8 @@ namespace ProjectY.Middleware.Core.Implementations
                 ClientReference = request.ClientReference,
                 PaymentStatus = PaymentStatus.Pending,
                 PaymentType = PaymentType.BillPayment,
-                ServerReference = GenerateServerReference()
+                ServerReference = GenerateServerReference(),
+                BeneficiaryCustomerId = request.CustomerId
             };
 
             payment.Id = await _paymentDAO.Add(payment);
@@ -261,7 +270,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 payment.ErrorCode = ResponseCodes.NO_PIN;
                 await _paymentDAO.Update(payment);
 
-                return ErrorResponse.Create<BasicResponse>(
+                return ErrorResponse.Create<PayloadResponse<BillPaymentResponse>>(
                        FaultMode.INVALID_OBJECT_STATE,
                        ResponseCodes.NO_PIN,
                        _messageProvider.GetMessage(ResponseCodes.NO_PIN));
@@ -274,7 +283,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 payment.ErrorCode = ResponseCodes.INCORRECT_TRANSACTION_PIN;
                 await _paymentDAO.Update(payment);
 
-                return ErrorResponse.Create<BasicResponse>(
+                return ErrorResponse.Create<PayloadResponse<BillPaymentResponse>>(
                         FaultMode.INVALID_OBJECT_STATE,
                         ResponseCodes.INCORRECT_TRANSACTION_PIN,
                         _messageProvider.GetMessage(ResponseCodes.INCORRECT_TRANSACTION_PIN));
@@ -285,7 +294,7 @@ namespace ProjectY.Middleware.Core.Implementations
             var billPaymentDTO = new BillPaymentRequestDTO()
             {
                 Amount = request.Amount,
-                CustomerEmail = user.EmailAddress, 
+                CustomerEmail = user.EmailAddress,
                 CustomerId = request.CustomerId,
                 CustomerMobile = user.PhoneNumber,
                 PaymentCode = request.PaymentCode,
@@ -303,32 +312,67 @@ namespace ProjectY.Middleware.Core.Implementations
                 payment.ErrorCode = paymentResponse.Error.ErrorCode;
                 await _paymentDAO.Update(payment);
 
-                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, paymentResponse.Error.ErrorCode, _messageProvider.GetMessage(paymentResponse.Error.ErrorCode));
+                return ErrorResponse.Create<PayloadResponse<BillPaymentResponse>>(FaultMode.INVALID_OBJECT_STATE, paymentResponse.Error.ErrorCode, _messageProvider.GetMessage(paymentResponse.Error.ErrorCode));
             }
 
             if (request.SaveBeneficiary)
             {
-                var beneficiary = new Beneficiary
+                BackgroundJob.Enqueue(() => SaveBillBeneficiary(request, userId));
+            }
+
+            if (request.IsScheduled)
+            {
+                var scheduleInformation = request.ScheduleInformation;
+                var schedule = new ScheduledBillPaymentDTO()
                 {
-                    UserId = userId,
-                    AccountId = request.CustomerId,
-                    BillerId = request.BillerId,
-                    BillerName = request.BillerName,
-                    ProductCode = request.PaymentCode,
-                    ProductName = request.ProductName,
-                    IsActive = true,
-                    Reference = Guid.NewGuid().ToString(),
-                    BeneficiaryType = BeneficiaryType.BillPayments
+                    Iterations = scheduleInformation.Iterations,
+                    OneTimePaymentDate = scheduleInformation.OneTimePaymentDate,
+                    PaymentDescription = scheduleInformation.PaymentDescription,
+                    PaymentFrequency = scheduleInformation.PaymentFrequency,
+                    PaymentDetails = request
                 };
 
-                await _paymentBeneficiaryDAO.Add(beneficiary).ConfigureAwait(false);
+                BackgroundJob.Enqueue(() => CreateBillPaymentSchedule(schedule, userId));
             }
-            var payload = paymentResponse.GetPayload();
-            payment.PaymentStatus = (PaymentStatus)payload.Status; //Danger!
+
+            var servicePayload = paymentResponse.GetPayload();
+            payment.PaymentStatus = (PaymentStatus)servicePayload.Status; //Danger!
             await _paymentDAO.Update(payment);
 
+            var payload = new BillPaymentResponse()
+            {
+                Amount = request.Amount,
+                CustomerEmail = request.CustomerEmail,
+                CustomerId = request.CustomerId,
+                CustomerMobile = request.CustomerMobile,
+                PaymentDate = DateTime.Now.ToString("dd-MMM-yyyy hh:mm:ss tt"),
+                Status = TransferResponseStatus.Successful.ToString(),
+                SourceAccountNumber = request.SourceAccountNumber,
+                TransactionType = BillsTransactionType
+            };
+
+
             response.IsSuccessful = true;
+            response.SetPayload(payload);
             return response;
+        }
+
+        private async Task SaveBillBeneficiary(AuthenticatedBillPayment request, long userId)
+        {
+            var beneficiary = new Beneficiary
+            {
+                UserId = userId,
+                AccountId = request.CustomerId,
+                BillerId = request.BillerId,
+                BillerName = request.BillerName,
+                ProductCode = request.PaymentCode,
+                ProductName = request.ProductName,
+                IsActive = true,
+                Reference = Guid.NewGuid().ToString(),
+                BeneficiaryType = BeneficiaryType.BillPayments
+            };
+
+            await _paymentBeneficiaryDAO.Add(beneficiary).ConfigureAwait(false);
         }
 
         private long GenerateServerReference()
@@ -355,14 +399,14 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<BasicResponse> PayBeneficiaryAsync(BeneficiaryBillPayment request, long userId)
+        public async Task<PayloadResponse<BillPaymentResponse>> PayBeneficiaryAsync(BeneficiaryBillPayment request, long userId)
         {
 
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
             if (request.IsValid(out var sourceModel) == false)
             {
-                return ErrorResponse.Create<BasicResponse>(
+                return ErrorResponse.Create<PayloadResponse<BillPaymentResponse>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER,
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
@@ -372,7 +416,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (beneficiary == null)
             {
-                return ErrorResponse.Create<BasicResponse>(
+                return ErrorResponse.Create<PayloadResponse<BillPaymentResponse>>(
                         FaultMode.INVALID_OBJECT_STATE,
                         ResponseCodes.BENEFICIARY_NOT_FOUND,
                         _messageProvider.GetMessage(ResponseCodes.BENEFICIARY_NOT_FOUND));
@@ -398,15 +442,15 @@ namespace ProjectY.Middleware.Core.Implementations
         }
 
 
-        public async Task<BasicResponse> BuyAirtimeAsync(AuthenticatedAirtimeRequest request, long userId)
+        public async Task<PayloadResponse<BillPaymentResponse>> BuyAirtimeAsync(AuthenticatedAirtimeRequest request, long userId)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
-            var response = new BasicResponse(false);
+            var response = new PayloadResponse<BillPaymentResponse>(false);
 
             if (request.IsValid(out var sourceModel) == false)
             {
-                return ErrorResponse.Create<BasicResponse>(
+                return ErrorResponse.Create<PayloadResponse<BillPaymentResponse>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER,
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
@@ -423,8 +467,8 @@ namespace ProjectY.Middleware.Core.Implementations
                 Narration = $"Airtime for {request.CustomerId}",
                 ClientReference = request.ClientReference,
                 PaymentStatus = PaymentStatus.Pending,
-                PaymentType = PaymentType.BillPayment,
-                 BeneficiaryCustomerId = request.CustomerId,
+                PaymentType = PaymentType.Airtime,
+                BeneficiaryCustomerId = request.CustomerId,
                 ServerReference = GenerateServerReference()
             };
 
@@ -436,7 +480,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 payment.ErrorCode = ResponseCodes.NO_PIN;
                 await _paymentDAO.Update(payment);
 
-                return ErrorResponse.Create<BasicResponse>(
+                return ErrorResponse.Create<PayloadResponse<BillPaymentResponse>>(
                        FaultMode.INVALID_OBJECT_STATE,
                        ResponseCodes.NO_PIN,
                        _messageProvider.GetMessage(ResponseCodes.NO_PIN));
@@ -449,7 +493,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 payment.ErrorCode = ResponseCodes.INCORRECT_TRANSACTION_PIN;
                 await _paymentDAO.Update(payment);
 
-                return ErrorResponse.Create<BasicResponse>(
+                return ErrorResponse.Create<PayloadResponse<BillPaymentResponse>>(
                         FaultMode.INVALID_OBJECT_STATE,
                         ResponseCodes.INCORRECT_TRANSACTION_PIN,
                         _messageProvider.GetMessage(ResponseCodes.INCORRECT_TRANSACTION_PIN));
@@ -478,45 +522,80 @@ namespace ProjectY.Middleware.Core.Implementations
                 payment.ErrorCode = paymentResponse.Error.ErrorCode;
                 await _paymentDAO.Update(payment);
 
-                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, paymentResponse.Error.ErrorCode, _messageProvider.GetMessage(paymentResponse.Error.ErrorCode));
+                return ErrorResponse.Create<PayloadResponse<BillPaymentResponse>>(FaultMode.INVALID_OBJECT_STATE, paymentResponse.Error.ErrorCode, _messageProvider.GetMessage(paymentResponse.Error.ErrorCode));
             }
 
             if (request.SaveBeneficiary)
             {
-                var beneficiary = new Beneficiary
-                {
-                    UserId = userId,
-                    AccountId = request.CustomerId,
-                    ProductCode = request.PaymentCode,
-                    IsActive = true,
-                    Reference = Guid.NewGuid().ToString(),
-                    BeneficiaryType = BeneficiaryType.BillPayments
-                };
-                await _paymentBeneficiaryDAO.Add(beneficiary).ConfigureAwait(false);
+                BackgroundJob.Enqueue(() => SaveAirtimeBeneficiary(request, userId));
             }
-            var payload = paymentResponse.GetPayload();
-            payment.PaymentStatus = (PaymentStatus)payload.Status; //Danger!
+
+            if (request.IsScheduled)
+            {
+                var scheduleInformation = request.ScheduleInformation;
+                var schedule = new ScheduledAirtimeRequestDTO()
+                {
+                    Iterations = scheduleInformation.Iterations,
+                    OneTimePaymentDate = scheduleInformation.OneTimePaymentDate,
+                    PaymentDescription = scheduleInformation.PaymentDescription,
+                    PaymentFrequency = scheduleInformation.PaymentFrequency,
+                    PaymentDetails = request
+                };
+
+                BackgroundJob.Enqueue(() => CreateAirtimeSchedule(schedule, userId));
+            }
+
+
+            var serviceResponse = paymentResponse.GetPayload();
+            payment.PaymentStatus = (PaymentStatus)serviceResponse.Status; //Danger!
             await _paymentDAO.Update(payment);
 
+            var payload = new BillPaymentResponse()
+            {
+                Amount = request.Amount,
+                CustomerEmail = request.CustomerEmail,
+                CustomerId = request.CustomerId,
+                CustomerMobile = request.CustomerMobile,
+                PaymentDate = DateTime.Now.ToString("dd-MMM-yyyy hh:mm:ss tt"),
+                Status = TransferResponseStatus.Successful.ToString(),
+                SourceAccountNumber = request.SourceAccountNumber,
+                TransactionType = AirtimeTransactionType
+            };
+
             response.IsSuccessful = true;
+            response.SetPayload(payload);
             return response;
         }
 
-        public async Task<BasicResponse> BuySelfAirtimeAsync(AirtimeRequest request, long userId)
+        private async Task SaveAirtimeBeneficiary(AirtimeRequest request, long userId)
+        {
+            var beneficiary = new Beneficiary
+            {
+                UserId = userId,
+                AccountId = request.CustomerId,
+                ProductCode = request.PaymentCode,
+                IsActive = true,
+                Reference = Guid.NewGuid().ToString(),
+                BeneficiaryType = BeneficiaryType.BillPayments
+            };
+            await _paymentBeneficiaryDAO.Add(beneficiary).ConfigureAwait(false);
+        }
+
+        public async Task<PayloadResponse<BillPaymentResponse>> BuySelfAirtimeAsync(AirtimeRequest request, long userId)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
-            var response = new BasicResponse(false);
+            var response = new PayloadResponse<BillPaymentResponse>(false);
 
             if (request.IsValid(out var sourceModel) == false)
             {
-                return ErrorResponse.Create<BasicResponse>(
+                return ErrorResponse.Create<PayloadResponse<BillPaymentResponse>>(
                         FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER,
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-           var user = await _userDAO.Find(userId);
+            var user = await _userDAO.Find(userId);
 
             var payment = new Payment
             {
@@ -551,21 +630,486 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (!paymentResponse.IsSuccessful)
             {
-                payment.PaymentStatus = PaymentStatus.Failed;
-                payment.ErrorCode = paymentResponse.Error.ErrorCode;
-                await _paymentDAO.Update(payment);
-
-                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, paymentResponse.Error.ErrorCode, _messageProvider.GetMessage(paymentResponse.Error.ErrorCode));
+                return ErrorResponse.Create<PayloadResponse<BillPaymentResponse>>(FaultMode.INVALID_OBJECT_STATE, paymentResponse.Error.ErrorCode, _messageProvider.GetMessage(paymentResponse.Error.ErrorCode));
             }
 
-           
-            var payload = paymentResponse.GetPayload();
-            payment.PaymentStatus = (PaymentStatus)payload.Status; //Danger!
+
+            var servicePayload = paymentResponse.GetPayload();
+            payment.PaymentStatus = (PaymentStatus)servicePayload.Status; //Danger!
             await _paymentDAO.Update(payment);
 
+            var payload = new BillPaymentResponse()
+            {
+                Amount = request.Amount,
+                CustomerEmail = request.CustomerEmail,
+                CustomerId = request.CustomerId,
+                CustomerMobile = request.CustomerMobile,
+                PaymentDate = DateTime.Now.ToString("dd-MMM-yyyy hh:mm:ss tt"),
+                Status = TransferResponseStatus.Successful.ToString(),
+                SourceAccountNumber = request.SourceAccountNumber,
+            };
+
+            response.IsSuccessful = true;
+            response.SetPayload(payload);
+            return response;
+        }
+
+        public async Task<PayloadResponse<BillPaymentResponse>> ScheduledAirtimeAsync(ScheduledAirtimeRequestDTO request, long userId)
+        {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
+            if (request.IsValid(out var sourceModel) == false)
+            {
+                return ErrorResponse.Create<PayloadResponse<BillPaymentResponse>>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+            };
+
+            var user = await _userDAO.Find(userId);
+
+            if (string.IsNullOrEmpty(user.Pin))
+            {
+                return ErrorResponse.Create<PayloadResponse<BillPaymentResponse>>(
+                       FaultMode.INVALID_OBJECT_STATE,
+                       ResponseCodes.NO_PIN,
+                       _messageProvider.GetMessage(ResponseCodes.NO_PIN));
+
+            }
+
+            var isValidPin = await _cryptoProvider.AreEqualAsync(request.Pin, user.Pin, user.PinSalt);
+            if (isValidPin)
+            {
+
+                return ErrorResponse.Create<PayloadResponse<BillPaymentResponse>>(
+                        FaultMode.INVALID_OBJECT_STATE,
+                        ResponseCodes.INCORRECT_TRANSACTION_PIN,
+                        _messageProvider.GetMessage(ResponseCodes.INCORRECT_TRANSACTION_PIN));
+
+            }
+
+            await CreateAirtimeSchedule(request, userId);
+
+            var payload = new BillPaymentResponse()
+            {
+                Amount = request.PaymentDetails.Amount,
+                CustomerEmail = request.PaymentDetails.CustomerEmail,
+                CustomerId = request.PaymentDetails.CustomerId,
+                CustomerMobile = request.PaymentDetails.CustomerMobile,
+                PaymentDate = request.OneTimePaymentDate?.ToString("dd-MMM-yyyy hh:mm:ss tt"),
+                Status = TransferResponseStatus.Scheduled.ToString(),
+                SourceAccountNumber = request.PaymentDetails.SourceAccountNumber,
+            };
+            var response = new PayloadResponse<BillPaymentResponse>(true);
+            response.SetPayload(payload);
+
+            return response;
+        }
+
+        public async Task<PayloadResponse<BillPaymentResponse>> ScheduledBillPaymentAsync(ScheduledBillPaymentDTO request, long userId)
+        {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
+            if (request.IsValid(out var sourceModel) == false)
+            {
+                return ErrorResponse.Create<PayloadResponse<BillPaymentResponse>>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+            };
+
+            var user = await _userDAO.Find(userId);
+
+            if (string.IsNullOrEmpty(user.Pin))
+            {
+                return ErrorResponse.Create<PayloadResponse<BillPaymentResponse>>(
+                       FaultMode.INVALID_OBJECT_STATE,
+                       ResponseCodes.NO_PIN,
+                       _messageProvider.GetMessage(ResponseCodes.NO_PIN));
+
+            }
+
+            var isValidPin = await _cryptoProvider.AreEqualAsync(request.Pin, user.Pin, user.PinSalt);
+            if (isValidPin)
+            {
+
+                return ErrorResponse.Create<PayloadResponse<BillPaymentResponse>>(
+                        FaultMode.INVALID_OBJECT_STATE,
+                        ResponseCodes.INCORRECT_TRANSACTION_PIN,
+                        _messageProvider.GetMessage(ResponseCodes.INCORRECT_TRANSACTION_PIN));
+
+            }
+
+            await CreateBillPaymentSchedule(request, userId);
+
+            var payload = new BillPaymentResponse()
+            {
+                Amount = request.PaymentDetails.Amount,
+                BillerName = request.PaymentDetails.BillerName,
+                CustomerEmail = request.PaymentDetails.CustomerEmail,
+                CustomerId = request.PaymentDetails.CustomerId,
+                CustomerMobile = request.PaymentDetails.CustomerMobile,
+                PaymentDate = request.OneTimePaymentDate?.ToString("dd-MMM-yyyy hh:mm:ss tt"),
+                ProductName = request.PaymentDetails.ProductName,
+                Status = TransferResponseStatus.Scheduled.ToString(),
+                SourceAccountNumber = request.PaymentDetails.SourceAccountNumber,
+            };
+            var response = new PayloadResponse<BillPaymentResponse>(true);
+            response.SetPayload(payload);
+
+            return response;
+        }
+
+
+        public async Task CreateAirtimeSchedule(ScheduledAirtimeRequestDTO request, long userId)
+        {
+
+            var transferData = Util.SerializeAsJson(request.PaymentDetails);
+            var salt = await _cryptoProvider.GenerateSaltAsync();
+            var hashedData = await _cryptoProvider.GenerateHashAsync(new StringBuilder(transferData).Append($":{userId}").ToString(), salt);
+
+            var scheduledPayments = new ScheduledPayment()
+            {
+                MaxIterations = request.Iterations.Value,
+                CurrentIteration = 0,
+                CheckSum = hashedData,
+                CheckSumSalt = salt,
+                IsActive = true,
+                PaymentDetails = transferData,
+                ScheduleFrequency = (ScheduleFrequency)request.PaymentFrequency,
+                ScheduleType = ScheduleType.Airtime,
+                StartDate = DateTime.Now,
+                UserId = userId,
+                Reference = Guid.NewGuid().ToString()
+            };
+
+            var ticket = _scheduledPaymentDAO.Begin();
+            _jobDAO.Join(ticket);
+            var scheduleId = await _scheduledPaymentDAO.Add(scheduledPayments);
+
+            var job = new Job
+            {
+                UserId = userId,
+                ScheduleId = scheduleId,
+                JobType = JobType.ScheduledTransfer,
+                Status = JobStatus.Active,
+                NextExecutionDate = GetNextExecutionDate(request)
+            };
+
+            await _jobDAO.Add(job);
+
+            ticket.Commit();
+        }
+
+        private DateTime GetNextExecutionDate(ScheduleBaseDTO request)
+        {
+            var today = DateTime.Now;
+            DateTime nextExecutionDate = request.PaymentFrequency switch
+            {
+                PaymentFrequency.Weekly => today.AddDays(7),
+                PaymentFrequency.Monthly => today.AddMonths(1),
+                _ => request.OneTimePaymentDate.Value
+            };
+
+            return nextExecutionDate;
+        }
+        public async Task CreateBillPaymentSchedule(ScheduledBillPaymentDTO request, long userId)
+        {
+
+            var transferData = Util.SerializeAsJson(request.PaymentDetails);
+            var salt = await _cryptoProvider.GenerateSaltAsync();
+            var hashedData = await _cryptoProvider.GenerateHashAsync(new StringBuilder(transferData).Append($":{userId}").ToString(), salt);
+
+            var scheduledPayments = new ScheduledPayment()
+            {
+                MaxIterations = request.Iterations.Value,
+                CurrentIteration = 0,
+                CheckSum = hashedData,
+                CheckSumSalt = salt,
+                IsActive = true,
+                PaymentDetails = transferData,
+                ScheduleFrequency = (ScheduleFrequency)request.PaymentFrequency,
+                ScheduleType = ScheduleType.BillPayment,
+                StartDate = DateTime.Now,
+                UserId = userId,
+                Reference = Guid.NewGuid().ToString()
+            };
+
+            var ticket = _scheduledPaymentDAO.Begin();
+            _jobDAO.Join(ticket);
+            var scheduleId = await _scheduledPaymentDAO.Add(scheduledPayments);
+
+            var job = new Job
+            {
+                UserId = userId,
+                ScheduleId = scheduleId,
+                JobType = JobType.ScheduledTransfer,
+                Status = JobStatus.Active,
+                NextExecutionDate = GetNextExecutionDate(request)
+            };
+
+            await _jobDAO.Add(job);
+
+            ticket.Commit();
+        }
+
+        public async Task<PayloadResponse<MultipleAirtimeResponse>> MultipleAirtimeAsync(MultipleAirtimeRequestDTO request, long userId)
+        {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
+            var response = new PayloadResponse<MultipleAirtimeResponse>(false);
+
+            if (request.IsValid(out var sourceModel) == false)
+            {
+                return ErrorResponse.Create<PayloadResponse<MultipleAirtimeResponse>>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+            };
+
+            var user = await _userDAO.Find(userId);
+
+            if (string.IsNullOrEmpty(user.Pin))
+            {
+                return ErrorResponse.Create<PayloadResponse<MultipleAirtimeResponse>>(
+                       FaultMode.INVALID_OBJECT_STATE,
+                       ResponseCodes.NO_PIN,
+                       _messageProvider.GetMessage(ResponseCodes.NO_PIN));
+
+            }
+
+            if (string.IsNullOrEmpty(user.Pin))
+            {
+                return ErrorResponse.Create<PayloadResponse<MultipleAirtimeResponse>>(
+                       FaultMode.INVALID_OBJECT_STATE,
+                       ResponseCodes.NO_PIN,
+                       _messageProvider.GetMessage(ResponseCodes.NO_PIN));
+
+            }
+
+            var isValidPin = await _cryptoProvider.AreEqualAsync(request.Pin, user.Pin, user.PinSalt);
+            if (isValidPin)
+            {
+
+                return ErrorResponse.Create<PayloadResponse<MultipleAirtimeResponse>>(
+                        FaultMode.INVALID_OBJECT_STATE,
+                        ResponseCodes.INCORRECT_TRANSACTION_PIN,
+                        _messageProvider.GetMessage(ResponseCodes.INCORRECT_TRANSACTION_PIN));
+
+            }
+
+            var airtimeRequests = request.Transactions.Select(x => new MultipleAirtimeDTO()
+            {
+                Amount = x.Amount,
+                ClientReference = x.ClientReference,
+                CustomerEmail = x.CustomerEmail,
+                CustomerId = x.CustomerId,
+                CustomerMobile = x.CustomerMobile,
+                PaymentCode = x.PaymentCode,
+                SourceAccountNumber = x.SourceAccountNumber,
+                SaveBeneficiary = x.SaveBeneficiary
+            }).ToList();
+
+            airtimeRequests.ForEach(x => BackgroundJob.Enqueue(() => MultipleAirtimeJobAsync(x, userId)));
+
+            var payload = new MultipleAirtimeResponse { Message = "Payment In Progress..." };
+            response.SetPayload(payload);
             response.IsSuccessful = true;
             return response;
         }
 
+        public async Task MultipleAirtimeJobAsync(MultipleAirtimeDTO request, long userId)
+        {
+            try
+            {
+                var payment = new Payment
+                {
+                    UserId = userId,
+                    SourceAccountNumber = request.SourceAccountNumber,
+                    PaymentCode = request.PaymentCode,
+                    Amount = request.Amount,
+                    Narration = $"Airtime for {request.CustomerId}",
+                    ClientReference = request.ClientReference,
+                    PaymentStatus = PaymentStatus.Pending,
+                    PaymentType = PaymentType.BillPayment,
+                    BeneficiaryCustomerId = request.CustomerId,
+                    ServerReference = GenerateServerReference()
+                };
+
+                payment.Id = await _paymentDAO.Add(payment);
+
+                var billPaymentDTO = new BillPaymentRequestDTO()
+                {
+                    Amount = request.Amount,
+                    CustomerEmail = request.CustomerEmail,
+                    CustomerId = request.CustomerId,
+                    CustomerMobile = request.CustomerMobile,
+                    PaymentCode = request.PaymentCode,
+                    Reference = payment.ServerReference.ToString(),
+                    SourceAccountNumber = request.SourceAccountNumber,
+                    Narration = payment.Narration
+                };
+
+                var paymentResponse = await _billPaymentsProcessor.SendPaymentAdvice(billPaymentDTO);
+                if (!paymentResponse.IsSuccessful)
+                {
+                    payment.PaymentStatus = PaymentStatus.Failed;
+                    payment.ErrorCode = paymentResponse.Error.ErrorCode;
+                    await _paymentDAO.Update(payment);
+                    return;
+                }
+
+                payment.PaymentStatus = PaymentStatus.Paid;
+                payment.ErrorCode = paymentResponse.Error.ErrorCode;
+                await _paymentDAO.Update(payment);
+
+                if (request.SaveBeneficiary)
+                {
+                    await SaveAirtimeBeneficiary(request, userId).ConfigureAwait(false);
+                }
+            }
+            catch (Exception e)
+            {
+                _logger.LogError("Error At MultipleTransferAsync", e);
+            }
+        }
+
+        public async Task<PayloadResponse<MultipleBillPaymentResponse>> MultipleBillPaymentAsync(MultipleBillPaymentRequestDTO request, long userId)
+        {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
+            var response = new PayloadResponse<MultipleBillPaymentResponse>(false);
+
+            if (request.IsValid(out var sourceModel) == false)
+            {
+                return ErrorResponse.Create<PayloadResponse<MultipleBillPaymentResponse>>(
+                        FaultMode.CLIENT_INVALID_ARGUMENT,
+                        ResponseCodes.INVALID_INPUT_PARAMETER,
+                        $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
+            };
+
+            var user = await _userDAO.Find(userId);
+
+            if (string.IsNullOrEmpty(user.Pin))
+            {
+                return ErrorResponse.Create<PayloadResponse<MultipleBillPaymentResponse>>(
+                       FaultMode.INVALID_OBJECT_STATE,
+                       ResponseCodes.NO_PIN,
+                       _messageProvider.GetMessage(ResponseCodes.NO_PIN));
+
+            }
+
+            if (string.IsNullOrEmpty(user.Pin))
+            {
+                return ErrorResponse.Create<PayloadResponse<MultipleBillPaymentResponse>>(
+                       FaultMode.INVALID_OBJECT_STATE,
+                       ResponseCodes.NO_PIN,
+                       _messageProvider.GetMessage(ResponseCodes.NO_PIN));
+
+            }
+
+            var isValidPin = await _cryptoProvider.AreEqualAsync(request.Pin, user.Pin, user.PinSalt);
+            if (isValidPin)
+            {
+
+                return ErrorResponse.Create<PayloadResponse<MultipleBillPaymentResponse>>(
+                        FaultMode.INVALID_OBJECT_STATE,
+                        ResponseCodes.INCORRECT_TRANSACTION_PIN,
+                        _messageProvider.GetMessage(ResponseCodes.INCORRECT_TRANSACTION_PIN));
+
+            }
+
+            var airtimeRequests = request.Transactions.Select(x => new MultipleBillPaymentDTO()
+            {
+                Amount = x.Amount,
+                ClientReference = x.ClientReference,
+                CustomerEmail = x.CustomerEmail,
+                CustomerId = x.CustomerId,
+                CustomerMobile = x.CustomerMobile,
+                PaymentCode = x.PaymentCode,
+                SourceAccountNumber = x.SourceAccountNumber,
+                SaveBeneficiary = x.SaveBeneficiary,
+                BillerId = x.BillerId,
+                BillerName = x.BillerName,
+                ProductName = x.ProductName
+            }).ToList();
+
+            airtimeRequests.ForEach(x => BackgroundJob.Enqueue(() => MultipleBillPaymentJobAsync(x, userId)));
+
+            var payload = new MultipleBillPaymentResponse { Message = "Payments In Progress..." };
+            response.SetPayload(payload);
+            response.IsSuccessful = true;
+            return response;
+        }
+
+
+        public async Task MultipleBillPaymentJobAsync(MultipleBillPaymentDTO request, long userId)
+        {
+            try
+            {
+                var payment = new Payment
+                {
+                    UserId = userId,
+                    SourceAccountNumber = request.SourceAccountNumber,
+                    PaymentCode = request.PaymentCode,
+                    Amount = request.Amount,
+                    Narration = $"{request.BillerName}/{request.CustomerId}",
+                    ClientReference = request.ClientReference,
+                    PaymentStatus = PaymentStatus.Pending,
+                    PaymentType = PaymentType.BillPayment,
+                    BeneficiaryCustomerId = request.CustomerId,
+                    ServerReference = GenerateServerReference(),
+                    BillerId = request.BillerId
+                };
+
+                payment.Id = await _paymentDAO.Add(payment);
+
+                var billPaymentDTO = new BillPaymentRequestDTO()
+                {
+                    Amount = request.Amount,
+                    CustomerEmail = request.CustomerEmail,
+                    CustomerId = request.CustomerId,
+                    CustomerMobile = request.CustomerMobile,
+                    PaymentCode = request.PaymentCode,
+                    Reference = payment.ServerReference.ToString(),
+                    SourceAccountNumber = request.SourceAccountNumber,
+                    Narration = payment.Narration
+                };
+
+                var paymentResponse = await _billPaymentsProcessor.SendPaymentAdvice(billPaymentDTO);
+                if (!paymentResponse.IsSuccessful)
+                {
+                    payment.PaymentStatus = PaymentStatus.Failed;
+                    payment.ErrorCode = paymentResponse.Error.ErrorCode;
+                    await _paymentDAO.Update(payment);
+                    return;
+                }
+
+                payment.PaymentStatus = PaymentStatus.Paid;
+                payment.ErrorCode = paymentResponse.Error.ErrorCode;
+                await _paymentDAO.Update(payment);
+
+                if (request.SaveBeneficiary)
+                {
+                    var beneficiary = new Beneficiary
+                    {
+                        UserId = userId,
+                        AccountId = request.CustomerId,
+                        BillerId = request.BillerId,
+                        BillerName = request.BillerName,
+                        ProductCode = request.PaymentCode,
+                        ProductName = request.ProductName,
+                        IsActive = true,
+                        Reference = Guid.NewGuid().ToString(),
+                        BeneficiaryType = BeneficiaryType.BillPayments
+                    };
+                    await _paymentBeneficiaryDAO.Add(beneficiary).ConfigureAwait(false);
+                }
+            }
+            catch (Exception e)
+            {
+                _logger.LogError("Error At MultipleTransferAsync", e);
+            }
+        }
     }
 }

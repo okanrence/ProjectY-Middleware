@@ -13,7 +13,7 @@ using ProjectY.Middleware.Core.Processors;
 using ProjectY.Middleware.Processors;
 using ProjectY.Middleware.Shared;
 using ProjectY.Middleware.Shared.Services;
-using static ProjectY.Middleware.Shared.ApplicationConstants;
+using ProjectY.Middleware.Shared.Enums;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -21,6 +21,7 @@ namespace ProjectY.Middleware.Core.Implementations
     {
         private readonly IBvnProcessor _bvnServiceProvider;
         private readonly ILogger<OnboardingService> _logger;
+        private readonly INotificationService _notificationService;
         private readonly IUserDAO _userDAO;
         private readonly IOtpService _otpService;
         private readonly ISecretQuestionDAO _secretQuestionDAO;
@@ -38,7 +39,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IDocumentManager _documentManager;
 
         public OnboardingService(
-            IBvnProcessor bvnServiceProvider, ILogger<OnboardingService> logger,
+            IBvnProcessor bvnServiceProvider, ILogger<OnboardingService> logger, INotificationService notificationService,
             IOtpService otpService, ISecretQuestionDAO secretQuestionDAO, IDeviceDAO deviceDAO, IDocumentManager documentManager, IDocumentDAO documentDAO, IOptions<SystemSettings> settings, ICacheOptionsProvider cacheOptionsProvider,
             IMessageProvider messageProvider, IUserDAO userDAO, IValidators validators, IAccountOpeningProcessor accountOpeningProvider,
             ICryptoProvider cryptoProvider, IPostBridgeProcessor postBridgeProvider, IBankingServicesProcessor bankServiceProvider, ICacheProvider cacheProvider)
@@ -48,6 +49,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _deviceDAO = deviceDAO;
             _messageProvider = messageProvider;
             _logger = logger;
+            _notificationService = notificationService;
             _bvnServiceProvider = bvnServiceProvider;
             _userDAO = userDAO;
             _validators = validators;
@@ -173,7 +175,21 @@ namespace ProjectY.Middleware.Core.Implementations
             if (!request.IsExistingCustomer && await _userDAO.BvnIsRegistered(request.Bvn))
             {
                 return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE,
-                        ResponseCodes.BVN_ALREADY_REGISTERED, $"{_messageProvider.GetMessage(ResponseCodes.BVN_ALREADY_REGISTERED)} -{sourceModel}");
+                        ResponseCodes.BVN_ALREADY_REGISTERED, $"{_messageProvider.GetMessage(ResponseCodes.BVN_ALREADY_REGISTERED)}");
+            }
+            var customerDetailsResponse = await GetCustomerAsync(request.AccountNumber);
+
+            if (!customerDetailsResponse.IsSuccessful)
+            {
+                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE,
+                       ResponseCodes.ACCOUNT_NOT_FOUND, $"{_messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_FOUND)}");
+            }
+            var customerDetails = customerDetailsResponse.GetPayload();
+
+            if ((await _userDAO.FindByCustomerId(customerDetails.CustomerId)) != null)
+            {
+                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE,
+                        ResponseCodes.USER_ALREADY_EXIST, $"{_messageProvider.GetMessage(ResponseCodes.USER_ALREADY_EXIST)}");
             }
 
             //if (!(await _deviceDAO.IsAvailable(request.DeviceId)))
@@ -182,7 +198,7 @@ namespace ProjectY.Middleware.Core.Implementations
             //        ResponseCodes.DEVICE_NOT_AVAILABLE, _messageProvider.GetMessage(ResponseCodes.DEVICE_NOT_AVAILABLE));
             //}
 
-            if (!(await _userDAO.UsernameIsAvailable(request.Username)))
+            if (!await _userDAO.UsernameIsAvailable(request.Username))
             {
                 return ErrorResponse.Create<BasicResponse>(
                         FaultMode.INVALID_OBJECT_STATE,
@@ -211,6 +227,7 @@ namespace ProjectY.Middleware.Core.Implementations
             {
                 await CreateUserAsync(request);
             }
+            
 
             response.IsSuccessful = true;
 
@@ -376,9 +393,8 @@ namespace ProjectY.Middleware.Core.Implementations
             }
 
             return result;
-
-
         }
+
         private async Task<PayloadResponse<User>> CreateUserAsync(InitiateOnboardingRequestDTO request, string accountNumber = null)
         {
             var response = new PayloadResponse<User>(true);
@@ -430,6 +446,10 @@ namespace ProjectY.Middleware.Core.Implementations
 
                 await _secretQuestionDAO.AddMany(securityQuestions);
                 ticket.Commit();
+
+                //notify
+                _ = _notificationService.SendNotification(user, request.IsExistingCustomer ?
+                      NotificationType.Onboarding : NotificationType.AccountOpening, NotificationMode.Email);
 
                 response.IsSuccessful = true;
                 response.SetPayload(user);

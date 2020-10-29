@@ -27,5 +27,8 @@ namespace ProjectY.Middleware.Processors.StatementProcessor
         public string PostedDate { get; set; }
         [JsonProperty(PropertyName = "SerialNo")]
         public long Ordinal { get; set; }
+
+        [JsonProperty(PropertyName = "TranId")]
+        public string TranId { get; set; }
     }
 }

@@ -45,6 +45,7 @@ namespace ProjectY.Middleware.Shared.DAO
 
         public async Task<Session> FindByAuthToken(string AuthToken)
         {
+            if (_dbConnection.State == ConnectionState.Closed) _dbConnection.Open();
             return await _dbConnection.QueryFirstOrDefaultAsync<Session>("SELECT * FROM Session s WHERE s.AuthToken = @AuthToken",
                    new Session { AuthToken = AuthToken });
         }

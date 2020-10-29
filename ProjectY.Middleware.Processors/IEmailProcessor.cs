@@ -8,7 +8,7 @@ namespace ProjectY.Middleware.Processors
 
     public interface IEmailProcessor
     {
-        Task SendEmailAsync(string email, string subject, string htmlMessage);
+        Task SendEmailAsync(string email, string subject, string body);
     }
 
 }

@@ -62,7 +62,7 @@ namespace ProjectY.Middleware.Core.OtpProvider
 
             ticket.Commit();
 
-            _ = _notifier.SendSMSAsync(phoneNumber, message);
+            _ = _notifier.SendOtp(phoneNumber, message);
             result.IsSuccessful = true;
             return result;
         }

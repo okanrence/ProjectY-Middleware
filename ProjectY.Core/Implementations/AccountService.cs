@@ -12,6 +12,7 @@ using ProjectY.Middleware.Processors;
 using ProjectY.Middleware.Shared;
 using ProjectY.Middleware.Shared.Services;
 using ProjectY.Middleware.Shared.DistributedCache;
+using ProjectY.Middleware.Shared.Enums;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -24,13 +25,14 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IMessageProvider _messageProvider;
         private readonly ILogger<AccountService> _logger;
         private readonly IUserDAO _userDAO;
+        private readonly INotificationService _notificationService;
         private readonly IAdService _adService;
         private readonly ICacheProvider _cacheProvider;
         private readonly ICacheOptionsProvider _cacheOptionsProvider;
 
         public AccountService(
             IBankingServicesProcessor bankServiceProvider, IOptions<SystemSettings> settingsProvider, IAccountExclusionDAO accountExclusionDAO,
-            IStatementProcessor statementProcessor, IMessageProvider messageProvider, ILogger<AccountService> logger, IUserDAO userDAO,
+            IStatementProcessor statementProcessor, IMessageProvider messageProvider, ILogger<AccountService> logger, IUserDAO userDAO, INotificationService notificationService,
             ISecretQuestionDAO secretQuestionDAO, ICryptoProvider cryptoProvider, IAdService adService, ICacheProvider cacheProvider, ICacheOptionsProvider cacheOptionsProvider
             ) : base(secretQuestionDAO, messageProvider, logger, cryptoProvider)
         {
@@ -41,6 +43,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _messageProvider = messageProvider;
             _logger = logger;
             _userDAO = userDAO;
+            _notificationService = notificationService;
             _adService = adService;
             _cacheProvider = cacheProvider;
             _cacheOptionsProvider = cacheOptionsProvider;
@@ -49,6 +52,7 @@ namespace ProjectY.Middleware.Core.Implementations
         public async Task<BasicResponse> AddExclusionAsync(AccountExclusionRequestDTO request, long userId)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
 
             var response = new BasicResponse(false);
 
@@ -117,20 +121,24 @@ namespace ProjectY.Middleware.Core.Implementations
         {
             _logger.LogInformation($"{nameof(userId)} => {userId}");
 
+
             var response = new PayloadResponse<IEnumerable<BankAccountDTO>>(false);
 
             var user = await _userDAO.Find(userId);
 
-            var cacheOptions = _cacheOptionsProvider.GetOptions(CacheEnum.PrefetchedAccounts);
-            var cacheKey = $"{cacheOptions.Identifier}-{userId}";
-            var cachedAccounts = await _cacheProvider.Get<IEnumerable<BankAccountDTO>>(cacheKey);
+            //user.EmailAddress = "olanrewaju.o.okanrende@firstbanknigeria.com";
+            //await _notificationService.SendNotification(user, NotificationType.AccountOpening, NotificationMode.Email);
 
-            if (cachedAccounts != null)
-            {
-                response.SetPayload(cachedAccounts);
-                response.IsSuccessful = true;
-                return response;
-            }
+            //var cacheOptions = _cacheOptionsProvider.GetOptions(CacheEnum.PrefetchedAccounts);
+            //var cacheKey = $"{cacheOptions.Identifier}-{userId}";
+            //var cachedAccounts = await _cacheProvider.Get<IEnumerable<BankAccountDTO>>(cacheKey);
+
+            //if (cachedAccounts != null)
+            //{
+            //    response.SetPayload(cachedAccounts);
+            //    response.IsSuccessful = true;
+            //    return response;
+            //}
 
 
 
@@ -148,48 +156,53 @@ namespace ProjectY.Middleware.Core.Implementations
             foreach (var item in result)
             {
                 if (string.IsNullOrEmpty(item.RelationshipManagerId)) continue;
-                item.RmDetails = new RmDetails
-                {
-                    Email = _settings.FirstContactEmail
-                };
 
-                var rmCacheOptions = _cacheOptionsProvider.GetOptions(CacheEnum.RelationshipManager);
-
-                var cachedRmDetails = await _cacheProvider.Get<RmDetails>($"{rmCacheOptions.Identifier}-{item.RelationshipManagerId}");
-                if (cachedRmDetails != null)
-                {
-                    item.RmDetails.Name = cachedRmDetails.Name;
-                    item.RmDetails.Phone = cachedRmDetails.Phone;
-                }
-                else
-                {
-                    var rmDetailsResponse = new PayloadResponse<RmDetails>(false);
-                    try
-                    {
-                        rmDetailsResponse = await _adService.GetStaffDetails(item.RelationshipManagerId);
-
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogError("Failed to Get Account Officer Details", ex);
-                    }
-
-                    if (rmDetailsResponse.IsSuccessful)
-                    {
-                        var rmDetails = rmDetailsResponse.GetPayload();
-
-                        item.RmDetails.Name = rmDetails.Name;
-                        item.RmDetails.Phone = rmDetails.Phone;
-
-                        await _cacheProvider.Set($"{rmCacheOptions.Identifier}-{item.RelationshipManagerId}", rmDetails, rmCacheOptions);
-                    }
-                }
+                await AppendAccountOfficer(item);
             };
 
 
             response.IsSuccessful = true;
             response.SetPayload(result);
             return response;
+        }
+
+        private async Task AppendAccountOfficer(BankAccountDTO item)
+        {
+            item.RmDetails = new RmDetails();
+
+            var rmCacheOptions = _cacheOptionsProvider.GetOptions(CacheEnum.RelationshipManager);
+
+            var cachedRmDetails = await _cacheProvider.Get<RmDetails>($"{rmCacheOptions.Identifier}-{item.RelationshipManagerId}");
+            if (cachedRmDetails != null)
+            {
+                item.RmDetails.Name = cachedRmDetails.Name;
+                item.RmDetails.Phone = cachedRmDetails.Phone;
+                item.RmDetails.Email = cachedRmDetails.Email;
+            }
+            else
+            {
+                var rmDetailsResponse = new PayloadResponse<RmDetails>(false);
+                try
+                {
+                    rmDetailsResponse = await _adService.GetStaffDetails(item.RelationshipManagerId);
+
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError("Failed to Get Account Officer Details", ex);
+                }
+
+                if (rmDetailsResponse.IsSuccessful)
+                {
+                    var rmDetails = rmDetailsResponse.GetPayload();
+
+                    item.RmDetails.Name = rmDetails.Name;
+                    item.RmDetails.Phone = rmDetails.Phone;
+                    item.RmDetails.Email = rmDetails.Email ?? _settings.FirstContactEmail;
+
+                    await _cacheProvider.Set($"{rmCacheOptions.Identifier}-{item.RelationshipManagerId}", rmDetails, rmCacheOptions);
+                }
+            }
         }
 
         public async Task<BasicResponse> RemoveExclusionAsync(AccountExclusionRequestDTO request, long userId)
@@ -319,7 +332,7 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<TransactionDetailsDTO>> GetTransactionDetails(long userId, string tranId, DateTime tranDate)
+        public async Task<PayloadResponse<TransactionDetailsDTO>> GetTransactionDetails(long userId, string tranId, string tranDate)
         {
 
             var response = await _statementProcessor.GetTransactionDetails(tranId, tranDate);

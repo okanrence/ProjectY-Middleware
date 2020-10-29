@@ -77,7 +77,7 @@ namespace ProjectY.Middleware.Client.Controllers
         [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> GetTransactions([FromRoute] string tranId, [FromRoute] DateTime tranDate, [FromQuery] AuthenticatedUserDTO user)
+        public async Task<IActionResult> GetTransactions([FromRoute] string tranId, [FromRoute] string tranDate, [FromQuery] AuthenticatedUserDTO user)
         {
             var result = await _service.GetTransactionDetails(user.UserId, tranId, tranDate);
             if (!result.IsSuccessful)
