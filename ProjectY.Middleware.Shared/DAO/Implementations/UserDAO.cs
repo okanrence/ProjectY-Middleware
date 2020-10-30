@@ -65,11 +65,13 @@ namespace ProjectY.Middleware.Shared.DAO
 
         public async Task<User> FindByEmail(string email)
         {
-            return await _dbConnection.
+            var result  = await _dbConnection.
                         QueryFirstOrDefaultAsync<User>
                         ("SELECT * FROM Users c WHERE c.EmailAddress = @EmailAddress",
                           new User { EmailAddress = email }
                         );
+
+            return result;
         }
 
         public async Task<User> Find(long Id)
@@ -84,26 +86,31 @@ namespace ProjectY.Middleware.Shared.DAO
 
         public async Task<User> FindByPhoneNumber(string phoneNumber)
         {
-            return await _dbConnection.
+          var result = await _dbConnection.
                 QueryFirstOrDefaultAsync<User>
                 ("SELECT * FROM Users c WHERE c.PhoneNumber = @PhoneNumber",
                    new User { PhoneNumber = phoneNumber }
                 );
+
+
+            return result;
         }
 
         public async Task<User> FindByUsername(string username)
         {
-            if (_dbConnection.State == ConnectionState.Closed) _dbConnection.Open();
-            return await _dbConnection.
+            //if (_dbConnection.State == ConnectionState.Closed) _dbConnection.Open();
+            var result =  await _dbConnection.
                 QueryFirstOrDefaultAsync<User>
                 ("SELECT * FROM Users c WHERE c.Username = @Username",
                    new User { Username = username }
                 );
+
+            return result;
         }
 
         public async Task<bool> UsernameIsAvailable(string username)
         {
-            if (_dbConnection.State == ConnectionState.Closed) _dbConnection.Open();
+            //if (_dbConnection.State == ConnectionState.Closed) _dbConnection.Open();
             return await _dbConnection.QueryFirstOrDefaultAsync<string>("SELECT username FROM Users c WHERE c.Username = @Username",
                    new User { Username = username }) == null;
         }
@@ -129,17 +136,20 @@ namespace ProjectY.Middleware.Shared.DAO
 
         public async Task<bool> BvnIsRegistered(string bvn)
         {
-            return await _dbConnection.QueryFirstOrDefaultAsync<User>("SELECT * FROM Users c WHERE c.Bvn = @Bvn",
+            var result = await _dbConnection.QueryFirstOrDefaultAsync<User>("SELECT * FROM Users c WHERE c.Bvn = @Bvn",
                    new User { Bvn = bvn }) != null;
+
+            return result;
         }
 
         public async Task<User> FindByCustomerId(string customerId)
         {
-            return await _dbConnection.
+            var result = await _dbConnection.
                 QueryFirstOrDefaultAsync<User>
                 ("SELECT * FROM Users c WHERE c.Cif = @Cif",
                    new User { Cif = customerId }
                 );
+            return result;
         }
     }
 }

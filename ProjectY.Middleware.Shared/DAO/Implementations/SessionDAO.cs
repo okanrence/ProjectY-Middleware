@@ -39,15 +39,19 @@ namespace ProjectY.Middleware.Shared.DAO
 
         public async Task<Session> FindByUserId(long userId)
         {
-            return await _dbConnection.QueryFirstOrDefaultAsync<Session>("SELECT * FROM Session s WHERE s.UserId = @UserId",
+            var result = await _dbConnection.QueryFirstOrDefaultAsync<Session>("SELECT * FROM Session s WHERE s.UserId = @UserId",
                    new Session { UserId = userId });
+
+            return result;
         }
 
         public async Task<Session> FindByAuthToken(string AuthToken)
         {
-            if (_dbConnection.State == ConnectionState.Closed) _dbConnection.Open();
-            return await _dbConnection.QueryFirstOrDefaultAsync<Session>("SELECT * FROM Session s WHERE s.AuthToken = @AuthToken",
+            //if (_dbConnection.State == ConnectionState.Closed) _dbConnection.Open();
+            var result = await _dbConnection.QueryFirstOrDefaultAsync<Session>("SELECT * FROM Session s WHERE s.AuthToken = @AuthToken",
                    new Session { AuthToken = AuthToken });
+
+            return result;
         }
 
         public async Task Delete(string AuthToken)

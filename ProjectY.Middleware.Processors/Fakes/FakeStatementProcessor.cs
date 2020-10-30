@@ -17,7 +17,7 @@ namespace ProjectY.Middleware.Processors.Fakes
             var transactions = new List<StatementRecordDTO>() {
              new StatementRecordDTO
                 {
-                    Amount = 12.5M,
+                    Amount = 12000.5M,
                     Date = start,
                     Description = "Transfer to John Doe",
                     TranId = "M1240",
