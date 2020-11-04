@@ -11,7 +11,7 @@ using ProjectY.Middleware.Shared.DTOs;
 namespace ProjectY.Middleware.Client.Controllers
 {
     [ApiController]
-    [Route("api/complaint")]
+    [Route("api/v1/complaint")]
     public class ComplaintController : RootController
     {
         private readonly IComplaintService _service;

@@ -33,7 +33,7 @@ namespace ProjectY.Middleware.Client.Controllers
         public async Task<IActionResult> Login([FromBody] LoginRequestDTO request)
         {
             var result = await _customerAuthentication.LoginAsync(request);
-            _ = _userActivityService.AddByUsername(
+            await _userActivityService.AddByUsername(
                     request.Username, "Logged in", 
                     result.IsSuccessful ? UserActivityResult.Successful.ToString() : UserActivityResult.Failed.ToString(),
                     result.Error?.Description);

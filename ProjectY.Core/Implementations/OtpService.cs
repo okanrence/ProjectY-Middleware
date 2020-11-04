@@ -38,7 +38,7 @@ namespace ProjectY.Middleware.Core.OtpProvider
             var salt = await _cryptoProvider.GenerateSaltAsync();
             var message = GenerateMessage(code, otpPurpose);
             var ticket = _otpDAO.Begin();
-          
+
             if (otp == null)
             {
                 otp = new Otp
@@ -49,7 +49,7 @@ namespace ProjectY.Middleware.Core.OtpProvider
                     PhoneNumber = phoneNumber,
                     IsActive = true
                 };
-              
+
                 await _otpDAO.Add(otp);
             }
             else
@@ -75,7 +75,7 @@ namespace ProjectY.Middleware.Core.OtpProvider
 
         public async Task<BasicResponse> ValidateOtpAsync(string phoneNumber, string otpValue, OtpPurpose otpPurpose)
         {
-                var otp = await _otpDAO.Find(phoneNumber, otpPurpose);
+            var otp = await _otpDAO.Find(phoneNumber, otpPurpose);
             if (otp == null)
             {
                 return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE, ResponseCodes.INVALID_OTP,

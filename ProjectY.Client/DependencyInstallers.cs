@@ -50,6 +50,7 @@ namespace ProjectY.Middleware.Client
             services.AddScoped<IUserActivityService, UserActivityService>();
             services.AddScoped<ICardService, CardsService>();
             services.AddScoped<IBankUtilityService, BankUtilityService>();
+            services.AddScoped<INotificationService, NotificationService>();
 
 
             // DAOs
@@ -107,8 +108,8 @@ namespace ProjectY.Middleware.Client
                 services.AddSingleton<IAccountOpeningProcessor, FakeAccountOpeningProcessor>();
                 services.AddSingleton<IFipProcessor, FakeFipProcessor>();
                 services.AddSingleton<ISmsProcessor, FakeSmsSender>();
-                // services.AddScoped<IEmailProcessor, EmailSender>();
-                services.AddSingleton<IEmailProcessor, FakeEmailSender>();
+                 services.AddScoped<IEmailProcessor, EmailSender>();
+              //  services.AddSingleton<IEmailProcessor, FakeEmailSender>();
                 services.AddSingleton<IStatementProcessor, FakeStatementProcessor>();
                 services.AddSingleton<IComplaintsProcessor, FakeComplaintsProcessor>();
                 services.AddSingleton<IBillPaymentsProcessor, FakeBillsPaymentProcessor>();

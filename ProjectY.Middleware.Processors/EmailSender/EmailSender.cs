@@ -28,9 +28,9 @@ namespace ProjectY.Middleware.Processors.EmailSender
             _templateProvider = templateProvider;
         }
 
-        public async Task SendEmailAsync(string email, string subject, string body)
+        public async Task SendEmailAsync(string email, string subject, string body, string templateName)
         {
-            email = "olanrewaju.o.okanrende@firstbanknigeria.com";  //i no fit speak english abeg
+          //  email = "olanrewaju.o.okanrende@firstbanknigeria.com";  //i no fit speak english abeg
 
             var mimeMessage = new MimeMessage();
             mimeMessage.From.Add(new MailboxAddress(_emailSettings.SenderName, _emailSettings.SenderEmail));
@@ -39,7 +39,7 @@ namespace ProjectY.Middleware.Processors.EmailSender
             mimeMessage.Subject = subject;
 
 
-            var htmlTemplate = await _templateProvider.GetContent("Default");
+            var htmlTemplate = await _templateProvider.GetContent(templateName);
 
             if (string.IsNullOrEmpty(htmlTemplate))
             {
@@ -47,7 +47,7 @@ namespace ProjectY.Middleware.Processors.EmailSender
                 return;
             }
 
-            htmlTemplate = htmlTemplate.Replace("{{messageBody}}", body);
+            htmlTemplate = htmlTemplate.Replace("{messageBody}", body);
 
             var builder = new BodyBuilder { HtmlBody = htmlTemplate };
             mimeMessage.Body = builder.ToMessageBody();

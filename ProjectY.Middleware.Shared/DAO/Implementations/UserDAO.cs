@@ -65,7 +65,7 @@ namespace ProjectY.Middleware.Shared.DAO
 
         public async Task<User> FindByEmail(string email)
         {
-            var result  = await _dbConnection.
+            var result = await _dbConnection.
                         QueryFirstOrDefaultAsync<User>
                         ("SELECT * FROM Users c WHERE c.EmailAddress = @EmailAddress",
                           new User { EmailAddress = email }
@@ -86,11 +86,11 @@ namespace ProjectY.Middleware.Shared.DAO
 
         public async Task<User> FindByPhoneNumber(string phoneNumber)
         {
-          var result = await _dbConnection.
-                QueryFirstOrDefaultAsync<User>
-                ("SELECT * FROM Users c WHERE c.PhoneNumber = @PhoneNumber",
-                   new User { PhoneNumber = phoneNumber }
-                );
+            var result = await _dbConnection.
+                  QueryFirstOrDefaultAsync<User>
+                  ("SELECT * FROM Users c WHERE c.PhoneNumber = @PhoneNumber",
+                     new User { PhoneNumber = phoneNumber }
+                  );
 
 
             return result;
@@ -98,13 +98,9 @@ namespace ProjectY.Middleware.Shared.DAO
 
         public async Task<User> FindByUsername(string username)
         {
-            //if (_dbConnection.State == ConnectionState.Closed) _dbConnection.Open();
-            var result =  await _dbConnection.
-                QueryFirstOrDefaultAsync<User>
-                ("SELECT * FROM Users c WHERE c.Username = @Username",
-                   new User { Username = username }
-                );
-
+            if (_dbConnection.State != ConnectionState.Open) _dbConnection.Open();
+            var result = await _dbConnection.QueryFirstOrDefaultAsync<User>
+                ("SELECT * FROM Users c WHERE c.Username = @Username", new User { Username = username });
             return result;
         }
 

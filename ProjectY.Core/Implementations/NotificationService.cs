@@ -28,9 +28,9 @@ namespace ProjectY.Middleware.Core
             GetContent();
         }
 
-        private async void GetContent()
+        private void GetContent()
         {
-            _notificationContent = await _notificationContentDAO.GetAll().ConfigureAwait(false);
+            _notificationContent =  _notificationContentDAO.GetAll().Result;
         }
 
 
@@ -48,7 +48,7 @@ namespace ProjectY.Middleware.Core
                 if (!string.IsNullOrEmpty(user.EmailAddress))
                 {
                     contentString = contentString.Replace("{Firstname}", user.FirstName);
-                    await _emailSender.SendEmailAsync(user.EmailAddress, content.NotificationSubject, contentString.ToString());
+                    await _emailSender.SendEmailAsync(user.EmailAddress, content.NotificationSubject, contentString.ToString(), content.TemplateName);
                 }
             }
             else
@@ -56,6 +56,8 @@ namespace ProjectY.Middleware.Core
                 await _smsProvider.SendSMSAsync(user.PhoneNumber, content.MessageBody, user.AccountNumber);
             }
         }
+
+      
 
         public async Task SendOtp(string phoneNumber, string message,string accountNumber = null)
         {

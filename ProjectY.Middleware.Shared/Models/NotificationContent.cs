@@ -14,5 +14,6 @@ namespace ProjectY.Middleware.Shared.Models
         public NotificationType NotificationType { get; set; }
         public bool IsActive { get; set; }
         public DateTime DateCreated { get; set; }
+        public string TemplateName { get; set; }
     }
 }

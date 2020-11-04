@@ -159,36 +159,36 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<BasicResponse> InitiateOnboardingAsync(InitiateOnboardingRequestDTO request)
+        public async Task<PayloadResponse<InitiateOnboardingResponseDTO>> InitiateOnboardingAsync(InitiateOnboardingRequestDTO request)
         {
             _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
-            var response = new BasicResponse(false);
+            var response = new PayloadResponse<InitiateOnboardingResponseDTO>(false);
 
             if (!request.IsValid(out var sourceModel))
             {
-                return ErrorResponse.Create<BasicResponse>(FaultMode.CLIENT_INVALID_ARGUMENT,
+                return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT,
                         ResponseCodes.INVALID_INPUT_PARAMETER, $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
 
             if (!request.IsExistingCustomer && await _userDAO.BvnIsRegistered(request.Bvn))
             {
-                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE,
+                return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(FaultMode.INVALID_OBJECT_STATE,
                         ResponseCodes.BVN_ALREADY_REGISTERED, $"{_messageProvider.GetMessage(ResponseCodes.BVN_ALREADY_REGISTERED)}");
             }
             var customerDetailsResponse = await GetCustomerAsync(request.AccountNumber);
 
             if (!customerDetailsResponse.IsSuccessful)
             {
-                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE,
+                return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(FaultMode.INVALID_OBJECT_STATE,
                        ResponseCodes.ACCOUNT_NOT_FOUND, $"{_messageProvider.GetMessage(ResponseCodes.ACCOUNT_NOT_FOUND)}");
             }
             var customerDetails = customerDetailsResponse.GetPayload();
 
             if ((await _userDAO.FindByCustomerId(customerDetails.CustomerId)) != null)
             {
-                return ErrorResponse.Create<BasicResponse>(FaultMode.INVALID_OBJECT_STATE,
+                return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(FaultMode.INVALID_OBJECT_STATE,
                         ResponseCodes.USER_ALREADY_EXIST, $"{_messageProvider.GetMessage(ResponseCodes.USER_ALREADY_EXIST)}");
             }
 
@@ -200,7 +200,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (!await _userDAO.UsernameIsAvailable(request.Username))
             {
-                return ErrorResponse.Create<BasicResponse>(
+                return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(
                         FaultMode.INVALID_OBJECT_STATE,
                         ResponseCodes.USERNAME_ALREADY_TAKEN,
                         $"{_messageProvider.GetMessage(ResponseCodes.USERNAME_ALREADY_TAKEN)}");
@@ -209,28 +209,29 @@ namespace ProjectY.Middleware.Core.Implementations
             var IsValidPassword = await _validators.IsValidPaswordAsync(request.NewPassword.Password);
             if (!IsValidPassword)
             {
-                return ErrorResponse.Create<BasicResponse>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_PASSWORD_FORMAT,
+                return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, ResponseCodes.INVALID_PASSWORD_FORMAT,
                        _messageProvider.GetMessage(ResponseCodes.INVALID_PASSWORD_FORMAT));
             }
-
+            string accountNumber = string.Empty;
             if (!request.IsExistingCustomer)
             {
                 var accountOpeningResponse = await _accountOpeningProvider.CreateAccountAsync(request.Bvn, request.PhoneNumber,
                     DateTime.Parse(request.DateOfBirth).ToString("MM/dd/yyyy"));
 
-                if (!accountOpeningResponse.IsSuccessful) return accountOpeningResponse;
+                if (!accountOpeningResponse.IsSuccessful) return ErrorResponse.Create<PayloadResponse<InitiateOnboardingResponseDTO>>(FaultMode.CLIENT_INVALID_ARGUMENT, accountOpeningResponse.Error.ErrorCode,
+                      accountOpeningResponse.Error.Description);
 
-                string accountNumber = accountOpeningResponse.GetPayload().AccountNumber;
+                accountNumber = accountOpeningResponse.GetPayload().AccountNumber;
                 await CreateUserAsync(request, accountNumber);
             }
             else
             {
                 await CreateUserAsync(request);
             }
-            
 
+            var payload = new InitiateOnboardingResponseDTO() { AccountNumber = accountNumber, IsNewCustomer = !request.IsExistingCustomer };
             response.IsSuccessful = true;
-
+            response.SetPayload(payload);
             return response;
         }
 
@@ -484,18 +485,18 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.USER_NOT_FOUND)}");
             };
 
-         
+
             var docType = DocumentType.PICTURE;
 
-           
+
 
             var photo = await _documentDAO.Find(user.Id, docType);
 
             var ticket = _userDAO.Begin();
-          
+
             if (photo != null)
             {
-               await _documentManager.UpdateDocumentAsync(photo.Path, request.Photo.RawData);
+                await _documentManager.UpdateDocumentAsync(photo.Path, request.Photo.RawData);
                 user.OnboardingStatus = OnboardingStatus.PhotoAdded;
                 await _userDAO.Update(user);
                 ticket.Commit();
@@ -533,7 +534,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 }
             }
 
-           
+
 
             response.IsSuccessful = true;
             return response;

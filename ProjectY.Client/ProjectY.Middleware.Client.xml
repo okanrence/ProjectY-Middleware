@@ -274,6 +274,15 @@
             <param name="user"></param>
             <returns></returns>
         </member>
+        <member name="M:ProjectY.Middleware.Client.Controllers.NotificationsController.SendOtp(System.String,ProjectY.Middleware.Shared.Enums.NotificationType,ProjectY.Middleware.Shared.Enums.NotificationMode)">
+            <summary>
+            Send otp to user
+            </summary>
+            <param name="emailAddress"></param>
+            <param name="notificationType"></param>
+            <param name="notificationMode"></param>
+            <returns></returns>
+        </member>
         <member name="M:ProjectY.Middleware.Client.Controllers.OnboardingController.InitiateOnboarding(ProjectY.Middleware.Shared.DTOs.InitiateOnboardingRequestDTO)">
             <summary>
             Initiate Onboarding

@@ -1,4 +1,5 @@
 ﻿using Dapper;
+using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Shared.Models;
 using System;
 using System.Collections.Generic;
@@ -10,15 +11,17 @@ namespace ProjectY.Middleware.Shared.DAO
 {
     public class OtpDAO : BaseConnection, IOtpDAO
     {
+        private readonly ILogger<OtpDAO> logger;
 
-        public OtpDAO(IDbConnection connection) : base(connection)
+        public OtpDAO(IDbConnection connection, ILogger<OtpDAO> logger) : base(connection)
         {
+            this.logger = logger;
         }
 
         public async Task Add(Otp otp)
         {
-           
-                string query = @" INSERT INTO OTPs
+
+            string query = @" INSERT INTO OTPs
                                  (phonenumber,
                                   salt,
                                   code,
@@ -35,11 +38,11 @@ namespace ProjectY.Middleware.Shared.DAO
                                   @Purpose
                                 )";
 
-                await _dbConnection.ExecuteAsync(query, otp, UnitOfWorkSession?.GetDbTransaction());
-           
+            await _dbConnection.ExecuteAsync(query, otp, UnitOfWorkSession?.GetDbTransaction());
+
         }
 
-       
+
 
         public async Task Deactivate(string phonenumber, OtpPurpose purpose)
         {
@@ -51,8 +54,12 @@ namespace ProjectY.Middleware.Shared.DAO
 
         public async Task<Otp> Find(string phonenumber, OtpPurpose purpose)
         {
+            logger.LogInformation("Connection.State => " + _dbConnection.State.ToString());
+            if (_dbConnection.State == ConnectionState.Closed) _dbConnection.Open();
             var query = @"SELECT * FROM OTPs WHERE phonenumber = @phonenumber AND purpose = @purpose and Isactive = 1"; //we are only interested in active OTP
-            return await _dbConnection.QueryFirstOrDefaultAsync<Otp>(query, new { phonenumber, purpose });
+            var result = await _dbConnection.QueryFirstOrDefaultAsync<Otp>(query, new { phonenumber, purpose });
+            //_dbConnection.Close();
+            return result;
         }
 
         public async Task Update(Otp otp)

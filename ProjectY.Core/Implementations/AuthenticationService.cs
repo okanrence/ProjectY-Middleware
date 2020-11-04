@@ -74,7 +74,7 @@ namespace ProjectY.Middleware.Core.Implementations
                         _messageProvider.GetMessage(ResponseCodes.ACCOUNT_LOCKED));
             }
 
-            GetUserAccountsAsync(user.Id);
+       //     GetUserAccountsAsync(user.Id);
 
 
             var verifyPassword = await _cryptoProvider.AreEqualAsync(request.Password, user.Password, user.PasswordSalt);
