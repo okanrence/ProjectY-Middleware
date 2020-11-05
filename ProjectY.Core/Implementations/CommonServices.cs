@@ -9,6 +9,7 @@ using ProjectY.Middleware.Shared.DAO;
 using ProjectY.Middleware.Shared.DTOs;
 using ProjectY.Middleware.Shared.Models;
 using ProjectY.Middleware.Shared;
+using ProjectY.Middleware.Shared.Services;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -31,6 +32,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<BasicResponse> ValidateAnswer(AnswerDTO request)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
 
             var secretQuestion = await
                 _secretQuestionDAO.FindByQuestionReference(request.QuestionReference);
@@ -56,6 +58,23 @@ namespace ProjectY.Middleware.Core.Implementations
 
             return new BasicResponse(true);
 
+        }
+
+        public async Task<BasicResponse> ValidatePin(string Pin, string userPin, string userPinSalt)
+        {
+            _logger.LogInformation($"{Pin}=>{userPin}=>{userPinSalt}");
+            var response = new BasicResponse(false);
+            var verifyPin = await _cryptoProvider.AreEqualAsync(Pin, userPin, userPinSalt);
+            if (!verifyPin)
+            {
+                return ErrorResponse.Create<BasicResponse>(
+                        FaultMode.UNAUTHORIZED,
+                        ResponseCodes.INCORRECT_TRANSACTION_PIN,
+                        _messageProvider.GetMessage(ResponseCodes.INCORRECT_TRANSACTION_PIN));
+            }
+
+            response.IsSuccessful = true;
+            return response;
         }
 
         public async Task<QuestionDTO> GetSecretQuestion(long userId)

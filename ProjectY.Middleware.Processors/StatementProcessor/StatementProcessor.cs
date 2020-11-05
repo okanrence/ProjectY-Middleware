@@ -71,7 +71,7 @@ namespace ProjectY.Middleware.Core.StatementProcessor
                     Description = $"{item.Narration}{extraNarration}",
                     Date = DateTime.Parse(item.PostedDate),
                     IsCredit = item.DrCr == "C",
-                    PostedDate = item.PostedDate, 
+                    PostedDate = item.PostedDate,
                     TranId = item.TranId
                 });
 
@@ -129,12 +129,13 @@ namespace ProjectY.Middleware.Core.StatementProcessor
             return response;
         }
 
-        public async Task<PayloadResponse<TransactionDetailsDTO>> GetTransactionDetails(string tranId, string tranDate)
+        public async Task<PayloadResponse<TransactionDetailsDTO>> GetTransactionDetails(string tranId, string tranDate, string accountNnumber)
         {
             var request = new TransactionDetailsRequest(_settings.CountryId)
             {
                 TranId = tranId,
                 TranDate = tranDate,
+                AccountNumber = accountNnumber
             };
             var response = new PayloadResponse<TransactionDetailsDTO>(false);
 
@@ -151,7 +152,7 @@ namespace ProjectY.Middleware.Core.StatementProcessor
 
             var sourceDetails = serviceResponse.TransactionDetails.FirstOrDefault(x => x.PartTranType == "D");
             var beneficiaryDetails = serviceResponse.TransactionDetails.FirstOrDefault(x => x.PartTranType == "C");
-            
+
             var payload = new TransactionDetailsDTO()
             {
                 TranDate = sourceDetails.TranDate,
@@ -195,7 +196,7 @@ namespace ProjectY.Middleware.Core.StatementProcessor
 
             var payload = new PdfStatementResponseDTO()
             {
-                 Base64Statement = serviceResponse.Base64EncodedStatement
+                Base64Statement = serviceResponse.Base64EncodedStatement
             };
 
             response.SetPayload(payload);

@@ -332,10 +332,10 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
-        public async Task<PayloadResponse<TransactionDetailsDTO>> GetTransactionDetails(long userId, string tranId, string tranDate)
+        public async Task<PayloadResponse<TransactionDetailsDTO>> GetTransactionDetails(long userId, string tranId, string tranDate, string accountNnumber)
         {
 
-            var response = await _statementProcessor.GetTransactionDetails(tranId, tranDate);
+            var response = await _statementProcessor.GetTransactionDetails(tranId, tranDate, accountNnumber);
 
             if (!response.IsSuccessful)
             {

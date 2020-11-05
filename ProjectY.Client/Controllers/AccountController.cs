@@ -73,15 +73,15 @@ namespace ProjectY.Middleware.Client.Controllers
         /// <param name="tranDate"></param>
         /// <param name="user"></param>
         /// <returns></returns>
-        [HttpGet("{tranId}/{tranDate}/transaction")]
+        [HttpGet("{tranId}/{tranDate}/{accountNumber}/transaction")]
         [ProducesResponseType(typeof(IEnumerable<StatementRecordDTO>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
         [ServiceFilter(typeof(AuthFilter))]
-        public async Task<IActionResult> GetTransactions([FromRoute] string tranId, [FromRoute] string tranDate, [FromQuery] AuthenticatedUserDTO user)
+        public async Task<IActionResult> GetTransactions([FromRoute] string tranId, [FromRoute] string tranDate, [FromRoute] string accountNumber, [FromQuery] AuthenticatedUserDTO user)
         {
-            var result = await _service.GetTransactionDetails(user.UserId, tranId, tranDate);
+            var result = await _service.GetTransactionDetails(user.UserId, tranId, tranDate, accountNumber);
             if (!result.IsSuccessful)
             {
                 return CreateResponse(result.Error, result.FaultType);

@@ -18,9 +18,13 @@ namespace ProjectY.Middleware.Shared.DTOs
         public string Email { get; set; }
         public string PhoneNumber { get; set; }
         public BeneficiaryType BeneficiaryType { get; set; }
-        public AnswerDTO Answer { get; set; }
+        public string Pin { get; set; }
+      //  public AnswerDTO Answer { get; set; }
         public bool IsValid(out string sourceModel)
         {
+
+            sourceModel = string.Empty;
+
             if (!(Enum.IsDefined(typeof(BeneficiaryType), BeneficiaryType)))
             {
                 sourceModel = "Beneficiary type supplied is not defiend";
@@ -66,11 +70,16 @@ namespace ProjectY.Middleware.Shared.DTOs
                     sourceModel = "Product Name";
                     return false;
                 }
+                if (string.IsNullOrEmpty(Pin))
+                {
+                    sourceModel = "Pin";
+                    return false;
+                }
             }
-            if (!Answer.IsValid(out sourceModel))
-            {
-                return false;
-            }
+            //if (!Answer.IsValid(out sourceModel))
+            //{
+            //    return false;
+            //}
 
             return true;
         }

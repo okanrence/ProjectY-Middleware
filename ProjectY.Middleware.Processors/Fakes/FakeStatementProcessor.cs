@@ -66,7 +66,7 @@ namespace ProjectY.Middleware.Processors.Fakes
             return Task.FromResult(response);
         }
 
-        public Task<PayloadResponse<TransactionDetailsDTO>> GetTransactionDetails(string tranId, string tranDate)
+        public Task<PayloadResponse<TransactionDetailsDTO>> GetTransactionDetails(string tranId, string tranDate, string accountNumber)
         {
             var response = new PayloadResponse<TransactionDetailsDTO>(true);
 

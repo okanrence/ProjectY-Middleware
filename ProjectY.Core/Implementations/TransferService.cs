@@ -20,7 +20,7 @@ using ProjectY.Middleware.Shared.Enums;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
-    public class TransferService : ITransferService
+    public class TransferService : CommonServices, ITransferService
     {
         private readonly IMessageProvider _messageProvider;
         private readonly IBankingServicesProcessor _bankProcessor;
@@ -41,8 +41,8 @@ namespace ProjectY.Middleware.Core.Implementations
         public TransferService(IMessageProvider messageProvider, IBankingServicesProcessor bankServiceProvider, ILogger<TransferService> logger,
                                ICryptoProvider cryptoProvider, IUserDAO userDAO, ITransferDAO transferDAO, IBeneficiaryDAO beneficiaryDAO,
                                IJobDAO jobDAO, IFipProcessor fipServiceProvider, IOptions<SystemSettings> options, ICacheProvider cacheProvider,
-                               IScheduledPaymentDAO scheduledPaymentDAO, ICacheOptionsProvider cacheOptionsProvider
-            )
+                               IScheduledPaymentDAO scheduledPaymentDAO, ICacheOptionsProvider cacheOptionsProvider, ISecretQuestionDAO secretQuestionDAO
+            ) : base(secretQuestionDAO, messageProvider, logger, cryptoProvider)
         {
             _messageProvider = messageProvider;
             _bankProcessor = bankServiceProvider;
@@ -183,22 +183,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
         }
 
-        private async Task<BasicResponse> ValidatePin(string Pin, string userPin, string userPinSalt)
-        {
-            _logger.LogInformation($"{Pin}=>{userPin}=>{userPinSalt}");
-            var response = new BasicResponse(false);
-            var verifyPin = await _cryptoProvider.AreEqualAsync(Pin, userPin, userPinSalt);
-            if (!verifyPin)
-            {
-                return ErrorResponse.Create<BasicResponse>(
-                        FaultMode.UNAUTHORIZED,
-                        ResponseCodes.INCORRECT_TRANSACTION_PIN,
-                        _messageProvider.GetMessage(ResponseCodes.INCORRECT_TRANSACTION_PIN));
-            }
-
-            response.IsSuccessful = true;
-            return response;
-        }
+      
         public async Task<BasicResponse> ProcessLocalTransfer(BaseTransferRequestDTO request, string serveReference)
         {
             var tranferRequest = new LocalTransferDTO

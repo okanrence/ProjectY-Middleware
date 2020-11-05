@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using ProjectY.Middleware.Shared.Models;
+using ProjectY.Middleware.Shared.Services;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -15,17 +16,27 @@ namespace ProjectY.Middleware.Core.Implementations
     {
         private readonly IBeneficiaryDAO _beneficiaryDAO;
         private readonly IMessageProvider _messageProvider;
+        private readonly ILogger<BeneficiaryService> _logger;
+        private readonly IUserDAO _userDAO;
+        private readonly ICryptoProvider _cryptoProvider;
 
         public BeneficiaryService(IBeneficiaryDAO beneficiaryDAO, IMessageProvider messageProvider, ISecretQuestionDAO secretQuestionDAO,
-                                  ICryptoProvider cryptoProvider, ILogger<BeneficiaryService> logger) :
+                                  ICryptoProvider cryptoProvider, ILogger<BeneficiaryService> logger, IUserDAO userDAO) :
                                   base(secretQuestionDAO, messageProvider, logger, cryptoProvider)
         {
             _beneficiaryDAO = beneficiaryDAO;
             _messageProvider = messageProvider;
+            _logger = logger;
+            _userDAO = userDAO;
+            _cryptoProvider = cryptoProvider;
         }
 
         public async Task<BasicResponse> AddBeneficiaryAsync(AddBeneficiaryRequestDTO request, long userId)
         {
+            _logger.LogInformation($"{nameof(request)} => {Util.SerializeAsJson(request)}");
+
+            var user = await _userDAO.Find(userId);
+
             var response = new BasicResponse(false);
             if (!request.IsValid(out var sourceModel))
             {
@@ -35,10 +46,13 @@ namespace ProjectY.Middleware.Core.Implementations
                         $"{_messageProvider.GetMessage(ResponseCodes.INVALID_INPUT_PARAMETER)} -{sourceModel}");
             };
 
-            var validateAnswerResponse = await ValidateAnswer(request.Answer);
-            if (!validateAnswerResponse.IsSuccessful)
+            var validatePin = await ValidatePin(request.Pin, user.Pin, user.PinSalt);
+
+            if (!validatePin.IsSuccessful)
             {
-                return validateAnswerResponse;
+                response.FaultType = validatePin.FaultType;
+                response.Error = validatePin.Error;
+                return response;
             }
 
             var beneficiary = new Beneficiary
@@ -62,8 +76,11 @@ namespace ProjectY.Middleware.Core.Implementations
             return response;
         }
 
+       
         public async Task<BasicResponse> DeactivateAsync(string reference)
         {
+            _logger.LogInformation($"{nameof(reference)} => {Util.SerializeAsJson(reference)}");
+
             var response = new BasicResponse(false);
             if (string.IsNullOrEmpty(reference))
             {
@@ -93,6 +110,8 @@ namespace ProjectY.Middleware.Core.Implementations
 
         public async Task<PayloadResponse<IEnumerable<BeneficiariesDTO>>> GetBeneficiariesAsync(long userId)
         {
+            _logger.LogInformation($"{nameof(userId)} => {Util.SerializeAsJson(userId)}");
+
             var response = new PayloadResponse<IEnumerable<BeneficiariesDTO>>(false);
             var beneficiaries = await _beneficiaryDAO.FindByUserId(userId);
 
