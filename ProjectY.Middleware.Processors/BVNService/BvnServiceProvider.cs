@@ -26,7 +26,7 @@ namespace ProjectY.Middleware.Processors.BVNService
         {
            
             _bnvSettings = bnvSettings.Value;
-            _factory = new ChannelFactory<IService>(new  BasicHttpBinding(BasicHttpSecurityMode.None), 
+            _factory = new ChannelFactory<IService>(new  BasicHttpsBinding(BasicHttpsSecurityMode.Transport), 
                 new EndpointAddress(_bnvSettings.BaseUrl));
             _factory.Credentials.ServiceCertificate.SslCertificateAuthentication =
                   new X509ServiceCertificateAuthentication()
