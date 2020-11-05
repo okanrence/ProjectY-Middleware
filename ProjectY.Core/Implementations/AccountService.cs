@@ -182,15 +182,15 @@ namespace ProjectY.Middleware.Core.Implementations
             else
             {
                 var rmDetailsResponse = new PayloadResponse<RmDetails>(false);
-                try
-                {
+                //try
+                //{
                     rmDetailsResponse = await _adService.GetStaffDetails(item.RelationshipManagerId);
 
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError("Failed to Get Account Officer Details", ex);
-                }
+                //}
+                //catch (Exception ex)
+                //{
+                //    _logger.LogError("Failed to Get Account Officer Details", ex);
+                //}
 
                 if (rmDetailsResponse.IsSuccessful)
                 {
