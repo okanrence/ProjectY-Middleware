@@ -145,7 +145,8 @@ namespace ProjectY.Middleware.Client
                 services.AddScoped<IBillPaymentsProcessor, BillPaymentsProcessor>();
                 services.AddScoped<IAdService, AdServiceClient>();
                 services.AddScoped<ICardRequestProcessor, CardServiceProcessor>();
-                services.AddScoped<ICacheProvider, DistributedCacheProvider>();
+                services.AddSingleton<ICacheProvider, FakeDistributedCacheProvider>();
+              //  services.AddScoped<ICacheProvider, DistributedCacheProvider>();
             }
 
             var connection = Configuration.GetConnectionString("ApplicationConnection");
