@@ -27,7 +27,7 @@ namespace ProjectY.Middleware.Processors.AccountOpening
         public AccountOpeningProvider(IOptions<AccountOpeningSettings> settings, IMessageProvider messageProvider, ILogger<AccountOpeningProvider> logger)
         {
             _settings = settings.Value;
-            _factory = new ChannelFactory<IAccountOpening>(new BasicHttpBinding(BasicHttpSecurityMode.None), new EndpointAddress(_settings.BaseUrl));
+            _factory = new ChannelFactory<IAccountOpening>(new BasicHttpsBinding(BasicHttpsSecurityMode.Transport), new EndpointAddress(_settings.BaseUrl));
             _factory.Credentials.ServiceCertificate.SslCertificateAuthentication =
                new X509ServiceCertificateAuthentication()
                {
