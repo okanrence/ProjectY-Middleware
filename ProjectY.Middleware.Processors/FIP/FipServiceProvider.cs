@@ -29,7 +29,7 @@ namespace ProjectY.Middleware.Processors.FIP
         public FipServiceProvider(IOptions<FipServiceSettings> fipSettings, ILogger<FipServiceProvider> logger)
         {
             _fipSettings = fipSettings.Value;
-            _factory = new ChannelFactory<IService>(new BasicHttpBinding(BasicHttpSecurityMode.None), new EndpointAddress(_fipSettings.Url));
+            _factory = new ChannelFactory<IService>(new BasicHttpsBinding(BasicHttpsSecurityMode.Transport), new EndpointAddress(_fipSettings.Url));
             _factory.Credentials.ServiceCertificate.SslCertificateAuthentication =
                new X509ServiceCertificateAuthentication()
                {

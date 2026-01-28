@@ -66,6 +66,8 @@ namespace ProjectY.Middleware.Processors.BankingService
             };
 
             var serviceResponse = await PostMessage<UserDetailsResponse, UserDetailsRequest>(request, "user/get-user-details-with-username");
+
+
             if (!serviceResponse.IsSuccessful())
             {
                 response.Error = new ErrorResponse
