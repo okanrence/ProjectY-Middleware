@@ -14,9 +14,9 @@ using System.Threading.Tasks;
 using ProjectY.Middleware.Shared;
 using static ProjectY.Middleware.Shared.ApplicationConstants;
 using ProjectY.Middleware.Shared.Services;
-using Hangfire;
 using ProjectY.Middleware.Shared.DistributedCache;
 using ProjectY.Middleware.Shared.Enums;
+using ProjectY.Middleware.Shared.BackgroundWorker;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -33,6 +33,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly IAirtimeBillerDAO _airtimeBillerDAO;
         private readonly ICacheOptionsProvider _cacheOptionsProvider;
         private readonly IJobDAO _jobDAO;
+        private readonly IBackgroundTaskQueue _backgroundTaskQueue;
         private readonly SystemSettings _settings;
         private readonly IMessageProvider _messageProvider;
         private readonly ILogger<BillPaymentServices> _logger;
@@ -45,7 +46,7 @@ namespace ProjectY.Middleware.Core.Implementations
         public BillPaymentServices(IBillPaymentsProcessor billPaymentsProcessor, IBillerCategoryDAO billerCategoryDAO, IBeneficiaryDAO paymentBeneficiaryDAO, ICacheProvider cacheProvider,
             IBillerProductDAO billerProductDAO, IBillerDAO billerDAO, IOptions<SystemSettings> settingsProvider, ICryptoProvider cryptoProvider, IBillerRevisionDAO billerRevisionDAO,
             IAirtimeBillerDAO airtimeBillerDAO, ICacheOptionsProvider cacheOptionsProvider, IJobDAO jobDAO,
-          IMessageProvider messageProvider, ILogger<BillPaymentServices> logger, IUserDAO userDAO, IPaymentDAO paymentDAO, IScheduledPaymentDAO scheduledPaymentDAO)
+          IMessageProvider messageProvider, ILogger<BillPaymentServices> logger, IUserDAO userDAO, IPaymentDAO paymentDAO, IScheduledPaymentDAO scheduledPaymentDAO, IBackgroundTaskQueue backgroundTaskQueue)
         {
             _billPaymentsProcessor = billPaymentsProcessor;
             _billerCategoryDAO = billerCategoryDAO;
@@ -58,6 +59,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _airtimeBillerDAO = airtimeBillerDAO;
             _cacheOptionsProvider = cacheOptionsProvider;
             _jobDAO = jobDAO;
+            _backgroundTaskQueue = backgroundTaskQueue;
             _settings = settingsProvider.Value;
             _messageProvider = messageProvider;
             _logger = logger;
@@ -179,7 +181,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 return response;
             }
 
-            BackgroundJob.Enqueue(() => CacheAllBillers(cacheOptions));
+            _backgroundTaskQueue.QueueBackgroundWorkItem(async token => await CacheAllBillers(cacheOptions));
 
             var newBillersResponse = await _billPaymentsProcessor.GetBillers(categoryId);
 
@@ -317,7 +319,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (request.SaveBeneficiary)
             {
-                BackgroundJob.Enqueue(() => SaveBillBeneficiary(request, userId));
+                _backgroundTaskQueue.QueueBackgroundWorkItem(async token => await SaveBillBeneficiary(request, userId));
             }
 
             if (request.IsScheduled)
@@ -332,7 +334,7 @@ namespace ProjectY.Middleware.Core.Implementations
                     PaymentDetails = request
                 };
 
-                BackgroundJob.Enqueue(() => CreateBillPaymentSchedule(schedule, userId));
+                _backgroundTaskQueue.QueueBackgroundWorkItem(async token => await CreateBillPaymentSchedule(schedule, userId));
             }
 
             var servicePayload = paymentResponse.GetPayload();
@@ -527,7 +529,7 @@ namespace ProjectY.Middleware.Core.Implementations
 
             if (request.SaveBeneficiary)
             {
-                BackgroundJob.Enqueue(() => SaveAirtimeBeneficiary(request, userId));
+                _backgroundTaskQueue.QueueBackgroundWorkItem(async token => await SaveAirtimeBeneficiary(request, userId));
             }
 
             if (request.IsScheduled)
@@ -542,7 +544,7 @@ namespace ProjectY.Middleware.Core.Implementations
                     PaymentDetails = request
                 };
 
-                BackgroundJob.Enqueue(() => CreateAirtimeSchedule(schedule, userId));
+                _backgroundTaskQueue.QueueBackgroundWorkItem(async token => await CreateAirtimeSchedule(schedule, userId));
             }
 
 
@@ -910,7 +912,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 SaveBeneficiary = x.SaveBeneficiary
             }).ToList();
 
-            airtimeRequests.ForEach(x => BackgroundJob.Enqueue(() => MultipleAirtimeJobAsync(x, userId)));
+            airtimeRequests.ForEach(x => _backgroundTaskQueue.QueueBackgroundWorkItem(async token => await MultipleAirtimeJobAsync(x, userId)));
 
             var payload = new MultipleAirtimeResponse { Message = "Payment In Progress..." };
             response.SetPayload(payload);
@@ -1034,7 +1036,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 ProductName = x.ProductName
             }).ToList();
 
-            airtimeRequests.ForEach(x => BackgroundJob.Enqueue(() => MultipleBillPaymentJobAsync(x, userId)));
+            airtimeRequests.ForEach(x => _backgroundTaskQueue.QueueBackgroundWorkItem(async token => await MultipleBillPaymentJobAsync(x, userId)));
 
             var payload = new MultipleBillPaymentResponse { Message = "Payments In Progress..." };
             response.SetPayload(payload);

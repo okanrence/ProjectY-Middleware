@@ -1,5 +1,4 @@
-﻿using Hangfire;
-using ProjectY.Middleware.Processors;
+﻿using ProjectY.Middleware.Processors;
 using ProjectY.Middleware.Processors.BankingService;
 using ProjectY.Middleware.Shared;
 using ProjectY.Middleware.Shared.DistributedCache;

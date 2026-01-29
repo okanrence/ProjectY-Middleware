@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ProjectY.Middleware.Background.Implementations;
+using ProjectY.Middleware.Background.BackgroundServices;
 using ProjectY.Middleware.Processors;
 using ProjectY.Middleware.Processors.AccountOpening;
 using ProjectY.Middleware.Processors.BankingService;
@@ -11,6 +12,7 @@ using ProjectY.Middleware.Processors.Fakes;
 using ProjectY.Middleware.Processors.FIP;
 using ProjectY.Middleware.Processors.SmsService;
 using ProjectY.Middleware.Shared;
+using ProjectY.Middleware.Shared.BackgroundWorker;
 using ProjectY.Middleware.Shared.DAO;
 using ProjectY.Middleware.Shared.DistributedCache;
 using ProjectY.Middleware.Shared.Services;
@@ -29,6 +31,12 @@ namespace ProjectY.Middleware.Background
         {
             services.AddScoped<ITransferJobs, TransferJobs>();
             services.AddScoped<IBillPaymentJobs, BillPaymentJobs>();
+
+            // Background Services
+            services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
+            services.AddHostedService<QueuedHostedService>();
+            services.AddHostedService<RefreshBillersBackgroundService>();
+            services.AddHostedService<ScheduledTransfersBackgroundService>();
 
 
             // DAOs

@@ -21,6 +21,7 @@ using ProjectY.Middleware.Processors.PostBridge;
 using ProjectY.Middleware.Processors.SmsService;
 using ProjectY.Middleware.Processors.StatementProcessor;
 using ProjectY.Middleware.Shared;
+using ProjectY.Middleware.Shared.BackgroundWorker;
 using ProjectY.Middleware.Shared.DAO;
 using ProjectY.Middleware.Shared.DAO.Implementations;
 using ProjectY.Middleware.Shared.DistributedCache;
@@ -51,6 +52,10 @@ namespace ProjectY.Middleware.Client
             services.AddScoped<ICardService, CardsService>();
             services.AddScoped<IBankUtilityService, BankUtilityService>();
             services.AddScoped<INotificationService, NotificationService>();
+
+            // Background Services
+            services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
+            services.AddHostedService<QueuedHostedService>();
 
 
             // DAOs

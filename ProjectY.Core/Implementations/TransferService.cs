@@ -13,10 +13,10 @@ using ProjectY.Middleware.Processors;
 using ProjectY.Middleware.Shared;
 using static ProjectY.Middleware.Shared.ApplicationConstants;
 using ProjectY.Middleware.Shared.Services;
-using Hangfire;
 using Org.BouncyCastle.Ocsp;
 using NLog.Time;
 using ProjectY.Middleware.Shared.Enums;
+using ProjectY.Middleware.Shared.BackgroundWorker;
 
 namespace ProjectY.Middleware.Core.Implementations
 {
@@ -34,6 +34,7 @@ namespace ProjectY.Middleware.Core.Implementations
         private readonly ICacheProvider _cacheProvider;
         private readonly IScheduledPaymentDAO _scheduledPaymentDAO;
         private readonly ICacheOptionsProvider _cacheOptionsProvider;
+        private readonly IBackgroundTaskQueue _backgroundTaskQueue;
         private readonly SystemSettings _settings;
         private const string FIRSTBANK = "First Bank Nigeria";
         private const string TransactionType = "Transfer";
@@ -41,7 +42,8 @@ namespace ProjectY.Middleware.Core.Implementations
         public TransferService(IMessageProvider messageProvider, IBankingServicesProcessor bankServiceProvider, ILogger<TransferService> logger,
                                ICryptoProvider cryptoProvider, IUserDAO userDAO, ITransferDAO transferDAO, IBeneficiaryDAO beneficiaryDAO,
                                IJobDAO jobDAO, IFipProcessor fipServiceProvider, IOptions<SystemSettings> options, ICacheProvider cacheProvider,
-                               IScheduledPaymentDAO scheduledPaymentDAO, ICacheOptionsProvider cacheOptionsProvider, ISecretQuestionDAO secretQuestionDAO
+                               IScheduledPaymentDAO scheduledPaymentDAO, ICacheOptionsProvider cacheOptionsProvider, ISecretQuestionDAO secretQuestionDAO,
+                               IBackgroundTaskQueue backgroundTaskQueue
             ) : base(secretQuestionDAO, messageProvider, logger, cryptoProvider)
         {
             _messageProvider = messageProvider;
@@ -56,6 +58,7 @@ namespace ProjectY.Middleware.Core.Implementations
             _cacheProvider = cacheProvider;
             _scheduledPaymentDAO = scheduledPaymentDAO;
             _cacheOptionsProvider = cacheOptionsProvider;
+            _backgroundTaskQueue = backgroundTaskQueue;
             _settings = options.Value;
         }
 
@@ -108,7 +111,7 @@ namespace ProjectY.Middleware.Core.Implementations
                     TransferDetails = (BaseTransferRequestDTO)request
                 };
 
-                BackgroundJob.Enqueue(() => CreateTransferSchedule(schedule, userId));
+                _backgroundTaskQueue.QueueBackgroundWorkItem(async token => await CreateTransferSchedule(schedule, userId));
             }
 
             return response;
@@ -414,7 +417,7 @@ namespace ProjectY.Middleware.Core.Implementations
                 SaveBeneficiary = x.SaveBeneficiary
             }).ToList();
 
-            transferRequests.ForEach(x => BackgroundJob.Enqueue(() => MultipleTransferJobAsync(x, userId, user.Cif)));
+            transferRequests.ForEach(x => _backgroundTaskQueue.QueueBackgroundWorkItem(async token => await MultipleTransferJobAsync(x, userId, user.Cif)));
 
             var payload = new MultipleTransferResponse { Message = "Transfers In Progress..." };
             response.SetPayload(payload);
