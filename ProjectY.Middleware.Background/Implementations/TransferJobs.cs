@@ -1,6 +1,4 @@
-﻿using Hangfire;
-using Hangfire.States;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Org.BouncyCastle.Math.EC.Rfc7748;
 using Org.BouncyCastle.Ocsp;

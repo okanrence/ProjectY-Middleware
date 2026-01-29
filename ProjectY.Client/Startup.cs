@@ -28,8 +28,6 @@ using ProjectY.Middleware.Shared;
 using ProjectY.Middleware.Shared.Services;
 using ProjectY.Middleware.Processors.FIP;
 using ProjectY.Middleware.Processors.EmailSender;
-using Hangfire;
-using Hangfire.SqlServer;
 using ProjectY.Middleware.Shared.DAO.Implementations;
 using ProjectY.Middleware.Processors.Fakes;
 using ProjectY.Middleware.Processors.BankingService;
@@ -75,23 +73,6 @@ namespace ProjectY.Client
                 options.TableName = "AppCache";
             });
 
-          
-            services.AddHangfire(configuration => configuration
-             .SetDataCompatibilityLevel(CompatibilityLevel.Version_170)
-             .UseSimpleAssemblyNameTypeSerializer()
-             .UseRecommendedSerializerSettings()
-             .UseSqlServerStorage(Configuration.GetConnectionString("ApplicationConnection"), new SqlServerStorageOptions
-             {
-                 CommandBatchMaxTimeout = TimeSpan.FromMinutes(5),
-                 SlidingInvisibilityTimeout = TimeSpan.FromMinutes(5),
-                 QueuePollInterval = TimeSpan.Zero,
-                 UseRecommendedIsolationLevel = true,
-                 UsePageLocksOnDequeue = true,
-                 DisableGlobalLocks = true
-             }));
-
-            services.AddHangfireServer();
-
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo { Title = "Project Y APIs", Version = "v1" });
@@ -133,9 +114,6 @@ namespace ProjectY.Client
                 string swaggerJsonBasePath = string.IsNullOrWhiteSpace(c.RoutePrefix) ? "." : "..";
                 c.SwaggerEndpoint($"{swaggerJsonBasePath}/swagger/v1/swagger.json", "Project Y APIs");
             });
-
-            app.UseHangfireDashboard("/BackgroundWorker");
-
         }
 
 
