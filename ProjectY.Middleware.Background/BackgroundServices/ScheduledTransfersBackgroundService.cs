@@ -28,13 +28,35 @@ namespace ProjectY.Middleware.Background.BackgroundServices
         {
             _logger.LogInformation("Scheduled Transfers Background Service is starting.");
 
-            var hourlyInterval = int.Parse(_configuration["JobsSettings:Transfers:HourlyInterval"] ?? "1");
+            if (!int.TryParse(_configuration["JobsSettings:Transfers:HourlyInterval"], out var hourlyInterval) || hourlyInterval <= 0)
+            {
+                hourlyInterval = 1; // Default to 1 hour if invalid
+                _logger.LogWarning($"Invalid or missing JobsSettings:Transfers:HourlyInterval configuration. Using default: {hourlyInterval} hour(s)");
+            }
             var period = TimeSpan.FromHours(hourlyInterval);
+
+            // Run once immediately on startup
+            try
+            {
+                _logger.LogInformation("Executing initial Scheduled Transfers task");
+                using (var scope = _serviceProvider.CreateScope())
+                {
+                    var transferJobs = scope.ServiceProvider.GetRequiredService<ITransferJobs>();
+                    await transferJobs.ScheduledTransfers();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error occurred during initial Scheduled Transfers task.");
+            }
 
             while (!stoppingToken.IsCancellationRequested)
             {
                 try
                 {
+                    _logger.LogInformation($"Next Scheduled Transfers run in {period.TotalHours} hours");
+                    await Task.Delay(period, stoppingToken);
+
                     _logger.LogInformation("Executing Scheduled Transfers task");
                     using (var scope = _serviceProvider.CreateScope())
                     {
@@ -42,8 +64,12 @@ namespace ProjectY.Middleware.Background.BackgroundServices
                         await transferJobs.ScheduledTransfers();
                     }
 
-                    _logger.LogInformation($"Scheduled Transfers task completed. Next run in {period.TotalHours} hours");
-                    await Task.Delay(period, stoppingToken);
+                    _logger.LogInformation("Scheduled Transfers task completed.");
+                }
+                catch (OperationCanceledException)
+                {
+                    // Expected when cancellation token is triggered
+                    break;
                 }
                 catch (Exception ex)
                 {

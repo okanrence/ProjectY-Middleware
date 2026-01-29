@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 namespace ProjectY.Middleware.Shared.BackgroundWorker
 {
-    public class BackgroundTaskQueue : IBackgroundTaskQueue
+    public class BackgroundTaskQueue : IBackgroundTaskQueue, IDisposable
     {
         private ConcurrentQueue<Func<CancellationToken, Task>> _workItems = 
             new ConcurrentQueue<Func<CancellationToken, Task>>();
@@ -29,6 +29,11 @@ namespace ProjectY.Middleware.Shared.BackgroundWorker
             _workItems.TryDequeue(out var workItem);
 
             return workItem;
+        }
+
+        public void Dispose()
+        {
+            _signal?.Dispose();
         }
     }
 }

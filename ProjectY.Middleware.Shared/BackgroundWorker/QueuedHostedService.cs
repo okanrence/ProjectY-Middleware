@@ -36,7 +36,15 @@ namespace ProjectY.Middleware.Shared.BackgroundWorker
 
                 try
                 {
-                    await workItem(stoppingToken);
+                    if (workItem != null)
+                    {
+                        await workItem(stoppingToken);
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                    // Expected when cancellation token is triggered
+                    break;
                 }
                 catch (Exception ex)
                 {

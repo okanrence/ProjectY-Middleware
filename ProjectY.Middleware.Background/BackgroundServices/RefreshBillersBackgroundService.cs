@@ -12,7 +12,6 @@ namespace ProjectY.Middleware.Background.BackgroundServices
     {
         private readonly ILogger<RefreshBillersBackgroundService> _logger;
         private readonly IServiceProvider _serviceProvider;
-        private readonly TimeSpan _period = TimeSpan.FromDays(1); // Run daily at 5 AM
 
         public RefreshBillersBackgroundService(
             ILogger<RefreshBillersBackgroundService> logger,
@@ -25,6 +24,21 @@ namespace ProjectY.Middleware.Background.BackgroundServices
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             _logger.LogInformation("Refresh Billers Background Service is starting.");
+
+            // Run once immediately on startup
+            try
+            {
+                _logger.LogInformation("Executing initial Refresh Billers task");
+                using (var scope = _serviceProvider.CreateScope())
+                {
+                    var billPaymentJobs = scope.ServiceProvider.GetRequiredService<IBillPaymentJobs>();
+                    await billPaymentJobs.RefreshBillersCache();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error occurred during initial Refresh Billers task.");
+            }
 
             while (!stoppingToken.IsCancellationRequested)
             {
@@ -49,9 +63,16 @@ namespace ProjectY.Middleware.Background.BackgroundServices
                         await billPaymentJobs.RefreshBillersCache();
                     }
                 }
+                catch (OperationCanceledException)
+                {
+                    // Expected when cancellation token is triggered
+                    break;
+                }
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "Error occurred executing Refresh Billers task.");
+                    // Wait a bit before retrying to avoid tight error loop
+                    await Task.Delay(TimeSpan.FromMinutes(5), stoppingToken);
                 }
             }
         }
